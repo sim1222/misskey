@@ -20,6 +20,7 @@ try {
 	await browserScenarios(f, o);
 	console.log('Probing every registered API authentication boundary');
 	const counts = await inventory(f, o, users);
+	await f.idle();
 	await database(f, o);
 	await verifySchemaGuard(f.db, o.values, JSON.parse(await readFile(resolve(root, 'scripts/regression/frozen-schema.json'), 'utf8')));
 	const runtime = await f.runtimeErrors();

@@ -166,7 +166,13 @@ export async function fixture() {
 		});
 		const message = await query('regression:metadata', 'metadata');
 		assert.equal(message.kind, 'metadata');
-		return { base, db, redis, name, output, directory, stop, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
+		// Resolves once the application has no queued immediates or database queries
+		// left from earlier requests; fixtures use it before observing derived rows.
+		const idle = async () => {
+			const state = await query('regression:idle', 'idle');
+			assert.equal(state.timedOut, false, `Application did not become idle (${state.busy} pending operations)`);
+		};
+		return { base, db, redis, name, output, directory, stop, idle, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
 	} catch (error) {
 		await stop();
 		throw error;
