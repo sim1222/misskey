@@ -1,0 +1,41 @@
+name: Maintenance setup
+description: Install the pinned runtime, frozen dependencies and a regression browser.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
+    - shell: bash
+      run: npm install --global yarn@1.22.19
+    - shell: bash
+      run: node --test scripts/test/normalize-yarn-aliases.test.mjs
+    - shell: bash
+      run: node scripts/normalize-yarn-aliases.mjs --check
+    - name: Install frozen dependencies
+      shell: bash
+      run: |
+        set -o pipefail
+        if yarn install --frozen-lockfile --non-interactive 2>&1 | tee .maintenance-ci-install.log; then
+          exit 0
+        fi
+        python3 - <<'PY'
+        from pathlib import Path
+        message = Path('.maintenance-ci-install.log').read_text(errors='replace')[-6000:]
+        escaped = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+        print('::error title=Frozen dependency installation failed::' + escaped)
+        PY
+        exit 1
+    - name: Configure regression browser
+      shell: bash
+      run: |
+        for regression_browser in google-chrome chromium chromium-browser; do
+          if command -v "$regression_browser" >/dev/null; then
+            regression_executable="$(command -v "$regression_browser")"
+            "$regression_executable" --version
+            printf 'REGRESSION_CHROMIUM=%s\n' "$regression_executable" >> "$GITHUB_ENV"
+            exit 0
+          fi
+        done
+        timeout 600 node node_modules/playwright-core/cli.js install --with-deps chromium

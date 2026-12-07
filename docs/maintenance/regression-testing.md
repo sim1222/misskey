@@ -54,6 +54,21 @@ Redis は `REGRESSION_REDIS_HOST` / `PORT` で指定できる。ホストは loo
 PG のデータは tmpfs 上にあり、コンテナ削除時に失われる。
 通常の `.config/default.yml`・`.config/test.yml` を読んだり書き換えたりしない。
 
+ホストに Node や依存を入れずに CI と同じ構成で検証する場合は、
+[maintenance-env](../../scripts/maintenance-env/compose.yml) を使う。Node 24.22.1・Yarn 1.22.19・Chromium の runner と、
+runner のネットワーク名前空間を共有する PG 18（54312）・Redis 7（56312）を起動する。
+checkout は読み取り専用でマウントし、依存・ビルド・レポートは名前付きボリュームの `/work` にだけ置く。
+
+```sh
+docker compose -f scripts/maintenance-env/compose.yml up -d --build
+docker compose -f scripts/maintenance-env/compose.yml exec runner sync-source
+docker compose -f scripts/maintenance-env/compose.yml exec runner yarn install --frozen-lockfile
+docker compose -f scripts/maintenance-env/compose.yml exec runner yarn build
+docker compose -f scripts/maintenance-env/compose.yml exec runner yarn test:regression
+```
+
+ソースを編集したら `sync-source` を再実行する。`docker compose ... down -v` でボリュームごと削除できる。
+
 生成物は `.maintenance-regression/latest/` に出る。同じ checkout での実行は直列に行う。
 Actions の `Maintenance validation` でも全検証を行い、失敗時も生成済みの結果を
 `maintenance-regression-<SHA>` artifact として 14 日間保存する。
@@ -84,6 +99,30 @@ Actions の `Maintenance validation` でも全検証を行い、失敗時も生�
    変更したバックエンドの実行行に未実行箇所がある、または変更した分岐に未実行の
    経路があれば失敗する。カバレッジ未取得のファイルも失敗する。
    この確認だけで応答の正しさを判断せず、必ず意味のある結果の検証も加える。
+
+## 決定性
+
+同じビルドの観測は毎回完全に一致しなければならない。一致しない比較は、挙動の変化を隠すことも、
+変化していない挙動を変化に見せることもある。
+
+- アプリは通知・既読化などの一部の書き込みを API の応答後に行う。通知の ID は書き込み時刻順のため、
+  次の操作を先に送ると、後の操作の通知が先の ID を得ることがある。
+  通知を生む操作は `notified()` で包み、DB にその行が現れるまで次の操作を送らない。
+  待ち合わせは DB を直接読むため、観測は増えず、順序の比較もそのまま残る。
+  API でポーリングすると観測と既読状態を変えるので使わない。
+- `i/2fa/done` は現在の 30 秒ステップの TOTP だけを受け付ける。ステップの終わり 5 秒以内なら次のステップまで待ってから生成する。
+  アプリの許容幅は変えない。
+- `determinism` ジョブは push ごとに同じビルドで回帰ハーネス全体を 3 回（手動実行では既定 5 回）実行する。
+  `report.json` は、実行間の差（`unstablePaths`、非決定性）と、全実行に共通する基準との差（`baselineDrift`、挙動の変化）を分けて出す。
+  各実行の `vsBaseline` は実行ごとの生の差分で、非決定的なパスも含む。
+  どちらがあっても失敗する。
+
+```sh
+node scripts/regression/determinism.mjs 5
+```
+
+新しいシナリオを加えるときは、応答後に非同期で書かれる行（通知、既読、キュー処理、統計）を観測・順序に含めるなら、
+先にその行を DB で待つ。待ち合わせを入れずに基準を再記録しない。
 
 ## レポートの読み方
 

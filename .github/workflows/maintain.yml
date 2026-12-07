@@ -4,6 +4,10 @@ on:
   push:
     branches: [v12-mod-maintain]
   workflow_dispatch:
+    inputs:
+      determinism-runs:
+        description: Repeated regression runs that must produce identical observations
+        default: '5'
 
 permissions:
   contents: read
@@ -35,30 +39,11 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
           fetch-depth: 2
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-      - run: npm install --global yarn@1.22.19
-      - run: node --test scripts/test/normalize-yarn-aliases.test.mjs
-      - run: node scripts/normalize-yarn-aliases.mjs --check
-      - name: Install frozen dependencies
-        shell: bash
-        run: |
-          set -o pipefail
-          if yarn install --frozen-lockfile --non-interactive 2>&1 | tee .maintenance-ci-install.log; then
-            exit 0
-          fi
-          python3 - <<'PY'
-          from pathlib import Path
-          message = Path('.maintenance-ci-install.log').read_text(errors='replace')[-6000:]
-          escaped = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-          print('::error title=Frozen dependency installation failed::' + escaped)
-          PY
-          exit 1
+      - uses: ./.github/actions/maintenance-setup
       - run: yarn test:regression:harness
       - name: Verify lockfiles were preserved
         run: git diff --exit-code
@@ -76,19 +61,6 @@ jobs:
         run: yarn exec start-server-and-test start http://127.0.0.1:61812 'node scripts/maintenance-smoke.mjs'
       - name: Unit tests and source coverage
         run: node scripts/regression/unit-coverage.mjs
-      - name: Configure regression browser
-        timeout-minutes: 10
-        shell: bash
-        run: |
-          for regression_browser in google-chrome chromium chromium-browser; do
-            if command -v "$regression_browser" >/dev/null; then
-              regression_executable="$(command -v "$regression_browser")"
-              "$regression_executable" --version
-              printf 'REGRESSION_CHROMIUM=%s\n' "$regression_executable" >> "$GITHUB_ENV"
-              exit 0
-            fi
-          done
-          node node_modules/playwright-core/cli.js install --with-deps chromium
       - name: Compare frontend inputs against v12 behavior in Chromium
         run: |
           yarn test:frontend:inputs
@@ -132,7 +104,7 @@ jobs:
           yarn test:regression:patch
       - name: Publish validation evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: maintenance-regression-${{ github.sha }}
           include-hidden-files: true
@@ -144,3 +116,52 @@ jobs:
             .maintenance-federation/latest
             .maintenance-frontend/latest
             packages/backend/coverage
+
+  # Repeats the whole regression harness on one build. Any run-to-run difference
+  # is nondeterminism in the harness or application, reported separately from
+  # baseline drift so flaky comparisons cannot hide or imitate behavior changes.
+  determinism:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      REGRESSION_PG_PORT: '54312'
+      REGRESSION_PG_USER: postgres
+      REGRESSION_REDIS_PORT: '56312'
+    services:
+      postgres:
+        image: postgres:18-alpine
+        ports: ['54312:5432']
+        env:
+          POSTGRES_DB: test-misskey
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d test-misskey"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['56312:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/maintenance-setup
+      - run: yarn build
+      - name: Repeat regression observations on the same build
+        env:
+          DETERMINISM_RUNS: ${{ inputs.determinism-runs || '3' }}
+        run: node scripts/regression/determinism.mjs "$DETERMINISM_RUNS"
+      - name: Publish determinism evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-determinism-${{ github.sha }}
+          include-hidden-files: true
+          retention-days: 14
+          path: |
+            .maintenance-ci-install.log
+            .maintenance-regression/determinism
+            .maintenance-regression/latest
