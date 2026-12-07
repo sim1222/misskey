@@ -152,7 +152,7 @@ jobs:
       - run: yarn build
       - name: Repeat regression observations on the same build
         env:
-          DETERMINISM_RUNS: ${{ inputs.determinism-runs || '3' }}
+          DETERMINISM_RUNS: ${{ inputs.determinism-runs || '5' }}
         run: node scripts/regression/determinism.mjs "$DETERMINISM_RUNS"
       - name: Publish determinism evidence
         if: always()
