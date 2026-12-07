@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fixture, root } from './harness.mjs';
@@ -8,6 +8,7 @@ import { inventory } from './inventory.mjs';
 import { browserScenarios } from './browser.mjs';
 import { coverage } from './coverage.mjs';
 import { buildFingerprint } from './build-fingerprint.mjs';
+import { verifySchemaGuard } from './schema-guard.mjs';
 
 const f = await fixture();
 const o = new Observations(f.base);
@@ -20,6 +21,7 @@ try {
 	console.log('Probing every registered API authentication boundary');
 	const counts = await inventory(f, o, users);
 	await database(f, o);
+	await verifySchemaGuard(f.db, o.values, JSON.parse(await readFile(resolve(root, 'scripts/regression/frozen-schema.json'), 'utf8')));
 	const runtime = await f.runtimeErrors();
 	o.record('unhandled runtime errors (known defects included)', runtime.errors);
 	await writeFile(resolve(f.output, 'runtime-errors.json'), JSON.stringify(runtime.errors, null, 2) + '\n');
