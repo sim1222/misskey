@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 const errors = [];
 function record(kind, reason) {
 	errors.push({ kind, name: reason instanceof Error ? reason.name : typeof reason, message: reason instanceof Error ? reason.message : String(reason), origin: reason instanceof Error ? /\/built\/([^:)]+\.js)/.exec(reason.stack ?? '')?.[1] ?? '<external>' : '<external>' });
@@ -26,6 +27,8 @@ globalThis.setImmediate = function (callback, ...args) {
 	queued.add(handle);
 	return handle;
 };
+// Keep util.promisify(setImmediate) and timers/promises semantics unchanged.
+globalThis.setImmediate[promisify.custom] = nativeSetImmediate[promisify.custom];
 globalThis.clearImmediate = function (handle) {
 	if (queued.has(handle)) { queued.delete(handle); end(); }
 	return nativeClearImmediate(handle);

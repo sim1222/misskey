@@ -27,6 +27,7 @@ const client = new Client();
 process.on('message', message => {
 	if (message === 'start:callback') client.query('SELECT 300', () => {});
 	if (message === 'start:promise') client.query('SELECT 300').then(() => {});
+	if (message === 'promisify') require('node:util').promisify(setImmediate)('value').then(value => process.send({ kind: 'promisified', value }));
 	if (message === 'start:chain') setImmediate(() => client.query('SELECT 120', () => setImmediate(() => client.query('SELECT 120'))));
 });
 process.send('ready');
@@ -71,5 +72,13 @@ test('idle waits for callback, promise and chained queries before answering', as
 			const elapsed = await idle(child);
 			assert.ok(elapsed >= minimum, `${kind}: answered after ${Math.round(elapsed)}ms before work finished`);
 		}
+	});
+});
+
+test('setImmediate keeps its native promisified form', async () => {
+	await withApplication(async child => {
+		child.send('promisify');
+		const [message] = await once(child, 'message', { signal: AbortSignal.timeout(5000) });
+		assert.deepEqual(message, { kind: 'promisified', value: 'value' });
 	});
 });
