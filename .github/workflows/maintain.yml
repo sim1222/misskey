@@ -126,8 +126,13 @@ jobs:
   # is nondeterminism in the harness or application, reported separately from
   # baseline drift so flaky comparisons cannot hide or imitate behavior changes.
   determinism:
+    name: determinism (${{ matrix.suite }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [regression, read-matrix]
     env:
       CYPRESS_INSTALL_BINARY: '0'
       REGRESSION_PG_PORT: '54312'
@@ -158,12 +163,13 @@ jobs:
       - name: Repeat regression observations on the same build
         env:
           DETERMINISM_RUNS: ${{ inputs.determinism-runs || '5' }}
-        run: node scripts/regression/determinism.mjs "$DETERMINISM_RUNS"
+          DETERMINISM_SUITE: ${{ matrix.suite }}
+        run: node scripts/regression/determinism.mjs "$DETERMINISM_RUNS" "$DETERMINISM_SUITE"
       - name: Publish determinism evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: maintenance-determinism-${{ github.sha }}
+          name: maintenance-determinism-${{ matrix.suite }}-${{ github.sha }}
           include-hidden-files: true
           retention-days: 14
           path: |

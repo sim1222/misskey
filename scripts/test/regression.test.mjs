@@ -214,3 +214,10 @@ test('racy response fields keep their presence but not their value', () => {
 	assert.deepEqual(o.values.absent.body, { error: {} }, 'a missing field stays missing');
 	assert.equal(o.aliases.has('abcdefghij02'), false, 'masked ids do not shift later aliases');
 });
+
+test('determinism runs every suite by default or only the named ones', async () => {
+	const { selectSuites } = await import('../regression/determinism.mjs');
+	assert.deepEqual(selectSuites([]).map(suite => suite.name), ['regression', 'read-matrix']);
+	assert.deepEqual(selectSuites(['read-matrix']).map(suite => suite.name), ['read-matrix']);
+	assert.throws(() => selectSuites(['regresion']), /Unknown determinism suite regresion/);
+});

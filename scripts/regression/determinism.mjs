@@ -30,17 +30,24 @@ const suites = [
 	{ name: 'read-matrix', args: ['scripts/regression/read-matrix.mjs', '--variant', 'normal', '--record'], observations: '.maintenance-regression/read-matrix-normal/observations.json', baseline: 'scripts/regression/read-matrix-baseline.json' },
 ];
 
+/** The named suites, or every suite when none is named. CI runs each suite as its own job. */
+export function selectSuites(names) {
+	for (const name of names) assert.ok(suites.some(suite => suite.name === name), `Unknown determinism suite ${name}`);
+	return names.length ? suites.filter(suite => names.includes(suite.name)) : suites;
+}
+
 async function main() {
 	const root = fileURLToPath(new URL('../../', import.meta.url));
 	const count = Number(process.argv[2] ?? 5);
-	assert.ok(Number.isInteger(count) && count >= 2, 'Usage: determinism.mjs [runs>=2]');
+	assert.ok(Number.isInteger(count) && count >= 2, `Usage: determinism.mjs [runs>=2] [${suites.map(suite => suite.name).join('|')}...]`);
+	const selected = selectSuites(process.argv.slice(3));
 	const output = resolve(root, '.maintenance-regression/determinism');
 	await rm(output, { recursive: true, force: true });
 	await mkdir(output, { recursive: true });
 	const node = (...args) => spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit' }).status;
 	assert.equal(node('scripts/regression/build.mjs'), 0, 'Regression build failed');
 	const failures = [];
-	for (const suite of suites) {
+	for (const suite of selected) {
 		const runs = [];
 		for (let index = 1; index <= count; index++) {
 			console.log(`Determinism ${suite.name} run ${index}/${count}`);
