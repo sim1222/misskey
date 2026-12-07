@@ -132,3 +132,16 @@ test('determinism report separates run-to-run instability from baseline drift', 
 	assert.deepEqual(both.unstablePaths, ['$.notifications.0', '$.notifications.1']);
 	assert.throws(() => determinismReport(baseline, [baseline]), /at least two runs/);
 });
+
+test('fixture planner settings are validated before they reach SQL', async () => {
+	const { databaseSettingStatements } = await import('../regression/harness.mjs');
+	assert.deepEqual(databaseSettingStatements('regression_1_ab', { enable_seqscan: 'off', random_page_cost: '1.1' }), [
+		'ALTER DATABASE "regression_1_ab" SET enable_seqscan = off',
+		'ALTER DATABASE "regression_1_ab" SET random_page_cost = 1.1',
+	]);
+	assert.deepEqual(databaseSettingStatements('regression_1_ab', {}), []);
+	for (const settings of [{ 'enable_seqscan; DROP DATABASE x': 'off' }, { enable_seqscan: "off'; --" }, { search_path: 'public' }]) {
+		assert.throws(() => databaseSettingStatements('regression_1_ab', settings), /planner setting/);
+	}
+	assert.throws(() => databaseSettingStatements('production', { enable_seqscan: 'off' }), /fixture database/);
+});

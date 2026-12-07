@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, createHash, sign } from 'node:crypto';
-import http from 'node:http';
 import { requireBackend, eventually, notified } from './harness.mjs';
+import { fixtureQueues, remoteActor } from './remote-actor.mjs';
 import { CONTEXTS } from '../../packages/backend/built/core/remote/activitypub/misc/contexts.js';
 
 export async function inboxScenarios(f, o, alice, localNoteId) {
-	const signature = requireBackend('@peertube/http-signature');
-	const Bull = requireBackend('bull');
-	const remoteId = 'zzzzzzzz01';
-	const remote = 'https://peer.example.invalid/users/remote';
-	const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+	const queues = fixtureQueues(f, ['inbox', 'deliver']);
+	const [inbox, deliver] = queues;
+	// Seed a previously discovered peer. No production identity or private data is required.
+	const peer = await remoteActor(f, { id: 'zzzzzzzz01', instanceId: 'zzzzzzzz02', username: 'regremote', path: 'remote', host: 'peer.example.invalid', template: alice.id, inbox });
+	const remoteId = peer.id;
+	const remote = peer.uri;
 	const invalidTransportKey = generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } }).privateKey;
 	const ldSign = async value => {
 		const options = { type: 'RsaSignature2017', creator: `${remote}#main-key`, created: '2024-01-02T03:04:05Z' };
@@ -20,50 +21,11 @@ export async function inboxScenarios(f, o, alice, localNoteId) {
 		const hash = value => createHash('sha256').update(value).digest('hex');
 		const { type: _type, ...proof } = options;
 		const input = hash(await normalize({ ...proof, '@context': 'https://w3id.org/identity/v1' })) + hash(await normalize(value));
-		return { ...value, signature: { ...options, signatureValue: sign('sha256', Buffer.from(input), privateKey).toString('base64') } };
+		return { ...value, signature: { ...options, signatureValue: sign('sha256', Buffer.from(input), peer.privateKey).toString('base64') } };
 	};
-	// Seed a previously discovered peer. No production identity or private data is
-	// required, and public-key resolution cannot trigger an external fetch.
-	const { rows: [row] } = await f.db.query('SELECT to_jsonb(u) AS value FROM "user" u WHERE id=$1', [alice.id]);
-	const actor = { ...row.value, id: remoteId, username: 'regremote', usernameLower: 'regremote', host: 'peer.example.invalid', uri: remote, inbox: 'https://peer.example.invalid/inbox', sharedInbox: 'https://peer.example.invalid/inbox', token: null, lastFetchedAt: new Date().toISOString(), followersCount: 0, followingCount: 0, notesCount: 0, isAdmin: false, isModerator: false };
-	await f.db.query('INSERT INTO "user" SELECT * FROM jsonb_populate_record(NULL::"user", $1::jsonb)', [JSON.stringify(actor)]);
-	const { rows: [profile] } = await f.db.query('SELECT to_jsonb(p) AS value FROM user_profile p WHERE "userId"=$1', [alice.id]);
-	await f.db.query('INSERT INTO user_profile SELECT * FROM jsonb_populate_record(NULL::user_profile, $1::jsonb)', [JSON.stringify({ ...profile.value, userId: remoteId, password: null })]);
-	await f.db.query('INSERT INTO user_publickey ("userId", "keyId", "keyPem") VALUES ($1,$2,$3)', [remoteId, `${remote}#main-key`, publicKey]);
-	await f.db.query('INSERT INTO instance (id,host,"caughtAt","lastCommunicatedAt","infoUpdatedAt") VALUES ($1,$2,now(),now(),now())', ['zzzzzzzz02', 'peer.example.invalid']);
 	o.alias(remoteId, 'remote-user');
-	const prefix = `${f.name}:queue`;
-	const queues = ['inbox', 'deliver'].map(name => new Bull(name, { prefix, redis: { host: '127.0.0.1', port: Number(process.env.REGRESSION_REDIS_PORT ?? 56318) } }));
-	const [inbox, deliver] = queues;
-	const send = async (name, activity, expected = 202, tamper = false, signingKey = privateKey) => {
-		let completed;
-		let timer;
-		const processed = expected === 202 ? new Promise((done, reject) => {
-			completed = (_id, result) => { clearTimeout(timer); done(JSON.parse(result)); };
-			inbox.once('global:completed', completed);
-			timer = setTimeout(() => { inbox.off('global:completed', completed); reject(new Error(`Inbox worker timeout: ${name}`)); }, 15000);
-		}) : null;
-		const body = JSON.stringify(activity);
-		const headers = { host: new URL(f.base).host, date: new Date().toUTCString(), digest: `SHA-256=${createHash('sha256').update(body).digest('base64')}`, 'content-type': 'application/activity+json' };
-		const result = await new Promise((done, reject) => {
-			const request = http.request(`${f.base}/inbox`, { method: 'POST', headers }, response => {
-				response.resume(); response.on('end', () => done(response.statusCode));
-			});
-			request.on('error', reject);
-			request.setTimeout(10000, () => request.destroy(new Error('Signed inbox request timed out')));
-			signature.sign(request, { key: signingKey, keyId: `${remote}#main-key`, headers: ['(request-target)', 'host', 'date', 'digest'] });
-			if (tamper) request.setHeader('host', 'tampered.invalid');
-			request.end(body);
-		});
-		if (result !== expected) { clearTimeout(timer); if (completed) inbox.off('global:completed', completed); }
-		assert.equal(result, expected, name);
-		const workerResult = processed ? await processed : null;
-		o.record(name, { status: result, workerResult });
-		if (expected === 202) await eventually(async () => {
-			assert.equal(await inbox.getWaitingCount(), 0);
-			assert.equal(await inbox.getActiveCount(), 0);
-			assert.equal(await inbox.getDelayedCount(), 0, 'Inbox processing failed and scheduled a retry');
-		}, `inbox processed: ${name}`);
+	const send = async (name, activity, expected = 202, tamper = false, signingKey = peer.privateKey) => {
+		o.record(name, await peer.post(activity, { expected, tamper, signingKey, name }));
 	};
 	const activity = (type, object, suffix) => ({ '@context': 'https://www.w3.org/ns/activitystreams', id: `https://peer.example.invalid/activities/${suffix}`, type, actor: remote, object });
 	try {

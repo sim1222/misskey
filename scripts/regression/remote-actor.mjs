@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { createHash, generateKeyPairSync } from 'node:crypto';
+import http from 'node:http';
+import { eventually, requireBackend } from './harness.mjs';
+
+/**
+ * Registers a previously discovered remote ActivityPub actor in the fixture and
+ * returns a client that posts activities signed with its key. Public-key
+ * resolution never leaves the fixture, so no external fetch is attempted.
+ */
+export async function remoteActor(f, { id, instanceId, username, host, template, inbox, path = username }) {
+	const signature = requireBackend('@peertube/http-signature');
+	const uri = `https://${host}/users/${path}`;
+	const keyId = `${uri}#main-key`;
+	const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+	const { rows: [row] } = await f.db.query('SELECT to_jsonb(u) AS value FROM "user" u WHERE id=$1', [template]);
+	const actor = { ...row.value, id, username, usernameLower: username.toLowerCase(), host, uri, inbox: `https://${host}/inbox`, sharedInbox: `https://${host}/inbox`, token: null, lastFetchedAt: new Date().toISOString(), followersCount: 0, followingCount: 0, notesCount: 0, isAdmin: false, isModerator: false };
+	await f.db.query('INSERT INTO "user" SELECT * FROM jsonb_populate_record(NULL::"user", $1::jsonb)', [JSON.stringify(actor)]);
+	const { rows: [profile] } = await f.db.query('SELECT to_jsonb(p) AS value FROM user_profile p WHERE "userId"=$1', [template]);
+	await f.db.query('INSERT INTO user_profile SELECT * FROM jsonb_populate_record(NULL::user_profile, $1::jsonb)', [JSON.stringify({ ...profile.value, userId: id, password: null })]);
+	await f.db.query('INSERT INTO user_publickey ("userId", "keyId", "keyPem") VALUES ($1,$2,$3)', [id, keyId, publicKey]);
+	await f.db.query('INSERT INTO instance (id,host,"caughtAt","lastCommunicatedAt","infoUpdatedAt") SELECT $1, $2::varchar, now(), now(), now() WHERE NOT EXISTS (SELECT 1 FROM instance WHERE host = $2::varchar)', [instanceId, host]);
+
+	/** Posts a signed activity; accepted ones are awaited until the inbox worker has finished. */
+	async function post(activity, { expected = 202, tamper = false, signingKey = privateKey, name = activity.type } = {}) {
+		let completed;
+		let timer;
+		const processed = expected === 202 ? new Promise((done, reject) => {
+			completed = (_id, result) => { clearTimeout(timer); done(JSON.parse(result)); };
+			inbox.once('global:completed', completed);
+			timer = setTimeout(() => { inbox.off('global:completed', completed); reject(new Error(`Inbox worker timeout: ${name}`)); }, 15000);
+		}) : null;
+		const body = JSON.stringify(activity);
+		const headers = { host: new URL(f.base).host, date: new Date().toUTCString(), digest: `SHA-256=${createHash('sha256').update(body).digest('base64')}`, 'content-type': 'application/activity+json' };
+		const status = await new Promise((done, reject) => {
+			const request = http.request(`${f.base}/inbox`, { method: 'POST', headers }, response => {
+				response.resume(); response.on('end', () => done(response.statusCode));
+			});
+			request.on('error', reject);
+			request.setTimeout(10000, () => request.destroy(new Error('Signed inbox request timed out')));
+			signature.sign(request, { key: signingKey, keyId, headers: ['(request-target)', 'host', 'date', 'digest'] });
+			if (tamper) request.setHeader('host', 'tampered.invalid');
+			request.end(body);
+		});
+		if (status !== expected) { clearTimeout(timer); if (completed) inbox.off('global:completed', completed); }
+		assert.equal(status, expected, name);
+		const workerResult = processed ? await processed : null;
+		if (expected === 202) await eventually(async () => {
+			assert.equal(await inbox.getWaitingCount(), 0);
+			assert.equal(await inbox.getActiveCount(), 0);
+			assert.equal(await inbox.getDelayedCount(), 0, 'Inbox processing failed and scheduled a retry');
+		}, `inbox processed: ${name}`);
+		return { status, workerResult };
+	}
+	return { id, uri, keyId, privateKey, post };
+}
+
+/** Bull queues of the fixture application, for waiting on inbox processing and reading deliveries. */
+export function fixtureQueues(f, names) {
+	const Bull = requireBackend('bull');
+	const prefix = `${f.name}:queue`;
+	return names.map(name => new Bull(name, { prefix, redis: { host: '127.0.0.1', port: Number(process.env.REGRESSION_REDIS_PORT ?? 56318) } }));
+}

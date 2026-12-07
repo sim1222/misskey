@@ -39,7 +39,18 @@ export async function notified(f, action, { notifieeId, notifierId, type }) {
 	return result;
 }
 
-export async function fixture() {
+const plannerSetting = /^(enable_[a-z]+|random_page_cost|seq_page_cost|jit|cpu_[a-z_]+_cost)$/;
+
+/** SQL that applies planner settings to a fixture database before the application connects. */
+export function databaseSettingStatements(database, settings) {
+	assert.match(database, /^regression_[0-9]+_[a-f0-9]+$/, 'Settings only apply to a fixture database');
+	return Object.entries(settings).map(([key, value]) => {
+		assert.ok(plannerSetting.test(key) && /^(on|off|[0-9]+(\.[0-9]+)?)$/.test(String(value)), `Unsupported planner setting ${key}=${value}`);
+		return `ALTER DATABASE "${database}" SET ${key} = ${value}`;
+	});
+}
+
+export async function fixture({ output: outputName = 'latest', databaseSettings = {} } = {}) {
 	const { Client } = requireBackend('pg');
 	const Redis = requireBackend('ioredis');
 	const adminOptions = {
@@ -55,7 +66,8 @@ export async function fixture() {
 	};
 	const name = `regression_${process.pid}_${randomBytes(6).toString('hex')}`;
 	assert.match(name, /^regression_[0-9]+_[a-f0-9]+$/);
-	const output = resolve(root, '.maintenance-regression/latest');
+	assert.match(outputName, /^[a-z0-9-]+$/);
+	const output = resolve(root, '.maintenance-regression', outputName);
 	await rm(output, { recursive: true, force: true });
 	await mkdir(output, { recursive: true });
 	const directory = await mkdtemp(resolve(root, '.maintenance-regression/fixture-'));
@@ -97,6 +109,8 @@ export async function fixture() {
 		await writeFile(resolve(output, 'postgres-version.json'), JSON.stringify(version, null, 2) + '\n');
 		await admin.query(`CREATE DATABASE "${name}"`);
 		created = true;
+		for (const statement of databaseSettingStatements(name, databaseSettings)) await admin.query(statement);
+		await writeFile(resolve(output, 'database-settings.json'), JSON.stringify(databaseSettings, null, 2) + '\n');
 		db = new Client({ ...adminOptions, database: name });
 		await db.connect();
 		const listener = createServer();
