@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import http from 'node:http';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -35,12 +37,30 @@ globalThis.clearImmediate = function (handle) {
 	if (queued.has(handle)) { queued.delete(handle); end(); }
 	return nativeClearImmediate(handle);
 };
+// Requests tagged with x-regression-request count the pg queries issued in
+// their async context, including work continued after the response and timers
+// the request armed. Startup intervals and queue jobs run outside that context.
+// A query that arrives after its request's count was read is reported as a
+// runtime error, so a late timer cannot silently drop out of the count.
+const requests = new AsyncLocalStorage();
+const queryCounts = new Map();
+const emit = http.Server.prototype.emit;
+http.Server.prototype.emit = function (event, request, ...rest) {
+	const id = event === 'request' ? request.headers['x-regression-request'] : undefined;
+	if (typeof id !== 'string') return emit.call(this, event, request, ...rest);
+	const store = { id, count: 0, closed: false };
+	queryCounts.set(id, store);
+	return requests.run(store, () => emit.call(this, event, request, ...rest));
+};
 let pg;
 try { pg = createRequire(resolve(process.cwd(), 'package.json'))('pg'); } catch {}
 if (pg?.Client) {
 	const query = pg.Client.prototype.query;
 	pg.Client.prototype.query = function (...args) {
 		begin();
+		const request = requests.getStore();
+		if (request?.closed) record('lateQuery', new Error(`query after the count of request ${request.id} was read`));
+		else if (request) request.count++;
 		let finished = false;
 		const finish = () => { if (!finished) { finished = true; end(); } };
 		const last = args.length - 1;
@@ -80,4 +100,10 @@ process.on('message', async message => {
 	}
 	if (message === 'regression:errors') process.send({ kind: 'runtimeErrors', errors });
 	if (message === 'regression:idle') process.send(await whenIdle());
+	if (message?.type === 'regression:queries') {
+		const store = queryCounts.get(message.id);
+		queryCounts.delete(message.id);
+		if (store) store.closed = true;
+		process.send({ kind: 'queries', id: message.id, count: store?.count ?? null });
+	}
 });

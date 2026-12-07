@@ -132,9 +132,9 @@ try {
 	// Notification, unread and antenna checks run on 2-second timers after writes.
 	await delay(2500);
 	await f.idle();
-	const read = async (endpoint, params, viewer) => {
+	const read = async (endpoint, params, viewer, tag) => {
 		const response = await fetch(`${f.base}/api/${endpoint}`, {
-			method: 'POST', headers: { 'content-type': 'application/json' },
+			method: 'POST', headers: { 'content-type': 'application/json', ...(tag ? { 'x-regression-request': tag } : {}) },
 			body: JSON.stringify({ ...params, ...(viewer ? { i: seed.users[viewer].token } : {}) }), signal: AbortSignal.timeout(15000),
 		});
 		const text = await response.text();
@@ -150,11 +150,26 @@ try {
 				const combination = `${base} ${flags.label}`;
 				const params = { ...spec.params, ...flags.params };
 				// Cursors come from the full list under the same flags.
-				const list = await read(spec.endpoint, { ...params, limit: 100 }, viewer);
+				// Reads that mark notes as read do their writes only the first time, so
+				// their first read is counted too; the fixed case order keeps it deterministic.
+				const first = spec.settle ? `first ${full.size}` : undefined;
+				const list = await read(spec.endpoint, { ...params, limit: 100 }, viewer, first);
 				assert.equal(list.status, 200, `${combination}: ${JSON.stringify(list.body).slice(0, 300)}`);
-				if (spec.settle) await f.idle();
+				if (spec.settle) {
+					await f.idle();
+					o.record(`${combination} first queries`, await f.queries(first));
+				}
 				assert.deepEqual(o.unknownIdentities(list.body), [], `${combination}: ids outside the seed`);
 				full.set(combination, o.normalize(list.body).map(row => row.id.replace(/^<|>$/g, '')));
+				// Query count of the repeated full read: the first read warms caches,
+				// and the largest page exposes queries that grow with the row count.
+				const tag = `q${full.size}`;
+				const again = await read(spec.endpoint, { ...params, limit: 100 }, viewer, tag);
+				await f.idle();
+				assert.deepEqual(again, list, `${combination}: a repeated read must return the same response`);
+				const count = await f.queries(tag);
+				assert.equal(typeof count, 'number', `${combination}: no query count`);
+				o.record(`${combination} queries`, count);
 				if (list.body.length < 4) short.push(combination);
 				const isDefault = flags.label === 'flags default';
 				const cursors = [{ label: 'deleted', id: seed.notes['stranger/deleted'].id }, { label: 'muted-word', id: seed.notes['followee/muted-word'].id }];

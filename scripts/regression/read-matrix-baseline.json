@@ -1,4 +1,5 @@
 {
+  "notes/timeline as viewer flags default queries": 24,
   "notes/timeline as viewer default": {
     "rows": [
       [
@@ -2165,6 +2166,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer includeMyRenotes=false queries": 24,
   "notes/timeline as viewer {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -2582,6 +2584,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer includeRenotedMyNotes=false queries": 24,
   "notes/timeline as viewer {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -2999,6 +3002,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer includeLocalRenotes=false queries": 21,
   "notes/timeline as viewer {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -3384,6 +3388,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer withFiles=true queries": 13,
   "notes/timeline as viewer {withFiles=true} default": {
     "rows": [
       [
@@ -3509,6 +3514,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer all false queries": 21,
   "notes/timeline as viewer {all false} default": {
     "rows": [
       [
@@ -3894,6 +3900,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer2 flags default queries": 21,
   "notes/timeline as viewer2 default": {
     "rows": [
       [
@@ -5836,6 +5843,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer2 includeMyRenotes=false queries": 21,
   "notes/timeline as viewer2 {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -6221,6 +6229,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer2 includeRenotedMyNotes=false queries": 21,
   "notes/timeline as viewer2 {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -6606,6 +6615,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer2 includeLocalRenotes=false queries": 20,
   "notes/timeline as viewer2 {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -6943,6 +6953,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer2 withFiles=true queries": 12,
   "notes/timeline as viewer2 {withFiles=true} default": {
     "rows": [
       [
@@ -7056,6 +7067,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as viewer2 all false queries": 20,
   "notes/timeline as viewer2 {all false} default": {
     "rows": [
       [
@@ -7393,6 +7405,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as stranger flags default queries": 6,
   "notes/timeline as stranger default": {
     "rows": [
       [
@@ -7975,6 +7988,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as stranger includeMyRenotes=false queries": 5,
   "notes/timeline as stranger {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -8100,6 +8114,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as stranger includeRenotedMyNotes=false queries": 6,
   "notes/timeline as stranger {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -8237,6 +8252,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as stranger includeLocalRenotes=false queries": 5,
   "notes/timeline as stranger {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -8362,6 +8378,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as stranger withFiles=true queries": 5,
   "notes/timeline as stranger {withFiles=true} default": {
     "rows": [
       [
@@ -8380,6 +8397,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as stranger all false queries": 5,
   "notes/timeline as stranger {all false} default": {
     "rows": [
       [
@@ -8505,6 +8523,7 @@
     ],
     "status": 200
   },
+  "notes/timeline as lonely flags default queries": 2,
   "notes/timeline as lonely default": {
     "rows": [],
     "status": 200
@@ -8537,6 +8556,7 @@
     "rows": [],
     "status": 200
   },
+  "notes/timeline as lonely includeMyRenotes=false queries": 2,
   "notes/timeline as lonely {includeMyRenotes=false} default": {
     "rows": [],
     "status": 200
@@ -8545,6 +8565,7 @@
     "rows": [],
     "status": 200
   },
+  "notes/timeline as lonely includeRenotedMyNotes=false queries": 2,
   "notes/timeline as lonely {includeRenotedMyNotes=false} default": {
     "rows": [],
     "status": 200
@@ -8553,6 +8574,7 @@
     "rows": [],
     "status": 200
   },
+  "notes/timeline as lonely includeLocalRenotes=false queries": 2,
   "notes/timeline as lonely {includeLocalRenotes=false} default": {
     "rows": [],
     "status": 200
@@ -8561,6 +8583,7 @@
     "rows": [],
     "status": 200
   },
+  "notes/timeline as lonely withFiles=true queries": 2,
   "notes/timeline as lonely {withFiles=true} default": {
     "rows": [],
     "status": 200
@@ -8569,6 +8592,7 @@
     "rows": [],
     "status": 200
   },
+  "notes/timeline as lonely all false queries": 2,
   "notes/timeline as lonely {all false} default": {
     "rows": [],
     "status": 200
@@ -8577,6 +8601,7 @@
     "rows": [],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer flags default queries": 25,
   "notes/hybrid-timeline as viewer default": {
     "rows": [
       [
@@ -11271,6 +11296,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer includeMyRenotes=false queries": 25,
   "notes/hybrid-timeline as viewer {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -11784,6 +11810,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer includeRenotedMyNotes=false queries": 25,
   "notes/hybrid-timeline as viewer {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -12297,6 +12324,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer includeLocalRenotes=false queries": 21,
   "notes/hybrid-timeline as viewer {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -12770,6 +12798,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer withFiles=true queries": 13,
   "notes/hybrid-timeline as viewer {withFiles=true} default": {
     "rows": [
       [
@@ -12907,6 +12936,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer all false queries": 21,
   "notes/hybrid-timeline as viewer {all false} default": {
     "rows": [
       [
@@ -13380,6 +13410,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer2 flags default queries": 27,
   "notes/hybrid-timeline as viewer2 default": {
     "rows": [
       [
@@ -16422,6 +16453,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer2 includeMyRenotes=false queries": 27,
   "notes/hybrid-timeline as viewer2 {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -17007,6 +17039,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer2 includeRenotedMyNotes=false queries": 27,
   "notes/hybrid-timeline as viewer2 {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -17592,6 +17625,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer2 includeLocalRenotes=false queries": 23,
   "notes/hybrid-timeline as viewer2 {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -18113,6 +18147,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer2 withFiles=true queries": 13,
   "notes/hybrid-timeline as viewer2 {withFiles=true} default": {
     "rows": [
       [
@@ -18250,6 +18285,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as viewer2 all false queries": 23,
   "notes/hybrid-timeline as viewer2 {all false} default": {
     "rows": [
       [
@@ -18771,6 +18807,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as stranger flags default queries": 23,
   "notes/hybrid-timeline as stranger default": {
     "rows": [
       [
@@ -21417,6 +21454,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as stranger includeMyRenotes=false queries": 22,
   "notes/hybrid-timeline as stranger {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -21922,6 +21960,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as stranger includeRenotedMyNotes=false queries": 23,
   "notes/hybrid-timeline as stranger {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -22419,6 +22458,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as stranger includeLocalRenotes=false queries": 19,
   "notes/hybrid-timeline as stranger {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -22868,6 +22908,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as stranger withFiles=true queries": 13,
   "notes/hybrid-timeline as stranger {withFiles=true} default": {
     "rows": [
       [
@@ -23005,6 +23046,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as stranger all false queries": 19,
   "notes/hybrid-timeline as stranger {all false} default": {
     "rows": [
       [
@@ -23454,6 +23496,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as lonely flags default queries": 23,
   "notes/hybrid-timeline as lonely default": {
     "rows": [
       [
@@ -25792,6 +25835,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as lonely includeMyRenotes=false queries": 23,
   "notes/hybrid-timeline as lonely {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -26249,6 +26293,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as lonely includeRenotedMyNotes=false queries": 23,
   "notes/hybrid-timeline as lonely {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -26706,6 +26751,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as lonely includeLocalRenotes=false queries": 19,
   "notes/hybrid-timeline as lonely {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -27099,6 +27145,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as lonely withFiles=true queries": 13,
   "notes/hybrid-timeline as lonely {withFiles=true} default": {
     "rows": [
       [
@@ -27236,6 +27283,7 @@
     ],
     "status": 200
   },
+  "notes/hybrid-timeline as lonely all false queries": 19,
   "notes/hybrid-timeline as lonely {all false} default": {
     "rows": [
       [
@@ -27629,6 +27677,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer list as viewer flags default queries": 24,
   "notes/user-list-timeline of viewer list as viewer default": {
     "rows": [
       [
@@ -30307,6 +30356,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer list as viewer includeMyRenotes=false queries": 24,
   "notes/user-list-timeline of viewer list as viewer {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -30820,6 +30870,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer list as viewer includeRenotedMyNotes=false queries": 24,
   "notes/user-list-timeline of viewer list as viewer {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -31325,6 +31376,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer list as viewer includeLocalRenotes=false queries": 23,
   "notes/user-list-timeline of viewer list as viewer {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -31790,6 +31842,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer list as viewer withFiles=true queries": 12,
   "notes/user-list-timeline of viewer list as viewer {withFiles=true} default": {
     "rows": [
       [
@@ -31903,6 +31956,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer list as viewer all false queries": 23,
   "notes/user-list-timeline of viewer list as viewer {all false} default": {
     "rows": [
       [
@@ -32368,6 +32422,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer2 list as viewer2 flags default queries": 26,
   "notes/user-list-timeline of viewer2 list as viewer2 default": {
     "rows": [
       [
@@ -34386,6 +34441,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer2 list as viewer2 includeMyRenotes=false queries": 26,
   "notes/user-list-timeline of viewer2 list as viewer2 {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -34779,6 +34835,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer2 list as viewer2 includeRenotedMyNotes=false queries": 26,
   "notes/user-list-timeline of viewer2 list as viewer2 {includeRenotedMyNotes=false} default": {
     "rows": [
       [
@@ -35172,6 +35229,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer2 list as viewer2 includeLocalRenotes=false queries": 23,
   "notes/user-list-timeline of viewer2 list as viewer2 {includeLocalRenotes=false} default": {
     "rows": [
       [
@@ -35517,6 +35575,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer2 list as viewer2 withFiles=true queries": 12,
   "notes/user-list-timeline of viewer2 list as viewer2 {withFiles=true} default": {
     "rows": [
       [
@@ -35630,6 +35689,7 @@
     ],
     "status": 200
   },
+  "notes/user-list-timeline of viewer2 list as viewer2 all false queries": 23,
   "notes/user-list-timeline of viewer2 list as viewer2 {all false} default": {
     "rows": [
       [
@@ -35975,6 +36035,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as viewer flags default queries": 23,
   "notes/local-timeline as viewer default": {
     "rows": [
       [
@@ -38185,6 +38246,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as viewer withFiles=true queries": 13,
   "notes/local-timeline as viewer {withFiles=true} default": {
     "rows": [
       [
@@ -38322,6 +38384,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as viewer excludeNsfw=true queries": 23,
   "notes/local-timeline as viewer {excludeNsfw=true} default": {
     "rows": [
       [
@@ -38755,6 +38818,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as viewer all true queries": 13,
   "notes/local-timeline as viewer {all true} default": {
     "rows": [
       [
@@ -38892,6 +38956,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as viewer fileType=image/png queries": 12,
   "notes/local-timeline as viewer {fileType=image/png} default": {
     "rows": [
       [
@@ -39017,6 +39082,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as viewer fileType=image/png excludeNsfw queries": 10,
   "notes/local-timeline as viewer {fileType=image/png excludeNsfw} default": {
     "rows": [
       [
@@ -39118,6 +39184,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as viewer fileType=image/png,application/octet-stream queries": 13,
   "notes/local-timeline as viewer {fileType=image/png,application/octet-stream} default": {
     "rows": [
       [
@@ -39255,6 +39322,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as stranger flags default queries": 23,
   "notes/local-timeline as stranger default": {
     "rows": [
       [
@@ -41725,6 +41793,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as stranger withFiles=true queries": 13,
   "notes/local-timeline as stranger {withFiles=true} default": {
     "rows": [
       [
@@ -41862,6 +41931,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as stranger excludeNsfw=true queries": 23,
   "notes/local-timeline as stranger {excludeNsfw=true} default": {
     "rows": [
       [
@@ -42343,6 +42413,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as stranger all true queries": 13,
   "notes/local-timeline as stranger {all true} default": {
     "rows": [
       [
@@ -42480,6 +42551,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as stranger fileType=image/png queries": 12,
   "notes/local-timeline as stranger {fileType=image/png} default": {
     "rows": [
       [
@@ -42605,6 +42677,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as stranger fileType=image/png excludeNsfw queries": 10,
   "notes/local-timeline as stranger {fileType=image/png excludeNsfw} default": {
     "rows": [
       [
@@ -42706,6 +42779,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as stranger fileType=image/png,application/octet-stream queries": 13,
   "notes/local-timeline as stranger {fileType=image/png,application/octet-stream} default": {
     "rows": [
       [
@@ -42843,6 +42917,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as anonymous flags default queries": 19,
   "notes/local-timeline as anonymous default": {
     "rows": [
       [
@@ -45181,6 +45256,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as anonymous withFiles=true queries": 12,
   "notes/local-timeline as anonymous {withFiles=true} default": {
     "rows": [
       [
@@ -45318,6 +45394,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as anonymous excludeNsfw=true queries": 19,
   "notes/local-timeline as anonymous {excludeNsfw=true} default": {
     "rows": [
       [
@@ -45775,6 +45852,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as anonymous all true queries": 12,
   "notes/local-timeline as anonymous {all true} default": {
     "rows": [
       [
@@ -45912,6 +45990,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as anonymous fileType=image/png queries": 11,
   "notes/local-timeline as anonymous {fileType=image/png} default": {
     "rows": [
       [
@@ -46037,6 +46116,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as anonymous fileType=image/png excludeNsfw queries": 9,
   "notes/local-timeline as anonymous {fileType=image/png excludeNsfw} default": {
     "rows": [
       [
@@ -46138,6 +46218,7 @@
     ],
     "status": 200
   },
+  "notes/local-timeline as anonymous fileType=image/png,application/octet-stream queries": 12,
   "notes/local-timeline as anonymous {fileType=image/png,application/octet-stream} default": {
     "rows": [
       [
@@ -46275,6 +46356,7 @@
     ],
     "status": 200
   },
+  "notes/global-timeline as viewer flags default queries": 23,
   "notes/global-timeline as viewer default": {
     "rows": [
       [
@@ -48353,6 +48435,7 @@
     ],
     "status": 200
   },
+  "notes/global-timeline as viewer withFiles=true queries": 13,
   "notes/global-timeline as viewer {withFiles=true} default": {
     "rows": [
       [
@@ -48490,6 +48573,7 @@
     ],
     "status": 200
   },
+  "notes/global-timeline as stranger flags default queries": 23,
   "notes/global-timeline as stranger default": {
     "rows": [
       [
@@ -51048,6 +51132,7 @@
     ],
     "status": 200
   },
+  "notes/global-timeline as stranger withFiles=true queries": 13,
   "notes/global-timeline as stranger {withFiles=true} default": {
     "rows": [
       [
@@ -51185,6 +51270,7 @@
     ],
     "status": 200
   },
+  "notes/global-timeline as anonymous flags default queries": 19,
   "notes/global-timeline as anonymous default": {
     "rows": [
       [
@@ -53611,6 +53697,7 @@
     ],
     "status": 200
   },
+  "notes/global-timeline as anonymous withFiles=true queries": 12,
   "notes/global-timeline as anonymous {withFiles=true} default": {
     "rows": [
       [
@@ -53748,6 +53835,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer flags default queries": 19,
   "users/notes of followee as viewer default": {
     "rows": [
       [
@@ -55030,6 +55118,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer includeReplies=false queries": 19,
   "users/notes of followee as viewer {includeReplies=false} default": {
     "rows": [
       [
@@ -55279,6 +55368,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer includeMyRenotes=false queries": 19,
   "users/notes of followee as viewer {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -55512,6 +55602,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer withFiles=true queries": 11,
   "users/notes of followee as viewer {withFiles=true} default": {
     "rows": [
       [
@@ -55613,6 +55704,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer excludeNsfw=true queries": 19,
   "users/notes of followee as viewer {excludeNsfw=true} default": {
     "rows": [
       [
@@ -55878,6 +55970,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer all true queries": 11,
   "users/notes of followee as viewer {all true} default": {
     "rows": [
       [
@@ -55979,6 +56072,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer all false queries": 19,
   "users/notes of followee as viewer {all false} default": {
     "rows": [
       [
@@ -56196,6 +56290,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer fileType=image/png queries": 10,
   "users/notes of followee as viewer {fileType=image/png} default": {
     "rows": [
       [
@@ -56285,6 +56380,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer fileType=image/png excludeNsfw queries": 8,
   "users/notes of followee as viewer {fileType=image/png excludeNsfw} default": {
     "rows": [
       [
@@ -56350,6 +56446,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as viewer fileType=image/png,application/octet-stream queries": 11,
   "users/notes of followee as viewer {fileType=image/png,application/octet-stream} default": {
     "rows": [
       [
@@ -56451,6 +56548,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger flags default queries": 18,
   "users/notes of followee as stranger default": {
     "rows": [
       [
@@ -57865,6 +57963,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger includeReplies=false queries": 18,
   "users/notes of followee as stranger {includeReplies=false} default": {
     "rows": [
       [
@@ -58114,6 +58213,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger includeMyRenotes=false queries": 18,
   "users/notes of followee as stranger {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -58347,6 +58447,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger withFiles=true queries": 11,
   "users/notes of followee as stranger {withFiles=true} default": {
     "rows": [
       [
@@ -58448,6 +58549,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger excludeNsfw=true queries": 18,
   "users/notes of followee as stranger {excludeNsfw=true} default": {
     "rows": [
       [
@@ -58737,6 +58839,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger all true queries": 11,
   "users/notes of followee as stranger {all true} default": {
     "rows": [
       [
@@ -58838,6 +58941,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger all false queries": 18,
   "users/notes of followee as stranger {all false} default": {
     "rows": [
       [
@@ -59031,6 +59135,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger fileType=image/png queries": 10,
   "users/notes of followee as stranger {fileType=image/png} default": {
     "rows": [
       [
@@ -59120,6 +59225,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger fileType=image/png excludeNsfw queries": 8,
   "users/notes of followee as stranger {fileType=image/png excludeNsfw} default": {
     "rows": [
       [
@@ -59185,6 +59291,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as stranger fileType=image/png,application/octet-stream queries": 11,
   "users/notes of followee as stranger {fileType=image/png,application/octet-stream} default": {
     "rows": [
       [
@@ -59286,6 +59393,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous flags default queries": 15,
   "users/notes of followee as anonymous default": {
     "rows": [
       [
@@ -60700,6 +60808,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous includeReplies=false queries": 15,
   "users/notes of followee as anonymous {includeReplies=false} default": {
     "rows": [
       [
@@ -60949,6 +61058,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous includeMyRenotes=false queries": 15,
   "users/notes of followee as anonymous {includeMyRenotes=false} default": {
     "rows": [
       [
@@ -61182,6 +61292,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous withFiles=true queries": 10,
   "users/notes of followee as anonymous {withFiles=true} default": {
     "rows": [
       [
@@ -61283,6 +61394,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous excludeNsfw=true queries": 15,
   "users/notes of followee as anonymous {excludeNsfw=true} default": {
     "rows": [
       [
@@ -61572,6 +61684,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous all true queries": 10,
   "users/notes of followee as anonymous {all true} default": {
     "rows": [
       [
@@ -61673,6 +61786,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous all false queries": 15,
   "users/notes of followee as anonymous {all false} default": {
     "rows": [
       [
@@ -61866,6 +61980,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous fileType=image/png queries": 9,
   "users/notes of followee as anonymous {fileType=image/png} default": {
     "rows": [
       [
@@ -61955,6 +62070,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous fileType=image/png excludeNsfw queries": 7,
   "users/notes of followee as anonymous {fileType=image/png excludeNsfw} default": {
     "rows": [
       [
@@ -62020,6 +62136,7 @@
     ],
     "status": 200
   },
+  "users/notes of followee as anonymous fileType=image/png,application/octet-stream queries": 10,
   "users/notes of followee as anonymous {fileType=image/png,application/octet-stream} default": {
     "rows": [
       [
@@ -62121,6 +62238,7 @@
     ],
     "status": 200
   },
+  "users/notes of stranger as viewer flags default queries": 8,
   "users/notes of stranger as viewer default": {
     "rows": [
       [
@@ -62747,6 +62865,7 @@
     ],
     "status": 200
   },
+  "users/notes of stranger as stranger flags default queries": 8,
   "users/notes of stranger as stranger default": {
     "rows": [
       [
@@ -63417,6 +63536,7 @@
     ],
     "status": 200
   },
+  "users/notes of stranger as anonymous flags default queries": 7,
   "users/notes of stranger as anonymous default": {
     "rows": [
       [
@@ -63951,6 +64071,7 @@
     ],
     "status": 200
   },
+  "users/notes of muted as viewer flags default queries": 5,
   "users/notes of muted as viewer default": {
     "rows": [
       [
@@ -64340,6 +64461,7 @@
     ],
     "status": 200
   },
+  "users/notes of muted as stranger flags default queries": 4,
   "users/notes of muted as stranger default": {
     "rows": [
       [
@@ -64613,6 +64735,7 @@
     ],
     "status": 200
   },
+  "users/notes of muted as anonymous flags default queries": 3,
   "users/notes of muted as anonymous default": {
     "rows": [
       [
@@ -64886,6 +65009,7 @@
     ],
     "status": 200
   },
+  "users/notes of blocker as viewer flags default queries": 2,
   "users/notes of blocker as viewer default": {
     "rows": [],
     "status": 200
@@ -64918,6 +65042,7 @@
     "rows": [],
     "status": 200
   },
+  "users/notes of blocker as stranger flags default queries": 4,
   "users/notes of blocker as stranger default": {
     "rows": [
       [
@@ -65020,6 +65145,7 @@
     "rows": [],
     "status": 200
   },
+  "users/notes of blocker as anonymous flags default queries": 3,
   "users/notes of blocker as anonymous default": {
     "rows": [
       [
@@ -65122,6 +65248,7 @@
     "rows": [],
     "status": 200
   },
+  "users/notes of viewer as viewer flags default queries": 5,
   "users/notes of viewer as viewer default": {
     "rows": [
       [
@@ -65608,6 +65735,7 @@
     ],
     "status": 200
   },
+  "users/notes of viewer as stranger flags default queries": 5,
   "users/notes of viewer as stranger default": {
     "rows": [
       [
@@ -65998,6 +66126,7 @@
     ],
     "status": 200
   },
+  "users/notes of viewer as anonymous flags default queries": 4,
   "users/notes of viewer as anonymous default": {
     "rows": [
       [
@@ -66388,6 +66517,7 @@
     ],
     "status": 200
   },
+  "users/notes of locked as viewer flags default queries": 4,
   "users/notes of locked as viewer default": {
     "rows": [
       [
@@ -66661,6 +66791,7 @@
     ],
     "status": 200
   },
+  "users/notes of locked as stranger flags default queries": 4,
   "users/notes of locked as stranger default": {
     "rows": [
       [
@@ -66763,6 +66894,7 @@
     "rows": [],
     "status": 200
   },
+  "users/notes of locked as anonymous flags default queries": 3,
   "users/notes of locked as anonymous default": {
     "rows": [
       [
@@ -66865,6 +66997,7 @@
     "rows": [],
     "status": 200
   },
+  "users/notes of suspended as viewer flags default queries": 4,
   "users/notes of suspended as viewer default": {
     "rows": [
       [
@@ -66927,6 +67060,7 @@
     ],
     "status": 200
   },
+  "users/notes of suspended as stranger flags default queries": 4,
   "users/notes of suspended as stranger default": {
     "rows": [
       [
@@ -66989,6 +67123,7 @@
     ],
     "status": 200
   },
+  "users/notes of suspended as anonymous flags default queries": 3,
   "users/notes of suspended as anonymous default": {
     "rows": [
       [
@@ -67051,6 +67186,7 @@
     ],
     "status": 200
   },
+  "users/notes of remote as viewer flags default queries": 4,
   "users/notes of remote as viewer default": {
     "rows": [
       [
@@ -67113,6 +67249,7 @@
     "rows": [],
     "status": 200
   },
+  "users/notes of remote as stranger flags default queries": 4,
   "users/notes of remote as stranger default": {
     "rows": [
       [
@@ -67175,6 +67312,7 @@
     "rows": [],
     "status": 200
   },
+  "users/notes of remote as anonymous flags default queries": 3,
   "users/notes of remote as anonymous default": {
     "rows": [
       [
@@ -67237,6 +67375,7 @@
     "rows": [],
     "status": 200
   },
+  "channels/timeline of followed channel as viewer flags default queries": 4,
   "channels/timeline of followed channel as viewer default": {
     "rows": [
       [
@@ -67510,6 +67649,7 @@
     ],
     "status": 200
   },
+  "channels/timeline of followed channel as stranger flags default queries": 4,
   "channels/timeline of followed channel as stranger default": {
     "rows": [
       [
@@ -67783,6 +67923,7 @@
     ],
     "status": 200
   },
+  "channels/timeline of followed channel as anonymous flags default queries": 3,
   "channels/timeline of followed channel as anonymous default": {
     "rows": [
       [
@@ -68056,6 +68197,7 @@
     ],
     "status": 200
   },
+  "channels/timeline of unfollowed channel as viewer flags default queries": 4,
   "channels/timeline of unfollowed channel as viewer default": {
     "rows": [
       [
@@ -68138,6 +68280,7 @@
     ],
     "status": 200
   },
+  "channels/timeline of unfollowed channel as stranger flags default queries": 4,
   "channels/timeline of unfollowed channel as stranger default": {
     "rows": [
       [
@@ -68220,6 +68363,7 @@
     ],
     "status": 200
   },
+  "channels/timeline of unfollowed channel as anonymous flags default queries": 3,
   "channels/timeline of unfollowed channel as anonymous default": {
     "rows": [
       [
@@ -68302,6 +68446,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as viewer flags default queries": 13,
   "notes/search-by-tag of matrix as viewer default": {
     "rows": [
       [
@@ -68963,6 +69108,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as viewer withFiles=true queries": 9,
   "notes/search-by-tag of matrix as viewer {withFiles=true} default": {
     "rows": [
       [
@@ -69052,6 +69198,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as viewer reply=true queries": 3,
   "notes/search-by-tag of matrix as viewer {reply=true} default": {
     "rows": [
       [
@@ -69070,6 +69217,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as viewer reply=false queries": 13,
   "notes/search-by-tag of matrix as viewer {reply=false} default": {
     "rows": [
       [
@@ -69303,6 +69451,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as viewer renote=true queries": 3,
   "notes/search-by-tag of matrix as viewer {renote=true} default": {
     "rows": [
       [
@@ -69321,6 +69470,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as viewer renote=false queries": 13,
   "notes/search-by-tag of matrix as viewer {renote=false} default": {
     "rows": [
       [
@@ -69554,6 +69704,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as viewer poll=true queries": 5,
   "notes/search-by-tag of matrix as viewer {poll=true} default": {
     "rows": [
       [
@@ -69572,6 +69723,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as viewer poll=false queries": 11,
   "notes/search-by-tag of matrix as viewer {poll=false} default": {
     "rows": [
       [
@@ -69805,6 +69957,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as anonymous flags default queries": 11,
   "notes/search-by-tag of matrix as anonymous default": {
     "rows": [
       [
@@ -70562,6 +70715,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as anonymous withFiles=true queries": 8,
   "notes/search-by-tag of matrix as anonymous {withFiles=true} default": {
     "rows": [
       [
@@ -70651,6 +70805,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as anonymous reply=true queries": 2,
   "notes/search-by-tag of matrix as anonymous {reply=true} default": {
     "rows": [
       [
@@ -70716,6 +70871,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as anonymous reply=false queries": 11,
   "notes/search-by-tag of matrix as anonymous {reply=false} default": {
     "rows": [
       [
@@ -70957,6 +71113,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as anonymous renote=true queries": 2,
   "notes/search-by-tag of matrix as anonymous {renote=true} default": {
     "rows": [
       [
@@ -70975,6 +71132,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as anonymous renote=false queries": 11,
   "notes/search-by-tag of matrix as anonymous {renote=false} default": {
     "rows": [
       [
@@ -71240,6 +71398,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as anonymous poll=true queries": 3,
   "notes/search-by-tag of matrix as anonymous {poll=true} default": {
     "rows": [
       [
@@ -71258,6 +71417,7 @@
     ],
     "status": 200
   },
+  "notes/search-by-tag of matrix as anonymous poll=false queries": 10,
   "notes/search-by-tag of matrix as anonymous {poll=false} default": {
     "rows": [
       [
@@ -71523,6 +71683,8 @@
     ],
     "status": 200
   },
+  "antennas/notes of viewer antenna as viewer flags default first queries": 25,
+  "antennas/notes of viewer antenna as viewer flags default queries": 25,
   "antennas/notes of viewer antenna as viewer default": {
     "rows": [
       [
@@ -72673,6 +72835,8 @@
     ],
     "status": 200
   },
+  "antennas/notes of viewer2 antenna as viewer2 flags default first queries": 31,
+  "antennas/notes of viewer2 antenna as viewer2 flags default queries": 31,
   "antennas/notes of viewer2 antenna as viewer2 default": {
     "rows": [
       [
@@ -74395,6 +74559,8 @@
     ],
     "status": 200
   },
+  "antennas/notes of retargeted antenna as viewer flags default first queries": 16,
+  "antennas/notes of retargeted antenna as viewer flags default queries": 16,
   "antennas/notes of retargeted antenna as viewer default": {
     "rows": [
       [
@@ -74784,6 +74950,8 @@
     ],
     "status": 200
   },
+  "notes/mentions as viewer flags default first queries": 13,
+  "notes/mentions as viewer flags default queries": 10,
   "notes/mentions as viewer default": {
     "rows": [
       [
@@ -75109,6 +75277,8 @@
     ],
     "status": 200
   },
+  "notes/mentions as viewer following=true first queries": 10,
+  "notes/mentions as viewer following=true queries": 10,
   "notes/mentions as viewer {following=true} default": {
     "rows": [
       [
@@ -75135,6 +75305,8 @@
     ],
     "status": 200
   },
+  "notes/mentions as viewer visibility=specified first queries": 10,
+  "notes/mentions as viewer visibility=specified queries": 10,
   "notes/mentions as viewer {visibility=specified} default": {
     "rows": [
       [
@@ -75236,6 +75408,8 @@
     ],
     "status": 200
   },
+  "notes/mentions as viewer visibility=followers first queries": 10,
+  "notes/mentions as viewer visibility=followers queries": 10,
   "notes/mentions as viewer {visibility=followers} default": {
     "rows": [
       [

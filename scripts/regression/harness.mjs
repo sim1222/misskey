@@ -171,7 +171,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 			assert.equal(response.status, 200);
 		}, 'HTTP application readiness', 60000, () => child.exitCode !== null);
 		const query = (request, kind) => new Promise((done, reject) => {
-			const timer = setTimeout(() => { child.off('message', receive); reject(new Error('Metadata IPC timeout')); }, 10000);
+			const timer = setTimeout(() => { child.off('message', receive); reject(new Error(`IPC timeout: ${kind}`)); }, 10000);
 			function receive(message) {
 				if (message?.kind === kind) { clearTimeout(timer); child.off('message', receive); done(message); }
 			}
@@ -186,7 +186,10 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 			const state = await query('regression:idle', 'idle');
 			assert.equal(state.timedOut, false, `Application did not become idle (${state.busy} pending operations)`);
 		};
-		return { base, db, redis, name, output, directory, stop, idle, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
+		// pg queries issued for the request sent with header x-regression-request: id
+		// (read once; call after idle so work continued after the response is included).
+		const queries = async id => (await query({ type: 'regression:queries', id }, 'queries')).count;
+		return { base, db, redis, name, output, directory, stop, idle, queries, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
 	} catch (error) {
 		await stop();
 		throw error;
