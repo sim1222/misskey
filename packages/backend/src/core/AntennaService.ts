@@ -53,6 +53,7 @@ export class AntennaService implements OnApplicationShutdown {
 		this.antennas = [];
 		this.blockingCache = new Cache<User['id'][]>(1000 * 60 * 5);
 
+		this.onRedisMessage = this.onRedisMessage.bind(this);
 		this.redisSubscriber.on('message', this.onRedisMessage);
 	}
 

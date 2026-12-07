@@ -37,7 +37,7 @@ const endpoints = ({ users, channels, lists, antennas }) => [
 	...Object.entries(channels).map(([name, channel]) => ({ endpoint: 'channels/timeline', label: `of ${name} channel`, params: { channelId: channel.id }, viewers: ['viewer', 'stranger', null] })),
 	{ endpoint: 'notes/search-by-tag', label: 'of matrix', params: { tag: 'matrix' }, viewers: ['viewer', null], dates: false, flags: { withFiles: false }, extra: tagFilters },
 	// Reads that mark notes as read go last so they cannot affect earlier cases.
-	...Object.entries(antennas).map(([owner, antenna]) => ({ endpoint: 'antennas/notes', label: `of ${owner} antenna`, params: { antennaId: antenna.id }, viewers: [owner], settle: true })),
+	...Object.entries(antennas).map(([name, antenna]) => ({ endpoint: 'antennas/notes', label: `of ${name} antenna`, params: { antennaId: antenna.id }, viewers: [name === 'viewer2' ? 'viewer2' : 'viewer'], settle: true })),
 	{ endpoint: 'notes/mentions', viewers: ['viewer'], dates: false, flags: { following: false }, extra: ['specified', 'followers'].map(visibility => ({ label: `visibility=${visibility}`, params: { visibility } })), settle: true },
 ];
 
@@ -103,8 +103,10 @@ const expectations = [
 	// Lists and antennas are told apart by their own id.
 	['notes/user-list-timeline of viewer list as viewer flags default', { includes: ['n:followee/public', 'n:blocked/public', 'n:stranger/public'], excludes: ['n:mutual/public'] }],
 	['notes/user-list-timeline of viewer2 list as viewer2 flags default', { includes: ['n:followee/public', 'n:mutual/public'], excludes: ['n:stranger/public'] }],
-	['antennas/notes of viewer antenna as viewer flags default', { includes: ['n:followee/public', 'n:followee/followers', 'n:stranger/public', 'n:remote/public'], excludes: ['n:stranger/followers', 'n:muted/public', 'n:blocker/public', 'n:remote-b/public', 'n:mutual/public'] }],
-	['antennas/notes of viewer2 antenna as viewer2 flags default', { includes: ['n:followee/public', 'n:mutual/public'], excludes: ['n:stranger/public'] }],
+	// Antennas: keyword or author sources, filtered again for the reader on read.
+	['antennas/notes of viewer antenna as viewer flags default', { includes: ['n:followee/public', 'n:stranger/public', 'n:remote/public', 'n:followee/muted-word', 'n:stranger/tagged-reply'], excludes: ['n:muted/public', 'n:blocker/public', 'n:remote-b/public', 'n:followee/reply-to-muted', 'n:followee/reply-to-blocker', 'n:followee/reply-to-remote-b', 'n:followee/specified-matrix'] }],
+	['antennas/notes of retargeted antenna as viewer flags default', { includes: ['n:followee/image', 'n:stranger/image'], excludes: ['n:followee/public'] }],
+	['antennas/notes of viewer2 antenna as viewer2 flags default', { includes: ['n:followee/public', 'n:followee/home', 'n:followee/followers', 'n:mutual/public'], excludes: ['n:stranger/public', 'n:followee/self-reply', 'n:mutual/followers'] }],
 	// Thread mute hides the muted root and replies in muted threads from mentions; deleted notes are gone.
 	['notes/mentions as viewer flags default', { includes: ['n:stranger/specified'], excludes: ['n:mutual/reply-in-muted-thread', 'n:mutual/muted-thread-root', 'n:stranger/deleted'] }],
 	['notes/mentions as viewer visibility=specified', { includes: ['n:stranger/specified'], excludes: ['n:stranger/mention-viewer-followers'] }],

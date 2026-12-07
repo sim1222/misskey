@@ -18,7 +18,8 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
     投稿後に凍結したユーザー、リモート 2 ホスト（`viewer` は両方を、`viewer2` は片方をフォローし、リモートの Accept で成立させる。
     `viewer` は片方のホストをインスタンスミュート）。
   - 最初のノートより前に `viewer` のミュートワード（語と正規表現）を設定する（全ユーザー分が最初の投稿でキャッシュされる）。
-  - `viewer` と `viewer2` がそれぞれリストとアンテナを持ち、メンバーと行を一部重ねる。
+  - `viewer` と `viewer2` がそれぞれリストとアンテナ（キーワードと作者指定）を持ち、メンバーと対象を一部重ねる。
+    アンテナはノートより前に作り、キーワードを更新したアンテナと削除したアンテナも置く。
   - ノート: 各ユーザーの全 visibility と localOnly、他人宛・自分宛の返信、純 Renote、Renote の Renote、引用、本文なしの引用
     （添付だけ・投票だけ・CW だけ）、ミュート中・ブロックしてくる側・ミュート中ホスト・リモートのノートへの返信と Renote、
     `viewer` 自身の Renote と `viewer` のノートの Renote（純 Renote と引用の両方）、ミュートワード・正規表現に当たるノート、
@@ -26,9 +27,9 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
     フォロー済み・未フォローのチャンネル投稿とチャンネル外 Renote、ミュートしたスレッドの根と返信のメンション、削除済みの返信。
   - 同じ所有者が同じバイト列を上げると既存のファイルが返るため、センシティブ画像は別の静止画にする（APNG は `image/apng` になる）。
     テキストの添付は中身から判定できず `application/octet-stream` になる。
-- 行列（[read-matrix.mjs](../../scripts/regression/read-matrix.mjs)）: 1,457 ケース。
+- 行列（[read-matrix.mjs](../../scripts/regression/read-matrix.mjs)）: 約 1,500 ケース（正確な数は `summary.json`）。
   - `notes/timeline`・`hybrid-timeline`・`user-list-timeline`（2 リスト）・`local-timeline`・`global-timeline`・`users/notes`（8 人分）・
-    `channels/timeline`（2 チャンネル）・`notes/search-by-tag`、最後に既読化を伴う `antennas/notes`（2 アンテナ）・`notes/mentions`。
+    `channels/timeline`（2 チャンネル）・`notes/search-by-tag`、最後に既読化を伴う `antennas/notes`（3 アンテナ）・`notes/mentions`。
   - boolean は「既定」「1 つずつ反転」「全 true」「全 false」（同じ実効値は 1 回）、`fileType`・`excludeNsfw`・タグ検索の
     `reply`/`renote`/`poll`・メンションの `visibility` は追加の組。
   - 既定の組は、日時カーソルを持つ API で 19 種、持たない API で 10 種のページングに、一覧に無い ID（削除済みのノートと、
@@ -46,12 +47,16 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
   同じ [read-matrix-baseline.json](../../scripts/regression/read-matrix-baseline.json) と一致すること。CI の `validate` で両方、
   `determinism` で通常設定を 5 回実行する。カバレッジは変更行の判定に合算する。
 
-v12 の既知の不具合（行列では v12 の挙動として残す）:
+v12 の既知の不具合（修正を決めたもの以外は、行列で v12 の挙動として残す）:
 
-- `AntennaService` は Redis のリスナーを `this` に束縛せずに登録するため、プロセスがアンテナ一覧を一度読み込んだ後
-  （最初のアカウント作成時の詳細な自己梱包で読み込まれる）に作ったアンテナには、再起動までノートが入らない。
-  この不具合は実行時エラーとして基準に残る。アンテナの読み取り経路は、各フィルタ（可視性・ミュート・ブロック・インスタンスミュート）に
-  当たるノートの `antenna_note` 行を DB に直接入れて観測する。
+- （修正済み）`AntennaService` は Redis のリスナーを `this` に束縛せずに登録していたため、プロセスがアンテナ一覧を一度読み込んだ後
+  （最初のアカウント作成時の詳細な自己梱包で読み込まれる）に作ったアンテナには、再起動までノートが入らなかった。
+  修正後は、アンテナはノートの投稿時に自然に集める。行列は、作成したアンテナ・キーワードを更新したアンテナが投稿を集めること、
+  削除したアンテナが実行時エラーを出さないことを確かめる。修正で次の v12 の設計上の問題が表に出るが、承認された範囲外のため残している。
+  - 最初のアンテナ一覧の読み込み中に作成イベントが届くと、同じアンテナがメモリ上で二重になり、ノートの登録と配信も二重になる
+    （プロセスごとに一度だけの短い窓）。
+  - グループの脱退・除外やアカウントの完全削除でアンテナがカスケード削除されても削除イベントが出ないため、
+    メモリに残ったアンテナが再起動まで実行時エラーを出す。
 - 認証済みユーザーはトークンごとに期限なしでキャッシュされ、`i/update` はそのキャッシュを更新しない。そのため API で変えた
   `showTimelineReplies` などは再起動までタイムラインに効かない。シードは `viewer2` の最初の認証より前に DB で設定する。
 - 凍結したユーザーの既存ノートは、タイムラインと `users/notes` に表示され続ける（期待として固定している）。
@@ -83,7 +88,7 @@ node scripts/regression/read-matrix.mjs --variant normal --record   # 候補を�
 
 ## シード（決定的）
 
-API と署名付き inbox だけで作る（DB 直接挿入はリモート Actor の鍵登録と、上記の不具合で API から作れない `antenna_note` 行・
+API と署名付き inbox だけで作る（DB 直接挿入はリモート Actor の鍵登録と、上記の不具合で API から効かない
 `viewer2` の `showTimelineReplies` のみ）。
 各書き込みの後に `f.idle()` で非同期の後処理（通知・アンテナ・未読・ミュートワード）の完了を待つ。
 作成したエンティティは作成順に別名（`<u3>`, `<n17>` 等）を付け、応答順が変わっても以降の別名がずれないようにする。

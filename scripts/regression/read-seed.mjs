@@ -56,10 +56,35 @@ export async function seedReadFixture(f, o) {
 		}
 	} catch (error) { await inbox.close(); throw error; }
 
+	// Antennas collect notes as they are created, so they precede every note.
+	const lists = {};
+	const antennas = {};
+	const antennaParams = { excludeKeywords: [], users: [], caseSensitive: false, withReplies: false, withFile: false, notify: false };
+	// A list may not hold someone who blocks its owner, so the blocked side stands in.
+	for (const [name, owner, members, antenna] of [
+		// Replies are collected so that the reader's mute and block filters remove some on read.
+		['viewer', viewer, [followee, stranger, muted, blocked, locked], { src: 'all', keywords: [['matrix']], withReplies: true }],
+		['viewer2', viewer2, [followee, mutual], { src: 'users', keywords: [], users: ['mxfollowee', 'mxmutual'] }],
+	]) {
+		lists[name] = await call('users/lists/create', { name: `matrix list ${name}` }, owner);
+		o.alias(lists[name].id, `l:${name}`);
+		for (const member of members) await call('users/lists/push', { listId: lists[name].id, userId: member.id }, owner);
+		antennas[name] = await call('antennas/create', { name: `matrix antenna ${name}`, ...antennaParams, ...antenna }, owner);
+		o.alias(antennas[name].id, `a:${name}`);
+	}
+	// The process keeps antennas in memory and applies creation, update and
+	// deletion through Redis events: one antenna is retargeted, one removed.
+	const retargeted = await call('antennas/create', { name: 'matrix antenna retargeted', ...antennaParams, src: 'all', keywords: [['nothing matches this']] }, viewer);
+	await call('antennas/update', { antennaId: retargeted.id, name: 'matrix antenna retargeted', ...antennaParams, src: 'all', keywords: [['image']] }, viewer);
+	antennas.retargeted = retargeted;
+	o.alias(retargeted.id, 'a:retargeted');
+	const removed = await call('antennas/create', { name: 'matrix antenna removed', ...antennaParams, src: 'all', keywords: [['matrix']] }, viewer);
+	await call('antennas/delete', { antennaId: removed.id }, viewer);
+
 	const notes = {};
 	const remotePost = async (role) => {
 		const host = new URL(remotes[role].uri).host;
-		const object = { id: `https://${host}/notes/public`, type: 'Note', attributedTo: remotes[role].uri, to: ['https://www.w3.org/ns/activitystreams#Public'], cc: [], content: `<p>${role} public</p>`, published: new Date(Date.now() - 5).toISOString(), attachment: [], tag: [] };
+		const object = { id: `https://${host}/notes/public`, type: 'Note', attributedTo: remotes[role].uri, to: ['https://www.w3.org/ns/activitystreams#Public'], cc: [], content: `<p>${role} public matrix</p>`, published: new Date(Date.now() - 5).toISOString(), attachment: [], tag: [] };
 		await remotes[role].post({ '@context': 'https://www.w3.org/ns/activitystreams', id: `https://${host}/activities/create-public`, type: 'Create', actor: remotes[role].uri, object });
 		await f.idle();
 		const { rows: [row] } = await f.db.query('SELECT id, "createdAt" FROM note WHERE uri = $1', [object.id]);
@@ -71,18 +96,6 @@ export async function seedReadFixture(f, o) {
 	try {
 		for (const role of Object.keys(remotes)) await remotePost(role);
 	} finally { await inbox.close(); }
-
-	const lists = {};
-	const antennas = {};
-	// A list may not hold someone who blocks its owner, so the blocked side stands in.
-	for (const [owner, members] of [[viewer, [followee, stranger, muted, blocked, locked]], [viewer2, [followee, mutual]]]) {
-		const name = owner === viewer ? 'viewer' : 'viewer2';
-		lists[name] = await call('users/lists/create', { name: `matrix list ${name}` }, owner);
-		o.alias(lists[name].id, `l:${name}`);
-		for (const member of members) await call('users/lists/push', { listId: lists[name].id, userId: member.id }, owner);
-		antennas[name] = await call('antennas/create', { name: `matrix antenna ${name}`, src: 'all', keywords: [['matrix']], excludeKeywords: [], users: [], caseSensitive: false, withReplies: false, withFile: false, notify: false }, owner);
-		o.alias(antennas[name].id, `a:${name}`);
-	}
 
 	for (const [from, to] of [[follower, viewer], [viewer, followee], [viewer, mutual], [mutual, viewer], [viewer2, followee], [viewer2, stranger], [viewer, muted], [viewer, blocker], [viewer, locked], [viewer2, locked], [viewer, suspended]]) {
 		await call('following/create', { userId: to.id }, from);
@@ -170,6 +183,8 @@ export async function seedReadFixture(f, o) {
 	// Polls, content warnings, mentions hidden by visibility.
 	await post('mutual/poll', mutual, { text: 'poll #matrix', poll: { choices: ['left', 'right'] } });
 	await post('mutual/cw', mutual, { text: 'behind a warning #matrix', cw: 'matrix warning' });
+	// Specified notes never reach antennas, even when the owner may see them.
+	await post('followee/specified-matrix', followee, { text: 'specified for viewer #matrix', visibility: 'specified', visibleUserIds: [viewer.id] });
 	await post('stranger/mention-viewer-followers', stranger, { text: '@mxviewer followers mention', visibility: 'followers' });
 	// Renote shapes: renote of a renote, and quotes that carry no text.
 	await post('mutual/renote-of-renote', mutual, { renoteId: notes['followee/renote-stranger'].id });
@@ -201,20 +216,5 @@ export async function seedReadFixture(f, o) {
 	await post('stranger/deleted', stranger, { text: '@mxviewer deleted reply #matrix', replyId: notes['viewer/public'].id });
 	await call('notes/delete', { noteId: notes['stranger/deleted'].id }, stranger);
 
-	// v12 registers AntennaService's Redis listener without binding it, so an
-	// antenna created after the process first loads antennas (any detailed self
-	// pack does, from the first account creation on) never receives notes until
-	// a restart. That defect stays as-is and shows up as a runtime error; the
-	// antenna read path is seeded directly with rows that each read filter
-	// (visibility, mute, block, instance mute) must handle, and the two antennas overlap.
-	const antennaRows = {
-		viewer: ['followee/public', 'followee/followers', 'followee/image', 'mutual/poll', 'stranger/public', 'stranger/followers', 'muted/public', 'blocker/public', 'remote-b/public', 'remote/public'],
-		viewer2: ['followee/public', 'mutual/public', 'mutual/poll', 'stranger/followers'],
-	};
-	for (const [owner, labels] of Object.entries(antennaRows)) {
-		for (const [index, label] of labels.entries()) {
-			await f.db.query('INSERT INTO antenna_note (id, "noteId", "antennaId", read) VALUES ($1, $2, $3, false)', [`mxantenna${owner}${String(index).padStart(2, '0')}`, notes[label].id, antennas[owner].id]);
-		}
-	}
 	return { users, notes, channels, lists, antennas };
 }
