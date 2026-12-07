@@ -105,3 +105,38 @@ export function orderTies(rows, keyOf) {
 export function unordered(rows) {
 	return [...rows].sort(byContent);
 }
+
+const reducedOffsets = new Set(['default', 'limit=1', 'offset=1']);
+
+/** Paging for endpoints that page by offset instead of id cursors. */
+export function offsetVariants(items, { reduced = false } = {}) {
+	const variants = [
+		{ label: 'default', params: {} },
+		{ label: 'limit=1', params: { limit: 1 } },
+		{ label: 'limit=3', params: { limit: 3 } },
+		{ label: 'limit=100', params: { limit: 100 } },
+		{ label: 'offset=1', params: { offset: 1, limit: 100 } },
+		{ label: 'offset=3 limit=2', params: { offset: 3, limit: 2 } },
+		{ label: 'offset=end', params: { offset: items.length, limit: 100 } },
+	];
+	return reduced ? variants.filter(v => reducedOffsets.has(v.label)) : variants;
+}
+
+/**
+ * Keys and value types of a response whose values depend on the wall clock or
+ * the environment (charts, statistics, server info). Each distinct element
+ * shape of an array is kept once, in order of first appearance.
+ */
+export function shapeOf(value) {
+	if (value === null) return 'null';
+	if (Array.isArray(value)) {
+		const seen = new Map();
+		for (const item of value) {
+			const shape = shapeOf(item);
+			seen.set(JSON.stringify(shape), shape);
+		}
+		return [...seen.values()];
+	}
+	if (typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, shapeOf(value[key])]));
+	return typeof value;
+}

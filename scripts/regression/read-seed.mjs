@@ -216,5 +216,6 @@ export async function seedReadFixture(f, o) {
 	await post('stranger/deleted', stranger, { text: '@mxviewer deleted reply #matrix', replyId: notes['viewer/public'].id });
 	await call('notes/delete', { noteId: notes['stranger/deleted'].id }, stranger);
 
-	return { users, notes, channels, lists, antennas };
+	// Domain seeds reuse the same idle-waiting helpers and alias conventions.
+	return { users, notes, channels, lists, antennas, files, tools: { call, post, upload } };
 }

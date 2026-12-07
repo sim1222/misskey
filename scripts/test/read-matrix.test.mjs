@@ -89,3 +89,19 @@ test('unordered lists compare as sets of rows', async () => {
 	assert.deepEqual(unordered([{ id: '<n:b>' }, { id: '<n:a>' }]).map(row => row.id), ['<n:a>', '<n:b>']);
 	assert.deepEqual(unordered([{ name: 'z' }, { name: 'y' }]), [{ name: 'y' }, { name: 'z' }], 'rows without ids sort by content');
 });
+
+test('offset paging keeps both ends and the empty tail', async () => {
+	const { offsetVariants } = await import('../regression/read-matrix-cases.mjs');
+	assert.deepEqual(offsetVariants(items).map(v => [v.label, v.params]), [
+		['default', {}], ['limit=1', { limit: 1 }], ['limit=3', { limit: 3 }], ['limit=100', { limit: 100 }],
+		['offset=1', { offset: 1, limit: 100 }], ['offset=3 limit=2', { offset: 3, limit: 2 }], ['offset=end', { offset: 5, limit: 100 }],
+	]);
+	assert.deepEqual(offsetVariants(items, { reduced: true }).map(v => v.label), ['default', 'limit=1', 'offset=1']);
+});
+
+test('shapes keep keys and types but not values', async () => {
+	const { shapeOf } = await import('../regression/read-matrix-cases.mjs');
+	assert.deepEqual(shapeOf({ b: 1, a: ['x', 'y'], c: null, d: { e: true } }), { a: ['string'], b: 'number', c: 'null', d: { e: 'boolean' } });
+	assert.deepEqual(shapeOf([{ a: 1 }, { a: 2, b: 'x' }]), [{ a: 'number' }, { a: 'number', b: 'string' }], 'distinct element shapes are kept once each');
+	assert.deepEqual(shapeOf([]), []);
+});
