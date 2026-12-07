@@ -74,3 +74,18 @@ test('outside cursors page from ids the list does not contain', () => {
 	assert.ok(pagingVariants(items.slice(0, 2), { dates: false, cursors: [{ label: 'deleted', id: 'x1' }] }).some(v => v.label === 'untilId=deleted'), 'outside cursors do not need a long list');
 	assert.ok(!pagingVariants(items, { dates: false, reduced: true, cursors: [{ label: 'deleted', id: 'x1' }] }).some(v => v.label === 'untilId=deleted'), 'reduced paging skips them');
 });
+
+test('ties are reordered only inside runs of equal keys', async () => {
+	const { orderTies } = await import('../regression/read-matrix-cases.mjs');
+	const rows = [{ id: '<n:b>', k: 2 }, { id: '<n:a>', k: 2 }, { id: '<n:c>', k: 1 }, { id: '<n:e>', k: 2 }, { id: '<n:d>', k: 2 }];
+	assert.deepEqual(orderTies(rows, row => row.k).map(row => row.id), ['<n:a>', '<n:b>', '<n:c>', '<n:d>', '<n:e>'], 'runs are not merged across a different key');
+	assert.deepEqual(orderTies([...rows].reverse(), row => row.k).map(row => row.id), ['<n:d>', '<n:e>', '<n:c>', '<n:a>', '<n:b>'], 'the order between runs is kept');
+	assert.deepEqual(rows.map(row => row.id), ['<n:b>', '<n:a>', '<n:c>', '<n:e>', '<n:d>'], 'the input is not mutated');
+	assert.deepEqual(orderTies([{ id: '<x>', k: { at: 1 } }, { id: '<w>', k: { at: 1 } }], row => row.k).map(row => row.id), ['<w>', '<x>'], 'keys compare by value');
+});
+
+test('unordered lists compare as sets of rows', async () => {
+	const { unordered } = await import('../regression/read-matrix-cases.mjs');
+	assert.deepEqual(unordered([{ id: '<n:b>' }, { id: '<n:a>' }]).map(row => row.id), ['<n:a>', '<n:b>']);
+	assert.deepEqual(unordered([{ name: 'z' }, { name: 'y' }]), [{ name: 'y' }, { name: 'z' }], 'rows without ids sort by content');
+});

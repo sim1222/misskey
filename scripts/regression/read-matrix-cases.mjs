@@ -78,3 +78,30 @@ export function flagVariants(defaults, extra = []) {
 		return true;
 	});
 }
+
+const byContent = (a, b) => {
+	const [x, y] = [a?.id ?? JSON.stringify(a), b?.id ?? JSON.stringify(b)];
+	return x < y ? -1 : x > y ? 1 : 0;
+};
+
+/**
+ * For endpoints whose sort key is not unique: rows with equal keys in a row
+ * may come back in any order, so only those runs are put in alias order. The
+ * order between runs, the direction and the count are still compared.
+ */
+export function orderTies(rows, keyOf) {
+	const result = [];
+	for (let start = 0; start < rows.length;) {
+		const key = JSON.stringify(keyOf(rows[start]));
+		let end = start + 1;
+		while (end < rows.length && JSON.stringify(keyOf(rows[end])) === key) end++;
+		result.push(...rows.slice(start, end).sort(byContent));
+		start = end;
+	}
+	return result;
+}
+
+/** For endpoints without ORDER BY: the rows compared as a set. */
+export function unordered(rows) {
+	return [...rows].sort(byContent);
+}

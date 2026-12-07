@@ -76,6 +76,12 @@ node scripts/regression/read-matrix.mjs --variant normal --record   # 候補を�
 
 ## 構成
 
+- `scripts/regression/read-domains/<領域>.mjs`: 領域ごとに `specs(seed)`・`expectations`・`expectedShort`・`expectedInert`
+  と、必要なら追加のシード `seed(f, o, base)` を持つ。`read-matrix.mjs` が領域を順に合成し、副作用のある読み取り（`settle`）は
+  全領域の後にまとめる。いまは `timelines` だけ。
+- `read-matrix-cases.mjs` の `orderTies(rows, keyOf)` は、並び替えキーが一意でない API で同じキーの連続区間だけを別名順に並べ直す。
+  `unordered(rows)` は `ORDER BY` の無い API を集合として比べる。
+
 - `scripts/regression/read-matrix.mjs`: 独立した fixture（専用 DB・アプリプロセス・出力先）で、シード → 行列 → 比較を行う。
   既存の `run.mjs` の観測（アカウント数・タイムライン・DB 行）を汚さないため、同じアプリには入れない。
 - 2 回実行する。
