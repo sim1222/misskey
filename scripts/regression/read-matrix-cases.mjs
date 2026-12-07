@@ -2,18 +2,27 @@ import { createHash } from 'node:crypto';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 
+const reducedPaging = new Set(['default', 'limit=1', 'untilId', 'sinceId', 'sinceId limit=1']);
+
 /**
  * Paging parameters derived from an endpoint's full default list (newest
  * first). Cursors sit inside the list, and each cursor is also paired with a
  * limit smaller than its window so the kept end of the window is observed.
+ * `reduced` keeps one cursor per direction for non-default flag combinations;
+ * `cursors` adds untilId/sinceId cases from ids outside the list.
  */
-export function pagingVariants(items, { dates }) {
+export function pagingVariants(items, { dates, reduced = false, cursors = [] }) {
+	if (reduced) return pagingVariants(items, { dates }).filter(v => reducedPaging.has(v.label));
 	const variants = [
 		{ label: 'default', params: {} },
 		{ label: 'limit=1', params: { limit: 1 } },
 		{ label: 'limit=3', params: { limit: 3 } },
 		{ label: 'limit=100', params: { limit: 100 } },
 	];
+	// Cursors that are not rows of this list: a deleted note, or one hidden from this viewer.
+	for (const { label, id } of cursors) {
+		variants.push({ label: `untilId=${label}`, params: { untilId: id, limit: 100 } }, { label: `sinceId=${label}`, params: { sinceId: id, limit: 100 } });
+	}
 	if (items.length < 4) return variants;
 	const newer = items[1];
 	const older = items[items.length - 2];
@@ -46,4 +55,26 @@ export function pagingVariants(items, { dates }) {
 /** `[id, digest]` per row of a normalized list body, or one digest for any other body. */
 export function rowDigests(body) {
 	return Array.isArray(body) ? body.map(row => [row?.id ?? null, digest(row)]) : digest(body);
+}
+
+/**
+ * Boolean flag combinations for a timeline: the defaults, each flag flipped
+ * alone, all true and all false, then any extra variants (e.g. `fileType`).
+ * Combinations with the same effective parameters appear once.
+ */
+export function flagVariants(defaults, extra = []) {
+	const flags = Object.keys(defaults);
+	const candidates = [
+		{ label: 'flags default', params: {} },
+		...flags.map(flag => ({ label: `${flag}=${!defaults[flag]}`, params: { [flag]: !defaults[flag] } })),
+		...(flags.length ? [true, false].map(value => ({ label: `all ${value}`, params: Object.fromEntries(flags.map(flag => [flag, value])) })) : []),
+		...extra,
+	];
+	const seen = new Set();
+	return candidates.filter(({ params }) => {
+		const effective = JSON.stringify(Object.entries({ ...defaults, ...params }).sort());
+		if (seen.has(effective)) return false;
+		seen.add(effective);
+		return true;
+	});
 }

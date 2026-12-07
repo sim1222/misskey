@@ -10,19 +10,51 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
 
 ## 実装状況
 
-最初の段階として、次を実装した。以降はシードの形と API を段階的に足し、追加ごとに基準をレビューして再記録する。
+第 1・第 2 段階として、次を実装した。以降はシードの形と API を段階的に足し、追加ごとに基準をレビューして再記録する。
 
-- シード（[read-seed.mjs](../../scripts/regression/read-seed.mjs)）: 閲覧者 2 人（`showTimelineReplies` の有無）、
-  フォロワー・フォロー先・相互・無関係・ミュート中・ブロックしてくる側・ブロックした側、リモート 1 ホスト。
-  各ユーザーの全 visibility と localOnly、返信（閲覧者宛・他人宛・ミュート中ユーザーから）、純 Renote、引用、リモートの公開ノート。
-- 行列（[read-matrix.mjs](../../scripts/regression/read-matrix.mjs)）: `notes/timeline`・`hybrid-timeline`・`local-timeline`・
-  `global-timeline` と、5 人分の `users/notes` を、閲覧者（本人 2 人・無関係・匿名）× ページング 19 種で 438 ケース。
-  各カーソルは窓より小さい `limit` とも組み合わせ、窓のどちらの端を残すかを観測する。
+- シード（[read-seed.mjs](../../scripts/regression/read-seed.mjs)）:
+  - ユーザー: 閲覧者 2 人（`viewer2` だけ `showTimelineReplies`）、フォロワー・フォロー先・相互・無関係・ミュート中・
+    ブロックしてくる側・ブロックした側、誰もフォローしない `lonely`、鍵アカウント（`viewer` は承認待ち、`viewer2` は承認済み）、
+    投稿後に凍結したユーザー、リモート 2 ホスト（`viewer` は両方を、`viewer2` は片方をフォローし、リモートの Accept で成立させる。
+    `viewer` は片方のホストをインスタンスミュート）。
+  - 最初のノートより前に `viewer` のミュートワード（語と正規表現）を設定する（全ユーザー分が最初の投稿でキャッシュされる）。
+  - `viewer` と `viewer2` がそれぞれリストとアンテナを持ち、メンバーと行を一部重ねる。
+  - ノート: 各ユーザーの全 visibility と localOnly、他人宛・自分宛の返信、純 Renote、Renote の Renote、引用、本文なしの引用
+    （添付だけ・投票だけ・CW だけ）、ミュート中・ブロックしてくる側・ミュート中ホスト・リモートのノートへの返信と Renote、
+    `viewer` 自身の Renote と `viewer` のノートの Renote（純 Renote と引用の両方）、ミュートワード・正規表現に当たるノート、
+    添付（画像・非画像・センシティブ・CW 付き画像）、投票、CW、followers のメンション、タグ付きの返信と引用、
+    フォロー済み・未フォローのチャンネル投稿とチャンネル外 Renote、ミュートしたスレッドの根と返信のメンション、削除済みの返信。
+  - 同じ所有者が同じバイト列を上げると既存のファイルが返るため、センシティブ画像は別の静止画にする（APNG は `image/apng` になる）。
+    テキストの添付は中身から判定できず `application/octet-stream` になる。
+- 行列（[read-matrix.mjs](../../scripts/regression/read-matrix.mjs)）: 1,457 ケース。
+  - `notes/timeline`・`hybrid-timeline`・`user-list-timeline`（2 リスト）・`local-timeline`・`global-timeline`・`users/notes`（8 人分）・
+    `channels/timeline`（2 チャンネル）・`notes/search-by-tag`、最後に既読化を伴う `antennas/notes`（2 アンテナ）・`notes/mentions`。
+  - boolean は「既定」「1 つずつ反転」「全 true」「全 false」（同じ実効値は 1 回）、`fileType`・`excludeNsfw`・タグ検索の
+    `reply`/`renote`/`poll`・メンションの `visibility` は追加の組。
+  - 既定の組は、日時カーソルを持つ API で 19 種、持たない API で 10 種のページングに、一覧に無い ID（削除済みのノートと、
+    ミュートワードで隠れるノート）を `untilId`/`sinceId` にした 4 種を足す。4 件未満の一覧はカーソル無しの種類だけになる。
+    既定以外の組は既定・`limit=1`・`untilId`・`sinceId`・`sinceId limit=1`。カーソルは同じ組の全件一覧から選ぶ。
+  - シードの形の検査（問題はまとめて報告して失敗する）:
+    - 4 件未満でカーソルを作れない一覧は、理由付きの許可リスト（`expectedShort`）に無ければ失敗する。逆に許可リストの一覧が 4 件以上になっても失敗する。
+    - 既定以外のフラグの組は、どの閲覧者の一覧も変えないなら、理由付きの許可リスト（`expectedInert`）に無い限り失敗する。
+    - `expectations` で、各シードの形が閲覧者の見え方を変えることを、その形だけが違う閲覧者の組で確かめる
+      （例: ミュートワードのノートは `viewer` のホームに無く `viewer2` のホームにある）。golden master は何が起きても記録するため、
+      効いていない形を基準に固定しないためである。
 - 記録: ケースごとに `{ status, rows: [[別名, 行の digest]] }`。シードの ID と作成時刻はシード上の役割名で別名にする。
   シードに無い ID が応答に出たら、出現順の自動採番はせずにその場で失敗する。
 - 実行: `--variant normal` と `--variant planner`（`enable_seqscan`・`enable_bitmapscan`・`jit` を off）が
   同じ [read-matrix-baseline.json](../../scripts/regression/read-matrix-baseline.json) と一致すること。CI の `validate` で両方、
   `determinism` で通常設定を 5 回実行する。カバレッジは変更行の判定に合算する。
+
+v12 の既知の不具合（行列では v12 の挙動として残す）:
+
+- `AntennaService` は Redis のリスナーを `this` に束縛せずに登録するため、プロセスがアンテナ一覧を一度読み込んだ後
+  （最初のアカウント作成時の詳細な自己梱包で読み込まれる）に作ったアンテナには、再起動までノートが入らない。
+  この不具合は実行時エラーとして基準に残る。アンテナの読み取り経路は、各フィルタ（可視性・ミュート・ブロック・インスタンスミュート）に
+  当たるノートの `antenna_note` 行を DB に直接入れて観測する。
+- 認証済みユーザーはトークンごとに期限なしでキャッシュされ、`i/update` はそのキャッシュを更新しない。そのため API で変えた
+  `showTimelineReplies` などは再起動までタイムラインに効かない。シードは `viewer2` の最初の認証より前に DB で設定する。
+- 凍結したユーザーの既存ノートは、タイムラインと `users/notes` に表示され続ける（期待として固定している）。
 
 行列はソースマップ付きのテスト用ビルドを使う。単独で実行する前に `node scripts/regression/build.mjs`
 （または同じビルドで `yarn test:regression`）を実行しておく。
@@ -34,8 +66,8 @@ node scripts/regression/read-matrix.mjs --variant planner
 node scripts/regression/read-matrix.mjs --variant normal --record   # 候補を出力するだけで基準は上書きしない
 ```
 
-未実装: 同時刻の群と aid の一周対策、一意でない並びの正規化、boolean・enum の変化、その他の読み取り API、
-副作用を持つ読み取り、クエリ数の記録、ストリーミング。
+未実装: 同時刻の群と aid の一周対策、一意でない並びの正規化、その他の読み取り API（クリップ・お気に入り・リアクション・featured など）、
+クエリ数の記録、ストリーミング。
 
 ## 構成
 
@@ -51,7 +83,8 @@ node scripts/regression/read-matrix.mjs --variant normal --record   # 候補を�
 
 ## シード（決定的）
 
-API と署名付き inbox だけで作る（DB 直接挿入はリモート Actor の鍵登録のみ。既存 inbox fixture と同じ方式）。
+API と署名付き inbox だけで作る（DB 直接挿入はリモート Actor の鍵登録と、上記の不具合で API から作れない `antenna_note` 行・
+`viewer2` の `showTimelineReplies` のみ）。
 各書き込みの後に `f.idle()` で非同期の後処理（通知・アンテナ・未読・ミュートワード）の完了を待つ。
 作成したエンティティは作成順に別名（`<u3>`, `<n17>` 等）を付け、応答順が変わっても以降の別名がずれないようにする。
 
