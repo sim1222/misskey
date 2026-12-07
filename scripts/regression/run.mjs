@@ -11,7 +11,7 @@ import { buildFingerprint } from './build-fingerprint.mjs';
 import { verifySchemaGuard } from './schema-guard.mjs';
 
 const f = await fixture();
-const o = new Observations(f.base);
+const o = new Observations(f.base, { settle: f.idle });
 let completed = false;
 try {
 	console.log('Running real HTTP, database, streaming and federation contracts');

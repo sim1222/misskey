@@ -3,8 +3,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 export class Observations {
-	constructor(base) {
+	/**
+	 * `settle` runs after every request and before the call returns. v12
+	 * endpoints may respond before their own writes finish, so the next request
+	 * must not start until the application is idle again. A settle failure is
+	 * raised only after the response itself is recorded and checked.
+	 */
+	constructor(base, { settle = async () => {} } = {}) {
 		this.base = base;
+		this.settle = settle;
+		this.racyFields = new Map();
 		this.aliases = new Map();
 		this.values = {};
 		this.calls = new Map();
@@ -50,8 +58,21 @@ export class Observations {
 		if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(k => [k, this.normalize(value[k], k)]));
 		return value;
 	}
+	/**
+	 * Marks body fields of one observation whose v12 value races with an
+	 * un-awaited write inside the same request. Their presence is still
+	 * compared; their value is not, and it creates no aliases.
+	 */
+	racy(name, fields) {
+		this.racyFields.set(name, fields);
+	}
 	record(name, value) {
 		assert.ok(!Object.hasOwn(this.values, name), `Duplicate observation ${name}`);
+		const racy = this.racyFields.get(name) ?? [];
+		if (racy.length && value?.body && typeof value.body === 'object') {
+			value = { ...value, body: { ...value.body } };
+			for (const field of racy) if (Object.hasOwn(value.body, field)) value.body[field] = '<racy-in-v12>';
+		}
 		this.identities(value);
 		this.values[name] = this.normalize(value);
 	}
@@ -61,6 +82,7 @@ export class Observations {
 			body: JSON.stringify({ ...params, ...(user ? { i: user.token } : {}) }), signal: AbortSignal.timeout(15000),
 		});
 		const text = await response.text();
+		const unsettled = await this.settle().then(() => null, error => error);
 		let body;
 		try { body = JSON.parse(text); } catch { body = text; }
 		this.calls.set(endpoint, [...(this.calls.get(endpoint) ?? []), { name, status: response.status }]);
@@ -68,15 +90,18 @@ export class Observations {
 		this.record(name, { status: response.status, contentType: response.headers.get('content-type'), cacheControl: response.headers.get('cache-control'), body });
 		assert.equal(response.status, expected, `${name}: ${endpoint}: ${text.slice(0, 1500)}`);
 		if (errorCode) assert.equal(body.error?.code, errorCode, name);
+		if (unsettled) throw unsettled;
 		return body;
 	}
 	async http(name, path, expected = 200, options = {}) {
 		const response = await fetch(`${this.base}${path}`, { ...options, signal: AbortSignal.timeout(15000) });
 		const body = await response.text();
+		const unsettled = await this.settle().then(() => null, error => error);
 		assert.equal(response.status, expected, `${name}: ${body.slice(0, 500)}`);
 		let parsed;
 		try { parsed = JSON.parse(body); } catch { parsed = body; }
 		this.record(name, { status: response.status, contentType: response.headers.get('content-type'), body: parsed });
+		if (unsettled) throw unsettled;
 		return parsed;
 	}
 }

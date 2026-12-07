@@ -22,7 +22,11 @@ export async function featureScenarios(f, o, { admin, alice, bob, carol, note, f
 	await api('unlock account', 'i/update', { isLocked: false }, carol);
 	await api('pin note', 'i/pin', { noteId: note.id }, alice);
 	await api('pinned profile', 'users/show', { userId: alice.id }, bob);
+	// v12 deletes the pin without awaiting it and packs the user in the same
+	// request, so this response may still list the pin. Read the settled state.
+	o.racy('unpin note', ['pinnedNoteIds', 'pinnedNotes']);
 	await api('unpin note', 'i/unpin', { noteId: note.id }, alice);
+	await api('unpinned profile', 'users/show', { userId: alice.id }, bob);
 	await api('mute thread', 'notes/thread-muting/create', { noteId: note.id }, bob, 204);
 	await api('unmute thread', 'notes/thread-muting/delete', { noteId: note.id }, bob, 204);
 	for (const [endpoint, params, user] of [

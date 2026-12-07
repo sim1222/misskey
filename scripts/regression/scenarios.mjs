@@ -97,6 +97,7 @@ export async function scenarios(f, o) {
 	form.set('file', new Blob([image], { type: 'image/png' }), 'contract.png');
 	const upload = await fetch(`${f.base}/api/drive/files/create`, { method: 'POST', body: form });
 	const file = await upload.json();
+	await f.idle();
 	assert.equal(upload.status, 200, JSON.stringify(file));
 	assert.equal(new URL(file.url).origin, f.base, 'Fixture media must remain on its own server');
 	for (const key of ['url', 'thumbnailUrl', 'webpublicUrl']) if (file[key]) o.alias(file[key], `uploaded-${key}`);
@@ -136,6 +137,7 @@ export async function scenarios(f, o) {
         });
         assert.equal(response.status, 200, 'Own page can be pinned and unpinned');
         assert.equal((await response.json()).pinnedPageId, pinnedPageId);
+        await f.idle();
     }
 
 	await api('foreign page delete refused', 'pages/delete', { pageId: page.id }, bob, 400);

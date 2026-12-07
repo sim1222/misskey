@@ -168,3 +168,49 @@ test('unknown identities are reported instead of being numbered by appearance', 
 	assert.deepEqual(o.unknownIdentities({ id: 'abcdefghij01' }), []);
 	assert.equal(o.aliases.size, 1, 'reporting does not create aliases');
 });
+
+test('every API and HTTP call settles the application before it returns', async () => {
+	const { createServer } = await import('node:http');
+	let pendingWrite = false;
+	const server = createServer((request, response) => {
+		// Like v12 endpoints that respond before an un-awaited write finishes.
+		if (request.url === '/api/write') pendingWrite = true;
+		response.setHeader('content-type', 'application/json');
+		response.end(JSON.stringify({ pendingWrite }));
+	});
+	await new Promise(listening => server.listen(0, '127.0.0.1', listening));
+	try {
+		const base = `http://127.0.0.1:${server.address().port}`;
+		const events = [];
+		const o = new Observations(base, { settle: async () => { events.push('settle'); pendingWrite = false; } });
+		await o.api('write', 'write');
+		events.push('returned');
+		assert.deepEqual(await o.api('read after write', 'read'), { pendingWrite: false });
+		await o.http('page after write', '/page');
+		assert.deepEqual(events, ['settle', 'returned', 'settle', 'settle']);
+		await assert.rejects(o.api('unexpected status still settles', 'write', {}, null, 204));
+		assert.equal(events.length, 4 + 1);
+		assert.deepEqual(new Observations(base).values, {}, 'settling is optional');
+		const stuck = new Observations(base, { settle: async () => { throw new Error('not idle'); } });
+		await assert.rejects(stuck.api('wrong status', 'read', {}, null, 204), /wrong status: read/, 'the response is reported before the idle failure');
+		assert.equal(stuck.values['wrong status'].status, 200, 'the response is recorded before the idle failure');
+		await assert.rejects(stuck.api('right status', 'read'), /not idle/);
+		assert.ok(Object.hasOwn(stuck.values, 'right status'));
+		await assert.rejects(stuck.http('page', '/page'), /not idle/);
+		assert.ok(Object.hasOwn(stuck.values, 'page'));
+	} finally { server.close(); }
+});
+
+test('racy response fields keep their presence but not their value', () => {
+	const o = new Observations('http://127.0.0.1:12345');
+	o.racy('unpin', ['pinnedNoteIds', 'pinnedNotes']);
+	o.record('unpin', { status: 200, body: { id: 'abcdefghij01', pinnedNoteIds: ['abcdefghij02'], pinnedNotes: [{ id: 'abcdefghij02' }], name: 'a' } });
+	o.record('other', { status: 200, body: { pinnedNoteIds: [] } });
+	assert.deepEqual(o.values.unpin.body, { id: '<id-0>', name: 'a', pinnedNoteIds: '<racy-in-v12>', pinnedNotes: '<racy-in-v12>' });
+	assert.deepEqual(o.values.other.body, { pinnedNoteIds: [] }, 'only the named observation is masked');
+	o.record('unpin missing field', { status: 400, body: { error: {} } });
+	o.racy('absent', ['pinnedNoteIds']);
+	o.record('absent', { status: 400, body: { error: {} } });
+	assert.deepEqual(o.values.absent.body, { error: {} }, 'a missing field stays missing');
+	assert.equal(o.aliases.has('abcdefghij02'), false, 'masked ids do not shift later aliases');
+});
