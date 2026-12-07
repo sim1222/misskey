@@ -1,0 +1,35 @@
+# Isolated verification environment matching the Maintenance validation CI job.
+# The checkout is mounted read-only; builds and dependencies live in named volumes.
+#   docker compose -f scripts/maintenance-env/compose.yml up -d --build
+#   docker compose -f scripts/maintenance-env/compose.yml exec runner sync-source
+#   docker compose -f scripts/maintenance-env/compose.yml exec runner yarn install --frozen-lockfile
+name: simkey-maintenance
+
+services:
+  runner:
+    build: .
+    command: sleep infinity
+    init: true
+    volumes:
+      - ../..:/src:ro
+      - work:/work
+      - yarn-cache:/usr/local/share/.cache/yarn
+      - ./sync-source.sh:/usr/local/bin/sync-source:ro
+  # PostgreSQL and Redis share the runner's network namespace because the
+  # regression harness only accepts loopback services.
+  postgres:
+    image: postgres:18-alpine
+    network_mode: service:runner
+    command: postgres -p 54312
+    tmpfs: /var/lib/postgresql
+    environment:
+      POSTGRES_DB: test-misskey
+      POSTGRES_HOST_AUTH_METHOD: trust
+  redis:
+    image: redis:7-alpine
+    network_mode: service:runner
+    command: redis-server --port 56312 --save '' --appendonly no
+
+volumes:
+  work:
+  yarn-cache:
