@@ -21,6 +21,13 @@ export class Observations {
 		} else if (Array.isArray(value)) value.forEach(v => this.identities(v, key.endsWith('Ids') ? key.slice(0, -1) : key));
 		else if (value && typeof value === 'object') Object.entries(value).forEach(([k, v]) => this.identities(v, k));
 	}
+	/** Id-shaped values that have no alias yet, in order of appearance; creates no aliases. */
+	unknownIdentities(value, key = '', found = new Set()) {
+		if (typeof value === 'string' && (key === 'id' || key.endsWith('Id')) && /^[a-z0-9]{10,24}$/.test(value) && !this.aliases.has(value)) found.add(value);
+		else if (Array.isArray(value)) value.forEach(v => this.unknownIdentities(v, key.endsWith('Ids') ? key.slice(0, -1) : key, found));
+		else if (value && typeof value === 'object') Object.entries(value).forEach(([k, v]) => this.unknownIdentities(v, k, found));
+		return [...found];
+	}
 	normalize(value, key = '') {
 		if (value instanceof Date) return '<timestamp>';
 		if (typeof value === 'string') {

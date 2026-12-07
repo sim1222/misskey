@@ -73,6 +73,8 @@ docker compose -f scripts/maintenance-env/compose.yml exec runner yarn test:regr
 Actions の `Maintenance validation` でも全検証を行い、失敗時も生成済みの結果を
 `maintenance-regression-<SHA>` artifact として 14 日間保存する。
 
+読み取り API の行・順序・ページ境界・梱包内容は、別の fixture で [読み取り行列](read-matrix.md) が検証する。
+
 実際の 3 サーバー間の HTTPS 配送・受信は、追加の
 [コンテナ連合試験](federation-testing.md)で実行する。
 
@@ -96,6 +98,8 @@ Actions の `Maintenance validation` でも全検証を行い、失敗時も生�
    REGRESSION_BASE_REF=<パッチ前の40桁SHA> yarn test:regression:patch
    ```
 
+   既定では `latest` の回帰テストのカバレッジだけを使う。読み取り行列・連合試験のカバレッジも含めるには
+   `REGRESSION_PATCH_COVERAGE` に `:` 区切りで渡す（[連合試験](federation-testing.md) を参照）。
    変更したバックエンドの実行行に未実行箇所がある、または変更した分岐に未実行の
    経路があれば失敗する。カバレッジ未取得のファイルも失敗する。
    この確認だけで応答の正しさを判断せず、必ず意味のある結果の検証も加える。
@@ -112,8 +116,8 @@ Actions の `Maintenance validation` でも全検証を行い、失敗時も生�
   API でポーリングすると観測と既読状態を変えるので使わない。
 - `i/2fa/done` は現在の 30 秒ステップの TOTP だけを受け付ける。ステップの終わり 5 秒以内なら次のステップまで待ってから生成する。
   アプリの許容幅は変えない。
-- `determinism` ジョブは push ごとに同じビルドで回帰ハーネス全体を 5 回実行する（手動実行では回数を指定できる）。
-  `report.json` は、実行間の差（`unstablePaths`、非決定性）と、全実行に共通する基準との差（`baselineDrift`、挙動の変化）を分けて出す。
+- `determinism` ジョブは push ごとに同じビルドで回帰ハーネス全体と読み取り行列（通常設定）をそれぞれ 5 回実行する
+  （手動実行では回数を指定できる）。スイートごとの `<suite>-report.json` は、実行間の差（`unstablePaths`、非決定性）と、全実行に共通する基準との差（`baselineDrift`、挙動の変化）を分けて出す。
   各実行の `vsBaseline` は実行ごとの生の差分で、非決定的なパスも含む。
   どちらがあっても失敗する。
 

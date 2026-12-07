@@ -23,6 +23,13 @@ export function determinismReport(baseline, runs) {
 	};
 }
 
+// Each suite records observations without its baseline gate so every run is
+// collected; the report compares the runs with each other and the baseline.
+const suites = [
+	{ name: 'regression', args: ['scripts/regression/run.mjs', '--record'], observations: '.maintenance-regression/latest/observations.json', baseline: 'scripts/regression/baseline.json' },
+	{ name: 'read-matrix', args: ['scripts/regression/read-matrix.mjs', '--variant', 'normal', '--record'], observations: '.maintenance-regression/read-matrix-normal/observations.json', baseline: 'scripts/regression/read-matrix-baseline.json' },
+];
+
 async function main() {
 	const root = fileURLToPath(new URL('../../', import.meta.url));
 	const count = Number(process.argv[2] ?? 5);
@@ -32,21 +39,23 @@ async function main() {
 	await mkdir(output, { recursive: true });
 	const node = (...args) => spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit' }).status;
 	assert.equal(node('scripts/regression/build.mjs'), 0, 'Regression build failed');
-	const runs = [];
-	for (let index = 1; index <= count; index++) {
-		console.log(`Determinism run ${index}/${count}`);
-		// Recording skips the baseline gate so every run is collected; the report compares them below.
-		assert.equal(node('scripts/regression/run.mjs', '--record'), 0, `Regression run ${index} failed`);
-		const path = resolve(output, `run-${index}.json`);
-		await copyFile(resolve(root, '.maintenance-regression/latest/observations.json'), path);
-		runs.push(JSON.parse(await readFile(path, 'utf8')));
+	const failures = [];
+	for (const suite of suites) {
+		const runs = [];
+		for (let index = 1; index <= count; index++) {
+			console.log(`Determinism ${suite.name} run ${index}/${count}`);
+			assert.equal(node(...suite.args), 0, `${suite.name} run ${index} failed`);
+			const path = resolve(output, `${suite.name}-run-${index}.json`);
+			await copyFile(resolve(root, suite.observations), path);
+			runs.push(JSON.parse(await readFile(path, 'utf8')));
+		}
+		const report = determinismReport(JSON.parse(await readFile(resolve(root, suite.baseline), 'utf8')), runs);
+		await writeFile(resolve(output, `${suite.name}-report.json`), JSON.stringify(report, null, 2) + '\n');
+		console.log(JSON.stringify({ suite: suite.name, runs: count, stable: report.stable, matchesBaseline: report.matchesBaseline, unstablePaths: report.unstablePaths.slice(0, 20), baselineDrift: report.baselineDrift.slice(0, 20), baselineDifferences: report.runs.map(run => run.vsBaseline.length) }));
+		if (!report.stable) failures.push(`${suite.name} runs differ at ${report.unstablePaths.slice(0, 12).join(', ')}`);
+		else if (!report.matchesBaseline) failures.push(`${suite.name} runs differ from the baseline`);
 	}
-	const baseline = JSON.parse(await readFile(resolve(root, 'scripts/regression/baseline.json'), 'utf8'));
-	const report = determinismReport(baseline, runs);
-	await writeFile(resolve(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
-	console.log(JSON.stringify({ runs: count, stable: report.stable, matchesBaseline: report.matchesBaseline, unstablePaths: report.unstablePaths.slice(0, 20), baselineDrift: report.baselineDrift.slice(0, 20), baselineDifferences: report.runs.map(run => run.vsBaseline.length) }));
-	assert.ok(report.stable, `Runs differ at ${report.unstablePaths.slice(0, 12).join(', ')}; see ${output}/report.json`);
-	assert.ok(report.matchesBaseline, `Runs differ from the baseline; see ${output}/report.json`);
+	assert.deepEqual(failures, [], `${failures.join('; ')}; see ${output}/<suite>-report.json`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

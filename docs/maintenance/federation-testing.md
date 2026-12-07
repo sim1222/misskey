@@ -89,12 +89,13 @@ Bull の送信・受信プロセッサ、実 DB を使う。テストドライ�
 
 同じビルドで先に `yarn test:regression` を通していれば、そのカバレッジと統合し
 `combined-coverage.json` を作る。ビルドのハッシュが違う結果は混ぜない。
-CI は回帰テスト → 連合試験 → 統合カバレッジによる変更行・分岐チェックの順で実行し、
-失敗時も作成済みの証拠を artifact に保存する。
+CI は回帰テスト → 読み取り行列（通常・プランナー変種）→ 連合試験 → 統合カバレッジによる変更行・分岐チェックの順で実行し、
+失敗時も作成済みの証拠を artifact に保存する。`REGRESSION_PATCH_COVERAGE` には istanbul の JSON を
+`:`（`path.delimiter`）区切りで複数渡せ、すべて統合して判定する。
 
 ```sh
 REGRESSION_BASE_REF=<修正前の40桁SHA> \
-REGRESSION_PATCH_COVERAGE=.maintenance-federation/latest/combined-coverage.json \
+REGRESSION_PATCH_COVERAGE=.maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json \
 yarn test:regression:patch
 ```
 

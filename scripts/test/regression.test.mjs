@@ -145,3 +145,26 @@ test('fixture planner settings are validated before they reach SQL', async () =>
 	}
 	assert.throws(() => databaseSettingStatements('production', { enable_seqscan: 'off' }), /fixture database/);
 });
+
+test('patch coverage merges every listed runtime coverage report', async () => {
+	const { mergedCoverage } = await import('../regression/changed-coverage.mjs');
+	const directory = await mkdtemp(join(tmpdir(), 'misskey-merge-coverage-'));
+	try {
+		const path = resolve(root, 'packages/backend/src/example.ts');
+		const location = { start: { line: 1, column: 0 }, end: { line: 1, column: 10 } };
+		const file = hits => ({ [path]: { path, statementMap: { 0: location }, fnMap: {}, branchMap: {}, s: { 0: hits }, f: {}, b: {} } });
+		await writeFile(join(directory, 'a.json'), JSON.stringify(file(0)));
+		await writeFile(join(directory, 'b.json'), JSON.stringify(file(2)));
+		const map = await mergedCoverage([join(directory, 'a.json'), join(directory, 'b.json')]);
+		assert.equal(map.fileCoverageFor(path).s[0], 2);
+		await assert.rejects(mergedCoverage([join(directory, 'missing.json')]), /ENOENT/);
+	} finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('unknown identities are reported instead of being numbered by appearance', () => {
+	const o = new Observations('http://127.0.0.1:12345');
+	o.alias('abcdefghij01', 'n:seeded');
+	assert.deepEqual(o.unknownIdentities([{ id: 'abcdefghij01', userId: 'abcdefghij02', fileIds: ['abcdefghij03'], replyId: null, text: 'abcdefghij04' }]), ['abcdefghij02', 'abcdefghij03']);
+	assert.deepEqual(o.unknownIdentities({ id: 'abcdefghij01' }), []);
+	assert.equal(o.aliases.size, 1, 'reporting does not create aliases');
+});

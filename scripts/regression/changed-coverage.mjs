@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { delimiter, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { root, requireBackend } from './harness.mjs';
 import { verifiedUnitCoverage } from './unit-coverage.mjs';
@@ -36,12 +36,19 @@ export function uncoveredChanges(files, map) {
 	return missing;
 }
 
+/** Merges istanbul coverage reports from separate application processes. */
+export async function mergedCoverage(paths) {
+	const { createCoverageMap } = requireBackend('istanbul-lib-coverage');
+	const map = createCoverageMap({});
+	for (const path of paths) map.merge(JSON.parse(await readFile(path, 'utf8')));
+	return map;
+}
+
 async function main() {
 	const base = process.env.REGRESSION_BASE_REF ?? process.argv[2];
 	assert.match(base ?? '', /^[0-9a-f]{40}$/, 'Pass the full pre-patch commit SHA as REGRESSION_BASE_REF or first argument');
 	const diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-renames', '--unified=0', '--diff-filter=AM', base, 'HEAD', '--', 'packages/backend/src'], { cwd: root, encoding: 'utf8' });
-	const { createCoverageMap } = requireBackend('istanbul-lib-coverage');
-	const map = createCoverageMap(JSON.parse(await readFile(resolve(root, process.env.REGRESSION_PATCH_COVERAGE ?? '.maintenance-regression/latest/coverage/coverage-final.json'), 'utf8')));
+	const map = await mergedCoverage((process.env.REGRESSION_PATCH_COVERAGE ?? '.maintenance-regression/latest/coverage/coverage-final.json').split(delimiter).map(path => resolve(root, path)));
 	if (process.env.REGRESSION_UNIT_COVERAGE) map.merge(await verifiedUnitCoverage(resolve(root, process.env.REGRESSION_UNIT_COVERAGE)));
 	const files = changedLines(diff);
 	const failures = uncoveredChanges(files, map);
