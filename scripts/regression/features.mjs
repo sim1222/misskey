@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { eventually, requireBackend } from './harness.mjs';
 
 export async function featureScenarios(f, o, { admin, alice, bob, carol, note, file, list, clip, page, channel }) {
@@ -142,6 +143,10 @@ async function securitySettings(f, o) {
 	const settings = await api('register authenticator', 'i/2fa/register', { password: 'new-fixture-pass' }, account);
 	assert.match(settings.qr, /^data:image\/png;base64,/);
 	assert.equal(new URL(settings.url).protocol, 'otpauth:');
+	// i/2fa/done accepts only the current 30-second TOTP step (sign-in allows two
+	// steps either way). Near a boundary the token could expire before 2FA is enabled.
+	const remaining = 30000 - Date.now() % 30000;
+	if (remaining < 5000) await delay(remaining + 100);
 	const totp = requireBackend('speakeasy').totp({ secret: settings.secret, encoding: 'base32' });
 	await api('enable authenticator', 'i/2fa/done', { token: totp }, account, 204);
 	const enabled = await api('authenticator enabled profile', 'i', {}, account);

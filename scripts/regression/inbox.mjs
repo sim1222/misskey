@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, createHash, sign } from 'node:crypto';
 import http from 'node:http';
-import { requireBackend, eventually } from './harness.mjs';
+import { requireBackend, eventually, notified } from './harness.mjs';
 import { CONTEXTS } from '../../packages/backend/built/core/remote/activitypub/misc/contexts.js';
 
 export async function inboxScenarios(f, o, alice, localNoteId) {
@@ -68,7 +68,7 @@ export async function inboxScenarios(f, o, alice, localNoteId) {
 	const activity = (type, object, suffix) => ({ '@context': 'https://www.w3.org/ns/activitystreams', id: `https://peer.example.invalid/activities/${suffix}`, type, actor: remote, object });
 	try {
 		const follow = activity('Follow', `${f.base}/users/${alice.id}`, 'follow');
-		await send('signed remote follow', follow);
+		await notified(f, () => send('signed remote follow', follow), { notifieeId: alice.id, notifierId: remoteId, type: 'follow' });
 		await eventually(async () => assert.equal((await f.db.query('SELECT count(*)::integer AS n FROM following WHERE "followerId"=$1 AND "followeeId"=$2', [remoteId, alice.id])).rows[0].n, 1), 'remote following persisted');
 		const accepts = await eventually(async () => {
 			const jobs = await deliver.getJobs(['waiting', 'active', 'delayed']);
@@ -99,7 +99,7 @@ export async function inboxScenarios(f, o, alice, localNoteId) {
 		assert.equal(retained[0].text, stored.text);
 		assert.equal((await f.db.query('SELECT count(*)::integer AS n FROM note WHERE uri=$1', [remoteNote.id])).rows[0].n, 1);
 		const like = activity('Like', `${f.base}/notes/${localNoteId}`, 'like');
-		await send('signed remote like', like);
+		await notified(f, () => send('signed remote like', like), { notifieeId: alice.id, notifierId: remoteId, type: 'reaction' });
 		await eventually(async () => assert.equal((await f.db.query('SELECT count(*)::integer AS n FROM note_reaction WHERE "userId"=$1 AND "noteId"=$2', [remoteId, localNoteId])).rows[0].n, 1), 'remote reaction persisted');
 		await send('signed remote undo like', activity('Undo', like, 'undo-like'));
 		await eventually(async () => assert.equal((await f.db.query('SELECT count(*)::integer AS n FROM note_reaction WHERE "userId"=$1', [remoteId])).rows[0].n, 0), 'reaction undone');

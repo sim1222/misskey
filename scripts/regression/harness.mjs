@@ -29,6 +29,16 @@ export async function eventually(check, description, timeout = 10000, fatal = ()
 	throw new Error(`Timed out: ${description}`, { cause: error });
 }
 
+// The application writes notifications after the API has responded. Waiting for
+// the row keeps the next action from being assigned an earlier notification id.
+export async function notified(f, action, { notifieeId, notifierId, type }) {
+	const count = async () => (await f.db.query('SELECT count(*)::integer AS n FROM notification WHERE "notifieeId"=$1 AND "notifierId" IS NOT DISTINCT FROM $2 AND type=$3', [notifieeId, notifierId, type])).rows[0].n;
+	const before = await count();
+	const result = await action();
+	await eventually(async () => assert.equal(await count(), before + 1), `${type} notification written`);
+	return result;
+}
+
 export async function fixture() {
 	const { Client } = requireBackend('pg');
 	const Redis = requireBackend('ioredis');

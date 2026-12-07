@@ -104,3 +104,31 @@ test('patch coverage rejects stale, altered and mismatched-runtime unit reports'
 		await save(metadata); await writeFile(join(directory, 'coverage-final.json'), '{}\n'); await assert.rejects(verifiedUnitCoverage(directory), /differs/);
 	} finally { await rm(directory, { recursive: true, force: true }); }
 });
+
+test('determinism report separates run-to-run instability from baseline drift', async () => {
+	const { determinismReport } = await import('../regression/determinism.mjs');
+	const baseline = { notifications: ['reply', 'renote'], meta: { ok: true } };
+	const stable = determinismReport(baseline, [baseline, structuredClone(baseline), structuredClone(baseline)]);
+	assert.equal(stable.stable, true);
+	assert.equal(stable.matchesBaseline, true);
+	assert.deepEqual(stable.runs.map(r => [r.vsFirst.length, r.vsBaseline.length]), [[0, 0], [0, 0], [0, 0]]);
+
+	const swapped = { ...baseline, notifications: ['renote', 'reply'] };
+	const flaky = determinismReport(baseline, [baseline, swapped, baseline]);
+	assert.equal(flaky.stable, false);
+	assert.equal(flaky.matchesBaseline, false);
+	assert.deepEqual(flaky.runs[1].vsFirst.map(d => d.path), ['$.notifications.0', '$.notifications.1']);
+	assert.deepEqual(flaky.unstablePaths, ['$.notifications.0', '$.notifications.1']);
+	assert.deepEqual(flaky.baselineDrift, [], 'a path that differs in only some runs is instability, not drift');
+
+	const drifted = { ...baseline, meta: { ok: false } };
+	const consistent = determinismReport(baseline, [drifted, structuredClone(drifted)]);
+	assert.equal(consistent.stable, true, 'identical runs are stable even when they differ from the baseline');
+	assert.equal(consistent.matchesBaseline, false);
+	assert.deepEqual(consistent.runs[0].vsBaseline.map(d => d.path), ['$.meta.ok']);
+	assert.deepEqual(consistent.baselineDrift, ['$.meta.ok']);
+	const both = determinismReport(baseline, [drifted, { ...drifted, notifications: ['renote', 'reply'] }]);
+	assert.deepEqual(both.baselineDrift, ['$.meta.ok']);
+	assert.deepEqual(both.unstablePaths, ['$.notifications.0', '$.notifications.1']);
+	assert.throws(() => determinismReport(baseline, [baseline]), /at least two runs/);
+});

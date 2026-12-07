@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
-import { requireBackend, root, eventually } from './harness.mjs';
+import { requireBackend, root, eventually, notified } from './harness.mjs';
 import { inboxScenarios } from './inbox.mjs';
 import { featureScenarios } from './features.mjs';
 
@@ -35,7 +35,8 @@ export async function scenarios(f, o) {
 	const checked = await api('miauth retrieves token once', 'miauth/regression-read/check');
 	assert.equal(checked.token, readToken.token);
 	await api('miauth second retrieval refused', 'miauth/regression-read/check');
-	await api('follow alice', 'following/create', { userId: alice.id }, bob);
+	const notifiesAlice = (type, notifier, action) => notified(f, action, { notifieeId: alice.id, notifierId: notifier.id, type });
+	await notifiesAlice('follow', bob, () => api('follow alice', 'following/create', { userId: alice.id }, bob));
 	await api('following relation', 'users/relation', { userId: alice.id }, bob);
 
 	const notes = {};
@@ -63,19 +64,19 @@ export async function scenarios(f, o) {
 	assert.ok(!outsider.some(n => n.id === notes.followers.id || n.id === notes.specified.id));
 	await api('invalid visibility', 'notes/create', { text: 'invalid', visibility: 'world' }, alice, 400, 'INVALID_PARAM');
 	await api('invalid note id', 'notes/show', { noteId: '../etc/passwd' }, alice, 400, 'INVALID_PARAM');
-	await api('reply', 'notes/create', { text: 'reply contract', replyId: notes.public.id }, bob);
-	await api('renote', 'notes/create', { renoteId: notes.public.id }, bob);
-	await api('quote', 'notes/create', { text: 'quote contract', renoteId: notes.public.id }, carol);
+	await notifiesAlice('reply', bob, () => api('reply', 'notes/create', { text: 'reply contract', replyId: notes.public.id }, bob));
+	await notifiesAlice('renote', bob, () => api('renote', 'notes/create', { renoteId: notes.public.id }, bob));
+	await notifiesAlice('quote', carol, () => api('quote', 'notes/create', { text: 'quote contract', renoteId: notes.public.id }, carol));
 	await api('note replies', 'notes/replies', { noteId: notes.public.id }, bob);
 	await api('note renotes', 'notes/renotes', { noteId: notes.public.id }, bob);
-	await api('react', 'notes/reactions/create', { noteId: notes.public.id, reaction: '👍' }, bob, 204);
+	await notifiesAlice('reaction', bob, () => api('react', 'notes/reactions/create', { noteId: notes.public.id, reaction: '👍' }, bob, 204));
 	await api('read reactions', 'notes/reactions', { noteId: notes.public.id }, alice);
 	await api('unreact', 'notes/reactions/delete', { noteId: notes.public.id }, bob, 204);
 	await api('favorite', 'notes/favorites/create', { noteId: notes.public.id }, bob, 204);
 	await api('list favorites', 'i/favorites', {}, bob);
 	await api('unfavorite', 'notes/favorites/delete', { noteId: notes.public.id }, bob, 204);
 	const poll = (await api('create poll', 'notes/create', { text: 'poll contract', poll: { choices: ['one', 'two'], multiple: false } }, alice)).createdNote;
-	await api('poll vote', 'notes/polls/vote', { noteId: poll.id, choice: 1 }, bob, 204);
+	await notifiesAlice('pollVote', bob, () => api('poll vote', 'notes/polls/vote', { noteId: poll.id, choice: 1 }, bob, 204));
 	const voted = await api('poll after vote', 'notes/show', { noteId: poll.id }, bob);
 	assert.equal(voted.poll.choices[1].votes, 1);
 	await api('duplicate vote refused', 'notes/polls/vote', { noteId: poll.id, choice: 0 }, bob, 400, 'ALREADY_VOTED');
