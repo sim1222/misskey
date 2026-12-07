@@ -1,161 +1,161 @@
 {
-	"//": "Frozen v12-mod schema (PostgreSQL 18 catalog, normalized like baseline.json). Only indexes may change; see scripts/regression/schema-guard.mjs.",
-	"migrations": [
-		"1000000000000-Init.js",
-		"1556348509290-Pages.js",
-		"1556746559567-UserProfile.js",
-		"1557476068003-PinnedUsers.js",
-		"1557761316509-AddSomeUrls.js",
-		"1557932705754-ObjectStorageSetting.js",
-		"1558072954435-PageLike.js",
-		"1558103093633-UserGroup.js",
-		"1558257926829-UserGroupInvite.js",
-		"1558266512381-UserListJoining.js",
-		"1561706992953-webauthn.js",
-		"1561873850023-ChartIndexes.js",
-		"1562422242907-PasswordLessLogin.js",
-		"1562444565093-PinnedPage.js",
-		"1562448332510-PageTitleHideOption.js",
-		"1562869971568-ModerationLog.js",
-		"1563757595828-UsedUsername.js",
-		"1565634203341-room.js",
-		"1571220798684-CustomEmojiCategory.js",
-		"1572760203493-nodeinfo.js",
-		"1576269851876-TalkFederationId.js",
-		"1576869585998-ProxyRemoteFiles.js",
-		"1579267006611-v12.js",
-		"1579270193251-v12-2.js",
-		"1579282808087-v12-3.js",
-		"1579544426412-v12-4.js",
-		"1579977526288-v12-5.js",
-		"1579993013959-v12-6.js",
-		"1580069531114-v12-7.js",
-		"1580148575182-v12-8.js",
-		"1580154400017-v12-9.js",
-		"1580276619901-v12-10.js",
-		"1580331224276-v12-11.js",
-		"1580508795118-v12-12.js",
-		"1580543501339-v12-13.js",
-		"1580864313253-v12-14.js",
-		"1581526429287-user-group-invitation.js",
-		"1581695816408-user-group-antenna.js",
-		"1581708415836-drive-user-folder-id-index.js",
-		"1581979837262-promo.js",
-		"1582019042083-featured-injecttion.js",
-		"1582210532752-antenna-exclude.js",
-		"1582875306439-note-reaction-length.js",
-		"1585361548360-miauth.js",
-		"1585385921215-custom-notification.js",
-		"1585772678853-ap-url.js",
-		"1586624197029-AddObjectStorageUseProxy.js",
-		"1586641139527-remote-reaction.js",
-		"1586708940386-pageAiScript.js",
-		"1588044505511-hCaptcha.js",
-		"1589023282116-pubRelay.js",
-		"1595075960584-blurhash.js",
-		"1595077605646-blurhash-for-avatar-banner.js",
-		"1595676934834-instance-icon-url.js",
-		"1595771249699-word-mute.js",
-		"1595782306083-word-mute2.js",
-		"1596548170836-channel.js",
-		"1596786425167-channel2.js",
-		"1597230137744-objectStorageSetPublicRead.js",
-		"1597236229720-IncludingNotificationTypes.js",
-		"1597385880794-add-sensitive-index.js",
-		"1597459042300-channel-unread.js",
-		"1597893996136-ChannelNoteIdDescIndex.js",
-		"1600353287890-mutingNotificationTypes.js",
-		"1603094348345-refine-abuse-user-report.js",
-		"1603095701770-refine-abuse-user-report2.js",
-		"1603776877564-instance-theme-color.js",
-		"1603781553011-instance-favicon.js",
-		"1604821689616-delete-auto-watch.js",
-		"1605408848373-clip-description.js",
-		"1605408971051-comments.js",
-		"1605585339718-instance-pinned-pages.js",
-		"1605965516823-instance-images.js",
-		"1606191203881-no-crawle.js",
-		"1607151207216-instance-pinned-clip.js",
-		"1607353487793-isExplorable.js",
-		"1610277136869-registry.js",
-		"1610277585759-registry2.js",
-		"1610283021566-registry3.js",
-		"1611354329133-followersUri.js",
-		"1611397665007-gallery.js",
-		"1611547387175-objectStorageS3ForcePathStyle.js",
-		"1612619156584-announcement-email.js",
-		"1613155914446-emailNotificationTypes.js",
-		"1613181457597-user-lang.js",
-		"1613503367223-use-bigint-for-driveUsage.js",
-		"1615965918224-chart-v2.js",
-		"1615966519402-chart-v2-2.js",
-		"1618637372000-user-last-active-date.js",
-		"1618639857000-user-hide-online-status.js",
-		"1619942102890-password-reset.js",
-		"1620019354680-ad.js",
-		"1620364649428-ad2.js",
-		"1621479946000-add-note-indexes.js",
-		"1622679304522-user-profile-description-length.js",
-		"1622681548499-log-message-length.js",
-		"1626509500668-fix-remote-file-proxy.js",
-		"1629004542760-chart-reindex.js",
-		"1629024377804-deepl-integration.js",
-		"1629288472000-fix-channel-userId.js",
-		"1629512953000-user-is-deleted.js",
-		"1629778475000-deepl-integration2.js",
-		"1629833361000-AddShowTLReplies.js",
-		"1629968054000_userInstanceBlocks.js",
-		"1633068642000-email-required-for-signup.js",
-		"1633071909016-user-pending.js",
-		"1634486652000-user-public-reactions.js",
-		"1634902659689-delete-log.js",
-		"1635500777168-note-thread-mute.js",
-		"1636197624383-ff-visibility.js",
-		"1636697408073-remove-via-mobile.js",
-		"1637320813000-forwarded-report.js",
-		"1639325650583-chart-v3.js",
-		"1642611822809-emoji-url.js",
-		"1642613870898-drive-file-webpublic-type.js",
-		"1643963705770-chart-v4.js",
-		"1643966656277-chart-v5.js",
-		"1643967331284-chart-v6.js",
-		"1644010796173-convert-hard-mutes.js",
-		"1644058404077-chart-v7.js",
-		"1644059847460-chart-v8.js",
-		"1644060125705-chart-v9.js",
-		"1644073149413-chart-v10.js",
-		"1644095659741-chart-v11.js",
-		"1644328606241-chart-v12.js",
-		"1644331238153-chart-v13.js",
-		"1644344266289-chart-v14.js",
-		"1644395759931-instance-theme-color.js",
-		"1644481657998-chart-v15.js",
-		"1644551208096-following-indexes.js",
-		"1645340161439-remove-max-note-text-length.js",
-		"1645599900873-federation-chart-pubsub.js",
-		"1646143552768-instance-default-theme.js",
-		"1646387162108-mute-expires-at.js",
-		"1646549089451-poll-ended-notification.js",
-		"1646633030285-chart-federation-active.js",
-		"1646655454495-remove-instance-drive-columns.js",
-		"1646732390560-chart-federation-active-sub-pub.js",
-		"1648548247382-webhook.js",
-		"1648816172177-webhook-2.js",
-		"1651224615271-foreign-key.js",
-		"1652859567549-uniform-themecolor.js",
-		"1655368940105-nsfw-detection.js",
-		"1655371960534-nsfw-detection-2.js",
-		"1655388169582-nsfw-detection-3.js",
-		"1655393015659-nsfw-detection-4.js",
-		"1655813815729-driveCapacityOverrideMb.js",
-		"1655918165614-user-ip.js",
-		"1656122560740-file-ip.js",
-		"1656251734807-nsfw-detection-5.js",
-		"1656328812281-ip-2.js",
-		"1656408772602-nsfw-detection-6.js",
-		"1656772790599-user-moderation-note.js",
-		"1657346559800-active-email-validation.js"
-	],
+	"//": "Frozen v12-mod schema (PostgreSQL 18 catalog). Migrations are pinned by SHA-256; columns/constraints are normalized like baseline.json; types/enums are exact. Only indexes may change; see scripts/regression/schema-guard.mjs.",
+	"migrations": {
+		"1000000000000-Init.js": "ce604d7a0d034dc71e6bf183bb7c82c824c8bc363282f4eb0d5f2a8ddb3fc371",
+		"1556348509290-Pages.js": "fd82e08fda8e509bdd38ba80185041b45e4df7c104eef3fcb52dafc836422dad",
+		"1556746559567-UserProfile.js": "d570639dc07eaff8eac4f5604f8585c5dd8523d62b31028d97ea31f70e6b88ee",
+		"1557476068003-PinnedUsers.js": "f93242a8c2d6c07ec02ac47f2e3dddeeb53f7b65e1d47da58515d211ef042d21",
+		"1557761316509-AddSomeUrls.js": "6e7f079abe1953d3860cf11e284f35c21f0ac525b8293f550be72632276c1cde",
+		"1557932705754-ObjectStorageSetting.js": "1bebc898b422e994b7177c9e4f06aa7c184bd697330a044a59c0cf69613dddb3",
+		"1558072954435-PageLike.js": "3c320a260eaef0f5a390ed9831beb689c76ddf36c1db8a4ead793c425e4350e2",
+		"1558103093633-UserGroup.js": "ff3f5792049a4ce836ea0d5cad9afc26939ef24c9f51e00fdca678e079c7da18",
+		"1558257926829-UserGroupInvite.js": "3f1b3d251d1d82fec2d4cdad36b08fca284a5ca586546c1ef1a6a752a5a07acb",
+		"1558266512381-UserListJoining.js": "0a6d8da6c6b982aaff90fda8dba9db73c4b680233e249290b7a0b13c42b6227c",
+		"1561706992953-webauthn.js": "688741efe9962c8fb8eaba3c60c31b264209b33e97c778a0f3705cb328cab6d5",
+		"1561873850023-ChartIndexes.js": "b522f541c111b95621b98f310b370a8deee201a6cab1abd05b0c59b4a22d3a7f",
+		"1562422242907-PasswordLessLogin.js": "c8968850b050ae774519803d3a65f415c7777418fffdf613f9963651891bfe12",
+		"1562444565093-PinnedPage.js": "bdbd8024aa234e69648141b3393f33e54e931ac9636323fb715dd472c56b4dc7",
+		"1562448332510-PageTitleHideOption.js": "e93ff771a9484b02f619f5732f75f7c40e7322831a757cdbe4f8030ee314dd85",
+		"1562869971568-ModerationLog.js": "7b5336341e447c890f9b4b728392d1aceab18c68b7fff702af3f8314844d7ee9",
+		"1563757595828-UsedUsername.js": "5fd3cfa79244d2b380e5b4089025a5545d7921f6054cc2ec12f3aedd08ef5ec5",
+		"1565634203341-room.js": "b22fa7c4c31af649ea7068be4069168194f133167fd6b8e5edc3480f9ee2abf0",
+		"1571220798684-CustomEmojiCategory.js": "5f3202d16344d83f8d12abe68dd7dff138c227ee5d72d095428c6d8d4acd1efd",
+		"1572760203493-nodeinfo.js": "eff89245cce564ea54dd020be81067bfd462b970265534998e929a1a7152c894",
+		"1576269851876-TalkFederationId.js": "7763666ab213ad1873ac86528af9813ca9b0b47cea83b93c422a6c412cc160d1",
+		"1576869585998-ProxyRemoteFiles.js": "b227245fa26bafdd556e473be32efba509201af1612c63b66e3ce2cc6f6a70e2",
+		"1579267006611-v12.js": "06eef9ba867726f987182399b00618732869c5ae7d9d87619b0ae49635d4e1a8",
+		"1579270193251-v12-2.js": "3ffbd17ca73fd4c78dd2677517aa151a19fbe6db04d3a2d02d2a18b4cb3bc82e",
+		"1579282808087-v12-3.js": "ee40bb39af2f74ceea6be89b6eb140595aa794fc1ed7da9f7e527af50247c893",
+		"1579544426412-v12-4.js": "d7b7afa4305a63f606e254965363df481de400debeeae354e15c1575bfeedcac",
+		"1579977526288-v12-5.js": "eaf53cb8b85dc200cf73fa789f786b63eacda14e719168d27cd65c6918233300",
+		"1579993013959-v12-6.js": "dc2a856f87247f5ceb55697304619fd75a123aabb659303f591adaa0863e6d7a",
+		"1580069531114-v12-7.js": "e6c17907a64bba0435ff2b2797bae818728eea710d4470f63d98e909229a4312",
+		"1580148575182-v12-8.js": "3a84cb7d72986110cbc871c2108e0c9632033394e58f550cf3194eef435279f7",
+		"1580154400017-v12-9.js": "5f884667beb044ed75b428bc5f045a3cfe2dbdc0029301cabe1c1b9bb6ebe63e",
+		"1580276619901-v12-10.js": "59d2901a16c8084d298a0391edb459b52680143032bf1333ccc60a32324b84eb",
+		"1580331224276-v12-11.js": "951258ba811ea5d5d03a85fa8038af604980f92f961995b8cb37bf7c2b0ffdbd",
+		"1580508795118-v12-12.js": "07879ae26012379de7fc4ef9dcd4700b4d4bcae350bfab4ca555e85e3c7398a6",
+		"1580543501339-v12-13.js": "c9b7f039f1134b422b79310aa951cd4d220d0589d85d1d049125726dba4f2294",
+		"1580864313253-v12-14.js": "2a265d22763a0716ca44201f93601c2caf83ed3f6e552ab76c6786ae42ef7f2b",
+		"1581526429287-user-group-invitation.js": "a98157ac0ef8d27f4b5e9a5774afcbeeb3734a88dcf1532a3cabdcc1cf3e0d06",
+		"1581695816408-user-group-antenna.js": "04687adb3db1e47ffd856f03f77eb395075fd9205f22b43e66a6d85c95d9a2fe",
+		"1581708415836-drive-user-folder-id-index.js": "8e0735da0c0cdfc377ecdd7e6ee7b86548319ba85d9a5ea2e44c6926f59cd0dd",
+		"1581979837262-promo.js": "d3475ed44cd1c2ddff91892fd3aa9720b0e9e6bee7d6a678001af964d8d4e403",
+		"1582019042083-featured-injecttion.js": "929679f2d37d001b0dc9ca3e2853c2670008ed804828fd38437f6befc02a1a1e",
+		"1582210532752-antenna-exclude.js": "bb6ab3ad1ac4068fcecd0fe3bbfb6fbf88e8668f8ec03b61c7bbbb0703f07dcf",
+		"1582875306439-note-reaction-length.js": "6031735b236ff86128615e58f301332686750c3cf2f80c0e2ac0888c64db59a1",
+		"1585361548360-miauth.js": "2abe846f8da28a10006815a159f2b3c1fe1a3d12426c54961b33637d123ff0f5",
+		"1585385921215-custom-notification.js": "2208e944872cff364e350d9ac10466ae585203351946ea7f909f8c176a89ec93",
+		"1585772678853-ap-url.js": "c7b3008517a05f9a2e41704293dd0973d11cc856eda051df5006a3673fa8d090",
+		"1586624197029-AddObjectStorageUseProxy.js": "d9d6e7b575a6b8f86a98a3cbd45d861a3ec77dc99ee44486b8f4171281c31042",
+		"1586641139527-remote-reaction.js": "76fb8d960adefc0abf200da60872aed8a4d6f1b266cc98b14c1b154d32cd2e12",
+		"1586708940386-pageAiScript.js": "c3a13173cbd57f9817f125c7aef8187685883961b329bacea570b1f7e9879cd5",
+		"1588044505511-hCaptcha.js": "561af2bda333e9732106101194d29fa89ace94f72d1e6870228164b0c0ca702a",
+		"1589023282116-pubRelay.js": "853e10f5fb4f26caabfcf779a9922facc22aee76d5f693bc444328685eabb24d",
+		"1595075960584-blurhash.js": "686d9bc9882be7f5877cf0c1978293da64929be37aa91ce1be1ff35932e21eae",
+		"1595077605646-blurhash-for-avatar-banner.js": "a83cd762cc89e24d87fb3b3566991b8481ab1efa8c7df10814a2f661a7d2b3c0",
+		"1595676934834-instance-icon-url.js": "45803dbfe6343f2821f72881e2873ed18339277023a0ff925b0de3101f2ce305",
+		"1595771249699-word-mute.js": "875770673faf8e5d57e5414ab45f4b7b0d8855e37ead6ec640e22b69324a28a6",
+		"1595782306083-word-mute2.js": "b452f5183a8bb96f76e337c61175b782837b650bc8c5fa1a752b3d8ffee2051d",
+		"1596548170836-channel.js": "cb0352a5166cc5c405b54127334da87db99fdae0234ff79abeaf8fdd5f5d7014",
+		"1596786425167-channel2.js": "f3742767a010fa7f511a5aff9295e63fc55304bc66f648094a731d068a514f27",
+		"1597230137744-objectStorageSetPublicRead.js": "ba6c1b39c901a22e4e03227404f3201819a1a971216e7e4a00eb88b7947d55dd",
+		"1597236229720-IncludingNotificationTypes.js": "3f300fa676f80fddd113491bccb3494acbfbf302bd00c27f22f9c76fa5fafb0d",
+		"1597385880794-add-sensitive-index.js": "86f13b887dd4b911e35f6a4e9850a244e9e751fe55a1a1621d6678f41b35720c",
+		"1597459042300-channel-unread.js": "f6bf8628e98779b1852a72c445a41f08d43ca9f5765ba7ad659826efef238b71",
+		"1597893996136-ChannelNoteIdDescIndex.js": "03ed8895a4c2422b996bd72af36874c3b9a306d47c0b8e01d811509a997e555e",
+		"1600353287890-mutingNotificationTypes.js": "2ef869004146c4f9eb2dfe0f35b874655e0160ae1ff33b6cb273380da8208d98",
+		"1603094348345-refine-abuse-user-report.js": "fc5e4ef6325e441cabd9dac20c14eaad55a1cd7b42b031ce61dc42fafd550018",
+		"1603095701770-refine-abuse-user-report2.js": "0d4fd5e158fc9c21211e0d2e09b8d31f56156b9b55e2cd03deca03147d4c72bb",
+		"1603776877564-instance-theme-color.js": "34f50d80786d4be5ea06561a7e5f7fcc1b0de8275c540a75efd31a80d538e5fe",
+		"1603781553011-instance-favicon.js": "88f90d28e30e5dac008a347f232454ef6cceac890a0ec04686553c76aece4f07",
+		"1604821689616-delete-auto-watch.js": "1b22b71a1b7d11617db71f36b92a804c9705a0bbd2502d8ef0fe89bd140ab590",
+		"1605408848373-clip-description.js": "5826100289fe00e7d97c4f720b212a1e5e52646200379548f39d1103989a6861",
+		"1605408971051-comments.js": "c1795214ec15b704749e9004e20f9e4b266623c6ede4322c7576afe6b21551ea",
+		"1605585339718-instance-pinned-pages.js": "541c3cb8de8acf89fbea41f7a5cdaa8eb0cc04f7a928896102a6e27218b476d1",
+		"1605965516823-instance-images.js": "4470d8395ff72b67f5bd70509de77d1bf4e8469288c05ac30c4b6ed61ac40649",
+		"1606191203881-no-crawle.js": "2e988120675f83d12a7d5fbcf6324b7a885df885703710bfcc4ff1dd6d413505",
+		"1607151207216-instance-pinned-clip.js": "3c68e4742982ab373df71fbdf2ace9048e6e99b9fc744d3ae856fc6543e174ae",
+		"1607353487793-isExplorable.js": "e50a463c88d691ba4f7d76aae7d53d76720e5dcd386eceeb62b4ca3f5547c3f6",
+		"1610277136869-registry.js": "0d62a90fd86b3203f5dc00bed70b26c5dfd44ef5a2a0edabc023e127a2539f58",
+		"1610277585759-registry2.js": "d514e55cb14dd27f9c2d4e1dba4e18913e89ee340d5d0cd4f54b0ffbacffa30e",
+		"1610283021566-registry3.js": "72321c479066b37590308cb2a695da9e86040b1a79db3fdeb09496ef41a8ddc5",
+		"1611354329133-followersUri.js": "2dfb6a84c55e57342264a34bbbd7fa8f90743dda975ebd4f91bf93068f13dd7b",
+		"1611397665007-gallery.js": "a0f46e40baeb626256727d3203315a25e18a41c45eb2ca421ea41751e51cc3cc",
+		"1611547387175-objectStorageS3ForcePathStyle.js": "48a78cb9ed153fbfa4960f97d3fec181b687b2eb6f6c25db604afd796f5c08a4",
+		"1612619156584-announcement-email.js": "5c27817d41a6f099d3e719d0676204964ebc41d839cdc0f71615880c283a4f04",
+		"1613155914446-emailNotificationTypes.js": "3f1dec70b02e6965039758486b0cfeacefcd893c87c30e4df2fe9e31744bfd4d",
+		"1613181457597-user-lang.js": "d06c1c7c66337878c0024b63efca568d1c2374e045adee27621ce5dd6682980e",
+		"1613503367223-use-bigint-for-driveUsage.js": "e6d5b8a292de439619f4de59f2c31d2f3dae481cf720631f59cd0599dffbf331",
+		"1615965918224-chart-v2.js": "6128472928bfbc8c5385e1ac0db629c331f70d4845247ca810fd766bd88193a5",
+		"1615966519402-chart-v2-2.js": "85d0bd7d2d5e1a5bb94e9db7980b7dc76161719833ca389357f5d83864a60c46",
+		"1618637372000-user-last-active-date.js": "6f29269616986479f9201819f0f19470cb642ff94a9e83c234fb1a813b6b5817",
+		"1618639857000-user-hide-online-status.js": "7895a5823a4e38e9dff51c49920745f93a4dc5bedb3d922ce8dcdde46f6f80ab",
+		"1619942102890-password-reset.js": "db2b7314b851703da54249b2fd541de3f794013676f0b154b9e6186cc3e44738",
+		"1620019354680-ad.js": "90418c2dc787f54bb098f508b214fdd0d018d032810db02c823306e7a62378c1",
+		"1620364649428-ad2.js": "7e3de7745891d7686acb1a735d066e8d5299e53752141744c34cc36311c1f4a8",
+		"1621479946000-add-note-indexes.js": "ea8ed9a78e97037af5e5b713aec62371bf2d4941df491078abba993ba390870c",
+		"1622679304522-user-profile-description-length.js": "d1fdc4c1fd184102fe178b86f8388fce25d71726963b6db48607aa19d7438bb8",
+		"1622681548499-log-message-length.js": "43d980996597f479721061a3d7213784f67f4e23c7ddc5d010069a3c5017952c",
+		"1626509500668-fix-remote-file-proxy.js": "7d03d0615f607f706f6d054bc4da552eda994959ee4866d337bd37968d5144a7",
+		"1629004542760-chart-reindex.js": "d130e2a47b6713007052166f2fec3bd36fe38b647c4cae0e229bfef8cf7287d5",
+		"1629024377804-deepl-integration.js": "d7766467cd39549017612570c6e9602620d151a48581a5dc8ac68b8120d9adef",
+		"1629288472000-fix-channel-userId.js": "e6c7abe61ae6a3c178668f601010209ce940e5418688b93bd306f8101de92a29",
+		"1629512953000-user-is-deleted.js": "27929733c1b72a25c8734bbcf9cc9f04294994131e664a6884da462b754e452f",
+		"1629778475000-deepl-integration2.js": "75e09b9458a938c839fdd73f809cb6069628bc41304de498aa5a4eda8fbed2d9",
+		"1629833361000-AddShowTLReplies.js": "fdba809989cb47ad1ffc4351f709b576578677f92b6b4d251d1efa014a3416a8",
+		"1629968054000_userInstanceBlocks.js": "fea209bd1501290dd9f559ce67fa5c27f2fa5991d54edf5178c889477b73bd0e",
+		"1633068642000-email-required-for-signup.js": "14456dc60e20c4381189181d56ba7edc08d0dcc62ab132fca201a25082a6d34c",
+		"1633071909016-user-pending.js": "40673bcb7060d722d94fbc8bca2fd5ac951a304f23ca42fa4782f6b6ae785578",
+		"1634486652000-user-public-reactions.js": "f23841a34e36530a06c1f386194908b7362dd94a5f823e7c3b4aab18b83b8386",
+		"1634902659689-delete-log.js": "3abcafb80dd779ed23133abe9d89d8bd49ee8f6ddca5fc5fd2ff33c6b9ae688a",
+		"1635500777168-note-thread-mute.js": "77d536297e7f2451be8390e5be534dd3ecbe2c6e464d8a2a2e27ded0f31fcf38",
+		"1636197624383-ff-visibility.js": "68e78ef797672519e3234a3b1e65e54279e2c98710d163a9d58c7fe0d3c0b73e",
+		"1636697408073-remove-via-mobile.js": "a600e267085f9a0305e74d7aeba58e7e724c3779504117f31e26020d2aede4a9",
+		"1637320813000-forwarded-report.js": "bdf88c82fba8449e2d83e017b428927accbeeb8df7726490f031db80bb6f977e",
+		"1639325650583-chart-v3.js": "a78bbecbfb9bef3d11450a1412ce5e934468a45f1b88bb394ba1b660dfc7553f",
+		"1642611822809-emoji-url.js": "fb29dfa464548d0411ccc25544a1fc0bf98036f569987f95dd10489a8e51252f",
+		"1642613870898-drive-file-webpublic-type.js": "6aae8249d7bd06ae86bb175b97cfc86548ea7ecb7264dd0a593beee51efea697",
+		"1643963705770-chart-v4.js": "63d83a5141ff4b6e18281f905908f1ebd8e8cc6498a845ced075523680309f87",
+		"1643966656277-chart-v5.js": "35cafe42ec57b33fbe6bf77a34dbc03d1a7f1dd3515144b019191d82f3d3ac06",
+		"1643967331284-chart-v6.js": "2c620f4c38e30c6a633b8884fe3c9c5d34cf5450a4b2d3db5804e4bb9718cc0f",
+		"1644010796173-convert-hard-mutes.js": "122c73d60f842b18a1bc1b8c29f9c2e3661f0f2deb0b5a5131077f7df038cb2f",
+		"1644058404077-chart-v7.js": "2d7144c5fd899169c4a760c384335ad9018124b54a0f77d668cc8a661e09bd7d",
+		"1644059847460-chart-v8.js": "7a1feac77569b9bdcd806de524cff0d04840f5bc93153e2cbe981dea57b08df6",
+		"1644060125705-chart-v9.js": "8d7572b538ce06ac9587c99e16213116226121c24f8c0f9823a03e7518f79216",
+		"1644073149413-chart-v10.js": "f0fa74347c9e24096df13dc7121cc37f523dc726b2d67514140cc00e3bdfd60a",
+		"1644095659741-chart-v11.js": "a94de68ea8bac734c35b2e8a842e437b5483af2214a10e757e25bc8d50723b66",
+		"1644328606241-chart-v12.js": "5fbcb9dcd253f9e3cc51799dab8cb83b131119e1001d1c1f592498dc04962a97",
+		"1644331238153-chart-v13.js": "93b8ebb9aa03608890c22b7f34c0d7be66507b1af9d2f96ec5e799b47c6f2a11",
+		"1644344266289-chart-v14.js": "1a68273884010b7f365f53577c09f73444ee9f03800b82591a6286f7bba20c33",
+		"1644395759931-instance-theme-color.js": "e798ffdc0ded7a82084936ba2e966ec7b1efbee03ed0bffca1a8be214363bb14",
+		"1644481657998-chart-v15.js": "532a7c1a31e8c76841ad34c3fad557d31aac73981eae8539c54179e29591ea50",
+		"1644551208096-following-indexes.js": "a9a729b49d613a07d9adc06b3da5afe9dfd2674cf1b021021ee1ef160db9df8c",
+		"1645340161439-remove-max-note-text-length.js": "60b925c94d40122c67183b60ba0c3713b32018dab404202c11affda90573ba48",
+		"1645599900873-federation-chart-pubsub.js": "5a47260e2dd80d258c2bd068c9d0733ab4b3e18af0626d86343ee85469267e7a",
+		"1646143552768-instance-default-theme.js": "9616edb0f8d87838d972a10d91334b2b7d6a9f116c24fcc9afcc122a0da50f77",
+		"1646387162108-mute-expires-at.js": "fd05ea367e3549080363c613aff6f02e3441a720371375ce9167ef114357efdd",
+		"1646549089451-poll-ended-notification.js": "f87cfbddd13823435927ab561be225b17668aad0284bdb5e56500a12b181fed3",
+		"1646633030285-chart-federation-active.js": "6dd20ab5620bc3fb0ebb13d89e3d69716e02bc49e697095ad9aa10190b20b4ce",
+		"1646655454495-remove-instance-drive-columns.js": "33cae300fbe12e8d6ee25094a24bb240e23c7f8a148b9c41cd5ad7a1ef51f4d8",
+		"1646732390560-chart-federation-active-sub-pub.js": "faf594f71ebb74d51aa9478cb3d7a9861522a15237307ebc5e6bb954e9bba46f",
+		"1648548247382-webhook.js": "6feac1f1a841175209d84f6e5a1b2d54eba350385e1d369f71ddfa9798e85264",
+		"1648816172177-webhook-2.js": "3a77e9fc8fe9621758245837585e4a3bb48e5e847bd7d409917a7802ad1a9877",
+		"1651224615271-foreign-key.js": "9e24c268998de471c99123570bf9167ca06b9a04ecaca7a0c27496e534493356",
+		"1652859567549-uniform-themecolor.js": "76e35d37452239433132f3ea6f2ab3db6250ac956087cc100a9dcbfb301e3841",
+		"1655368940105-nsfw-detection.js": "042c248fae4e940ff81536e47b1996f208b96327bb5bfe6aae4d9925702fef4c",
+		"1655371960534-nsfw-detection-2.js": "db29bebc80833df394030378dc732a0be0e30ed151e958b736766765c91aa0e9",
+		"1655388169582-nsfw-detection-3.js": "6e3cdb77fa57dbbd01b3153873ecf855e1c525359adab7471a46ad3ddba710cf",
+		"1655393015659-nsfw-detection-4.js": "4b4482287c5c178ddce677d54fca623b3629ee9213a9137bba3923eaf48404a5",
+		"1655813815729-driveCapacityOverrideMb.js": "de22bf5ea05dba9ebd819fa638e909f61579cab149bc5925537836435fc1eb09",
+		"1655918165614-user-ip.js": "192f451e5f3c1ce19c75b69081a2dbb6d552cff4a72f4ad0426b7e6abb25ac9a",
+		"1656122560740-file-ip.js": "3840fbc8f7af39993b17e02d0a50a199f2fb338bfb6eac0fdceb727f7cba8e0e",
+		"1656251734807-nsfw-detection-5.js": "d0a3e500760d988a83e8e5b9e043be55d4568347ff03e7255770851add23a621",
+		"1656328812281-ip-2.js": "46a75f38d11ba53222b859e03e85f2095bea6785a2e2189a10c0a16a0d9bcbd4",
+		"1656408772602-nsfw-detection-6.js": "cacf0c0941d4fdb173d1145d2f7ea66c0ed3c509d7d70d07862fc19d9a113b1a",
+		"1656772790599-user-moderation-note.js": "84441823afce0d0bd3b1aa64f607546e07d088408dc50d523526298190246726",
+		"1657346559800-active-email-validation.js": "f9bca6471ae2d7a0b3c3077ed80b28260b787e7b7ee95d3966540907fde6ecd8"
+	},
 	"columns": [
 		{
 			"column_default": "nextval('__chart__active_users_id_seq'::regclass)",
@@ -12707,6 +12707,5006 @@
 			"definition": "NOT NULL \"userId\"",
 			"name": "webhook_userId_not_null",
 			"table_name": "webhook"
+		}
+	],
+	"types": [
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___read",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___readWrite",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___registeredOutsideMonth",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___registeredOutsideWeek",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___registeredOutsideYear",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___registeredWithinMonth",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___registeredWithinWeek",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___registeredWithinYear",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "___write",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "unique_temp___read",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "unique_temp___registeredOutsideMonth",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "unique_temp___registeredOutsideWeek",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "unique_temp___registeredOutsideYear",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "unique_temp___registeredWithinMonth",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "unique_temp___registeredWithinWeek",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "unique_temp___registeredWithinYear",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__active_users",
+			"column_name": "unique_temp___write",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__ap_request",
+			"column_name": "___deliverFailed",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__ap_request",
+			"column_name": "___deliverSucceeded",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__ap_request",
+			"column_name": "___inboxReceived",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__ap_request",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__ap_request",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "___local_decCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "___local_decSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "___local_incCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "___local_incSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "___remote_decCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "___remote_decSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "___remote_incCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "___remote_incSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__drive",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "___deliveredInstances",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "___inboxInstances",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "___pub",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "___pubActive",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "___pubsub",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "___stalled",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "___sub",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "___subActive",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "unique_temp___deliveredInstances",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "unique_temp___inboxInstances",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__federation",
+			"column_name": "unique_temp___stalled",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"column_name": "___local_users",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"column_name": "___remote_users",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"column_name": "unique_temp___local_users",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"column_name": "unique_temp___remote_users",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___drive_decFiles",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___drive_decUsage",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___drive_incFiles",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___drive_incUsage",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___drive_totalFiles",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___followers_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___followers_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___followers_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___following_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___following_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___following_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___notes_dec",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___notes_diffs_normal",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___notes_diffs_renote",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___notes_diffs_reply",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___notes_diffs_withFile",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___notes_inc",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___notes_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___requests_failed",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___requests_received",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___requests_succeeded",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___users_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___users_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "___users_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__instance",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__network",
+			"column_name": "___incomingBytes",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__network",
+			"column_name": "___incomingRequests",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__network",
+			"column_name": "___outgoingBytes",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__network",
+			"column_name": "___outgoingRequests",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__network",
+			"column_name": "___totalTime",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__network",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__network",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___local_dec",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___local_diffs_normal",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___local_diffs_renote",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___local_diffs_reply",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___local_diffs_withFile",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___local_inc",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___local_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___remote_dec",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___remote_diffs_normal",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___remote_diffs_renote",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___remote_diffs_reply",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___remote_diffs_withFile",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___remote_inc",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "___remote_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__notes",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "___decCount",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "___decSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "___incCount",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "___incSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "___totalCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "___totalSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___local_followers_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___local_followers_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___local_followers_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___local_followings_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___local_followings_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___local_followings_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___remote_followers_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___remote_followers_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___remote_followers_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___remote_followings_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___remote_followings_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "___remote_followings_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "___dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "___diffs_normal",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "___diffs_renote",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "___diffs_reply",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "___diffs_withFile",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "___inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "___total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_reaction",
+			"column_name": "___local_count",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_reaction",
+			"column_name": "___remote_count",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__per_user_reaction",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__per_user_reaction",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__per_user_reaction",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__test",
+			"column_name": "___foo_dec",
+			"type": "bigint"
+		},
+		{
+			"table_name": "__chart__test",
+			"column_name": "___foo_inc",
+			"type": "bigint"
+		},
+		{
+			"table_name": "__chart__test",
+			"column_name": "___foo_total",
+			"type": "bigint"
+		},
+		{
+			"table_name": "__chart__test",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__test",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__test",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"column_name": "___foo_dec",
+			"type": "bigint"
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"column_name": "___foo_inc",
+			"type": "bigint"
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"column_name": "___foo_total",
+			"type": "bigint"
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__test_unique",
+			"column_name": "___foo",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart__test_unique",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__test_unique",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart__test_unique",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__users",
+			"column_name": "___local_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__users",
+			"column_name": "___local_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__users",
+			"column_name": "___local_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__users",
+			"column_name": "___remote_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__users",
+			"column_name": "___remote_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart__users",
+			"column_name": "___remote_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__users",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart__users",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___read",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___readWrite",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___registeredOutsideMonth",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___registeredOutsideWeek",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___registeredOutsideYear",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___registeredWithinMonth",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___registeredWithinWeek",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___registeredWithinYear",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "___write",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "unique_temp___read",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "unique_temp___registeredOutsideMonth",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "unique_temp___registeredOutsideWeek",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "unique_temp___registeredOutsideYear",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "unique_temp___registeredWithinMonth",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "unique_temp___registeredWithinWeek",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "unique_temp___registeredWithinYear",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"column_name": "unique_temp___write",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__ap_request",
+			"column_name": "___deliverFailed",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__ap_request",
+			"column_name": "___deliverSucceeded",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__ap_request",
+			"column_name": "___inboxReceived",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__ap_request",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__ap_request",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "___local_decCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "___local_decSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "___local_incCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "___local_incSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "___remote_decCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "___remote_decSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "___remote_incCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "___remote_incSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "___deliveredInstances",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "___inboxInstances",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "___pub",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "___pubActive",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "___pubsub",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "___stalled",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "___sub",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "___subActive",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "unique_temp___deliveredInstances",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "unique_temp___inboxInstances",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"column_name": "unique_temp___stalled",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"column_name": "___local_users",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"column_name": "___remote_users",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"column_name": "unique_temp___local_users",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"column_name": "unique_temp___remote_users",
+			"type": "character varying[]"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___drive_decFiles",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___drive_decUsage",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___drive_incFiles",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___drive_incUsage",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___drive_totalFiles",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___followers_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___followers_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___followers_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___following_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___following_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___following_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___notes_dec",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___notes_diffs_normal",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___notes_diffs_renote",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___notes_diffs_reply",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___notes_diffs_withFile",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___notes_inc",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___notes_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___requests_failed",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___requests_received",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___requests_succeeded",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___users_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___users_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "___users_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__network",
+			"column_name": "___incomingBytes",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__network",
+			"column_name": "___incomingRequests",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__network",
+			"column_name": "___outgoingBytes",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__network",
+			"column_name": "___outgoingRequests",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__network",
+			"column_name": "___totalTime",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__network",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__network",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___local_dec",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___local_diffs_normal",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___local_diffs_renote",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___local_diffs_reply",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___local_diffs_withFile",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___local_inc",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___local_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___remote_dec",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___remote_diffs_normal",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___remote_diffs_renote",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___remote_diffs_reply",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___remote_diffs_withFile",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___remote_inc",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "___remote_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "___decCount",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "___decSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "___incCount",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "___incSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "___totalCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "___totalSize",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___local_followers_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___local_followers_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___local_followers_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___local_followings_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___local_followings_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___local_followings_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___remote_followers_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___remote_followers_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___remote_followers_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___remote_followings_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___remote_followings_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "___remote_followings_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "___dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "___diffs_normal",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "___diffs_renote",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "___diffs_reply",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "___diffs_withFile",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "___inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "___total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_reaction",
+			"column_name": "___local_count",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_reaction",
+			"column_name": "___remote_count",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__per_user_reaction",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__per_user_reaction",
+			"column_name": "group",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "__chart_day__per_user_reaction",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__users",
+			"column_name": "___local_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__users",
+			"column_name": "___local_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__users",
+			"column_name": "___local_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__users",
+			"column_name": "___remote_dec",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__users",
+			"column_name": "___remote_inc",
+			"type": "smallint"
+		},
+		{
+			"table_name": "__chart_day__users",
+			"column_name": "___remote_total",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__users",
+			"column_name": "date",
+			"type": "integer"
+		},
+		{
+			"table_name": "__chart_day__users",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "assigneeId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "comment",
+			"type": "character varying(2048)"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "forwarded",
+			"type": "boolean"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "reporterHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "reporterId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "resolved",
+			"type": "boolean"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "targetUserHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "abuse_user_report",
+			"column_name": "targetUserId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "appId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "description",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "fetched",
+			"type": "boolean"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "hash",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "iconUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "lastUsedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "permission",
+			"type": "character varying(64)[]"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "session",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "token",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "access_token",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "expiresAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "imageUrl",
+			"type": "character varying(1024)"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "memo",
+			"type": "character varying(8192)"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "place",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "priority",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "ratio",
+			"type": "integer"
+		},
+		{
+			"table_name": "ad",
+			"column_name": "url",
+			"type": "character varying(1024)"
+		},
+		{
+			"table_name": "announcement",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "announcement",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "announcement",
+			"column_name": "imageUrl",
+			"type": "character varying(1024)"
+		},
+		{
+			"table_name": "announcement",
+			"column_name": "text",
+			"type": "character varying(8192)"
+		},
+		{
+			"table_name": "announcement",
+			"column_name": "title",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "announcement",
+			"column_name": "updatedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "announcement_read",
+			"column_name": "announcementId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "announcement_read",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "announcement_read",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "announcement_read",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "caseSensitive",
+			"type": "boolean"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "excludeKeywords",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "expression",
+			"type": "character varying(2048)"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "keywords",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "notify",
+			"type": "boolean"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "src",
+			"type": "antenna_src_enum"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "userGroupJoiningId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "userListId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "users",
+			"type": "character varying(1024)[]"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "withFile",
+			"type": "boolean"
+		},
+		{
+			"table_name": "antenna",
+			"column_name": "withReplies",
+			"type": "boolean"
+		},
+		{
+			"table_name": "antenna_note",
+			"column_name": "antennaId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "antenna_note",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "antenna_note",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "antenna_note",
+			"column_name": "read",
+			"type": "boolean"
+		},
+		{
+			"table_name": "app",
+			"column_name": "callbackUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "app",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "app",
+			"column_name": "description",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "app",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "app",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "app",
+			"column_name": "permission",
+			"type": "character varying(64)[]"
+		},
+		{
+			"table_name": "app",
+			"column_name": "secret",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "app",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "attestation_challenge",
+			"column_name": "challenge",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "attestation_challenge",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "attestation_challenge",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "attestation_challenge",
+			"column_name": "registrationChallenge",
+			"type": "boolean"
+		},
+		{
+			"table_name": "attestation_challenge",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "auth_session",
+			"column_name": "appId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "auth_session",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "auth_session",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "auth_session",
+			"column_name": "token",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "auth_session",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "blocking",
+			"column_name": "blockeeId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "blocking",
+			"column_name": "blockerId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "blocking",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "blocking",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "bannerId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "description",
+			"type": "character varying(2048)"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "lastNotedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "notesCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel",
+			"column_name": "usersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "channel_following",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "channel_following",
+			"column_name": "followeeId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel_following",
+			"column_name": "followerId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel_following",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel_note_pining",
+			"column_name": "channelId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel_note_pining",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "channel_note_pining",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "channel_note_pining",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "clip",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "clip",
+			"column_name": "description",
+			"type": "character varying(2048)"
+		},
+		{
+			"table_name": "clip",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "clip",
+			"column_name": "isPublic",
+			"type": "boolean"
+		},
+		{
+			"table_name": "clip",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "clip",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "clip_note",
+			"column_name": "clipId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "clip_note",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "clip_note",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "accessKey",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "blurhash",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "comment",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "folderId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "isLink",
+			"type": "boolean"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "isSensitive",
+			"type": "boolean"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "maybePorn",
+			"type": "boolean"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "maybeSensitive",
+			"type": "boolean"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "md5",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "name",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "properties",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "requestHeaders",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "requestIp",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "size",
+			"type": "integer"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "src",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "storedInternal",
+			"type": "boolean"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "thumbnailAccessKey",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "thumbnailUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "type",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "uri",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "url",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "userHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "webpublicAccessKey",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "webpublicType",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "drive_file",
+			"column_name": "webpublicUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "drive_folder",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "drive_folder",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "drive_folder",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "drive_folder",
+			"column_name": "parentId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "drive_folder",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "aliases",
+			"type": "character varying(128)[]"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "category",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "host",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "originalUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "publicUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "type",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "updatedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "emoji",
+			"column_name": "uri",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "followeeHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "followeeId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "followeeInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "followeeSharedInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "followerHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "followerId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "followerInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "followerSharedInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "follow_request",
+			"column_name": "requestId",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "following",
+			"column_name": "followeeHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "followeeId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "followeeInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "followeeSharedInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "followerHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "followerId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "followerInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "followerSharedInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "following",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "gallery_like",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "gallery_like",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "gallery_like",
+			"column_name": "postId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "gallery_like",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "description",
+			"type": "character varying(2048)"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "fileIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "isSensitive",
+			"type": "boolean"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "likedCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "tags",
+			"type": "character varying(128)[]"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "title",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "updatedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "gallery_post",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "attachedLocalUserIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "attachedLocalUsersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "attachedRemoteUserIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "attachedRemoteUsersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "attachedUserIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "attachedUsersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "mentionedLocalUserIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "mentionedLocalUsersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "mentionedRemoteUserIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "mentionedRemoteUsersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "mentionedUserIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "mentionedUsersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "hashtag",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "caughtAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "description",
+			"type": "character varying(4096)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "faviconUrl",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "followersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "followingCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "host",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "iconUrl",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "infoUpdatedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "isNotResponding",
+			"type": "boolean"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "isSuspended",
+			"type": "boolean"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "lastCommunicatedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "latestRequestReceivedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "latestRequestSentAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "latestStatus",
+			"type": "integer"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "maintainerEmail",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "maintainerName",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "name",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "notesCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "openRegistrations",
+			"type": "boolean"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "softwareName",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "softwareVersion",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "themeColor",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "instance",
+			"column_name": "usersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "fileId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "groupId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "isRead",
+			"type": "boolean"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "reads",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "recipientId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "text",
+			"type": "character varying(4096)"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "uri",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "messaging_message",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "ToSUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "backgroundImageUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "bannerUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "blockedHosts",
+			"type": "character varying(256)[]"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "cacheRemoteFiles",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "deeplAuthKey",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "deeplIsPro",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "defaultDarkTheme",
+			"type": "character varying(8192)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "defaultLightTheme",
+			"type": "character varying(8192)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "description",
+			"type": "character varying(1024)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "disableGlobalTimeline",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "disableLocalTimeline",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "disableRegistration",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "discordClientId",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "discordClientSecret",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "email",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "emailRequiredForSignup",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableActiveEmailValidation",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableDiscordIntegration",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableEmail",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableGithubIntegration",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableHcaptcha",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableIpLogging",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableRecaptcha",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableSensitiveMediaDetectionForVideos",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableServiceWorker",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "enableTwitterIntegration",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "errorImageUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "feedbackUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "githubClientId",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "githubClientSecret",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "hcaptchaSecretKey",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "hcaptchaSiteKey",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "hiddenTags",
+			"type": "character varying(256)[]"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "iconUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "langs",
+			"type": "character varying(64)[]"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "localDriveCapacityMb",
+			"type": "integer"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "logoImageUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "maintainerEmail",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "maintainerName",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "mascotImageUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageAccessKey",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageBaseUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageBucket",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageEndpoint",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStoragePort",
+			"type": "integer"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStoragePrefix",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageRegion",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageS3ForcePathStyle",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageSecretKey",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageSetPublicRead",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageUseProxy",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "objectStorageUseSSL",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "pinnedClipId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "pinnedPages",
+			"type": "character varying(512)[]"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "pinnedUsers",
+			"type": "character varying(256)[]"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "proxyAccountId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "recaptchaSecretKey",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "recaptchaSiteKey",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "remoteDriveCapacityMb",
+			"type": "integer"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "repositoryUrl",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "sensitiveMediaDetection",
+			"type": "meta_sensitivemediadetection_enum"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "sensitiveMediaDetectionSensitivity",
+			"type": "meta_sensitivemediadetectionsensitivity_enum"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "setSensitiveFlagAutomatically",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "smtpHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "smtpPass",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "smtpPort",
+			"type": "integer"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "smtpSecure",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "smtpUser",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "summalyProxy",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "swPrivateKey",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "swPublicKey",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "themeColor",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "twitterConsumerKey",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "twitterConsumerSecret",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "useObjectStorage",
+			"type": "boolean"
+		},
+		{
+			"table_name": "meta",
+			"column_name": "useStarForReactionFallback",
+			"type": "boolean"
+		},
+		{
+			"table_name": "migrations",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "migrations",
+			"column_name": "name",
+			"type": "character varying"
+		},
+		{
+			"table_name": "migrations",
+			"column_name": "timestamp",
+			"type": "bigint"
+		},
+		{
+			"table_name": "moderation_log",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "moderation_log",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "moderation_log",
+			"column_name": "info",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "moderation_log",
+			"column_name": "type",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "moderation_log",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "muted_note",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "muted_note",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "muted_note",
+			"column_name": "reason",
+			"type": "muted_note_reason_enum"
+		},
+		{
+			"table_name": "muted_note",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "muting",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "muting",
+			"column_name": "expiresAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "muting",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "muting",
+			"column_name": "muteeId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "muting",
+			"column_name": "muterId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "attachedFileTypes",
+			"type": "character varying(256)[]"
+		},
+		{
+			"table_name": "note",
+			"column_name": "channelId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "note",
+			"column_name": "cw",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "emojis",
+			"type": "character varying(128)[]"
+		},
+		{
+			"table_name": "note",
+			"column_name": "fileIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "note",
+			"column_name": "hasPoll",
+			"type": "boolean"
+		},
+		{
+			"table_name": "note",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "localOnly",
+			"type": "boolean"
+		},
+		{
+			"table_name": "note",
+			"column_name": "mentionedRemoteUsers",
+			"type": "text"
+		},
+		{
+			"table_name": "note",
+			"column_name": "mentions",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "note",
+			"column_name": "name",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "reactions",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "note",
+			"column_name": "renoteCount",
+			"type": "smallint"
+		},
+		{
+			"table_name": "note",
+			"column_name": "renoteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "renoteUserHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "renoteUserId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "repliesCount",
+			"type": "smallint"
+		},
+		{
+			"table_name": "note",
+			"column_name": "replyId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "replyUserHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "replyUserId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "score",
+			"type": "integer"
+		},
+		{
+			"table_name": "note",
+			"column_name": "tags",
+			"type": "character varying(128)[]"
+		},
+		{
+			"table_name": "note",
+			"column_name": "text",
+			"type": "text"
+		},
+		{
+			"table_name": "note",
+			"column_name": "threadId",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "uri",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "url",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "userHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note",
+			"column_name": "visibility",
+			"type": "note_visibility_enum"
+		},
+		{
+			"table_name": "note",
+			"column_name": "visibleUserIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "note_favorite",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "note_favorite",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_favorite",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_favorite",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_reaction",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "note_reaction",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_reaction",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_reaction",
+			"column_name": "reaction",
+			"type": "character varying(260)"
+		},
+		{
+			"table_name": "note_reaction",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_thread_muting",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "note_thread_muting",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_thread_muting",
+			"column_name": "threadId",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "note_thread_muting",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_unread",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_unread",
+			"column_name": "isMentioned",
+			"type": "boolean"
+		},
+		{
+			"table_name": "note_unread",
+			"column_name": "isSpecified",
+			"type": "boolean"
+		},
+		{
+			"table_name": "note_unread",
+			"column_name": "noteChannelId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_unread",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_unread",
+			"column_name": "noteUserId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_unread",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_watching",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "note_watching",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_watching",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_watching",
+			"column_name": "noteUserId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "note_watching",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "appAccessTokenId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "choice",
+			"type": "integer"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "customBody",
+			"type": "character varying(2048)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "customHeader",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "customIcon",
+			"type": "character varying(1024)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "followRequestId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "isRead",
+			"type": "boolean"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "notifieeId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "notifierId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "reaction",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "type",
+			"type": "notification_type_enum"
+		},
+		{
+			"table_name": "notification",
+			"column_name": "userGroupInvitationId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "alignCenter",
+			"type": "boolean"
+		},
+		{
+			"table_name": "page",
+			"column_name": "content",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "page",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "page",
+			"column_name": "eyeCatchingImageId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "font",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "hideTitleWhenPinned",
+			"type": "boolean"
+		},
+		{
+			"table_name": "page",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "likedCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "page",
+			"column_name": "name",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "script",
+			"type": "character varying(16384)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "summary",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "title",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "updatedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "page",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "page",
+			"column_name": "variables",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "page",
+			"column_name": "visibility",
+			"type": "page_visibility_enum"
+		},
+		{
+			"table_name": "page",
+			"column_name": "visibleUserIds",
+			"type": "character varying(32)[]"
+		},
+		{
+			"table_name": "page_like",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "page_like",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "page_like",
+			"column_name": "pageId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "page_like",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "password_reset_request",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "password_reset_request",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "password_reset_request",
+			"column_name": "token",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "password_reset_request",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "poll",
+			"column_name": "choices",
+			"type": "character varying(128)[]"
+		},
+		{
+			"table_name": "poll",
+			"column_name": "expiresAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "poll",
+			"column_name": "multiple",
+			"type": "boolean"
+		},
+		{
+			"table_name": "poll",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "poll",
+			"column_name": "noteVisibility",
+			"type": "poll_notevisibility_enum"
+		},
+		{
+			"table_name": "poll",
+			"column_name": "userHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "poll",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "poll",
+			"column_name": "votes",
+			"type": "integer[]"
+		},
+		{
+			"table_name": "poll_vote",
+			"column_name": "choice",
+			"type": "integer"
+		},
+		{
+			"table_name": "poll_vote",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "poll_vote",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "poll_vote",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "poll_vote",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "promo_note",
+			"column_name": "expiresAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "promo_note",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "promo_note",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "promo_read",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "promo_read",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "promo_read",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "promo_read",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "registration_ticket",
+			"column_name": "code",
+			"type": "character varying(64)"
+		},
+		{
+			"table_name": "registration_ticket",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "registration_ticket",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "registry_item",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "registry_item",
+			"column_name": "domain",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "registry_item",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "registry_item",
+			"column_name": "key",
+			"type": "character varying(1024)"
+		},
+		{
+			"table_name": "registry_item",
+			"column_name": "scope",
+			"type": "character varying(1024)[]"
+		},
+		{
+			"table_name": "registry_item",
+			"column_name": "updatedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "registry_item",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "registry_item",
+			"column_name": "value",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "relay",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "relay",
+			"column_name": "inbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "relay",
+			"column_name": "status",
+			"type": "relay_status_enum"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "black",
+			"type": "integer"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "bw",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "canPutEverywhere",
+			"type": "boolean"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "crc32",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "form1",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "form2",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "isEnded",
+			"type": "boolean"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "isLlotheo",
+			"type": "boolean"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "isStarted",
+			"type": "boolean"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "logs",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "loopedBoard",
+			"type": "boolean"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "map",
+			"type": "character varying(64)[]"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "startedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "surrendered",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "user1Accepted",
+			"type": "boolean"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "user1Id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "user2Accepted",
+			"type": "boolean"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "user2Id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_game",
+			"column_name": "winnerId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_matching",
+			"column_name": "childId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_matching",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "reversi_matching",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "reversi_matching",
+			"column_name": "parentId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "signin",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "signin",
+			"column_name": "headers",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "signin",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "signin",
+			"column_name": "ip",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "signin",
+			"column_name": "success",
+			"type": "boolean"
+		},
+		{
+			"table_name": "signin",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "sw_subscription",
+			"column_name": "auth",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "sw_subscription",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "sw_subscription",
+			"column_name": "endpoint",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "sw_subscription",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "sw_subscription",
+			"column_name": "publickey",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "sw_subscription",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "used_username",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "used_username",
+			"column_name": "username",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "avatarId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "bannerId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user",
+			"column_name": "driveCapacityOverrideMb",
+			"type": "integer"
+		},
+		{
+			"table_name": "user",
+			"column_name": "emojis",
+			"type": "character varying(128)[]"
+		},
+		{
+			"table_name": "user",
+			"column_name": "featured",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "followersCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "user",
+			"column_name": "followersUri",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "followingCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "user",
+			"column_name": "hideOnlineStatus",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "host",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "inbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isAdmin",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isBot",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isCat",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isDeleted",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isExplorable",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isLocked",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isModerator",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isSilenced",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "isSuspended",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "lastActiveDate",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user",
+			"column_name": "lastFetchedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "notesCount",
+			"type": "integer"
+		},
+		{
+			"table_name": "user",
+			"column_name": "sharedInbox",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "showTimelineReplies",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user",
+			"column_name": "tags",
+			"type": "character varying(128)[]"
+		},
+		{
+			"table_name": "user",
+			"column_name": "token",
+			"type": "character(16)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "updatedAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user",
+			"column_name": "uri",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "username",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user",
+			"column_name": "usernameLower",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_group",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_group",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group",
+			"column_name": "isPrivate",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_group",
+			"column_name": "name",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "user_group",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_invitation",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_group_invitation",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_invitation",
+			"column_name": "userGroupId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_invitation",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_invite",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_group_invite",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_invite",
+			"column_name": "userGroupId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_invite",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_joining",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_group_joining",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_joining",
+			"column_name": "userGroupId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_group_joining",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_ip",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_ip",
+			"column_name": "id",
+			"type": "integer"
+		},
+		{
+			"table_name": "user_ip",
+			"column_name": "ip",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_ip",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_keypair",
+			"column_name": "privateKey",
+			"type": "character varying(4096)"
+		},
+		{
+			"table_name": "user_keypair",
+			"column_name": "publicKey",
+			"type": "character varying(4096)"
+		},
+		{
+			"table_name": "user_keypair",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_list",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_list",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_list",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_list",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_list_joining",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_list_joining",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_list_joining",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_list_joining",
+			"column_name": "userListId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_note_pining",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_note_pining",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_note_pining",
+			"column_name": "noteId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_note_pining",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_pending",
+			"column_name": "code",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_pending",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_pending",
+			"column_name": "email",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_pending",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_pending",
+			"column_name": "password",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_pending",
+			"column_name": "username",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "alwaysMarkNsfw",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "autoAcceptFollowed",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "autoSensitive",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "birthday",
+			"type": "character(10)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "carefulBot",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "clientData",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "description",
+			"type": "character varying(2048)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "email",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "emailNotificationTypes",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "emailVerified",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "emailVerifyCode",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "enableWordMute",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "ffVisibility",
+			"type": "user_profile_ffvisibility_enum"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "fields",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "injectFeaturedNote",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "integrations",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "lang",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "location",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "moderationNote",
+			"type": "character varying(8192)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "mutedInstances",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "mutedWords",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "mutingNotificationTypes",
+			"type": "user_profile_mutingnotificationtypes_enum[]"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "noCrawle",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "password",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "pinnedPageId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "publicReactions",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "receiveAnnouncementEmail",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "room",
+			"type": "jsonb"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "securityKeysAvailable",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "twoFactorEnabled",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "twoFactorSecret",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "twoFactorTempSecret",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "url",
+			"type": "character varying(512)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "usePasswordLessLogin",
+			"type": "boolean"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "userHost",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "user_profile",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_publickey",
+			"column_name": "keyId",
+			"type": "character varying(256)"
+		},
+		{
+			"table_name": "user_publickey",
+			"column_name": "keyPem",
+			"type": "character varying(4096)"
+		},
+		{
+			"table_name": "user_publickey",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "user_security_key",
+			"column_name": "id",
+			"type": "character varying"
+		},
+		{
+			"table_name": "user_security_key",
+			"column_name": "lastUsed",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "user_security_key",
+			"column_name": "name",
+			"type": "character varying(30)"
+		},
+		{
+			"table_name": "user_security_key",
+			"column_name": "publicKey",
+			"type": "character varying"
+		},
+		{
+			"table_name": "user_security_key",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "active",
+			"type": "boolean"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "createdAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "id",
+			"type": "character varying(32)"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "latestSentAt",
+			"type": "timestamp with time zone"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "latestStatus",
+			"type": "integer"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "name",
+			"type": "character varying(128)"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "on",
+			"type": "character varying(128)[]"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "secret",
+			"type": "character varying(1024)"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "url",
+			"type": "character varying(1024)"
+		},
+		{
+			"table_name": "webhook",
+			"column_name": "userId",
+			"type": "character varying(32)"
+		}
+	],
+	"enums": [
+		{
+			"type": "antenna_src_enum",
+			"label": "home"
+		},
+		{
+			"type": "antenna_src_enum",
+			"label": "all"
+		},
+		{
+			"type": "antenna_src_enum",
+			"label": "users"
+		},
+		{
+			"type": "antenna_src_enum",
+			"label": "list"
+		},
+		{
+			"type": "antenna_src_enum",
+			"label": "group"
+		},
+		{
+			"type": "log_level_enum",
+			"label": "error"
+		},
+		{
+			"type": "log_level_enum",
+			"label": "warning"
+		},
+		{
+			"type": "log_level_enum",
+			"label": "info"
+		},
+		{
+			"type": "log_level_enum",
+			"label": "success"
+		},
+		{
+			"type": "log_level_enum",
+			"label": "debug"
+		},
+		{
+			"type": "meta_sensitivemediadetection_enum",
+			"label": "none"
+		},
+		{
+			"type": "meta_sensitivemediadetection_enum",
+			"label": "all"
+		},
+		{
+			"type": "meta_sensitivemediadetection_enum",
+			"label": "local"
+		},
+		{
+			"type": "meta_sensitivemediadetection_enum",
+			"label": "remote"
+		},
+		{
+			"type": "meta_sensitivemediadetectionsensitivity_enum",
+			"label": "medium"
+		},
+		{
+			"type": "meta_sensitivemediadetectionsensitivity_enum",
+			"label": "low"
+		},
+		{
+			"type": "meta_sensitivemediadetectionsensitivity_enum",
+			"label": "high"
+		},
+		{
+			"type": "meta_sensitivemediadetectionsensitivity_enum",
+			"label": "veryLow"
+		},
+		{
+			"type": "meta_sensitivemediadetectionsensitivity_enum",
+			"label": "veryHigh"
+		},
+		{
+			"type": "muted_note_reason_enum",
+			"label": "word"
+		},
+		{
+			"type": "muted_note_reason_enum",
+			"label": "manual"
+		},
+		{
+			"type": "muted_note_reason_enum",
+			"label": "spam"
+		},
+		{
+			"type": "muted_note_reason_enum",
+			"label": "other"
+		},
+		{
+			"type": "note_visibility_enum",
+			"label": "public"
+		},
+		{
+			"type": "note_visibility_enum",
+			"label": "home"
+		},
+		{
+			"type": "note_visibility_enum",
+			"label": "followers"
+		},
+		{
+			"type": "note_visibility_enum",
+			"label": "specified"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "follow"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "mention"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "reply"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "renote"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "quote"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "reaction"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "pollVote"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "pollEnded"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "receiveFollowRequest"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "followRequestAccepted"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "groupInvited"
+		},
+		{
+			"type": "notification_type_enum",
+			"label": "app"
+		},
+		{
+			"type": "page_visibility_enum",
+			"label": "public"
+		},
+		{
+			"type": "page_visibility_enum",
+			"label": "followers"
+		},
+		{
+			"type": "page_visibility_enum",
+			"label": "specified"
+		},
+		{
+			"type": "poll_notevisibility_enum",
+			"label": "public"
+		},
+		{
+			"type": "poll_notevisibility_enum",
+			"label": "home"
+		},
+		{
+			"type": "poll_notevisibility_enum",
+			"label": "followers"
+		},
+		{
+			"type": "poll_notevisibility_enum",
+			"label": "specified"
+		},
+		{
+			"type": "relay_status_enum",
+			"label": "requesting"
+		},
+		{
+			"type": "relay_status_enum",
+			"label": "accepted"
+		},
+		{
+			"type": "relay_status_enum",
+			"label": "rejected"
+		},
+		{
+			"type": "user_profile_ffvisibility_enum",
+			"label": "public"
+		},
+		{
+			"type": "user_profile_ffvisibility_enum",
+			"label": "followers"
+		},
+		{
+			"type": "user_profile_ffvisibility_enum",
+			"label": "private"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "follow"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "mention"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "reply"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "renote"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "quote"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "reaction"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "pollVote"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "pollEnded"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "receiveFollowRequest"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "followRequestAccepted"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "groupInvited"
+		},
+		{
+			"type": "user_profile_mutingnotificationtypes_enum",
+			"label": "app"
 		}
 	]
 }

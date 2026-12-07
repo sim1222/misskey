@@ -8,9 +8,11 @@ function record(kind, reason) {
 }
 process.on('unhandledRejection', reason => record('unhandledRejection', reason));
 process.on('uncaughtExceptionMonitor', reason => record('uncaughtException', reason));
-// Work the application continues after an API response (notifications, antenna
-// notes, unread markers) always goes through queued immediates and database
-// queries. Counting both lets the harness wait until that work has finished.
+// Counts pending setImmediate callbacks and pg queries so the harness can wait
+// for work continued after an API response (notifications, antenna notes, unread
+// markers). Work deferred with setTimeout, such as the 2-second unread checks in
+// CreateNotificationService, NoteReadService, AntennaService and MessagingService,
+// is not tracked; those callbacks only read and publish events.
 let busy = 0;
 let lastActivity = performance.now();
 const begin = () => { busy++; lastActivity = performance.now(); };

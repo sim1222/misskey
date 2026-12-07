@@ -121,8 +121,33 @@ Actions の `Maintenance validation` でも全検証を行い、失敗時も生�
 node scripts/regression/determinism.mjs 5
 ```
 
+- アプリのプロセスには `scripts/regression/probe-hooks.mjs` を `--import` で読み込む。未処理例外の記録に加え、
+  待ちの `setImmediate` と pg クエリを数え、`f.idle()` は両方が 0 のまま 50ms 経つと返る（最大 8 秒で失敗）。
+  `run.mjs` は DB 行の比較の前に `f.idle()` で待つ。`setTimeout` で遅らせた処理（通知・未読・アンテナ・メッセージの 2 秒後の確認）は
+  数えない。これらは読み取りとイベント発行だけで、比較対象の行を書かない。
+
 新しいシナリオを加えるときは、応答後に非同期で書かれる行（通知、既読、キュー処理、統計）を観測・順序に含めるなら、
 先にその行を DB で待つ。待ち合わせを入れずに基準を再記録しない。
+
+## スキーマの凍結
+
+この保守ブランチで許すスキーマ変更はインデックスの追加・削除だけである。
+[frozen-schema.json](../../scripts/regression/frozen-schema.json) は v12-mod の migration 154 件の SHA-256、
+カラム・制約（`baseline.json` と同じ正規化）、長さ・精度付きの正確な型、enum の値を固定する。
+
+- `yarn test:regression:harness` は、凍結した migration の内容が変わっていないこと、以後に追加した migration が
+  `queryRunner.query` にリテラルの `CREATE [UNIQUE] INDEX` / `DROP INDEX` だけを渡すことを静的に確認する。
+  `CONCURRENTLY` は、`migration:run` が全 migration を 1 つのトランザクションで実行するため現状は拒否する。
+  大きなテーブルへのインデックスの作り方は、本番の migration 実行方法を変える判断になるので個別に決める。
+- `run.mjs` は migration 後のスキーマを凍結値と比較し、インデックス以外の差、無効・未完了のインデックスがあれば失敗する。
+  型と enum は別のクエリで取り、`baseline.json` の観測は変えない。
+
+## fixture の部品
+
+- `fixture({ output, databaseSettings })`: 出力先（`.maintenance-regression/<output>`）と、アプリ接続前に
+  `ALTER DATABASE ... SET` で適用するプランナー設定（`enable_*`、`*_cost`、`jit` だけを許可）。適用した設定は `database-settings.json` に残す。
+- [remote-actor.mjs](../../scripts/regression/remote-actor.mjs): 既知のリモート Actor を DB に登録し、その鍵で署名した
+  アクティビティを inbox に送る。受理されたものは inbox ワーカーの完了まで待つ。外部への取得は発生しない。
 
 ## レポートの読み方
 
