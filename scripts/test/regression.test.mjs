@@ -144,6 +144,8 @@ test('fixture planner settings are validated before they reach SQL', async () =>
 		assert.throws(() => databaseSettingStatements('regression_1_ab', settings), /planner setting/);
 	}
 	assert.throws(() => databaseSettingStatements('production', { enable_seqscan: 'off' }), /fixture database/);
+	assert.deepEqual(databaseSettingStatements('regression_1_ab', { timezone: 'Pacific/Kiritimati' }), ["ALTER DATABASE \"regression_1_ab\" SET timezone = 'Pacific/Kiritimati'"]);
+	for (const timezone of ["UTC'; DROP DATABASE x; --", 'Asia/Tokyo extra', '']) assert.throws(() => databaseSettingStatements('regression_1_ab', { timezone }), /planner setting/);
 });
 
 test('patch coverage merges every listed runtime coverage report', async () => {

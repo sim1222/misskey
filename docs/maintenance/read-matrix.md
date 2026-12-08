@@ -59,7 +59,7 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
       効いていない形を基準に固定しないためである。
 - 記録: ケースごとに `{ status, rows: [[別名, 行の digest]] }`、組み合わせごとに SQL クエリ数（下記）。シードの ID と作成時刻はシード上の役割名で別名にする。
   シードに無い ID が応答に出たら、出現順の自動採番はせずにその場で失敗する。
-- 実行: `--variant normal` と `--variant planner`（`enable_seqscan`・`enable_bitmapscan`・`jit` を off）が
+- 実行: `--variant normal`・`--variant planner`（`enable_seqscan`・`enable_bitmapscan`・`jit` を off）・`--variant timezone`（下記）が
   同じ [read-matrix-baseline.json](../../scripts/regression/read-matrix-baseline.json) と一致すること。CI の `read-matrix` ジョブで両方を並列に、
   決定性のジョブで通常設定を 5 回（1 回ずつ別ジョブ）実行する。カバレッジは `patch-coverage` ジョブで変更行の判定に合算する。
 
@@ -209,6 +209,13 @@ CI では `REGRESSION_BASE_REF` の応答を再生成して並べて比較でき
 - シードが作るファイルの URL（webpublic を含む）はすべて DB から引いて別名にする。別名の無いストレージの URL が応答に出たら失敗する。
 - 件数は他の観測と同じく基準と完全一致で比べる。増加は失敗とし、同じレビューで基準を更新した場合だけ認める
   （依存更新や正当な分割で増えることがある）。減少は最適化の成果として、確認のうえ基準を更新する。
+
+### タイムゾーンの変種
+
+`--variant timezone` は、アプリのプロセス（`TZ`）とデータベースのセッション（`ALTER DATABASE ... SET timezone`）を
+`Pacific/Kiritimati`（UTC+14）にして、同じ基準と完全一致することを確かめる。日付の境界をどちらかで計算する読み取りがあれば
+ここで差が出る（いまの行列では差は無い）。クライアント側のロケールとタイムゾーンは画面の行列（[screen-matrix.md](screen-matrix.md)）が扱う。
+CI の `read-matrix` ジョブで通常・プランナー変種と並列に実行する。
 
 ### プランナー設定の変種
 

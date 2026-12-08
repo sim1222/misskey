@@ -1,6 +1,7 @@
 // Computed style properties that do not depend on layout. Widths, heights and
 // offsets follow the fonts of the machine, and margins resolve `auto` to the
-// laid-out pixel value (which also moves while images load), so they are left out.
+// laid-out pixel value (which also moves while images load), and grid tracks resolve to
+// laid-out sizes, so they are left out.
 export const styleProperties = [
 	'display', 'position', 'visibility', 'opacity', 'z-index', 'overflow-x', 'overflow-y', 'box-sizing', 'pointer-events', 'user-select',
 	'color', 'background-color', 'background-image', 'border-top-color', 'border-top-style', 'border-top-width',
@@ -9,7 +10,7 @@ export const styleProperties = [
 	'text-transform', 'text-overflow', 'vertical-align', 'white-space', 'word-break', 'list-style-type',
 	'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
 	'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'order', 'align-self', 'justify-content', 'align-items', 'gap', 'row-gap',
-	'column-gap', 'grid-template-columns', 'grid-template-rows', 'cursor', 'filter', 'backdrop-filter', 'mix-blend-mode', 'transform',
+	'column-gap', 'cursor', 'filter', 'backdrop-filter', 'mix-blend-mode', 'transform',
 	'object-fit', 'fill', 'stroke',
 ];
 

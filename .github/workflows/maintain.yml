@@ -105,7 +105,7 @@ jobs:
             .maintenance-frontend/latest
             packages/backend/coverage
 
-  # The read-path matrix under the normal and the index-forcing planner, in parallel.
+  # The read-path matrix under the normal and the index-forcing planner, and in a far time zone, in parallel.
   read-matrix:
     name: read-matrix (${{ matrix.variant }})
     runs-on: ubuntu-latest
@@ -113,7 +113,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [normal, planner]
+        variant: [normal, planner, timezone]
     env:
       CYPRESS_INSTALL_BINARY: '0'
       REGRESSION_PG_PORT: '54312'

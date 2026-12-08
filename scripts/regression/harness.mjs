@@ -41,10 +41,14 @@ export async function notified(f, action, { notifieeId, notifierId, type }) {
 
 const plannerSetting = /^(enable_[a-z]+|random_page_cost|seq_page_cost|jit|cpu_[a-z_]+_cost)$/;
 
-/** SQL that applies planner settings to a fixture database before the application connects. */
+/** SQL that applies planner (or time zone) settings to a fixture database before the application connects. */
 export function databaseSettingStatements(database, settings) {
 	assert.match(database, /^regression_[0-9]+_[a-f0-9]+$/, 'Settings only apply to a fixture database');
 	return Object.entries(settings).map(([key, value]) => {
+		if (key === 'timezone') {
+			assert.match(String(value), /^[A-Za-z]+(\/[A-Za-z_]+)*$/, `Unsupported planner setting ${key}=${value}`);
+			return `ALTER DATABASE "${database}" SET timezone = '${value}'`;
+		}
 		assert.ok(plannerSetting.test(key) && /^(on|off|[0-9]+(\.[0-9]+)?)$/.test(String(value)), `Unsupported planner setting ${key}=${value}`);
 		return `ALTER DATABASE "${database}" SET ${key} = ${value}`;
 	});

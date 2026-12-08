@@ -17,12 +17,17 @@ import admin from './read-domains/admin.mjs';
 import i from './read-domains/i.mjs';
 
 // Planner variant: force index paths so new indexes are exercised on a small seed.
+// Time zone variant: the application process and the database session run in a zone far from
+// UTC and JST (UTC+14), so day boundaries computed in either place would move.
 const variants = {
 	normal: {},
 	planner: { enable_seqscan: 'off', enable_bitmapscan: 'off', jit: 'off' },
+	timezone: { timezone: 'Pacific/Kiritimati' },
 };
 const variant = process.argv[process.argv.indexOf('--variant') + 1];
 assert.ok(process.argv.includes('--variant') && Object.hasOwn(variants, variant), `Usage: read-matrix.mjs --variant ${Object.keys(variants).join('|')} [--record]`);
+// The fixture's application process inherits this environment.
+if (variant === 'timezone') process.env.TZ = 'Pacific/Kiritimati';
 
 // Each domain owns its specs, seed-shape checks and (optionally) extra seed.
 // Domains run in this order; reads with side effects (settle) go after all others.
@@ -41,7 +46,8 @@ let completed = false;
 try {
 	for (const [name, value] of Object.entries(variants[variant])) {
 		const { rows: [row] } = await f.db.query(`SHOW ${name}`);
-		assert.equal(row[name], value, `planner setting ${name} not applied`);
+		// SHOW timezone answers in a column named TimeZone.
+		assert.equal(row[name] ?? row.TimeZone, value, `planner setting ${name} not applied`);
 	}
 	const seed = await seedReadFixture(f, o);
 	// Domain seeds build on the base seed in domain order and add their own entities.

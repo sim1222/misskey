@@ -151,7 +151,8 @@ try {
 						text: element.closest('time') ? '<time>' : own,
 						attributes: Object.fromEntries(['href', 'src', 'role', 'type', 'aria-label', 'disabled', 'title', 'alt'].filter(name => element.hasAttribute(name)).map(name => [name, element.closest('time') && name === 'title' ? '<time>' : element.getAttribute(name)])),
 						state, pseudo,
-						style: Object.fromEntries(properties.map(name => [name, style.getPropertyValue(name)])),
+						// Inputs size their padding from the measured width of a prefix or suffix (font dependent).
+						style: Object.fromEntries(properties.map(name => [name, name.startsWith('padding-') && element.style.getPropertyValue(name) ? '<measured>' : style.getPropertyValue(name)])),
 					});
 					[...element.children].forEach((child, index) => walk(child, `${path}.${index}`));
 				};

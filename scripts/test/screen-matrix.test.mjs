@@ -18,7 +18,7 @@ test('raw seed ids left in links are found', () => {
 });
 
 test('styles that follow text metrics are not compared', () => {
-	for (const metric of ['width', 'height', 'top', 'left', 'inline-size', 'margin-left', 'margin-top']) assert.ok(!styleProperties.includes(metric), metric);
+	for (const metric of ['width', 'height', 'top', 'left', 'inline-size', 'margin-left', 'margin-top', 'grid-template-rows', 'grid-template-columns']) assert.ok(!styleProperties.includes(metric), metric);
 });
 
 test('a screen counts as changed when it is missing, resized, has changed tiles or moved elements', async () => {

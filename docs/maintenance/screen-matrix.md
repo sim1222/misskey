@@ -25,7 +25,9 @@ Chromium で次の閲覧条件ごとに主要な画面を開く。
 `::before`/`::after` のスタイル（Font Awesome のアイコンの文字など）・計算後のスタイルを記録し、[screen-matrix-baseline.json](../../scripts/regression/screen-matrix-baseline.json) と比べる。
 
 - スタイルはレイアウトに依存しないもの（[screen-cases.mjs](../../scripts/regression/screen-cases.mjs) の一覧）だけを比べる。
-  幅・高さ・位置はマシンのフォントに、`margin` は `auto` がレイアウト後の値になり画像の読み込みでも動くため、比べない。
+  幅・高さ・位置はマシンのフォントに、`margin` は `auto` がレイアウト後の値になり画像の読み込みでも動くため、グリッドのトラックは
+  配置後の大きさになるため比べない。入力欄が前後の文字の幅を測ってインラインで設定する余白も `<measured>` にする
+  （CI の Chrome と Docker の Chromium でここだけが 1px 違った）。
 - ID・URL（スタイルの値の中も含む）はシードの別名に、`<time>` の中は `<time>` に、日付・時刻の文字列（各ロケールの
   `toLocaleString` の形、英語の午前・午後を含む）は `<date>` に、描画ごとに生成される UUID（スパークラインのグラデーションの参照）は
   `<uuid>` に置き換える。
