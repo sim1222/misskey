@@ -22,13 +22,14 @@ export async function remoteActor(f, { id, instanceId, username, host, template,
 	await f.db.query('INSERT INTO instance (id,host,"caughtAt","lastCommunicatedAt","infoUpdatedAt") SELECT $1, $2::varchar, now(), now(), now() WHERE NOT EXISTS (SELECT 1 FROM instance WHERE host = $2::varchar)', [instanceId, host]);
 
 	/** Posts a signed activity; accepted ones are awaited until the inbox worker has finished. */
-	async function post(activity, { expected = 202, tamper = false, signingKey = privateKey, name = activity.type } = {}) {
+	// `queue` waits on another inbox queue than the one given at registration (e.g. after that one was closed).
+	async function post(activity, { expected = 202, tamper = false, signingKey = privateKey, name = activity.type, queue = inbox } = {}) {
 		let completed;
 		let timer;
 		const processed = expected === 202 ? new Promise((done, reject) => {
 			completed = (_id, result) => { clearTimeout(timer); done(JSON.parse(result)); };
-			inbox.once('global:completed', completed);
-			timer = setTimeout(() => { inbox.off('global:completed', completed); reject(new Error(`Inbox worker timeout: ${name}`)); }, 15000);
+			queue.once('global:completed', completed);
+			timer = setTimeout(() => { queue.off('global:completed', completed); reject(new Error(`Inbox worker timeout: ${name}`)); }, 15000);
 		}) : null;
 		const body = JSON.stringify(activity);
 		const headers = { host: new URL(f.base).host, date: new Date().toUTCString(), digest: `SHA-256=${createHash('sha256').update(body).digest('base64')}`, 'content-type': 'application/activity+json' };
@@ -42,13 +43,13 @@ export async function remoteActor(f, { id, instanceId, username, host, template,
 			if (tamper) request.setHeader('host', 'tampered.invalid');
 			request.end(body);
 		});
-		if (status !== expected) { clearTimeout(timer); if (completed) inbox.off('global:completed', completed); }
+		if (status !== expected) { clearTimeout(timer); if (completed) queue.off('global:completed', completed); }
 		assert.equal(status, expected, name);
 		const workerResult = processed ? await processed : null;
 		if (expected === 202) await eventually(async () => {
-			assert.equal(await inbox.getWaitingCount(), 0);
-			assert.equal(await inbox.getActiveCount(), 0);
-			assert.equal(await inbox.getDelayedCount(), 0, 'Inbox processing failed and scheduled a retry');
+			assert.equal(await queue.getWaitingCount(), 0);
+			assert.equal(await queue.getActiveCount(), 0);
+			assert.equal(await queue.getDelayedCount(), 0, 'Inbox processing failed and scheduled a retry');
 		}, `inbox processed: ${name}`);
 		return { status, workerResult };
 	}

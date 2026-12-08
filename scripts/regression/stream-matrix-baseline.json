@@ -1,0 +1,6288 @@
+{
+  "stream connected subscriptions": {
+    "anonymous": [
+      "channel-followed",
+      "channel-unfollowed",
+      "global",
+      "hashtag",
+      "local",
+      "viewer-antenna",
+      "viewer-list"
+    ],
+    "lonely": [
+      "home",
+      "hybrid",
+      "main"
+    ],
+    "stranger": [
+      "channel-followed",
+      "channel-unfollowed",
+      "global",
+      "hashtag",
+      "home",
+      "hybrid",
+      "local",
+      "main",
+      "viewer-antenna",
+      "viewer-list"
+    ],
+    "viewer": [
+      "antenna",
+      "channel-followed",
+      "channel-unfollowed",
+      "drive",
+      "global",
+      "hashtag",
+      "home",
+      "hybrid",
+      "list",
+      "local",
+      "main",
+      "messaging"
+    ],
+    "viewer2": [
+      "antenna",
+      "channel-followed",
+      "channel-unfollowed",
+      "global",
+      "hashtag",
+      "home",
+      "hybrid",
+      "list",
+      "local",
+      "main"
+    ]
+  },
+  "stream viewer home": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home>\",\"14571c6455d81563\"]"
+        ]
+      ]
+    ],
+    [
+      "followee followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/followers>\",\"65d099a7f01ee13f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified>\",\"adfd5330c06c307f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified tagged to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified-tagged>\",\"fcdf7e6ee63c4252\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"92129df38dab0cc5\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"d521b1a27d3fbb4d\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"573d8b195add5336\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/followers>\",\"cbedf831e0196a6a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer specified to mutual",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/specified>\",\"03d039a6fa55ba01\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer home delayed": [],
+  "stream viewer local": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"92129df38dab0cc5\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"d521b1a27d3fbb4d\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"573d8b195add5336\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer local delayed": [],
+  "stream viewer hybrid": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home>\",\"14571c6455d81563\"]"
+        ]
+      ]
+    ],
+    [
+      "followee followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/followers>\",\"65d099a7f01ee13f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified>\",\"adfd5330c06c307f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified tagged to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified-tagged>\",\"fcdf7e6ee63c4252\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"92129df38dab0cc5\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"d521b1a27d3fbb4d\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"573d8b195add5336\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/followers>\",\"cbedf831e0196a6a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer specified to mutual",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/specified>\",\"03d039a6fa55ba01\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer hybrid delayed": [],
+  "stream viewer global": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"92129df38dab0cc5\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"d521b1a27d3fbb4d\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"573d8b195add5336\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer global delayed": [],
+  "stream viewer main": [
+    [
+      "followee specified to viewer",
+      [
+        [
+          "mention",
+          "[\"<n:stream:followee/specified>\",\"adfd5330c06c307f\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer/mention/u:followee/n:stream:followee/specified>\",\"0f5666a4cf8d1167\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified tagged to viewer",
+      [
+        [
+          "mention",
+          "[\"<n:stream:followee/specified-tagged>\",\"fcdf7e6ee63c4252\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer/mention/u:followee/n:stream:followee/specified-tagged>\",\"419ace47dcb05642\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "mention",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer/reply/u:stranger/n:stream:stranger/reply-to-viewer>\",\"692ba904069d61be\"]"
+        ],
+        [
+          "reply",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "mention",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer/reply/u:mutual/n:stream:mutual/reply-to-viewer>\",\"c0300333eafdc2c9\"]"
+        ],
+        [
+          "reply",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer/quote/u:mutual/n:stream:mutual/quote-viewer>\",\"8b724e7d74b1bd40\"]"
+        ],
+        [
+          "renote",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "mention",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer/mention/u:stranger/n:stream:stranger/mention-viewer>\",\"c6b021ffd7139783\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reacts to viewer",
+      [
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer/reaction/u:stranger/n:viewer/public>\",\"317a2e91daf61b71\"]"
+        ]
+      ]
+    ],
+    [
+      "lonely follows viewer",
+      [
+        [
+          "followed",
+          "[\"<u:lonely>\",\"0cc657289749a164\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer/follow/u:lonely/->\",\"f20ddb8cdfbbf327\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer uploads a file",
+      [
+        [
+          "driveFileCreated",
+          "[\"<f:stream:viewer/upload>\",\"5200d1da5ea082c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual messages viewer",
+      [
+        [
+          "messagingMessage",
+          "[\"<msg:stream:0>\",\"3b5e6b19d721ea25\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer follows stranger",
+      [
+        [
+          "follow",
+          "[\"<u:stranger>\",\"6101dd6ff742b1dd\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer unfollows stranger",
+      [
+        [
+          "unfollow",
+          "[\"<u:stranger>\",\"9434a3e270eb60ec\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer adds a muted word",
+      [
+        [
+          "meUpdated",
+          "[\"<u:viewer>\",\"2db88328bc3445d0\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer main delayed": [
+    [
+      "unreadChannel",
+      "[null,\"7f4612c4a0890ca5\"]"
+    ],
+    [
+      "unreadMention",
+      "[null,\"376b7fd78e937781\"]"
+    ],
+    [
+      "unreadMention",
+      "[null,\"975f1e827be6ce4d\"]"
+    ],
+    [
+      "unreadMention",
+      "[null,\"dd5cfa73bbd16d08\"]"
+    ],
+    [
+      "unreadMention",
+      "[null,\"fe6879d85f1d2f50\"]"
+    ],
+    [
+      "unreadMessagingMessage",
+      "[\"<msg:stream:0>\",\"3b5e6b19d721ea25\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/follow/u:lonely/->\",\"f20ddb8cdfbbf327\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/mention/u:followee/n:stream:followee/specified-tagged>\",\"419ace47dcb05642\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/mention/u:followee/n:stream:followee/specified>\",\"0f5666a4cf8d1167\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/mention/u:remote-b/n:stream:remote-b/mention>\",\"4009b9bee70c7f96\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/mention/u:stranger/n:stream:stranger/mention-viewer>\",\"c6b021ffd7139783\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/quote/u:mutual/n:stream:mutual/quote-viewer>\",\"8b724e7d74b1bd40\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/reaction/u:stranger/n:viewer/public>\",\"317a2e91daf61b71\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/reply/u:mutual/n:stream:mutual/reply-to-viewer>\",\"c0300333eafdc2c9\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer/reply/u:stranger/n:stream:stranger/reply-to-viewer>\",\"692ba904069d61be\"]"
+    ],
+    [
+      "unreadSpecifiedNote",
+      "[null,\"44ee9c4648747795\"]"
+    ],
+    [
+      "unreadSpecifiedNote",
+      "[null,\"c690d20450660878\"]"
+    ]
+  ],
+  "stream viewer hashtag": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"402e6594aa77075a\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified tagged to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified-tagged>\",\"687faa0378fa6b4f\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"81e24777acb8824e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"573d8b195add5336\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer hashtag delayed": [],
+  "stream viewer channel-followed": [
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer channel-followed delayed": [],
+  "stream viewer channel-unfollowed": [
+    [
+      "stranger in unfollowed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed>\",\"6febcc42d608e107\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel after follow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed-2>\",\"090cff9116401370\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer channel-unfollowed delayed": [],
+  "stream viewer list": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home>\",\"14571c6455d81563\"]"
+        ]
+      ]
+    ],
+    [
+      "followee followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/followers>\",\"65d099a7f01ee13f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified>\",\"adfd5330c06c307f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified tagged to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified-tagged>\",\"fcdf7e6ee63c4252\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"92129df38dab0cc5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-remote-b>\",\"9496a45f03ecd0d7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"573d8b195add5336\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed>\",\"6febcc42d608e107\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel after follow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed-2>\",\"090cff9116401370\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer list delayed": [],
+  "stream viewer antenna": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"402e6594aa77075a\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"81e24777acb8824e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"573d8b195add5336\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/public>\",\"7840803c2ce53672\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer antenna delayed": [],
+  "stream viewer drive": [
+    [
+      "viewer uploads a file",
+      [
+        [
+          "fileCreated",
+          "[\"<f:stream:viewer/upload>\",\"5200d1da5ea082c6\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer drive delayed": [],
+  "stream viewer messaging": [
+    [
+      "mutual messages viewer",
+      [
+        [
+          "message",
+          "[\"<msg:stream:0>\",\"3b5e6b19d721ea25\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer messaging delayed": [],
+  "stream viewer socket": [
+    [
+      "stranger reacts to viewer",
+      [
+        [
+          "noteUpdated",
+          "[\"<n:viewer/public>\",\"6947629756efcc44\"]"
+        ]
+      ]
+    ],
+    [
+      "muted reacts to viewer",
+      [
+        [
+          "noteUpdated",
+          "[\"<n:viewer/public>\",\"457d59f92ea41d1f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee deletes public",
+      [
+        [
+          "noteUpdated",
+          "[\"<n:stream:followee/public>\",\"b7062634ee0bc031\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer socket delayed": [],
+  "stream viewer2 home": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home>\",\"14571c6455d81563\"]"
+        ]
+      ]
+    ],
+    [
+      "followee followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/followers>\",\"65d099a7f01ee13f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers>\",\"ad3378f01b714e16\"]"
+        ]
+      ]
+    ],
+    [
+      "locked followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:locked/followers>\",\"f031d8280870d0ce\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"05daaf88b9717695\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-muted>\",\"a0387d0faa63d8cf\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-remote-b>\",\"9496a45f03ecd0d7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"17c9cfbe6a63e82d\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel after follow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed-2>\",\"090cff9116401370\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 home delayed": [],
+  "stream viewer2 local": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-muted>\",\"a0387d0faa63d8cf\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-remote-b>\",\"9496a45f03ecd0d7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel after follow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed-2>\",\"090cff9116401370\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 local delayed": [],
+  "stream viewer2 hybrid": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home>\",\"14571c6455d81563\"]"
+        ]
+      ]
+    ],
+    [
+      "followee followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/followers>\",\"65d099a7f01ee13f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers>\",\"ad3378f01b714e16\"]"
+        ]
+      ]
+    ],
+    [
+      "locked followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:locked/followers>\",\"f031d8280870d0ce\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"05daaf88b9717695\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-muted>\",\"a0387d0faa63d8cf\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-remote-b>\",\"9496a45f03ecd0d7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"17c9cfbe6a63e82d\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel after follow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed-2>\",\"090cff9116401370\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 hybrid delayed": [],
+  "stream viewer2 global": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-muted>\",\"a0387d0faa63d8cf\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-remote-b>\",\"9496a45f03ecd0d7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/public>\",\"7840803c2ce53672\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/mention>\",\"ed0608cd28601e3f\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 global delayed": [],
+  "stream viewer2 main": [
+    [
+      "stranger reacts to viewer2",
+      [
+        [
+          "notification",
+          "[\"<nt:stream:u:viewer2/reaction/u:stranger/n:stream:viewer2/public>\",\"ec453b98259010e6\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 main delayed": [
+    [
+      "unreadChannel",
+      "[null,\"18942548d40b3bef\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:viewer2/reaction/u:stranger/n:stream:viewer2/public>\",\"ec453b98259010e6\"]"
+    ]
+  ],
+  "stream viewer2 hashtag": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"402e6594aa77075a\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified tagged to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified-tagged>\",\"687faa0378fa6b4f\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"81e24777acb8824e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 hashtag delayed": [],
+  "stream viewer2 channel-followed": [
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 channel-followed delayed": [],
+  "stream viewer2 channel-unfollowed": [
+    [
+      "stranger in unfollowed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed>\",\"6febcc42d608e107\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel after follow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed-2>\",\"090cff9116401370\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 channel-unfollowed delayed": [],
+  "stream viewer2 list": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home>\",\"14571c6455d81563\"]"
+        ]
+      ]
+    ],
+    [
+      "followee followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/followers>\",\"65d099a7f01ee13f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-muted>\",\"a0387d0faa63d8cf\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-remote-b>\",\"9496a45f03ecd0d7\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/reply-to-viewer>\",\"b20b5117be2b39a7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 list delayed": [],
+  "stream viewer2 antenna": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home>\",\"14571c6455d81563\"]"
+        ]
+      ]
+    ],
+    [
+      "followee followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/followers>\",\"65d099a7f01ee13f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream viewer2 antenna delayed": [],
+  "stream viewer2 socket": [],
+  "stream viewer2 socket delayed": [],
+  "stream stranger home": [
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers>\",\"ad3378f01b714e16\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"05daaf88b9717695\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger home delayed": [],
+  "stream stranger local": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger local delayed": [],
+  "stream stranger hybrid": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers>\",\"ad3378f01b714e16\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"05daaf88b9717695\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger hybrid delayed": [],
+  "stream stranger global": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger reply to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/reply-to-viewer>\",\"0fb708d21cfe4a51\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/public>\",\"7840803c2ce53672\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/mention>\",\"ed0608cd28601e3f\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger global delayed": [],
+  "stream stranger main": [
+    [
+      "followee reply to stranger",
+      [
+        [
+          "mention",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:stranger/reply/u:followee/n:stream:followee/reply-to-stranger>\",\"af17256772b7e5bd\"]"
+        ],
+        [
+          "reply",
+          "[\"<n:stream:followee/reply-to-stranger>\",\"11bd4bef4fae7cc7\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "mention",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"17c9cfbe6a63e82d\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:stranger/reply/u:viewer2/n:stream:viewer2/reply-to-stranger-followers>\",\"50a01368c94cbb04\"]"
+        ],
+        [
+          "reply",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"81e24777acb8824e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "notification",
+          "[\"<nt:stream:u:stranger/renote/u:followee/n:stream:followee/renote-stranger>\",\"dd5c0d00e939d607\"]"
+        ],
+        [
+          "renote",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer reply to stranger",
+      [
+        [
+          "mention",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:stranger/reply/u:viewer/n:stream:viewer/reply-to-stranger>\",\"9216f5d24fd50017\"]"
+        ],
+        [
+          "reply",
+          "[\"<n:stream:viewer/reply-to-stranger>\",\"d6751d1277f68659\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer follows stranger",
+      [
+        [
+          "followed",
+          "[\"<u:viewer>\",\"186d4c208add5e85\"]"
+        ],
+        [
+          "notification",
+          "[\"<nt:stream:u:stranger/follow/u:viewer/->\",\"38459d4ce738a9bf\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger main delayed": [
+    [
+      "unreadMention",
+      "[null,\"29fb2a9e937641e3\"]"
+    ],
+    [
+      "unreadMention",
+      "[null,\"6e844f22251e8db7\"]"
+    ],
+    [
+      "unreadMention",
+      "[null,\"bbb5902a71cc8d3e\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:stranger/follow/u:viewer/->\",\"38459d4ce738a9bf\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:stranger/renote/u:followee/n:stream:followee/renote-stranger>\",\"dd5c0d00e939d607\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:stranger/reply/u:followee/n:stream:followee/reply-to-stranger>\",\"af17256772b7e5bd\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:stranger/reply/u:viewer/n:stream:viewer/reply-to-stranger>\",\"9216f5d24fd50017\"]"
+    ],
+    [
+      "unreadNotification",
+      "[\"<nt:stream:u:stranger/reply/u:viewer2/n:stream:viewer2/reply-to-stranger-followers>\",\"50a01368c94cbb04\"]"
+    ]
+  ],
+  "stream stranger hashtag": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"402e6594aa77075a\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified tagged to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified-tagged>\",\"687faa0378fa6b4f\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"81e24777acb8824e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger hashtag delayed": [],
+  "stream stranger channel-followed": [
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger channel-followed delayed": [],
+  "stream stranger channel-unfollowed": [
+    [
+      "stranger in unfollowed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed>\",\"6febcc42d608e107\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel after follow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed-2>\",\"090cff9116401370\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger channel-unfollowed delayed": [],
+  "stream stranger viewer-antenna": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"05daaf88b9717695\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"17c9cfbe6a63e82d\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/public>\",\"7840803c2ce53672\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream stranger viewer-antenna delayed": [],
+  "stream stranger viewer-list": [],
+  "stream stranger viewer-list delayed": [],
+  "stream stranger socket": [],
+  "stream stranger socket delayed": [],
+  "stream lonely home": [
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/followers>\",\"cbedf831e0196a6a\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream lonely home delayed": [],
+  "stream lonely hybrid": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee self reply",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/self-reply>\",\"f70ad328ca087b8b\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/followers>\",\"cbedf831e0196a6a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream lonely hybrid delayed": [],
+  "stream lonely main": [
+    [
+      "lonely follows viewer",
+      [
+        [
+          "follow",
+          "[\"<u:viewer>\",\"65c6e8e7567e44ce\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream lonely main delayed": [],
+  "stream lonely socket": [],
+  "stream lonely socket delayed": [],
+  "stream anonymous local": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream anonymous local delayed": [],
+  "stream anonymous global": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "followee local-only",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/local-only>\",\"c99bdbbf6ddd609c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote stranger",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-stranger>\",\"d4ce50759ad608a0\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-muted>\",\"92d2b97c3fdb64f8\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote blocker",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-blocker>\",\"8b3a1273730ec638\"]"
+        ]
+      ]
+    ],
+    [
+      "followee renote remote-b",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/renote-remote-b>\",\"37e4214946ca8bbf\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual renotes followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/renote-followee>\",\"2632c62103e91ded\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual quote viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/quote-viewer>\",\"8ec7612b2df71850\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/public>\",\"7840803c2ce53672\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/mention>\",\"ed0608cd28601e3f\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer>\",\"9eaa1ea896fbd910\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public>\",\"0d11cb2aa6f3fea8\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger mentions viewer while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/mention-viewer-muted>\",\"f9123e4ffb5b14b9\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while followed",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-followed>\",\"d33d7105919b114c\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public after unfollow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-unfollowed>\",\"850f901d6e8df8be\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual public after listed",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/public-listed>\",\"4dcd6f193270b904\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream anonymous global delayed": [],
+  "stream anonymous hashtag": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"402e6594aa77075a\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "followee specified tagged to viewer",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/specified-tagged>\",\"687faa0378fa6b4f\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocker public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocker/public>\",\"d1db968c6f7ae308\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"81e24777acb8824e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream anonymous hashtag delayed": [],
+  "stream anonymous channel-followed": [
+    [
+      "followee in followed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/channel-followed>\",\"ebde945e8359fc13\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream anonymous channel-followed delayed": [],
+  "stream anonymous channel-unfollowed": [
+    [
+      "stranger in unfollowed channel",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed>\",\"6febcc42d608e107\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger in unfollowed channel after follow",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/channel-unfollowed-2>\",\"090cff9116401370\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream anonymous channel-unfollowed delayed": [],
+  "stream anonymous viewer-antenna": [
+    [
+      "followee public",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/public>\",\"f1d9e63b2bcfe1e7\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public>\",\"21e4c171b17d5755\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger followers tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/followers-tagged>\",\"402e6594aa77075a\"]"
+        ]
+      ]
+    ],
+    [
+      "followee home tagged",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/home-tagged>\",\"52d37bacadc4c744\"]"
+        ]
+      ]
+    ],
+    [
+      "muted public",
+      [
+        [
+          "note",
+          "[\"<n:stream:muted/public>\",\"ba141f78680c899e\"]"
+        ]
+      ]
+    ],
+    [
+      "blocked public",
+      [
+        [
+          "note",
+          "[\"<n:stream:blocked/public>\",\"4b6f325a7a078917\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 replies to stranger followers",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/reply-to-stranger-followers>\",\"81e24777acb8824e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee quotes mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/quote-poll>\",\"07eb1e592ee49bbc\"]"
+        ]
+      ]
+    ],
+    [
+      "mutual poll",
+      [
+        [
+          "note",
+          "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/muted-word>\",\"1b0453e93d1e0424\"]"
+        ]
+      ]
+    ],
+    [
+      "followee regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "remote public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote/public>\",\"4620ddbc39595b81\"]"
+        ]
+      ]
+    ],
+    [
+      "remote-b public",
+      [
+        [
+          "note",
+          "[\"<n:stream:remote-b/public>\",\"7840803c2ce53672\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer public",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer/public>\",\"fa830283e9a5a28a\"]"
+        ]
+      ]
+    ],
+    [
+      "stranger public while muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:stranger/public-muted>\",\"27e0ffa8cb6e7b2e\"]"
+        ]
+      ]
+    ],
+    [
+      "followee posts the new muted word",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/live-muted>\",\"dbe83d674818e9c6\"]"
+        ]
+      ]
+    ],
+    [
+      "viewer2 public after blocking",
+      [
+        [
+          "note",
+          "[\"<n:stream:viewer2/public-blocking>\",\"bba1ef58afc2dcdc\"]"
+        ]
+      ]
+    ]
+  ],
+  "stream anonymous viewer-antenna delayed": [],
+  "stream anonymous viewer-list": [],
+  "stream anonymous viewer-list delayed": [],
+  "stream anonymous home": [],
+  "stream anonymous home delayed": [],
+  "stream anonymous main": [],
+  "stream anonymous main delayed": [],
+  "stream anonymous socket": [],
+  "stream anonymous socket delayed": [],
+  "stream periodic events": [
+    "anonymous channel-followed typers",
+    "anonymous channel-unfollowed typers",
+    "stranger channel-followed typers",
+    "stranger channel-unfollowed typers",
+    "viewer channel-followed typers",
+    "viewer channel-unfollowed typers",
+    "viewer messaging typers",
+    "viewer2 channel-followed typers",
+    "viewer2 channel-unfollowed typers"
+  ],
+  "unhandled runtime errors": [
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'id')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/user-list.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'sendMessageToWs')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channel.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/global-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/global-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/global-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/global-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/global-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/global-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/global-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/local-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/local-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/local-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/local-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/local-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/local-timeline.js"
+    },
+    {
+      "kind": "unhandledRejection",
+      "message": "Cannot read properties of undefined (reading 'showTimelineReplies')",
+      "name": "TypeError",
+      "origin": "server/api/stream/channels/local-timeline.js"
+    }
+  ]
+}

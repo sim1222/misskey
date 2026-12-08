@@ -217,7 +217,13 @@ test('racy response fields keep their presence but not their value', () => {
 
 test('determinism runs every suite by default or only the named ones', async () => {
 	const { selectSuites } = await import('../regression/determinism.mjs');
-	assert.deepEqual(selectSuites([]).map(suite => suite.name), ['regression', 'read-matrix']);
+	assert.deepEqual(selectSuites([]).map(suite => suite.name), ['regression', 'read-matrix', 'stream-matrix']);
 	assert.deepEqual(selectSuites(['read-matrix']).map(suite => suite.name), ['read-matrix']);
 	assert.throws(() => selectSuites(['regresion']), /Unknown determinism suite regresion/);
+});
+
+test('determinism compares the recorded runs of one suite in run order', async () => {
+	const { runFiles } = await import('../regression/determinism.mjs');
+	assert.deepEqual(runFiles(['read-matrix-run-10.json', 'read-matrix-run-2.json', 'regression-run-1.json', 'read-matrix-report.json', 'read-matrix-run-1.json'], 'read-matrix'),
+		['read-matrix-run-1.json', 'read-matrix-run-2.json', 'read-matrix-run-10.json']);
 });

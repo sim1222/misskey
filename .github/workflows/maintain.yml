@@ -88,23 +88,8 @@ jobs:
           print('::error title=Regression comparison failed::' + escaped)
           PY
           exit 1
-      - name: Compare read paths under the normal and index-forcing planners
-        run: |
-          node scripts/regression/read-matrix.mjs --variant normal
-          node scripts/regression/read-matrix.mjs --variant planner
       - name: Exercise HTTPS federation across three isolated Misskey containers
         run: yarn test:federation
-      - name: Require coverage for changed backend behavior
-        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
-        env:
-          REGRESSION_BASE_REF: ${{ github.event.before }}
-          REGRESSION_PATCH_COVERAGE: .maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json
-          REGRESSION_UNIT_COVERAGE: packages/backend/coverage
-        run: |
-          if ! git cat-file -e "$REGRESSION_BASE_REF^{commit}"; then
-            git fetch --no-tags --depth=1 origin "$REGRESSION_BASE_REF"
-          fi
-          yarn test:regression:patch
       - name: Publish validation evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -116,23 +101,19 @@ jobs:
             .maintenance-ci-install.log
             .maintenance-ci-regression.log
             .maintenance-regression/latest
-            .maintenance-regression/read-matrix-normal
-            .maintenance-regression/read-matrix-planner
             .maintenance-federation/latest
             .maintenance-frontend/latest
             packages/backend/coverage
 
-  # Repeats the whole regression harness on one build. Any run-to-run difference
-  # is nondeterminism in the harness or application, reported separately from
-  # baseline drift so flaky comparisons cannot hide or imitate behavior changes.
-  determinism:
-    name: determinism (${{ matrix.suite }})
+  # The read-path matrix under the normal and the index-forcing planner, in parallel.
+  read-matrix:
+    name: read-matrix (${{ matrix.variant }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        suite: [regression, read-matrix]
+        variant: [normal, planner]
     env:
       CYPRESS_INSTALL_BINARY: '0'
       REGRESSION_PG_PORT: '54312'
@@ -160,20 +141,201 @@ jobs:
           submodules: true
       - uses: ./.github/actions/maintenance-setup
       - run: yarn build
-      - name: Repeat regression observations on the same build
+      - run: node scripts/regression/build.mjs
+      - name: Compare read paths with the baseline
         env:
-          DETERMINISM_RUNS: ${{ inputs.determinism-runs || '5' }}
-          DETERMINISM_SUITE: ${{ matrix.suite }}
-        run: node scripts/regression/determinism.mjs "$DETERMINISM_RUNS" "$DETERMINISM_SUITE"
-      - name: Publish determinism evidence
+          READ_MATRIX_VARIANT: ${{ matrix.variant }}
+        run: node scripts/regression/read-matrix.mjs --variant "$READ_MATRIX_VARIANT"
+      - name: Publish read-matrix evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: maintenance-determinism-${{ matrix.suite }}-${{ github.sha }}
+          name: maintenance-read-matrix-${{ matrix.variant }}-${{ github.sha }}
           include-hidden-files: true
           retention-days: 14
-          path: |
-            .maintenance-ci-install.log
-            .maintenance-regression/determinism
-            .maintenance-regression/latest
-            .maintenance-regression/read-matrix-normal
+          path: .maintenance-regression/read-matrix-${{ matrix.variant }}
+
+  # Streaming deliveries per channel and subscriber.
+  stream-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      REGRESSION_PG_PORT: '54312'
+      REGRESSION_PG_USER: postgres
+      REGRESSION_REDIS_PORT: '56312'
+    services:
+      postgres:
+        image: postgres:18-alpine
+        ports: ['54312:5432']
+        env:
+          POSTGRES_DB: test-misskey
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d test-misskey"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['56312:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/maintenance-setup
+      - run: yarn build
+      - run: node scripts/regression/build.mjs
+      - name: Compare streaming deliveries with the baseline
+        run: node scripts/regression/stream-matrix.mjs
+      - name: Publish stream-matrix evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-stream-matrix-${{ github.sha }}
+          include-hidden-files: true
+          retention-days: 14
+          path: .maintenance-regression/stream-matrix
+
+  # Changed backend lines must be executed by the regression, federation, matrix or unit runs.
+  patch-coverage:
+    needs: [validate, read-matrix, stream-matrix]
+    if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          fetch-depth: 2
+      - uses: ./.github/actions/maintenance-setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintenance-regression-${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintenance-read-matrix-normal-${{ github.sha }}
+          path: .maintenance-regression/read-matrix-normal
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintenance-read-matrix-planner-${{ github.sha }}
+          path: .maintenance-regression/read-matrix-planner
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintenance-stream-matrix-${{ github.sha }}
+          path: .maintenance-regression/stream-matrix
+      - name: Require coverage for changed backend behavior
+        env:
+          REGRESSION_BASE_REF: ${{ github.event.before }}
+          REGRESSION_PATCH_COVERAGE: .maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json:.maintenance-regression/stream-matrix/coverage/coverage-final.json
+          REGRESSION_UNIT_COVERAGE: packages/backend/coverage
+        run: |
+          if ! git cat-file -e "$REGRESSION_BASE_REF^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$REGRESSION_BASE_REF"
+          fi
+          yarn test:regression:patch
+
+  # Repeats each suite on the same build, one run per job. Any run-to-run
+  # difference is nondeterminism in the harness or application, reported
+  # separately from baseline drift so flaky comparisons cannot hide or imitate
+  # behavior changes.
+  determinism-plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runs: ${{ steps.plan.outputs.runs }}
+    steps:
+      - id: plan
+        env:
+          DETERMINISM_RUNS: ${{ inputs.determinism-runs || '5' }}
+        run: |
+          node -e 'const n = Number(process.env.DETERMINISM_RUNS); if (!Number.isInteger(n) || n < 2 || n > 20) throw new Error("determinism-runs must be 2..20"); console.log("runs=" + JSON.stringify(Array.from({ length: n }, (_, i) => i + 1)))' >> "$GITHUB_OUTPUT"
+
+  determinism-run:
+    name: determinism-run (${{ matrix.suite }} ${{ matrix.run }})
+    needs: determinism-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [regression, read-matrix, stream-matrix]
+        run: ${{ fromJSON(needs.determinism-plan.outputs.runs) }}
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      REGRESSION_PG_PORT: '54312'
+      REGRESSION_PG_USER: postgres
+      REGRESSION_REDIS_PORT: '56312'
+    services:
+      postgres:
+        image: postgres:18-alpine
+        ports: ['54312:5432']
+        env:
+          POSTGRES_DB: test-misskey
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d test-misskey"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['56312:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/maintenance-setup
+      - run: yarn build
+      - name: Record one run of the suite
+        env:
+          DETERMINISM_SUITE: ${{ matrix.suite }}
+          DETERMINISM_RUN: ${{ matrix.run }}
+        run: node scripts/regression/determinism.mjs record "$DETERMINISM_SUITE" "$DETERMINISM_RUN"
+      - name: Publish the run
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-determinism-${{ matrix.suite }}-${{ matrix.run }}-${{ github.sha }}
+          include-hidden-files: true
+          retention-days: 14
+          path: .maintenance-regression/determinism
+
+  determinism:
+    name: determinism (${{ matrix.suite }})
+    needs: determinism-run
+    # Compare whatever runs were recorded even when one run job failed.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [regression, read-matrix, stream-matrix]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: maintenance-determinism-${{ matrix.suite }}-*-${{ github.sha }}
+          merge-multiple: true
+          path: .maintenance-regression/determinism
+      - name: Compare the runs with each other and the baseline
+        env:
+          DETERMINISM_SUITE: ${{ matrix.suite }}
+        run: node scripts/regression/determinism.mjs compare "$DETERMINISM_SUITE"
+      - name: Publish the determinism report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-determinism-report-${{ matrix.suite }}-${{ github.sha }}
+          include-hidden-files: true
+          retention-days: 14
+          path: .maintenance-regression/determinism/*-report.json

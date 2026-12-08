@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { differences } from './observations.mjs';
@@ -28,6 +28,7 @@ export function determinismReport(baseline, runs) {
 const suites = [
 	{ name: 'regression', args: ['scripts/regression/run.mjs', '--record'], observations: '.maintenance-regression/latest/observations.json', baseline: 'scripts/regression/baseline.json' },
 	{ name: 'read-matrix', args: ['scripts/regression/read-matrix.mjs', '--variant', 'normal', '--record'], observations: '.maintenance-regression/read-matrix-normal/observations.json', baseline: 'scripts/regression/read-matrix-baseline.json' },
+	{ name: 'stream-matrix', args: ['scripts/regression/stream-matrix.mjs', '--record'], observations: '.maintenance-regression/stream-matrix/observations.json', baseline: 'scripts/regression/stream-matrix-baseline.json' },
 ];
 
 /** The named suites, or every suite when none is named. CI runs each suite as its own job. */
@@ -36,31 +37,64 @@ export function selectSuites(names) {
 	return names.length ? suites.filter(suite => names.includes(suite.name)) : suites;
 }
 
+/** Recorded run files of a suite (`<suite>-run-<n>.json`), in run order. */
+export function runFiles(names, suite) {
+	const index = name => Number(new RegExp(`^${suite}-run-(\\d+)\\.json$`).exec(name)?.[1]);
+	return names.filter(name => Number.isInteger(index(name))).sort((a, b) => index(a) - index(b));
+}
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const output = resolve(root, '.maintenance-regression/determinism');
+const node = (...args) => spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit' }).status;
+
+async function record(suite, index) {
+	console.log(`Determinism ${suite.name} run ${index}`);
+	assert.equal(node(...suite.args), 0, `${suite.name} run ${index} failed`);
+	await copyFile(resolve(root, suite.observations), resolve(output, `${suite.name}-run-${index}.json`));
+}
+
+/** Compares every recorded run of a suite; returns the failure, or null. */
+async function compare(suite) {
+	const files = runFiles(await readdir(output), suite.name);
+	const runs = await Promise.all(files.map(async name => JSON.parse(await readFile(resolve(output, name), 'utf8'))));
+	const report = determinismReport(JSON.parse(await readFile(resolve(root, suite.baseline), 'utf8')), runs);
+	await writeFile(resolve(output, `${suite.name}-report.json`), JSON.stringify(report, null, 2) + '\n');
+	console.log(JSON.stringify({ suite: suite.name, runs: runs.length, stable: report.stable, matchesBaseline: report.matchesBaseline, unstablePaths: report.unstablePaths.slice(0, 20), baselineDrift: report.baselineDrift.slice(0, 20), baselineDifferences: report.runs.map(run => run.vsBaseline.length) }));
+	if (!report.stable) return `${suite.name} runs differ at ${report.unstablePaths.slice(0, 12).join(', ')}`;
+	if (!report.matchesBaseline) return `${suite.name} runs differ from the baseline`;
+	return null;
+}
+
+// Usage:
+//   determinism.mjs <runs> [suite...]    record and compare locally, one run after another
+//   determinism.mjs record <suite> <n>   record run n (CI runs each in its own job)
+//   determinism.mjs compare <suite>      compare the runs collected in the output directory
 async function main() {
-	const root = fileURLToPath(new URL('../../', import.meta.url));
-	const count = Number(process.argv[2] ?? 5);
+	const [command, ...rest] = process.argv.slice(2);
+	if (command === 'record' || command === 'compare') {
+		const [suite] = selectSuites([rest[0]]);
+		await mkdir(output, { recursive: true });
+		if (command === 'record') {
+			const index = Number(rest[1]);
+			assert.ok(Number.isInteger(index) && index >= 1, 'Usage: determinism.mjs record <suite> <run>');
+			assert.equal(node('scripts/regression/build.mjs'), 0, 'Regression build failed');
+			return record(suite, index);
+		}
+		const failure = await compare(suite);
+		assert.equal(failure, null, `${failure}; see ${output}/${suite.name}-report.json`);
+		return;
+	}
+	const count = Number(command ?? 5);
 	assert.ok(Number.isInteger(count) && count >= 2, `Usage: determinism.mjs [runs>=2] [${suites.map(suite => suite.name).join('|')}...]`);
-	const selected = selectSuites(process.argv.slice(3));
-	const output = resolve(root, '.maintenance-regression/determinism');
+	const selected = selectSuites(rest);
 	await rm(output, { recursive: true, force: true });
 	await mkdir(output, { recursive: true });
-	const node = (...args) => spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit' }).status;
 	assert.equal(node('scripts/regression/build.mjs'), 0, 'Regression build failed');
 	const failures = [];
 	for (const suite of selected) {
-		const runs = [];
-		for (let index = 1; index <= count; index++) {
-			console.log(`Determinism ${suite.name} run ${index}/${count}`);
-			assert.equal(node(...suite.args), 0, `${suite.name} run ${index} failed`);
-			const path = resolve(output, `${suite.name}-run-${index}.json`);
-			await copyFile(resolve(root, suite.observations), path);
-			runs.push(JSON.parse(await readFile(path, 'utf8')));
-		}
-		const report = determinismReport(JSON.parse(await readFile(resolve(root, suite.baseline), 'utf8')), runs);
-		await writeFile(resolve(output, `${suite.name}-report.json`), JSON.stringify(report, null, 2) + '\n');
-		console.log(JSON.stringify({ suite: suite.name, runs: count, stable: report.stable, matchesBaseline: report.matchesBaseline, unstablePaths: report.unstablePaths.slice(0, 20), baselineDrift: report.baselineDrift.slice(0, 20), baselineDifferences: report.runs.map(run => run.vsBaseline.length) }));
-		if (!report.stable) failures.push(`${suite.name} runs differ at ${report.unstablePaths.slice(0, 12).join(', ')}`);
-		else if (!report.matchesBaseline) failures.push(`${suite.name} runs differ from the baseline`);
+		for (let index = 1; index <= count; index++) await record(suite, index);
+		const failure = await compare(suite);
+		if (failure) failures.push(failure);
 	}
 	assert.deepEqual(failures, [], `${failures.join('; ')}; see ${output}/<suite>-report.json`);
 }
