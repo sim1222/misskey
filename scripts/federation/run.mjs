@@ -51,7 +51,9 @@ try {
 	assert.equal(allowedPrivateNetworks.length, 1, 'Expected a dedicated IPv4 fixture subnet');
 	const pg = await run('postgres', ['--tmpfs', '/var/lib/postgresql', '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', 'postgres:18-alpine']);
 	const redis = await run('redis', ['redis:7-alpine', 'redis-server', '--save', '', '--appendonly', 'no']);
-	await wait(() => docker('exec', pg, 'pg_isready', '-U', 'postgres'), 'PostgreSQL 18');
+	// The image's initialization server listens only on the Unix socket and then restarts; TCP readiness
+	// means the final server is up.
+	await wait(() => docker('exec', pg, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres'), 'PostgreSQL 18');
 	await wait(() => docker('exec', redis, 'redis-cli', 'ping'), 'Redis');
 	await writeFile(resolve(output, 'postgres-version.txt'), await docker('exec', pg, 'psql', '-U', 'postgres', '-Atc', 'SELECT version()'));
 	const certs = resolve(directory, 'certs');

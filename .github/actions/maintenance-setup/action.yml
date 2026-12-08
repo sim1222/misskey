@@ -20,6 +20,14 @@ runs:
         if yarn install --frozen-lockfile --non-interactive 2>&1 | tee .maintenance-ci-install.log; then
           exit 0
         fi
+        # Yarn 1 installs git dependencies in a child yarn that shares the cache, which can race the
+        # parent and fail with ENOENT inside the cache. Only that failure is retried, once.
+        if grep -q 'ENOENT: no such file or directory, .*/\.cache/yarn/' .maintenance-ci-install.log; then
+          echo '::warning title=Retrying dependency installation::Yarn cache race (ENOENT in the cache)'
+          if yarn install --frozen-lockfile --non-interactive 2>&1 | tee .maintenance-ci-install.log; then
+            exit 0
+          fi
+        fi
         python3 - <<'PY'
         from pathlib import Path
         message = Path('.maintenance-ci-install.log').read_text(errors='replace')[-6000:]
