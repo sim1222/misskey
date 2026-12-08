@@ -105,3 +105,10 @@ test('shapes keep keys and types but not values', async () => {
 	assert.deepEqual(shapeOf([{ a: 1 }, { a: 2, b: 'x' }]), [{ a: 'number' }, { a: 'number', b: 'string' }], 'distinct element shapes are kept once each');
 	assert.deepEqual(shapeOf([]), []);
 });
+
+test('storage keys left in a normalized response are found', async () => {
+	const { unaliasedStorageUrls } = await import('../regression/read-matrix-cases.mjs');
+	const body = [{ url: '<instance>/files/webpublic-0f8fad5b-d9cb-469f-a165-70867728950e', thumbnailUrl: '<f:x:thumbnailUrl>' }, { nested: { url: '<instance>/files/0f8fad5b-d9cb-469f-a165-70867728950e' } }];
+	assert.deepEqual(unaliasedStorageUrls(body), ['<instance>/files/webpublic-0f8fad5b-d9cb-469f-a165-70867728950e', '<instance>/files/0f8fad5b-d9cb-469f-a165-70867728950e']);
+	assert.deepEqual(unaliasedStorageUrls({ url: '<f:x:url>', missing: '<instance>/files/matrix-missing' }), []);
+});

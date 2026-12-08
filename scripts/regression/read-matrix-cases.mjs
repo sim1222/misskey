@@ -140,3 +140,11 @@ export function shapeOf(value) {
 	if (typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, shapeOf(value[key])]));
 	return typeof value;
 }
+
+/**
+ * Storage URLs with random keys that no alias replaced. They differ on every
+ * run, so a seed must alias every URL of every file it creates.
+ */
+export function unaliasedStorageUrls(body) {
+	return [...JSON.stringify(body).matchAll(/<instance>\/files\/(?:webpublic-|thumbnail-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[^"]*/g)].map(match => match[0]);
+}

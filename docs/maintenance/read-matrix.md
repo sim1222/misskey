@@ -10,7 +10,23 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
 
 ## 実装状況
 
-第 1・第 2 段階として、次を実装した。以降はシードの形と API を段階的に足し、追加ごとに基準をレビューして再記録する。
+第 1〜第 3 段階として、読み取り API 153 個のうち、外部サービスに依存するもの・書き込みをするもの・`test` を除く全 API を行列に入れた
+（約 5,100 ケース。正確な数は実行ごとの `summary.json`）。時刻や環境で値が変わる API（チャート・統計・キュー・サーバー情報・`ping` など）は
+キーと型だけを比べる（`shape`）。領域ごとのモジュールと、その範囲・固定した v12 の挙動・意図的に外したものは、各モジュールの先頭のコメントにある。
+
+| 領域 | モジュール | 主な対象 |
+| --- | --- | --- |
+| timelines | [timelines.mjs](../../scripts/regression/read-domains/timelines.mjs) | 各タイムライン・`users/notes`・チャンネル・タグ検索・アンテナ・メンション |
+| notes | [notes.mjs](../../scripts/regression/read-domains/notes.mjs) | `notes`・子/返信/Renote・会話・featured・投票のおすすめ・リアクション・クリップ・検索・show/state |
+| users | [users.mjs](../../scripts/regression/read-domains/users.mjs) | ユーザー一覧・検索・関係・フォロー/フォロワー・ユーザーごとのクリップ/ページ/ギャラリー/リアクション・統計 |
+| drive | [drive.mjs](../../scripts/regression/read-domains/drive.mjs) | 使用量・ファイル/フォルダの一覧と検索・添付先ノート・管理者のファイル閲覧 |
+| content | [content.mjs](../../scripts/regression/read-domains/content.mjs) | チャンネル・クリップ・ページ・ギャラリー・ハッシュタグ・アンテナ定義 |
+| messaging | [messaging.mjs](../../scripts/regression/read-domains/messaging.mjs) | メッセージ履歴とスレッド・グループ・招待 |
+| admin | [admin.mjs](../../scripts/regression/read-domains/admin.mjs) | 通報・広告・お知らせ・絵文字・モデレーションログ・リレー・ユーザー管理・連合の一覧・meta/stats・`ap/get`・チャート |
+| i | [i.mjs](../../scripts/regression/read-domains/i.mjs) | 自分の情報・通知・トークンとアプリ・お気に入り・いいね・レジストリ・サインイン履歴・Webhook |
+
+領域は表の順にシードし（後の領域のシードが前の領域の一覧を変えることがあり、その影響は各モジュールのコメントと許可リストに書く）、
+既読化などの副作用を持つ読み取りは全領域の後にまとめる。以下は第 1・第 2 段階（timelines）の詳細である。
 
 - シード（[read-seed.mjs](../../scripts/regression/read-seed.mjs)）:
   - ユーザー: 閲覧者 2 人（`viewer2` だけ `showTimelineReplies`）、フォロワー・フォロー先・相互・無関係・ミュート中・
@@ -27,7 +43,7 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
     フォロー済み・未フォローのチャンネル投稿とチャンネル外 Renote、ミュートしたスレッドの根と返信のメンション、削除済みの返信。
   - 同じ所有者が同じバイト列を上げると既存のファイルが返るため、センシティブ画像は別の静止画にする（APNG は `image/apng` になる）。
     テキストの添付は中身から判定できず `application/octet-stream` になる。
-- 行列（[read-matrix.mjs](../../scripts/regression/read-matrix.mjs)）: 約 1,500 ケース（正確な数は `summary.json`）。
+- 行列（timelines 領域）:
   - `notes/timeline`・`hybrid-timeline`・`user-list-timeline`（2 リスト）・`local-timeline`・`global-timeline`・`users/notes`（8 人分）・
     `channels/timeline`（2 チャンネル）・`notes/search-by-tag`、最後に既読化を伴う `antennas/notes`（3 アンテナ）・`notes/mentions`。
   - boolean は「既定」「1 つずつ反転」「全 true」「全 false」（同じ実効値は 1 回）、`fileType`・`excludeNsfw`・タグ検索の
@@ -44,8 +60,8 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
 - 記録: ケースごとに `{ status, rows: [[別名, 行の digest]] }`、組み合わせごとに SQL クエリ数（下記）。シードの ID と作成時刻はシード上の役割名で別名にする。
   シードに無い ID が応答に出たら、出現順の自動採番はせずにその場で失敗する。
 - 実行: `--variant normal` と `--variant planner`（`enable_seqscan`・`enable_bitmapscan`・`jit` を off）が
-  同じ [read-matrix-baseline.json](../../scripts/regression/read-matrix-baseline.json) と一致すること。CI の `validate` で両方、
-  `determinism` で通常設定を 5 回実行する。カバレッジは変更行の判定に合算する。
+  同じ [read-matrix-baseline.json](../../scripts/regression/read-matrix-baseline.json) と一致すること。CI の `read-matrix` ジョブで両方を並列に、
+  決定性のジョブで通常設定を 5 回（1 回ずつ別ジョブ）実行する。カバレッジは `patch-coverage` ジョブで変更行の判定に合算する。
 
 v12 の既知の不具合（修正を決めたもの以外は、行列で v12 の挙動として残す）:
 
@@ -71,14 +87,13 @@ node scripts/regression/read-matrix.mjs --variant planner
 node scripts/regression/read-matrix.mjs --variant normal --record   # 候補を出力するだけで基準は上書きしない
 ```
 
-未実装: 同時刻の群と aid の一周対策、一意でない並びの正規化、その他の読み取り API（クリップ・お気に入り・リアクション・featured など）、
-ストリーミング。
+未実装: 同時刻の群と aid の一周対策（いまのシードは同時刻の行を作らない）、ストリーミング（別のゲートとして作る）。
 
 ## 構成
 
 - `scripts/regression/read-domains/<領域>.mjs`: 領域ごとに `specs(seed)`・`expectations`・`expectedShort`・`expectedInert`
   と、必要なら追加のシード `seed(f, o, base)` を持つ。`read-matrix.mjs` が領域を順に合成し、副作用のある読み取り（`settle`）は
-  全領域の後にまとめる。いまは `timelines` だけ。
+  全領域の後にまとめる。
 - `read-matrix-cases.mjs` の `orderTies(rows, keyOf)` は、並び替えキーが一意でない API で同じキーの連続区間だけを別名順に並べ直す。
   `unordered(rows)` は `ORDER BY` の無い API を集合として比べる。
 
@@ -188,7 +203,10 @@ CI では `REGRESSION_BASE_REF` の応答を再生成して並べて比較でき
   `<組み合わせ> first queries` として記録する（ケースの順序は固定なので決定的）。
 - 通知・未読・アンテナ・メッセージは 2 秒後の遅延処理を持つため、シード後 2.5 秒以上待ってから行列を始める。
 - 時刻で切れるキャッシュ（meta の 5 分更新、チャートの 20 分保存、TypeORM の Redis クエリキャッシュを使う `stats`・`hashtags/trend`）
-  を持つ API は件数の対象外にする（いまの行列には含まれていない）。
+  を持つ API は件数の対象外にする（`countQueries: false`）。既読化を伴う `antennas/notes`・`notes/mentions`・`i/notifications` は、
+  既読化の中でアンテナを当て直し、`AntennaService` の 5 分で切れるブロック一覧のキャッシュを通るため、件数を記録しない
+  （5 回の決定性実行で 25〜27 本に揺れた）。2 回の応答が同じであることは確かめる。
+- シードが作るファイルの URL（webpublic を含む）はすべて DB から引いて別名にする。別名の無いストレージの URL が応答に出たら失敗する。
 - 件数は他の観測と同じく基準と完全一致で比べる。増加は失敗とし、同じレビューで基準を更新した場合だけ認める
   （依存更新や正当な分割で増えることがある）。減少は最適化の成果として、確認のうえ基準を更新する。
 

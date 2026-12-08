@@ -22,9 +22,10 @@ const specs = ({ users, channels, lists, antennas }) => [
 	...['stranger', 'muted', 'blocker', 'viewer', 'locked', 'suspended', 'remote'].map(target => ({ endpoint: 'users/notes', label: `of ${target}`, params: { userId: users[target].id }, viewers: ['viewer', 'stranger', null] })),
 	...Object.entries(channels).map(([name, channel]) => ({ endpoint: 'channels/timeline', label: `of ${name} channel`, params: { channelId: channel.id }, viewers: ['viewer', 'stranger', null] })),
 	{ endpoint: 'notes/search-by-tag', label: 'of matrix', params: { tag: 'matrix' }, viewers: ['viewer', null], dates: false, flags: { withFiles: false }, extra: tagFilters },
-	// Reads that mark notes as read go last so they cannot affect earlier cases.
-	...Object.entries(antennas).map(([name, antenna]) => ({ endpoint: 'antennas/notes', label: `of ${name} antenna`, params: { antennaId: antenna.id }, viewers: [name === 'viewer2' ? 'viewer2' : 'viewer'], settle: true })),
-	{ endpoint: 'notes/mentions', viewers: ['viewer'], dates: false, flags: { following: false }, extra: ['specified', 'followers'].map(visibility => ({ label: `visibility=${visibility}`, params: { visibility } })), settle: true },
+	// Reads that mark notes as read go last so they cannot affect earlier cases. Their query counts are not
+	// recorded: marking re-checks antennas through AntennaService's 5-minute block cache, which expires by the clock.
+	...Object.entries(antennas).map(([name, antenna]) => ({ endpoint: 'antennas/notes', label: `of ${name} antenna`, params: { antennaId: antenna.id }, viewers: [name === 'viewer2' ? 'viewer2' : 'viewer'], settle: true, countQueries: false })),
+	{ endpoint: 'notes/mentions', viewers: ['viewer'], dates: false, flags: { following: false }, extra: ['specified', 'followers'].map(visibility => ({ label: `visibility=${visibility}`, params: { visibility } })), settle: true, countQueries: false },
 ];
 
 // Lists that are expected to be too short for cursor cases. Anything else
@@ -34,7 +35,9 @@ const expectedShort = [
 	'notes/timeline as stranger withFiles=true',
 	...['flags default', 'includeMyRenotes=false', 'includeRenotedMyNotes=false', 'includeLocalRenotes=false', 'withFiles=true', 'all false'].map(flags => `notes/timeline as lonely ${flags}`),
 	// Blocking, locked, suspended and remote authors and the unfollowed channel show few notes.
-	...['viewer', 'stranger', 'anonymous'].flatMap(viewer => [`users/notes of blocker as ${viewer} flags default`, `users/notes of suspended as ${viewer} flags default`, `users/notes of remote as ${viewer} flags default`, `channels/timeline of unfollowed channel as ${viewer} flags default`]),
+	...['viewer', 'stranger', 'anonymous'].flatMap(viewer => [`users/notes of suspended as ${viewer} flags default`, `users/notes of remote as ${viewer} flags default`, `channels/timeline of unfollowed channel as ${viewer} flags default`]),
+	// blocker blocks viewer; the notes domain gives blocker enough notes for the others.
+	'users/notes of blocker as viewer flags default',
 	'users/notes of locked as stranger flags default', 'users/notes of locked as anonymous flags default',
 	// Few tagged notes are replies, renotes or polls; few mentions come from followed users or are followers-only.
 	'notes/search-by-tag of matrix as viewer reply=true',

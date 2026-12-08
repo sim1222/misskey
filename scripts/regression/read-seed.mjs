@@ -116,8 +116,10 @@ export async function seedReadFixture(f, o) {
 		assert.equal(response.status, 200, `seed upload ${label}: ${JSON.stringify(file).slice(0, 500)}`);
 		await f.idle();
 		o.alias(file.id, `f:${label}`);
-		// Storage keys in file URLs are random; the role name replaces them.
-		for (const key of ['url', 'thumbnailUrl']) if (file[key]) o.alias(file[key], `f:${label}:${key}`);
+		// Storage keys in file URLs are random; the role name replaces them. The webpublic URL (served in
+		// place of the original for images with EXIF or above 2048px) is not in the uploader's pack.
+		const { rows: [stored] } = await f.db.query('SELECT url, "thumbnailUrl", "webpublicUrl" FROM drive_file WHERE id = $1', [file.id]);
+		for (const key of ['url', 'thumbnailUrl', 'webpublicUrl']) if (stored[key] && !o.aliases.has(stored[key])) o.alias(stored[key], `f:${label}:${key}`);
 		files[label] = file;
 		return file;
 	};
@@ -217,5 +219,5 @@ export async function seedReadFixture(f, o) {
 	await call('notes/delete', { noteId: notes['stranger/deleted'].id }, stranger);
 
 	// Domain seeds reuse the same idle-waiting helpers and alias conventions.
-	return { users, notes, channels, lists, antennas, files, tools: { call, post, upload } };
+	return { users, notes, channels, lists, antennas, files, remotes, tools: { call, post, upload } };
 }

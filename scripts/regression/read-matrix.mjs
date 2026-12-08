@@ -5,9 +5,16 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixture, root } from './harness.mjs';
 import { Observations, verifyBaseline } from './observations.mjs';
 import { coverage } from './coverage.mjs';
-import { flagVariants, offsetVariants, orderTies, pagingVariants, rowDigests, shapeOf, unordered } from './read-matrix-cases.mjs';
+import { flagVariants, offsetVariants, orderTies, pagingVariants, rowDigests, shapeOf, unaliasedStorageUrls, unordered } from './read-matrix-cases.mjs';
 import { seedReadFixture } from './read-seed.mjs';
 import timelines from './read-domains/timelines.mjs';
+import notes from './read-domains/notes.mjs';
+import users from './read-domains/users.mjs';
+import drive from './read-domains/drive.mjs';
+import content from './read-domains/content.mjs';
+import messaging from './read-domains/messaging.mjs';
+import admin from './read-domains/admin.mjs';
+import i from './read-domains/i.mjs';
 
 // Planner variant: force index paths so new indexes are exercised on a small seed.
 const variants = {
@@ -19,7 +26,7 @@ assert.ok(process.argv.includes('--variant') && Object.hasOwn(variants, variant)
 
 // Each domain owns its specs, seed-shape checks and (optionally) extra seed.
 // Domains run in this order; reads with side effects (settle) go after all others.
-const domains = [timelines];
+const domains = [timelines, notes, users, drive, content, messaging, admin, i];
 const endpoints = seed => {
 	const all = domains.flatMap(domain => domain.specs(seed));
 	return [...all.filter(spec => !spec.settle), ...all.filter(spec => spec.settle)];
@@ -57,12 +64,19 @@ try {
 	for (const spec of endpoints(seed)) {
 		// Spec options (all optional): paging 'id+date' | 'id' | 'offset' | 'none'; fullLimit (null when the
 		// endpoint takes no limit); status of the full read; order { ties: row => key } | 'unordered';
-		// shape for wall-clock dependent responses; verify(body, context) returning problems.
+		// shape for wall-clock dependent responses; verify(body, context) returning problems; canonical(normalized)
+		// to sort nested arrays that come back in no defined order; cursors to page from ids outside the list
+		// (default: a deleted note and a note hidden by a word mute); stable: false when a repeated read
+		// legitimately differs (its count is still recorded); prepare({ db, seed, aliasOf }) runs before the
+		// spec's reads, e.g. to load sort keys the response masks; countQueries: false for reads whose query count
+		// depends on a cache that expires by the wall clock.
+		await spec.prepare?.({ db: f.db, seed, aliasOf: id => o.aliases.get(id)?.replace(/^<|>$/g, '') });
 		const paging = spec.paging ?? (spec.dates === false ? 'id' : 'id+date');
 		const fullLimit = spec.fullLimit === undefined ? 100 : spec.fullLimit;
 		const sized = params => fullLimit === null ? params : { ...params, limit: fullLimit };
 		const arrange = rows => spec.order === 'unordered' ? unordered(rows) : spec.order?.ties ? orderTies(rows, spec.order.ties) : rows;
-		const observe = body => spec.shape ? { shape: shapeOf(body) } : { rows: rowDigests(Array.isArray(body) ? arrange(o.normalize(body)) : o.normalize(body)) };
+		const canonical = body => spec.canonical ? spec.canonical(body) : body;
+		const observe = body => spec.shape ? { shape: shapeOf(body) } : { rows: rowDigests(canonical(Array.isArray(body) ? arrange(o.normalize(body)) : o.normalize(body))) };
 		for (const viewer of spec.viewers) {
 			for (const flags of flagVariants(spec.flags ?? {}, spec.extra ?? [])) {
 				const base = `${spec.endpoint}${spec.label ? ` ${spec.label}` : ''} as ${viewer ?? 'anonymous'}`;
@@ -76,9 +90,13 @@ try {
 				assert.equal(list.status, spec.status ?? 200, `${combination}: ${JSON.stringify(list.body).slice(0, 300)}`);
 				if (spec.settle) {
 					await f.idle();
-					o.record(`${combination} first queries`, await f.queries(first));
+					const count = await f.queries(first);
+					if (spec.countQueries !== false) o.record(`${combination} first queries`, count);
 				}
-				if (!spec.shape) assert.deepEqual(o.unknownIdentities(list.body), [], `${combination}: ids outside the seed`);
+				if (!spec.shape) {
+					assert.deepEqual(o.unknownIdentities(list.body), [], `${combination}: ids outside the seed`);
+					assert.deepEqual(unaliasedStorageUrls(o.normalize(list.body)), [], `${combination}: file URLs outside the seed`);
+				}
 				const isList = Array.isArray(list.body) && !spec.shape;
 				full.set(combination, isList ? arrange(o.normalize(list.body)).map(row => String(row?.id ?? JSON.stringify(row)).replace(/^<|>$/g, '')) : []);
 				if (isList && fullLimit !== null && list.body.length >= fullLimit) problems.push(`full list truncated at ${fullLimit}: ${combination}`);
@@ -89,14 +107,15 @@ try {
 					const tag = `q${full.size}`;
 					const again = await read(spec.endpoint, sized(params), viewer, tag);
 					await f.idle();
-					assert.deepEqual(again, list, `${combination}: a repeated read must return the same response`);
+					if (spec.stable !== false) assert.deepEqual(observe(again.body), observe(list.body), `${combination}: a repeated read must return the same response`);
+					assert.equal(again.status, list.status, `${combination}: a repeated read must return the same status`);
 					const count = await f.queries(tag);
 					assert.equal(typeof count, 'number', `${combination}: no query count`);
-					o.record(`${combination} queries`, count);
+					if (spec.countQueries !== false) o.record(`${combination} queries`, count);
 				}
 				const isDefault = flags.label === 'flags default';
 				if (isList && paging !== 'none' && list.body.length < 4) short.push(combination);
-				const cursors = [{ label: 'deleted', id: seed.notes['stranger/deleted'].id }, { label: 'muted-word', id: seed.notes['followee/muted-word'].id }];
+				const cursors = spec.cursors ?? [{ label: 'deleted', id: seed.notes['stranger/deleted'].id }, { label: 'muted-word', id: seed.notes['followee/muted-word'].id }];
 				const variants = !isList || paging === 'none' ? [{ label: 'default', params: {} }]
 					: paging === 'offset' ? offsetVariants(list.body, { reduced: !isDefault })
 					: pagingVariants(list.body, { dates: paging === 'id+date', reduced: !isDefault, cursors });
