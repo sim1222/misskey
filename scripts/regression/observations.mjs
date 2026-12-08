@@ -106,6 +106,21 @@ export class Observations {
 	}
 }
 
+/**
+ * Error body without the parts that change between runs: keeps the code, id,
+ * message, kind and the internal error's message and code (500 INTERNAL_ERROR),
+ * drops its stack, and replaces the fixture directory in messages.
+ */
+export function errorBody(body, { directory } = {}) {
+	if (!body?.error || typeof body.error !== 'object') return body;
+	const { info, ...error } = body.error;
+	if (!info) return { ...body, error };
+	const { e, ...rest } = info;
+	const scrub = text => typeof text === 'string' && directory ? text.replaceAll(directory, '<fixture>') : text;
+	const internal = e ? Object.fromEntries(Object.entries({ message: scrub(e.message), code: e.code }).filter(([, value]) => value !== undefined)) : undefined;
+	return { ...body, error: { ...error, info: { ...rest, ...(internal ? { e: internal } : {}) } } };
+}
+
 export function differences(before, after, path = '$') {
 	if (JSON.stringify(before) === JSON.stringify(after)) return [];
 	if (!before || !after || typeof before !== 'object' || typeof after !== 'object' || Array.isArray(before) !== Array.isArray(after)) return [{ path, before, after }];

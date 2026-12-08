@@ -2,7 +2,7 @@
 
 このブランチの方針は「v12-mod の外形挙動を維持する」ことなので、不具合は見つけても勝手に直さず、1 件ずつ修正するかを判断する。
 修正すると決めたものは、ゲートの基準を同じコミットで更新し、差分が修正の効果だけであることを確認する。
-行番号は `packages/backend/src` からの相対パス。「観測」は回帰ハーネス・読み取り行列の基準で挙動を確認済み、「ソース」はソースだけで確認したもの。
+行番号は `packages/backend/src` からの相対パス。「観測」は回帰ハーネス・読み取り／配信／書き込みの行列の基準で挙動を確認済み、「ソース」はソースだけで確認したもの。
 
 ## 修正済み
 
@@ -22,6 +22,7 @@
 | 中 | `core/UserCacheService.ts:29`（トークンごとのユーザーキャッシュ） | `i/update` がキャッシュを更新しないため、`showTimelineReplies` などの変更が再起動まで効かない。 | 観測 |
 | 中 | `server/api/stream/channels/local-timeline.ts`、`global-timeline.ts` | 匿名の接続が local・global タイムラインを購読すると、返信のノートで `this.user.showTimelineReplies`（`user` が未定義）が例外になり、匿名の閲覧者には返信が一切届かない（未処理の rejection も出る）。 | 観測（配信行列） |
 | 中 | `server/api/stream/channels/antenna.ts` | アンテナのチャンネルは資格情報も持ち主も確かめず、アンテナの ID を知っていれば誰でも（匿名でも）そのアンテナに入るノートを受け取れる（非公開ノートの本文は隠れる）。 | 観測（配信行列） |
+| 中 | `i/update-email` | `validateEmailForAccount` の戻り値（オブジェクト）を真偽で判定しているため `UNAVAILABLE` に到達せず、他のアカウントが確認済みのアドレスも受け付ける。 | 観測（書き込みの行列） |
 | 低 | `server/api/stream/channels/user-list.ts:43` | `userListStream` のハンドラに束縛していない `send` を渡すため、リストへのメンバー追加・削除のイベントで例外になり、`userAdded` などが届かない（メンバーは 5 秒ごとの再読み込みで反映される）。 | 観測（配信行列） |
 | 低 | `server/api/stream/channels/user-list.ts:36` | 資格情報を要求しないのに `this.user!.id` を読むため、匿名で購読すると初期化で例外になる。 | 観測（配信行列） |
 | 低 | ストリーミングの接続（`server/api/stream/index.ts`） | 自分をブロックしているユーザーの一覧を接続時にしか読み込まないため、接続中にブロックされても相手のノートが届き続ける。 | 観測（配信行列） |
@@ -44,5 +45,55 @@
 | 低 | `drive/files.ts:33`、`drive/stream.ts:32` | `type` の正規表現が数字・`+`・`.` を許さず、`video/mp4` などが 400。 | ソース |
 | 低 | `core/UtilityService.ts:21,26` | `isSelfHost` がポート付きの `config.host` とポート無しのホスト名を比べ、非標準ポートでは自ホストをリモート扱いする。 | ソース |
 | 低 | `miauth/:session/check`、`pages/like`、`i/unpin` | 書き込みを待たずに応答する（ハーネス側で吸収済み）。`i/unpin` の応答にピンが残ることがある。 | 観測 |
-| 低 | `admin/ad/update`、`admin/federation/remove-all-following` | 誤ったリポジトリを注入している。 | ソース |
-| 低 | `i/update-email` | メールアドレスの利用可否の判定が常に真になる。 | ソース |
+| 低 | `admin/ad/update`、`admin/federation/remove-all-following` | 誤ったリポジトリを注入している（`admin/ad/update` は `usersRepository` を注入しており広告を更新できない。`remove-all-following` は常に 500）。 | 観測（書き込みの行列） |
+
+## 未判断（書き込み系の検証の設計で発見）
+
+書き込み系の API の成功ケースを設計する過程でソースから見つけたもの。行列で観測できるようになったものは順次「観測」に改める。
+
+| 重要度 | 箇所 | 内容 | 確認 |
+| --- | --- | --- | --- |
+| 中 | `i/import-following.ts:62` ほか `i/import-*` | インポートのファイルを ID だけで探し所有者を確かめないため、他人のドライブのファイル ID を指定するとその内容を自分のアカウントに取り込める（他人が書き出したフォロー・ミュート・ブロック・リストの一覧を読める）。 | ソース |
+| 中 | `UserCacheService` と `i/delete-account`・`admin/accounts/delete` | 削除したローカルユーザーのトークンがキャッシュに残り（期限なし）、再起動まで認証が通り続ける。 | ソース |
+| 中 | `admin/reset-password.ts` | 管理者だけを保護しており、モデレーターがほかのモデレーターのパスワードをリセットできる。既存のトークンやセッションも失効しない。 | ソース |
+| 中 | `PushNotificationService`（`sw/register`） | 購読のエンドポイントを検証せず、web-push の独自の HTTPS リクエストが送信先の制限（プライベートアドレスの拒否）を通らない。 | ソース |
+| 中 | `ImportCustomEmojisProcessorService` | zip 内のファイル名をそのままファイルシステムのパスに使う（パストラバーサル。管理者のみ）。同名の絵文字をホストを問わず（リモートも）削除する。 | ソース |
+| 低 | API の内部エラー全般 | 500 の応答に `info.e.stack`（サーバーのパスと行番号）を含める（情報の露出）。 | 観測 |
+| 低 | `export-custom-emojis.ts` | 資格情報だけで、管理者でなくても全ローカル絵文字を書き出せる。 | ソース |
+| 低 | アカウント削除（`DeleteAccountProcessorService`） | 削除の配送を被削除者の鍵で署名する処理と、ユーザー（と鍵）の物理削除が競合する。ノートの削除が外部キーの連鎖で他人の返信・Renote も消し、件数を更新しない。配送はインスタンスの全共有 inbox に送る。 | ソース |
+| 低 | `admin/federation/update-instance.ts` | 更新を待たずに返し、配送側の 1 時間のキャッシュも更新しないため、停止の変更が最大 1 時間配送に効かない。 | ソース |
+| 低 | `following/requests/cancel.ts` | リモートの相手への Undo を、申請の存在を確かめる前に送る（申請が無いエラーでも配送される）。 | ソース |
+| 低 | `notes/unrenote.ts` | 引用も削除し、複数あると件数の更新が競合して Renote 数が残ることがある。 | ソース |
+| 低 | `drive/files/upload-from-url` | 背景のアップロードの失敗を捕まえず、未処理の rejection になり利用者に失敗が伝わらない。 | ソース |
+| 低 | エクスポート・インポートのジョブ全般 | `done` 形式の処理で例外を失い、失敗してもジョブが完了扱いになる。インポートの follow・リスト追加を待たずに投げる。 | ソース |
+| 低 | `users/report-abuse`、`EmailService` | メールを `enableEmail` を見ずに送り、件名・本文を HTML に埋め込むとき逃がさない。送信を待たず失敗が未処理の rejection になる。 | ソース |
+| 低 | `admin/emoji/add`・`copy`、`admin/drive/cleanup` | 名前の重複が 500 になり孤立したファイルが残る。cleanup がコピー・インポートしたローカル絵文字の元ファイルまで消す。エラーコードの綴りが `MO_SUCH_FILE`。 | ソース |
+| 低 | `notifications/read`、`users/groups/pull`、`drive/folders/update` | 宣言したエラーを投げない（存在しない通知・メンバーでない相手が 204）。入れ子のエラーが親フォルダーのエラーと同じコード。 | ソース |
+| 低 | `ap/show`（`ApPersonService.createPerson`） | ローカル判定を末尾の `/` なしの前方一致で行い、接頭辞を共有するホストやポートをローカルと誤認する。 | ソース |
+| 低 | システムキューの定期ジョブ | デーモン無しでも定期ジョブ（期限切れミュートの確認、チャートの集計など）が時刻で動く。 | ソース |
+
+## 未判断（書き込みの行列で観測）
+
+書き込みの行列（[write-matrix.md](write-matrix.md)）のシナリオが v12 の挙動として固定しているもの。上の表と重なるものは載せない。
+
+| 重要度 | 箇所 | 内容 | 確認 |
+| --- | --- | --- | --- |
+| 中 | `users/groups/pull`・`leave`・グループ削除と `AntennaService` | 連鎖削除でグループのアンテナが消えても `antennaDeleted` が出ず、以後の宛先指定でも返信でもないノートごとに、消えた参加行への `findOneByOrFail` が未処理の例外になる。 | 観測 |
+| 低 | `i/2fa/key-done`・`remove-key`・`password-less` | 期限の確認より前にチャレンジを消す。同じ資格情報の再登録が主キー違反の 500 になる。検証の失敗がすべて 500。鍵を全部消しても `usePasswordLessLogin` が残り、鍵の無い状態でも `password-less` を有効にできる。 | 観測 |
+| 低 | `reset-password`・`request-reset-password` | 不明・期限切れのトークンが一般的な 500。リセットしても既存のトークンやほかのリセットトークンを失効させない。トークンの削除を待たない。 | 観測 |
+| 低 | `signup`（招待制） | 招待コードの確認と削除を待たずに行い、同時の登録で 1 つのコードを使い回せる。 | ソース |
+| 低 | `page-push` | 任意の利用者が任意のページの所有者のストリームへ任意の `var` を送れる。 | 観測 |
+| 低 | `promo/read` | プロモーションか、閲覧できるノートかを確かめず、見えないノートの存在が分かる。 | 観測 |
+| 低 | `admin/delete-account` | 常に `soft: false` を渡し、リモートユーザーも物理削除する。不明な ID は 500。 | 観測 |
+| 低 | `admin/reset-password` | リモートユーザーのプロフィールにもパスワードのハッシュを書く。 | 観測 |
+| 低 | `admin/resolve-abuse-user-report` | ローカルの相手への `forward` を黙って無視する。 | 観測 |
+| 低 | `admin/federation/delete-all-files` | ホストを小文字化・punycode 化しない。 | 観測 |
+| 低 | `admin/queue/clear`、ファイル削除の処理 | キューの掃除・`deleteFile` のループ・`fs.unlink` を待たない。 | ソース |
+| 低 | `CleanRemoteFilesProcessorService` | 件数を `+= 8` で数え過ぎ、更新を待たず、総数 0 で割り得る。 | ソース |
+| 低 | `ImportCustomEmojisProcessorService` | close ハンドラーの例外が未処理でジョブが止まる。モデレーションログを書かない。 | ソース |
+| 低 | `ExportUserListsProcessorService` | `ORDER BY` が無く、行の順序が実行計画で変わる（行列では並べ替えて記録）。 | ソース |
+| 低 | `read-all-messaging-messages` | SQL を文字列の埋め込みで組み立てる（`array_append("reads", '${me.id}')`）。現状は ID なので悪用できない。 | ソース |
+| 低 | `users/lists/delete` | 連鎖削除したリストのアンテナがメモリに残る。 | ソース |
+| 低 | `following/invalidate` | 応答が外したフォロワーではなく呼び出し側を返し、フォロワーの unfollow の Webhook・ストリームが本人の操作のように出る。Reject の Follow の ID が合成したローカル URL。 | 観測 |
+| 低 | `drive/files/delete` | 管理者・モデレーターが消すと `fileDeleted` が削除した側のストリームに出る。ノートの `fileIds`・`attachedFileTypes` が残る。重複排除で既存のファイルを返すと `upload-from-url` の不明な `folderId` が無視される。 | 観測 |
+| 低 | `federation/update-remote-user` | 資格情報だけで呼べてレート制限が無い。ローカル・不明な ID が `ApiError` でなく 500。 | 観測 |

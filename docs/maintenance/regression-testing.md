@@ -118,7 +118,7 @@ Actions の `Maintenance validation` でも全検証を行い、失敗時も生�
   API でポーリングすると観測と既読状態を変えるので使わない。
 - `i/2fa/done` は現在の 30 秒ステップの TOTP だけを受け付ける。ステップの終わり 5 秒以内なら次のステップまで待ってから生成する。
   アプリの許容幅は変えない。
-- push ごとに、回帰ハーネス全体・読み取り行列（通常設定）・配信行列（[stream-matrix.md](stream-matrix.md)）・画面の行列（[screen-matrix.md](screen-matrix.md)）をそれぞれ 5 回実行する（手動実行では回数を指定できる）。
+- push ごとに、回帰ハーネス全体・読み取り行列（通常設定）・配信行列（[stream-matrix.md](stream-matrix.md)）・画面の行列（[screen-matrix.md](screen-matrix.md)）・書き込みの行列（[write-matrix.md](write-matrix.md)）をそれぞれ 5 回実行する（手動実行では回数を指定できる）。
   CI では「スイート × 回」ごとに `determinism-run` ジョブが 1 回ずつ記録し（`determinism.mjs record <suite> <n>`）、
   `determinism` ジョブがスイートごとに全回を集めて比べる（`determinism.mjs compare <suite>`）。
   ローカルでは回数とスイート名を渡すと順に記録して比べる。スイートごとの `<suite>-report.json` は、実行間の差（`unstablePaths`、非決定性）と、全実行に共通する基準との差（`baselineDrift`、挙動の変化）を分けて出す。

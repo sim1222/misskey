@@ -89,14 +89,14 @@ Bull の送信・受信プロセッサ、実 DB を使う。テストドライ�
 
 同じビルドで先に `yarn test:regression` を通していれば、そのカバレッジと統合し
 `combined-coverage.json` を作る。ビルドのハッシュが違う結果は混ぜない。
-CI は `validate`（回帰テスト → 連合試験）と `read-matrix`（通常・プランナー変種を並列）と `stream-matrix`・`screen-matrix` を並べて実行し、
+CI は `validate`（回帰テスト → 連合試験）と `read-matrix`（通常・プランナー変種を並列）と `stream-matrix`・`screen-matrix`・`write-matrix` を並べて実行し、
 それらの成果物を集めた `patch-coverage` ジョブが統合カバレッジによる変更行・分岐チェックを行う。
 失敗時も作成済みの証拠を artifact に保存する。`REGRESSION_PATCH_COVERAGE` には istanbul の JSON を
 `:`（`path.delimiter`）区切りで複数渡せ、すべて統合して判定する。
 
 ```sh
 REGRESSION_BASE_REF=<修正前の40桁SHA> \
-REGRESSION_PATCH_COVERAGE=.maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json:.maintenance-regression/stream-matrix/coverage/coverage-final.json:.maintenance-regression/screen-matrix/coverage/coverage-final.json \
+REGRESSION_PATCH_COVERAGE=.maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json:.maintenance-regression/stream-matrix/coverage/coverage-final.json:.maintenance-regression/screen-matrix/coverage/coverage-final.json:.maintenance-regression/write-matrix/coverage/coverage-final.json \
 yarn test:regression:patch
 ```
 

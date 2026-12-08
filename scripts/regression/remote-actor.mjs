@@ -8,20 +8,22 @@ import { eventually, requireBackend } from './harness.mjs';
  * returns a client that posts activities signed with its key. Public-key
  * resolution never leaves the fixture, so no external fetch is attempted.
  */
-export async function remoteActor(f, { id, instanceId, username, host, template, inbox, path = username }) {
+// `inboxUrl` points the actor's inbox and shared inbox at another server (e.g. a loopback peer that records
+// deliveries); `uri` overrides the actor id for peers that serve the actor document themselves.
+export async function remoteActor(f, { id, instanceId, username, host, template, inbox, path = username, inboxUrl, uri: actorUri }) {
 	const signature = requireBackend('@peertube/http-signature');
-	const uri = `https://${host}/users/${path}`;
+	const uri = actorUri ?? `https://${host}/users/${path}`;
 	const keyId = `${uri}#main-key`;
 	const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
 	const { rows: [row] } = await f.db.query('SELECT to_jsonb(u) AS value FROM "user" u WHERE id=$1', [template]);
-	const actor = { ...row.value, id, username, usernameLower: username.toLowerCase(), host, uri, inbox: `https://${host}/inbox`, sharedInbox: `https://${host}/inbox`, token: null, lastFetchedAt: new Date().toISOString(), followersCount: 0, followingCount: 0, notesCount: 0, isAdmin: false, isModerator: false };
+	const actor = { ...row.value, id, username, usernameLower: username.toLowerCase(), host, uri, inbox: inboxUrl ?? `https://${host}/inbox`, sharedInbox: inboxUrl ?? `https://${host}/inbox`, token: null, lastFetchedAt: new Date().toISOString(), followersCount: 0, followingCount: 0, notesCount: 0, isAdmin: false, isModerator: false };
 	await f.db.query('INSERT INTO "user" SELECT * FROM jsonb_populate_record(NULL::"user", $1::jsonb)', [JSON.stringify(actor)]);
 	const { rows: [profile] } = await f.db.query('SELECT to_jsonb(p) AS value FROM user_profile p WHERE "userId"=$1', [template]);
 	await f.db.query('INSERT INTO user_profile SELECT * FROM jsonb_populate_record(NULL::user_profile, $1::jsonb)', [JSON.stringify({ ...profile.value, userId: id, password: null })]);
 	await f.db.query('INSERT INTO user_publickey ("userId", "keyId", "keyPem") VALUES ($1,$2,$3)', [id, keyId, publicKey]);
 	await f.db.query('INSERT INTO instance (id,host,"caughtAt","lastCommunicatedAt","infoUpdatedAt") SELECT $1, $2::varchar, now(), now(), now() WHERE NOT EXISTS (SELECT 1 FROM instance WHERE host = $2::varchar)', [instanceId, host]);
 
-	/** Posts a signed activity; accepted ones are awaited until the inbox worker has finished. */
+	/** Posts a signed activity; accepted ones are awaited until the inbox worker and its writes have finished. */
 	// `queue` waits on another inbox queue than the one given at registration (e.g. after that one was closed).
 	async function post(activity, { expected = 202, tamper = false, signingKey = privateKey, name = activity.type, queue = inbox } = {}) {
 		let completed;
@@ -51,6 +53,8 @@ export async function remoteActor(f, { id, instanceId, username, host, template,
 			assert.equal(await queue.getActiveCount(), 0);
 			assert.equal(await queue.getDelayedCount(), 0, 'Inbox processing failed and scheduled a retry');
 		}, `inbox processed: ${name}`);
+		// The worker can report completion before the writes it started have finished.
+		if (expected === 202) await f.idle();
 		return { status, workerResult };
 	}
 	return { id, uri, keyId, privateKey, post };
