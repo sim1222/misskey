@@ -217,7 +217,7 @@ test('racy response fields keep their presence but not their value', () => {
 
 test('determinism runs every suite by default or only the named ones', async () => {
 	const { selectSuites } = await import('../regression/determinism.mjs');
-	assert.deepEqual(selectSuites([]).map(suite => suite.name), ['regression', 'read-matrix', 'stream-matrix']);
+	assert.deepEqual(selectSuites([]).map(suite => suite.name), ['regression', 'read-matrix', 'stream-matrix', 'screen-matrix']);
 	assert.deepEqual(selectSuites(['read-matrix']).map(suite => suite.name), ['read-matrix']);
 	assert.throws(() => selectSuites(['regresion']), /Unknown determinism suite regresion/);
 });

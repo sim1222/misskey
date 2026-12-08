@@ -116,7 +116,9 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		const listener = createServer();
 		listener.listen(0, '127.0.0.1');
 		await once(listener, 'listening');
-		const port = listener.address().port;
+		// A fixed port keeps the host (shown as the instance name and seeding identicons) equal
+		// between two runs that compare screenshots.
+		const port = Number(process.env.REGRESSION_APP_PORT) || listener.address().port;
 		await new Promise((done, reject) => listener.close(error => error ? reject(error) : done()));
 		const base = `http://127.0.0.1:${port}`;
 		await mkdir(backend, { recursive: true });

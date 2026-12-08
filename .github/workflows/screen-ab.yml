@@ -1,0 +1,92 @@
+name: Screen comparison
+
+# Screenshots and element boxes of the branch head before the push and of the pushed
+# commit, rendered in one job with the current harness and a fixed port, so fonts and
+# hosts are equal and only the build differs. A separate workflow so that a newer push
+# does not cancel the comparison of an earlier one.
+on:
+  push:
+    branches: [v12-mod-maintain]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screen-ab-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  screen-ab:
+    if: github.event.before != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      REGRESSION_PG_PORT: '54312'
+      REGRESSION_PG_USER: postgres
+      REGRESSION_REDIS_PORT: '56312'
+    services:
+      postgres:
+        image: postgres:18-alpine
+        ports: ['54312:5432']
+        env:
+          POSTGRES_DB: test-misskey
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d test-misskey"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['56312:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/maintenance-setup
+      - run: yarn build
+      - run: node scripts/regression/build.mjs
+      - name: Screens of this commit
+        env:
+          REGRESSION_APP_PORT: '61900'
+        run: |
+          node scripts/regression/screen-matrix.mjs --record
+          mkdir -p .maintenance-screens
+          cp -r .maintenance-regression/screen-matrix .maintenance-screens/after
+      - name: Screens of the previous branch head
+        id: before
+        env:
+          BASE_REF: ${{ github.event.before }}
+          REGRESSION_APP_PORT: '61900'
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          git worktree add ../screen-base "$BASE_REF"
+          git -C ../screen-base submodule update --init --recursive
+          cp -r scripts/regression/. ../screen-base/scripts/regression/
+          # One retry for the Yarn cache race of git dependencies (see maintenance-setup).
+          (cd ../screen-base && { yarn install --frozen-lockfile --non-interactive || yarn install --frozen-lockfile --non-interactive; } && yarn build && node scripts/regression/build.mjs)
+          # The previous build runs the current seed; when it cannot (a seed change that needs the
+          # new backend), there is nothing to compare and the job says so instead of failing.
+          if (cd ../screen-base && node scripts/regression/screen-matrix.mjs --record); then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning title=Screen comparison skipped::The previous build could not render the current seed'
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+          cp -r ../screen-base/.maintenance-regression/screen-matrix .maintenance-screens/before
+      - name: Compare screenshots and element boxes
+        if: steps.before.outputs.ready == 'true'
+        run: node scripts/regression/screen-diff.mjs .maintenance-screens/before .maintenance-screens/after --report .maintenance-screens/report.json
+      - name: Publish screen comparison evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-screen-ab-${{ github.sha }}
+          include-hidden-files: true
+          retention-days: 14
+          path: |
+            .maintenance-screens
+            !.maintenance-screens/*/v8
+            !.maintenance-screens/*/coverage

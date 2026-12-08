@@ -29,6 +29,7 @@ const suites = [
 	{ name: 'regression', args: ['scripts/regression/run.mjs', '--record'], observations: '.maintenance-regression/latest/observations.json', baseline: 'scripts/regression/baseline.json' },
 	{ name: 'read-matrix', args: ['scripts/regression/read-matrix.mjs', '--variant', 'normal', '--record'], observations: '.maintenance-regression/read-matrix-normal/observations.json', baseline: 'scripts/regression/read-matrix-baseline.json' },
 	{ name: 'stream-matrix', args: ['scripts/regression/stream-matrix.mjs', '--record'], observations: '.maintenance-regression/stream-matrix/observations.json', baseline: 'scripts/regression/stream-matrix-baseline.json' },
+	{ name: 'screen-matrix', args: ['scripts/regression/screen-matrix.mjs', '--record'], observations: '.maintenance-regression/screen-matrix/observations.json', baseline: 'scripts/regression/screen-matrix-baseline.json' },
 ];
 
 /** The named suites, or every suite when none is named. CI runs each suite as its own job. */
