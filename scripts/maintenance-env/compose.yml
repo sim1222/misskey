@@ -2,7 +2,7 @@
 # The checkout is mounted read-only; builds and dependencies live in named volumes.
 #   docker compose -f scripts/maintenance-env/compose.yml up -d --build
 #   docker compose -f scripts/maintenance-env/compose.yml exec runner sync-source
-#   docker compose -f scripts/maintenance-env/compose.yml exec runner yarn install --frozen-lockfile
+#   docker compose -f scripts/maintenance-env/compose.yml exec runner gates   # the Maintenance validation steps (see gates.sh for what it leaves to CI)
 name: simkey-maintenance
 
 services:
@@ -15,6 +15,7 @@ services:
       - work:/work
       - yarn-cache:/usr/local/share/.cache/yarn
       - ./sync-source.sh:/usr/local/bin/sync-source:ro
+      - ./gates.sh:/usr/local/bin/gates:ro
   # PostgreSQL and Redis share the runner's network namespace because the
   # regression harness only accepts loopback services.
   postgres:
