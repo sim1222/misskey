@@ -117,6 +117,27 @@ API（中央値、9 回）:
 ゲート: 書き込みの行列に、アンテナの未読（3 つと 1 つ、片方だけ既読、すべて既読）とメインチャンネルのイベントを固定するシナリオを
 書き換えの前に加え、現在のコードで基準を記録した。回帰テストの `database schema indexes` にこの 1 本が加わった以外、基準は変わらない。
 
+## 2026-12: プロフィールのハッシュタグ
+
+マイグレーション: `packages/backend/migration/1796810000000-user-tags-gin-index.js`
+
+| インデックス | 対象のクエリ |
+| --- | --- |
+| `IDX_user_tags_gin` on `user USING gin (tags)` | `hashtags/users`（そのタグをプロフィールに付けた利用者） |
+
+`:tag = ANY(user.tags)` はどのインデックスも使えず `user` 表を全件読むので、同じ意味の `user.tags @> ARRAY[:tag]::varchar[]` に書き換えた
+（タグは正規化済みの文字列で NULL にならず、配列の要素も NULL を含まない）。TypeORM は GIN を宣言できないため、
+エンティティには `IDX_NOTE_TAGS` と同じく `@Index('IDX_user_tags_gin', { synchronize: false })` だけを書き、作成はマイグレーションに任せる
+（synchronize で作る単体テストの環境にはこのインデックスが無いが、結果は変わらない）。
+
+[bench/hashtag-indexes.mjs](../../scripts/regression/bench/hashtag-indexes.mjs)（ユーザー 20 万・うちタグあり 2 万、`followersCount` は 20 通りで同点が多い）で、
+並べ替え 6 通り・`origin`・`state`・`limit`・該当 3 人と 0 人の 10 通りを比べ、どれも同じ行・同じ順だった
+（GIN のビットマップ走査も表の物理順に行を渡すので、同点の並びも変わらない）。クエリ単体は 13 ms → 0.3〜3 ms。
+インデックスは 360 kB（表は 30 MB）。`tags` が変わらない更新でも、HOT にならない更新では GIN にも項目が入る（`fastupdate` の保留リストにまとめて入り、後で本体に移る）。
+
+ゲート: 読み取りの行列（`hashtags/users` の並べ替え・`origin`・`state`・大文字のタグ、プランナーの variant を含む）と回帰テストの基準は、
+`database schema indexes` にこの 1 本が加わった以外変わらない。
+
 ## 見送った候補
 
 ### `notification ("notifieeId", id)`（2026-12）
@@ -138,16 +159,14 @@ API（中央値、9 回）:
 一覧系の API は取得した行の組み立てが時間の大半を占めるため、インデックスで大きく変わるのは、毎回の要求で走る件数の判定や全件の走査を消すものに限られる。
 以後の候補は、まず実際の API でこの傾向を確かめてから選ぶ。
 
-### ハッシュタグの検索（2026-12、判断待ち）
+### ハッシュタグの前方一致検索（2026-12、判断待ち）
 
 [bench/unread-and-hashtag-shapes.mjs](../../scripts/regression/bench/unread-and-hashtag-shapes.mjs) と
 [bench/hashtag-indexes.mjs](../../scripts/regression/bench/hashtag-indexes.mjs)（ユーザー 20 万・うちタグあり 2 万、ハッシュタグ 30 万、照合順序 `en_US.utf8`）で調べた。
 
 - ハッシュタグのタイムライン（`notes/search-by-tag`、`:tag <@ note.tags`）は v12.13 の GIN（`IDX_NOTE_TAGS`）を使っており、0.2〜0.5 ms で問題ない。
   `note.tags` と `user.tags` には検索に使えない B-tree（配列全体の比較用）も残っている。
-- `hashtags/users`（`:tag = ANY(user.tags)`）は `user` 表を全件読む（20 万人で 10〜13 ms）。`user.tags` の GIN と
-  `user.tags @> ARRAY[:tag]` への書き換えで 0.2〜3 ms になり、並べ替えのキーが同点の場合も含めて 10 通りすべてで同じ行・同じ順だった
-  （ビットマップ走査も表の物理順に行を渡すため）。GIN は 360 kB。
+- `hashtags/users` は前述の GIN と書き換えで解消した。
 - `hashtags/search`（`name LIKE 'q%'`）は、照合順序が C でないと一意インデックスを使えず全件を読む（API 15〜17 ms、`a` だけで 42 ms）。
   `name varchar_pattern_ops` のインデックスで 1〜5 ms（`a` は 31 ms）になるが、返す順序が変わる。`ORDER BY tag.count` は
   `count(tag)`（グループごとに 1 の定数）と解釈されるので、順序は実行計画で決まる。いまは `id` 順の GroupAggregate から渡るのでおおむね `id` 順、

@@ -6,6 +6,8 @@ import { DriveFile } from './DriveFile.js';
 @Index(['usernameLower', 'host'], { unique: true })
 // Serves the suspended-user subqueries (notifications, admin/show-users).
 @Index('IDX_user_suspended_id', ['id'], { where: '"isSuspended" = true' })
+// GIN on tags; TypeORM cannot declare the method, so the migration creates it.
+@Index('IDX_user_tags_gin', { synchronize: false })
 export class User {
 	@PrimaryColumn(id())
 	public id: string;

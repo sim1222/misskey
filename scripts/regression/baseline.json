@@ -55940,6 +55940,11 @@
       "tablename": "user"
     },
     {
+      "indexdef": "CREATE INDEX \"IDX_user_tags_gin\" ON public.\"user\" USING gin (tags)",
+      "indexname": "IDX_user_tags_gin",
+      "tablename": "user"
+    },
+    {
       "indexdef": "CREATE UNIQUE INDEX \"PK_cace4a159ff9f2512dd42373760\" ON public.\"user\" USING btree (id)",
       "indexname": "PK_cace4a159ff9f2512dd42373760",
       "tablename": "user"
