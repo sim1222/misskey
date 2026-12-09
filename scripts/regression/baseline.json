@@ -55305,6 +55305,11 @@
       "tablename": "messaging_message"
     },
     {
+      "indexdef": "CREATE INDEX \"IDX_messaging_message_recipientId_unread\" ON public.messaging_message USING btree (\"recipientId\") WHERE ((\"isRead\" = false) AND (\"recipientId\" IS NOT NULL))",
+      "indexname": "IDX_messaging_message_recipientId_unread",
+      "tablename": "messaging_message"
+    },
+    {
       "indexdef": "CREATE UNIQUE INDEX \"PK_db398fd79dc95d0eb8c30456eaa\" ON public.messaging_message USING btree (id)",
       "indexname": "PK_db398fd79dc95d0eb8c30456eaa",
       "tablename": "messaging_message"

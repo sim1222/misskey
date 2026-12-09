@@ -51,6 +51,22 @@ API（中央値、9 回）:
 
 残る課題: ミュートを持ち通知の多いユーザーの未読件数は速くならない。クエリの形（`Not(In(...))`）の変更は書き込み側の共有処理にも及ぶので、別の候補として扱う。
 
+## 2026-12: 未読のダイレクトメッセージ
+
+マイグレーション: `packages/backend/migration/1796790000000-unread-messaging-message-index.js`
+
+| インデックス | 対象のクエリ |
+| --- | --- |
+| `IDX_messaging_message_recipientId_unread` on `messaging_message ("recipientId") WHERE "isRead" = false AND "recipientId" IS NOT NULL` | `i` と自分の詳細を返す API の未読のダイレクトメッセージの判定（`COUNT`） |
+
+[bench/me-unread-indexes.mjs](../../scripts/regression/bench/me-unread-indexes.mjs)（メッセージ 100 万件、受け取った 10 万件がすべて既読の利用者）で、実際の `i` を比べた。
+未読の判定はどれも同一で、この利用者の `i` は 27 ms → 7 ms（判定のクエリは受信した全行を読む 38 ms の Bitmap Heap Scan から、2 ページの 0.3 ms へ）。
+インデックスは 1.5 MB（表は 112 MB）。`isRead` を変える更新は HOT にならなくなるが、メッセージの量は少ない。
+
+同じベンチマークで、アンテナの未読の判定（`antenna_note ("antennaId") WHERE NOT read`）も試したが、効果はなかった。
+`findOneBy` の `LIMIT 1` に対し、プランナーは自分のアンテナの行が多く未読も多いと見積もって表を先頭から読み、インデックスの有無にかかわらず 190 万行を捨てる。
+これは見積もりの問題で、インデックスでは直らない。
+
 ## 見送った候補
 
 ### `notification ("notifieeId", id)`（2026-12）

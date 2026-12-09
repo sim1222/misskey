@@ -4,6 +4,8 @@ import { User } from './User.js';
 import { DriveFile } from './DriveFile.js';
 import { UserGroup } from './UserGroup.js';
 
+// Serves the unread direct message check of `i`.
+@Index('IDX_messaging_message_recipientId_unread', ['recipientId'], { where: '"isRead" = false AND "recipientId" IS NOT NULL' })
 @Entity()
 export class MessagingMessage {
 	@PrimaryColumn(id())
