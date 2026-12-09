@@ -33,6 +33,8 @@ export async function dependencyContracts(require) {
 		const parsed = date.parseISO(value);
 		return { days: date.addDays(parsed, 1).toISOString(), months: date.addMonths(parsed, 1).toISOString(), distance: date.differenceInSeconds(date.addMinutes(parsed, 3), parsed) };
 	});
+	// The backend formats log times and export file names with these patterns (in the process time zone).
+	results.formats = ['2024-02-29T23:59:59.999Z', '2024-01-05T03:04:05Z', '1999-12-31T00:00:00Z'].map(value => ['HH:mm:ss', 'yyyy-MM-dd-HH-mm-ss'].map(pattern => date.format(date.parseISO(value), pattern)));
 	const { of, lastValueFrom, map, filter, toArray } = require('rxjs');
 	results.observable = await lastValueFrom(of(1, 2, 3, 4).pipe(filter(value => value % 2 === 0), map(value => value * 3), toArray()));
 	const archive = require('archiver')('zip', { zlib: { level: 9 }, forceLocalTime: false });
