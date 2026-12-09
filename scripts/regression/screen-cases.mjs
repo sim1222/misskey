@@ -23,6 +23,14 @@ const date = new RegExp(datePattern.source, 'g');
 const seedId = /\/(notes|users|clips|channels|my\/lists|my\/antennas|gallery\/posts|@[\w.-]+\/pages)\/[0-9a-z]{10,24}(?=[/?#"]|$)/;
 
 /** Absolute dates and clock times in rendered text depend on the day of the run. */
+/**
+ * Admin overview values computed from the day charts (federation pub/sub counts and every
+ * day-over-day difference). Chart rows are written by the hourly tickCharts job (minute 55)
+ * and the periodic chart save, so these values depend on the wall clock and are replaced
+ * before a screen is recorded.
+ */
+export const chartDerivedSelector = '#misskey_app .number .value > .diff, #misskey_app .federationStats .number .value';
+
 export function maskDates(text) {
 	return text.replace(date, '<date>');
 }

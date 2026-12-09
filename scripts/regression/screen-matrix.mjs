@@ -8,7 +8,7 @@ import { fixture, root } from './harness.mjs';
 import { Observations, verifyBaseline } from './observations.mjs';
 import { coverage } from './coverage.mjs';
 import { seedReadFixture } from './read-seed.mjs';
-import { datePattern, maskDates, maskUuids, pseudoProperties, rawSeedPaths, styleProperties } from './screen-cases.mjs';
+import { chartDerivedSelector, datePattern, maskDates, maskUuids, pseudoProperties, rawSeedPaths, styleProperties } from './screen-cases.mjs';
 
 /**
  * Screen matrix: renders the main client screens for several viewers, locales
@@ -129,6 +129,12 @@ try {
 			}, null, { polling: 250, timeout: 15000 });
 			await page.evaluate(() => { delete window.__screenMatrixReady; });
 			await f.idle();
+			await page.evaluate(selector => {
+				for (const element of document.querySelectorAll(selector)) {
+					for (const node of element.childNodes) if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) node.textContent = 'CHART';
+					element.classList.remove('isZero', 'isPlus', 'isMinus');
+				}
+			}, chartDerivedSelector);
 			const elements = await page.evaluate(({ properties, pseudoProperties }) => {
 				const rows = [];
 				const walk = (element, path) => {
