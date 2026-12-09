@@ -137,3 +137,19 @@ API（中央値、9 回）:
 
 一覧系の API は取得した行の組み立てが時間の大半を占めるため、インデックスで大きく変わるのは、毎回の要求で走る件数の判定や全件の走査を消すものに限られる。
 以後の候補は、まず実際の API でこの傾向を確かめてから選ぶ。
+
+### ハッシュタグの検索（2026-12、判断待ち）
+
+[bench/unread-and-hashtag-shapes.mjs](../../scripts/regression/bench/unread-and-hashtag-shapes.mjs) と
+[bench/hashtag-indexes.mjs](../../scripts/regression/bench/hashtag-indexes.mjs)（ユーザー 20 万・うちタグあり 2 万、ハッシュタグ 30 万、照合順序 `en_US.utf8`）で調べた。
+
+- ハッシュタグのタイムライン（`notes/search-by-tag`、`:tag <@ note.tags`）は v12.13 の GIN（`IDX_NOTE_TAGS`）を使っており、0.2〜0.5 ms で問題ない。
+  `note.tags` と `user.tags` には検索に使えない B-tree（配列全体の比較用）も残っている。
+- `hashtags/users`（`:tag = ANY(user.tags)`）は `user` 表を全件読む（20 万人で 10〜13 ms）。`user.tags` の GIN と
+  `user.tags @> ARRAY[:tag]` への書き換えで 0.2〜3 ms になり、並べ替えのキーが同点の場合も含めて 10 通りすべてで同じ行・同じ順だった
+  （ビットマップ走査も表の物理順に行を渡すため）。GIN は 360 kB。
+- `hashtags/search`（`name LIKE 'q%'`）は、照合順序が C でないと一意インデックスを使えず全件を読む（API 15〜17 ms、`a` だけで 42 ms）。
+  `name varchar_pattern_ops` のインデックスで 1〜5 ms（`a` は 31 ms）になるが、返す順序が変わる。`ORDER BY tag.count` は
+  `count(tag)`（グループごとに 1 の定数）と解釈されるので、順序は実行計画で決まる。いまは `id` 順の GroupAggregate から渡るのでおおむね `id` 順、
+  インデックスを使うと HashAggregate になって順序が変わり、一致が `limit` 以下（`abc1` の 6 件）でも並びが違った。
+  v12 の欠陥（[v12-defects.md](v12-defects.md) の `hashtags/search.ts:41`）の挙動を変えることになるので、持ち主の判断を待つ。
