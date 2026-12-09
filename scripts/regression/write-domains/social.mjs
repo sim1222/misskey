@@ -141,6 +141,7 @@ function socialKit(ctx) {
 			return {
 				next: async (type, predicate = () => true) => (await kit.until(() => events.find(event => event.type === type && predicate(event.body)), Boolean))?.body ?? null,
 				count: type => events.filter(event => event.type === type).length,
+				bodies: type => events.filter(event => event.type === type).map(event => event.body),
 				close: () => socket.terminate(),
 			};
 		},
@@ -741,6 +742,49 @@ async function updateRemoteUser(ctx, kit) {
 	};
 }
 
+async function antennaRead(ctx, kit) {
+	const owner = await ctx.signup('soantowner');
+	const single = await ctx.signup('soantsingle');
+	const poster = await ctx.signup('soantposter');
+	const antenna = async (user, name) => ctx.alias((await kit.must('antennas/create', { name: `wm ${name}`, src: 'all', keywords: [[`wmant${name}`]], ...antennaDefaults, notify: true }, user)).id, `a:wm/${name}`);
+	// Three antennas for one user (the third never matches) and one for another user. Without notify, collected notes are stored read.
+	const [a, b, c] = [await antenna(owner, 'a'), await antenna(owner, 'b'), await antenna(owner, 'c')];
+	const d = await antenna(single, 'd');
+	const rows = async () => kit.sortRows(await ctx.sql('SELECT "antennaId", "noteId", read FROM antenna_note WHERE "antennaId" = ANY($1)', [[a, b, c, d]]), 'antennaId', 'noteId');
+	const flags = async () => ({
+		owner: await kit.unread(owner, 'hasUnreadAntenna'),
+		single: await kit.unread(single, 'hasUnreadAntenna'),
+		list: kit.sortRows((await ctx.call('antennas/list', {}, owner)).body.map(row => ({ id: row.id, hasUnreadNote: row.hasUnreadNote })), 'id'),
+		show: kit.outcome(await ctx.call('antennas/show', { antennaId: d }, single)).body?.hasUnreadNote ?? null,
+	});
+	const streams = { owner: await kit.mainStream(owner), single: await kit.mainStream(single) };
+	try {
+		const steps = [{ name: 'no notes', ...await flags(), rows: await rows() }];
+		// Antennas reach the process through a Redis event; collected notes show they are loaded.
+		const notes = [await kit.post(poster, { text: 'wmanta one' }, 'n:wm/ant-a'), await kit.post(poster, { text: 'wmantb one' }, 'n:wm/ant-b'), await kit.post(poster, { text: 'wmantd one' }, 'n:wm/ant-d')];
+		await kit.until(rows, list => list.length === notes.length);
+		// Each collected note publishes unreadAntenna after two seconds unless it was read.
+		const unreadEvents = {
+			owner: (await kit.until(() => streams.owner.bodies('unreadAntenna'), list => list.length >= 2)).map(body => kit.label(body.id)).sort(),
+			single: (await kit.until(() => streams.single.bodies('unreadAntenna'), list => list.length >= 1)).map(body => kit.label(body.id)).sort(),
+		};
+		steps.push({ name: 'collected', ...await flags(), rows: await rows(), unreadEvents });
+		const read = async (user, stream, antennaId, done) => {
+			const response = kit.outcome(await ctx.call('antennas/notes', { antennaId }, user));
+			const marked = await kit.until(rows, list => list.filter(row => row.antennaId === antennaId).every(row => row.read));
+			const events = await kit.until(() => ({ readAntenna: stream.bodies('readAntenna').map(body => kit.label(body.id)).sort(), readAllAntennas: stream.count('readAllAntennas') }), done);
+			return { status: response.status, notes: response.body?.map?.(note => note.id) ?? response.body, rows: marked, events };
+		};
+		// Reading one of two unread antennas: the flag stays on; the empty antenna is reported read too.
+		steps.push({ name: 'one antenna read', read: await read(owner, streams.owner, a, value => value.readAntenna.length >= 2), ...await flags() });
+		steps.push({ name: 'all antennas read', read: await read(owner, streams.owner, b, value => value.readAllAntennas >= 1), ...await flags() });
+		steps.push({ name: 'single antenna read', read: await read(single, streams.single, d, value => value.readAllAntennas >= 1), ...await flags() });
+		return steps;
+	} finally {
+		for (const stream of Object.values(streams)) stream.close();
+	}
+}
+
 async function messagingRead(ctx, kit) {
 	const [a, b, c] = [await ctx.signup('somsga'), await ctx.signup('somsgb'), await ctx.signup('somsgc')];
 	const message = async (params, user, alias) => ctx.alias((await kit.must('messaging/messages/create', params, user)).id, alias);
@@ -914,6 +958,7 @@ export default {
 			scenario('ap/show resolves local, known and loopback objects', apShow),
 			scenario('clips/delete removes the clip and its notes', clipDelete),
 			scenario('federation/update-remote-user refetches a loopback actor', updateRemoteUser),
+			scenario('antennas/notes marks antenna notes read and clears the unread flags', antennaRead),
 			scenario('messaging/messages/read marks direct and group messages', messagingRead),
 			scenario('notes/unrenote deletes the caller\'s renotes and quotes', unrenote),
 			scenario('page-push publishes a page event to the owner', pagePush),

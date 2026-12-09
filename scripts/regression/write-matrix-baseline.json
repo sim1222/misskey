@@ -2060,6 +2060,230 @@
     },
     "runtimeErrors": []
   },
+  "write social antennas/notes marks antenna notes read and clears the unread flags": {
+    "observation": [
+      {
+        "list": [
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/a>"
+          },
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/b>"
+          },
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/c>"
+          }
+        ],
+        "name": "no notes",
+        "owner": false,
+        "rows": [],
+        "show": false,
+        "single": false
+      },
+      {
+        "list": [
+          {
+            "hasUnreadNote": true,
+            "id": "<a:wm/a>"
+          },
+          {
+            "hasUnreadNote": true,
+            "id": "<a:wm/b>"
+          },
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/c>"
+          }
+        ],
+        "name": "collected",
+        "owner": true,
+        "rows": [
+          {
+            "antennaId": "<a:wm/a>",
+            "noteId": "<n:wm/ant-a>",
+            "read": false
+          },
+          {
+            "antennaId": "<a:wm/b>",
+            "noteId": "<n:wm/ant-b>",
+            "read": false
+          },
+          {
+            "antennaId": "<a:wm/d>",
+            "noteId": "<n:wm/ant-d>",
+            "read": false
+          }
+        ],
+        "show": true,
+        "single": true,
+        "unreadEvents": {
+          "owner": [
+            "<a:wm/a>",
+            "<a:wm/b>"
+          ],
+          "single": [
+            "<a:wm/d>"
+          ]
+        }
+      },
+      {
+        "list": [
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/a>"
+          },
+          {
+            "hasUnreadNote": true,
+            "id": "<a:wm/b>"
+          },
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/c>"
+          }
+        ],
+        "name": "one antenna read",
+        "owner": true,
+        "read": {
+          "events": {
+            "readAllAntennas": 0,
+            "readAntenna": [
+              "<a:wm/a>",
+              "<a:wm/c>"
+            ]
+          },
+          "notes": [
+            "<n:wm/ant-a>"
+          ],
+          "rows": [
+            {
+              "antennaId": "<a:wm/a>",
+              "noteId": "<n:wm/ant-a>",
+              "read": true
+            },
+            {
+              "antennaId": "<a:wm/b>",
+              "noteId": "<n:wm/ant-b>",
+              "read": false
+            },
+            {
+              "antennaId": "<a:wm/d>",
+              "noteId": "<n:wm/ant-d>",
+              "read": false
+            }
+          ],
+          "status": 200
+        },
+        "show": true,
+        "single": true
+      },
+      {
+        "list": [
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/a>"
+          },
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/b>"
+          },
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/c>"
+          }
+        ],
+        "name": "all antennas read",
+        "owner": false,
+        "read": {
+          "events": {
+            "readAllAntennas": 1,
+            "readAntenna": [
+              "<a:wm/a>",
+              "<a:wm/a>",
+              "<a:wm/b>",
+              "<a:wm/c>",
+              "<a:wm/c>"
+            ]
+          },
+          "notes": [
+            "<n:wm/ant-b>"
+          ],
+          "rows": [
+            {
+              "antennaId": "<a:wm/a>",
+              "noteId": "<n:wm/ant-a>",
+              "read": true
+            },
+            {
+              "antennaId": "<a:wm/b>",
+              "noteId": "<n:wm/ant-b>",
+              "read": true
+            },
+            {
+              "antennaId": "<a:wm/d>",
+              "noteId": "<n:wm/ant-d>",
+              "read": false
+            }
+          ],
+          "status": 200
+        },
+        "show": true,
+        "single": true
+      },
+      {
+        "list": [
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/a>"
+          },
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/b>"
+          },
+          {
+            "hasUnreadNote": false,
+            "id": "<a:wm/c>"
+          }
+        ],
+        "name": "single antenna read",
+        "owner": false,
+        "read": {
+          "events": {
+            "readAllAntennas": 1,
+            "readAntenna": [
+              "<a:wm/d>"
+            ]
+          },
+          "notes": [
+            "<n:wm/ant-d>"
+          ],
+          "rows": [
+            {
+              "antennaId": "<a:wm/a>",
+              "noteId": "<n:wm/ant-a>",
+              "read": true
+            },
+            {
+              "antennaId": "<a:wm/b>",
+              "noteId": "<n:wm/ant-b>",
+              "read": true
+            },
+            {
+              "antennaId": "<a:wm/d>",
+              "noteId": "<n:wm/ant-d>",
+              "read": true
+            }
+          ],
+          "status": 200
+        },
+        "show": false,
+        "single": false
+      }
+    ],
+    "runtimeErrors": []
+  },
   "write social messaging/messages/read marks direct and group messages": {
     "observation": {
       "hasUnreadMessagingMessage": {

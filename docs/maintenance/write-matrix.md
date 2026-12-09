@@ -19,7 +19,8 @@ system・endedPollNotification・deliver・webhookDeliver）、外向きの HTTP
 - ドメイン（[write-domains/](../../scripts/regression/write-domains/)）:
   - `example`: 契約を示す最小のドメイン。
   - `social`: グループ・リスト・通報・ドライブ・通知・フォローの解除と申請・Service Worker の購読・`ap/show`・クリップ・
-    リモートユーザーの更新・メッセージの既読・`notes/unrenote`・ページ・プロモーション・`test`。
+    リモートユーザーの更新・アンテナの既読（`i` と `antennas/list`・`show` の未読、メインチャンネルの `unreadAntenna`・`readAntenna`・`readAllAntennas`）・
+    メッセージの既読・`notes/unrenote`・ページ・プロモーション・`test`。
   - `account`: セキュリティキー・アカウント削除・エクスポートとインポート（db キュー）・一括既読・レジストリ・メールの確認・パスワードのリセット。
   - `admin`: 状態を変える管理 API（広告・絵文字・ドライブ・連合・招待・プロモーション・リレー・ユーザー・通報・アカウント削除）と、
     定期実行や到達しないコードからしか呼ばれないキューの処理。
