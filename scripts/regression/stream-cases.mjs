@@ -34,12 +34,14 @@ export function periodicEvent(type) {
 /**
  * v12 increments a parent's repliesCount and renoteCount without awaiting it
  * while it packs the new note for delivery, so the parent's counter in a
- * delivered reply or renote may or may not include the new note.
+ * delivered reply or renote may or may not include the new note. Likewise
+ * unfollow packs the followee while its followersCount decrement is in flight.
  */
-export function maskRacyCounters(value) {
-	if (Array.isArray(value)) return value.map(maskRacyCounters);
+export function maskRacyCounters(value, type) {
+	if (Array.isArray(value)) return value.map(item => maskRacyCounters(item));
 	if (!value || typeof value !== 'object') return value;
 	const result = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, maskRacyCounters(item)]));
+	if (type === 'unfollow' && 'followersCount' in result) result.followersCount = '<racy-in-v12>';
 	if (result.reply && typeof result.reply === 'object' && 'repliesCount' in result.reply) result.reply = { ...result.reply, repliesCount: '<racy-in-v12>' };
 	if (result.renote && typeof result.renote === 'object' && 'renoteCount' in result.renote) result.renote = { ...result.renote, renoteCount: '<racy-in-v12>' };
 	return result;

@@ -95,5 +95,6 @@
 | 低 | `read-all-messaging-messages` | SQL を文字列の埋め込みで組み立てる（`array_append("reads", '${me.id}')`）。現状は ID なので悪用できない。 | ソース |
 | 低 | `users/lists/delete` | 連鎖削除したリストのアンテナがメモリに残る。 | ソース |
 | 低 | `following/invalidate` | 応答が外したフォロワーではなく呼び出し側を返し、フォロワーの unfollow の Webhook・ストリームが本人の操作のように出る。Reject の Follow の ID が合成したローカル URL。 | 観測 |
+| 低 | `UserFollowingService.unfollow`・`removeFollow`（AP の Reject による `remoteReject`） | フォロー数の減算を待たずに相手を梱包するので、`unfollow` のストリームと Webhook の `followersCount` が減る前の値になることがある。 | 観測（配信行列の決定性実行） |
 | 低 | `drive/files/delete` | 管理者・モデレーターが消すと `fileDeleted` が削除した側のストリームに出る。ノートの `fileIds`・`attachedFileTypes` が残る。重複排除で既存のファイルを返すと `upload-from-url` の不明な `folderId` が無視される。 | 観測 |
 | 低 | `federation/update-remote-user` | 資格情報だけで呼べてレート制限が無い。ローカル・不明な ID が `ApiError` でなく 500。 | 観測 |

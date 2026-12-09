@@ -208,7 +208,7 @@ try {
 	// Periodic events (channel typers) only show that the subscription is alive.
 	const alive = new Set(received.filter(event => periodicEvent(event.type)).map(event => `${event.subscription} ${event.type}`));
 	const keyed = received.filter(event => !periodicEvent(event.type)).map(event => {
-		const body = maskRacyCounters(o.normalize(event.body));
+		const body = maskRacyCounters(o.normalize(event.body), event.type);
 		return { ...event, key: JSON.stringify([body?.id ?? null, digest(body)]) };
 	});
 	const immediate = groupDeliveries(keyed.filter(event => !delayedEvent(event.type)), ['connect', ...actions, 'after']);

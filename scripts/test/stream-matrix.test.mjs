@@ -33,6 +33,15 @@ test('counters of parents packed while their increment is in flight are masked',
 	assert.equal(event.reply.repliesCount, 3, 'the input is not mutated');
 });
 
+test('the followee packed for unfollow is masked while its decrement is in flight', async () => {
+	const { maskRacyCounters } = await import('../regression/stream-cases.mjs');
+	const user = { id: 'u1', followersCount: 3, followingCount: 2 };
+	assert.deepEqual(maskRacyCounters(user, 'unfollow'), { id: 'u1', followersCount: '<racy-in-v12>', followingCount: 2 });
+	assert.deepEqual(maskRacyCounters(user, 'follow'), user, 'follow awaits its increment');
+	assert.deepEqual(maskRacyCounters(user), user);
+	assert.equal(user.followersCount, 3, 'the input is not mutated');
+});
+
 test('periodic events are not part of any action', async () => {
 	const { periodicEvent } = await import('../regression/stream-cases.mjs');
 	assert.equal(periodicEvent('typers'), true);
