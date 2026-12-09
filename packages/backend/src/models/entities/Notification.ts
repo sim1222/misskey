@@ -7,6 +7,8 @@ import { FollowRequest } from './FollowRequest.js';
 import { UserGroupInvitation } from './UserGroupInvitation.js';
 import { AccessToken } from './AccessToken.js';
 
+// Serves the unread-notification count and unreadOnly listing.
+@Index('IDX_notification_notifieeId_id_unread', ['notifieeId', 'id'], { where: '"isRead" = false' })
 @Entity()
 export class Notification {
 	@PrimaryColumn(id())

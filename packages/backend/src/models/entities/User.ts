@@ -4,6 +4,8 @@ import { DriveFile } from './DriveFile.js';
 
 @Entity()
 @Index(['usernameLower', 'host'], { unique: true })
+// Serves the suspended-user subqueries (notifications, admin/show-users).
+@Index('IDX_user_suspended_id', ['id'], { where: '"isSuspended" = true' })
 export class User {
 	@PrimaryColumn(id())
 	public id: string;

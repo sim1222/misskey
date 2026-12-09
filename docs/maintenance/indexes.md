@@ -1,0 +1,52 @@
+# 追加したインデックス
+
+スキーマの変更はインデックスの追加・削除だけを許す（[schema-guard.mjs](../../scripts/regression/schema-guard.mjs)）。
+本番は PostgreSQL 18。マイグレーションは通常の `CREATE INDEX`（`CONCURRENTLY` なし）で、`migration:run` の 1 トランザクションのままメンテナンス時間に適用する。
+作成中は対象テーブルへの書き込みが止まる（SHARE ロック）。
+
+各インデックスは、エンティティの `@Index` にも同じ名前・列・条件で宣言する。テスト環境は synchronize で空のスキーマから作るので同じインデックスができ、
+synchronize と `migration:generate` も削除を提案しない。TypeORM は同名のインデックスの `where` を比べないため、条件を変えるときは名前も変える。
+
+選定の方針は [gap-audit.md](gap-audit.md) の 4 章（インデックスの追加）と M19 を参照。PR には本番規模の EXPLAIN（プランのノードと buffers）を添える。
+
+## 2026-12: 停止中ユーザーと未読通知
+
+マイグレーション: `packages/backend/migration/1796780000000-unread-notification-and-suspended-user-indexes.js`
+
+| インデックス | 対象のクエリ |
+| --- | --- |
+| `IDX_user_suspended_id` on `user (id) WHERE "isSuspended" = true` | `i/notifications` が毎回実行する停止中ユーザーの除外（`NOT IN (SELECT id FROM "user" WHERE "isSuspended")`）、`admin/show-users` の `state=suspended` |
+| `IDX_notification_notifieeId_id_unread` on `notification ("notifieeId", id) WHERE "isRead" = false` | `i` と自分の詳細を返す API の未読通知の判定（`COUNT`）、`i/notifications` の `unreadOnly`、既読化（`readNotification` の UPDATE とその後の未読判定、`notifications/mark-all-as-read`） |
+
+[bench/notification-indexes.mjs](../../scripts/regression/bench/notification-indexes.mjs) で計測した（ユーザー 20 万、通知 500 万、未読 1%、
+通知 50 万件のユーザー 2 人（未読あり・全部既読）と、ミュート 50 件・通知 2 万件のユーザー）。インデックスを消した状態と作った状態で、
+実際の API（アプリが送る SQL そのもの）の応答時間と応答本文、主要なクエリの `EXPLAIN (ANALYZE, BUFFERS)` と返す行を比べ、どれも同一だった。
+
+API（中央値、9 回）:
+
+| API | 追加前 | 追加後 |
+| --- | --- | --- |
+| `i`（通知 50 万件） | 136〜156 ms | 6〜7 ms |
+| `i`（ミュートあり・通知 2 万件） | 14 ms | 8 ms |
+| `i/notifications` | 50〜52 ms | 24〜27 ms |
+| `i/notifications` `unreadOnly`（全部既読、通知 50 万件） | 638 ms | 8 ms |
+| `i/notifications` `unreadOnly`（その他） | 54〜60 ms | 24〜25 ms |
+| `admin/show-users` `state=suspended` | 19 ms | 16 ms |
+
+クエリ単体（簡略化した `i/notifications` の本体を含む）:
+
+| クエリ | 追加前 | 追加後 |
+| --- | --- | --- |
+| 停止中ユーザーの抽出 | 20 ms、`Seq Scan on "user"`（hit 3634） | 0.03 ms、`Index Only Scan using IDX_user_suspended_id`（hit 3） |
+| 未読通知の件数（ミュートなし） | 126〜155 ms、既存の `notifieeId` のインデックスで 46,430 ページ読む | 0.05〜0.7 ms、`Index Only Scan using IDX_notification_notifieeId_id_unread`（30 ページ以下） |
+| 未読通知の件数（ミュートあり、通知 2 万件） | 7 ms | 0.5 ms、partial index の Bitmap Index Scan |
+| 未読通知の件数（ミュートあり、通知 50 万件） | 115〜139 ms | 変わらない。`NOT ("notifierId" IN (...))` があるとプランナーが既存の `notifieeId` のインデックスを選ぶ（遅くはならない） |
+| `i/notifications` の本体（簡略化） | 14〜18 ms | 0.3〜0.8 ms（停止中ユーザーの Seq Scan が消える） |
+| `unreadOnly` の本体（簡略化、全部既読） | 609 ms（主キーを逆順に 79,000 ページ） | 0.04 ms、`Index Scan Backward using IDX_notification_notifieeId_id_unread` |
+
+インデックスの大きさは 16 kB と 1.8 MB（通知 500 万件、未読 1%）。新しい通知は未読なので INSERT のたびに未読通知のインデックスに入り、
+既読にする更新では増えない（更新後の行は条件を満たさない）。
+
+ゲート: 回帰テストの `database schema indexes` にこの 2 本が加わった以外、回帰テスト・読み取りの行列（通常・プランナー・タイムゾーン）・配信・書き込み・画面の行列の基準は変わらない。
+
+残る課題: ミュートを持ち通知の多いユーザーの未読件数は速くならない。クエリの形（`Not(In(...))`）の変更は書き込み側の共有処理にも及ぶので、別の候補として扱う。

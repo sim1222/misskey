@@ -55630,6 +55630,11 @@
       "tablename": "notification"
     },
     {
+      "indexdef": "CREATE INDEX \"IDX_notification_notifieeId_id_unread\" ON public.notification USING btree (\"notifieeId\", id) WHERE (\"isRead\" = false)",
+      "indexname": "IDX_notification_notifieeId_id_unread",
+      "tablename": "notification"
+    },
+    {
       "indexdef": "CREATE UNIQUE INDEX \"PK_705b6c7cdf9b2c2ff7ac7872cb7\" ON public.notification USING btree (id)",
       "indexname": "PK_705b6c7cdf9b2c2ff7ac7872cb7",
       "tablename": "notification"
@@ -55917,6 +55922,11 @@
     {
       "indexdef": "CREATE INDEX \"IDX_fa99d777623947a5b05f394cae\" ON public.\"user\" USING btree (tags)",
       "indexname": "IDX_fa99d777623947a5b05f394cae",
+      "tablename": "user"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_user_suspended_id\" ON public.\"user\" USING btree (id) WHERE (\"isSuspended\" = true)",
+      "indexname": "IDX_user_suspended_id",
       "tablename": "user"
     },
     {
