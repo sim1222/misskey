@@ -54815,6 +54815,11 @@
       "tablename": "antenna_note"
     },
     {
+      "indexdef": "CREATE INDEX \"IDX_antenna_note_antennaId_id_unread\" ON public.antenna_note USING btree (\"antennaId\", id) WHERE (read = false)",
+      "indexname": "IDX_antenna_note_antennaId_id_unread",
+      "tablename": "antenna_note"
+    },
+    {
       "indexdef": "CREATE INDEX \"IDX_bd0397be22147e17210940e125\" ON public.antenna_note USING btree (\"noteId\")",
       "indexname": "IDX_bd0397be22147e17210940e125",
       "tablename": "antenna_note"

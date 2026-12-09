@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
+import { In } from 'typeorm';
 import type { Antenna } from '@/models/entities/Antenna.js';
 import type { Note } from '@/models/entities/Note.js';
 import type { User } from '@/models/entities/User.js';
@@ -121,8 +122,7 @@ export class AntennaService implements OnApplicationShutdown {
 	
 			// 2秒経っても既読にならなかったら通知
 			setTimeout(async () => {
-				const unread = await this.antennaNotesRepository.findOneBy({ antennaId: antenna.id, read: false });
-				if (unread) {
+				if (await this.hasUnreadNote([antenna.id])) {
 					this.globalEventServie.publishMainStream(antenna.userId, 'unreadAntenna', antenna);
 				}
 			}, 2000);
@@ -216,6 +216,19 @@ export class AntennaService implements OnApplicationShutdown {
 		// TODO: eval expression
 	
 		return true;
+	}
+
+	/** Whether any of the antennas has a note its owner has not read. */
+	public async hasUnreadNote(antennaIds: Antenna['id'][]): Promise<boolean> {
+		if (antennaIds.length === 0) return false;
+		// The order makes the planner use the partial unread index; without it, LIMIT 1 tends to
+		// scan the table from the start when the antennas have many rows, all of them read.
+		const unread = await this.antennaNotesRepository.findOne({
+			where: { antennaId: In(antennaIds), read: false },
+			order: { antennaId: 'ASC', id: 'ASC' },
+			select: { id: true },
+		});
+		return unread != null;
 	}
 
 	public async getAntennas() {

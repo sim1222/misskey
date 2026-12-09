@@ -5,6 +5,7 @@ import { Antenna } from './Antenna.js';
 
 @Entity()
 @Index(['noteId', 'antennaId'], { unique: true })
+@Index('IDX_antenna_note_antennaId_id_unread', ['antennaId', 'id'], { where: '"read" = false' })
 export class AntennaNote {
 	@PrimaryColumn(id())
 	public id: string;

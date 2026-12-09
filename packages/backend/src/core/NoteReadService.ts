@@ -195,12 +195,7 @@ export class NoteReadService {
 	
 			// TODO: まとめてクエリしたい
 			for (const antenna of myAntennas) {
-				const count = await this.antennaNotesRepository.countBy({
-					antennaId: antenna.id,
-					read: false,
-				});
-	
-				if (count === 0) {
+				if (!await this.antennaService.hasUnreadNote([antenna.id])) {
 					this.globalEventServie.publishMainStream(userId, 'readAntenna', antenna);
 				}
 			}

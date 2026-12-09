@@ -12,7 +12,7 @@ import { Cache } from '@/misc/cache.js';
 import type { Instance } from '@/models/entities/Instance.js';
 import type { ILocalUser, IRemoteUser, User } from '@/models/entities/User.js';
 import { birthdaySchema, descriptionSchema, localUsernameSchema, locationSchema, nameSchema, passwordSchema } from '@/models/entities/User.js';
-import type { UsersRepository, UserSecurityKeysRepository, FollowingsRepository, FollowRequestsRepository, BlockingsRepository, MutingsRepository, DriveFilesRepository, NoteUnreadsRepository, ChannelFollowingsRepository, NotificationsRepository, UserNotePiningsRepository, UserProfilesRepository, InstancesRepository, AnnouncementReadsRepository, MessagingMessagesRepository, UserGroupJoiningsRepository, AnnouncementsRepository, AntennaNotesRepository, PagesRepository } from '@/models/index.js';
+import type { UsersRepository, UserSecurityKeysRepository, FollowingsRepository, FollowRequestsRepository, BlockingsRepository, MutingsRepository, DriveFilesRepository, NoteUnreadsRepository, ChannelFollowingsRepository, NotificationsRepository, UserNotePiningsRepository, UserProfilesRepository, InstancesRepository, AnnouncementReadsRepository, MessagingMessagesRepository, UserGroupJoiningsRepository, AnnouncementsRepository, PagesRepository } from '@/models/index.js';
 import type { OnModuleInit } from '@nestjs/common';
 import type { AntennaService } from '../AntennaService.js';
 import type { CustomEmojiService } from '../CustomEmojiService.js';
@@ -107,9 +107,6 @@ export class UserEntityService implements OnModuleInit {
 
 		@Inject(DI.announcementsRepository)
 		private announcementsRepository: AnnouncementsRepository,
-
-		@Inject(DI.antennaNotesRepository)
-		private antennaNotesRepository: AntennaNotesRepository,
 
 		@Inject(DI.pagesRepository)
 		private pagesRepository: PagesRepository,
@@ -242,12 +239,7 @@ export class UserEntityService implements OnModuleInit {
 	public async getHasUnreadAntenna(userId: User['id']): Promise<boolean> {
 		const myAntennas = (await this.antennaService.getAntennas()).filter(a => a.userId === userId);
 
-		const unread = myAntennas.length > 0 ? await this.antennaNotesRepository.findOneBy({
-			antennaId: In(myAntennas.map(x => x.id)),
-			read: false,
-		}) : null;
-
-		return unread != null;
+		return await this.antennaService.hasUnreadNote(myAntennas.map(x => x.id));
 	}
 
 	public async getHasUnreadChannel(userId: User['id']): Promise<boolean> {
@@ -267,16 +259,18 @@ export class UserEntityService implements OnModuleInit {
 		});
 		const mutedUserIds = mute.map(m => m.muteeId);
 
-		const count = await this.notificationsRepository.count({
+		// The order makes the planner walk the partial unread index instead of counting every unread row.
+		const unread = await this.notificationsRepository.findOne({
 			where: {
 				notifieeId: userId,
 				...(mutedUserIds.length > 0 ? { notifierId: Not(In(mutedUserIds)) } : {}),
 				isRead: false,
 			},
-			take: 1,
+			order: { id: 'DESC' },
+			select: { id: true },
 		});
 
-		return count > 0;
+		return unread != null;
 	}
 
 	public async getHasPendingReceivedFollowRequest(userId: User['id']): Promise<boolean> {
