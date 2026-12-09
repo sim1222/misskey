@@ -51,7 +51,7 @@ With Misskey's built in drive, you get cloud storage right in your social media,
 
 Misskey Documentation can be found at [Misskey Hub](https://misskey-hub.net/), some of the links and graphics above also lead to specific portions of it.
 
-メンテナンス版の検証: [回帰テスト](docs/maintenance/regression-testing.md)・[コンテナ間の連合試験](docs/maintenance/federation-testing.md)。
+このブランチ（v12-mod-maintain）の保守作業は [docs/maintenance/README.md](docs/maintenance/README.md) から読む（方針・決まり・検証の手順・現在の状態）。
 
 ## Sponsors
 <div align="center">

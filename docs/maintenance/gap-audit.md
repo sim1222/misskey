@@ -8,6 +8,30 @@
 
 ---
 
+## 0. 作業項目の状態（2026-12-09 時点）
+
+作業項目に手を付けたら、この表の状態とメモを同じコミットで更新する。オーナーの判断は [decisions.md](decisions.md) に記録する。
+2026-12-08 にオーナーが「今すぐできるものを進める」と決めたため、Phase 1 を閉じる前に「今すぐ可」の Phase 2 の作業を並行して進めている（1 章の表を参照）。
+
+| 項目 | 状態 | メモ |
+| --- | --- | --- |
+| P0 本番構成の確認 | 一部済み | PostgreSQL 18 と、インデックスの適用方法（通常の `CREATE INDEX` をメンテナンス時間に）が決まった（2026-12-09、[indexes.md](indexes.md)）。オブジェクトストレージ、media proxy、Redis、クラスタは未確認。結果は [status.md](status.md) の「本番構成」に書く。 |
+| I1 HTTP 観測の基盤 | 未着手 | |
+| H1〜H4 | 未着手 | |
+| M1〜M20 | 未着手 | M19 の前提（本番の PG メジャー）だけは P0 で分かった。インデックスの追加は、手元の大きめの合成データ（数十万〜数百万行）でのベンチと EXPLAIN を [indexes.md](indexes.md) に添えて進めている。本番規模の EXPLAIN はまだ無い。 |
+| C1〜C5 | 未着手 | |
+| 低優先（C6 を含む 6 件） | 未着手 | |
+| オーナーの判断（1 章の 1〜5） | 1 は一部済み。4 の 1 つ目（read-matrix.md の訂正）は済み。ほかは未回答 | 状況は [status.md](status.md) の「判断待ち」。3 のうち FEED-EMPTY は v12-defects.md に既にある（「各所の `findOneByOrFail` など」の行）。 |
+
+1 章の「今すぐ可」「条件付きで今すぐ可」の作業の結果:
+
+- 依存契約で固定済みのパッケージ: date-fns を 4.4.0 に更新した。qrcode・rxjs・hpagent・unzipper は最新版。is-svg と ip-cidr は挙動が変わるため見送り、archiver は後回し（[dependency-updates-2026-12.md](dependency-updates-2026-12.md)）。
+- 非一意インデックスとクエリの書き換え: 5 本のインデックスと 3 か所の書き換えを入れた。見送った候補と判断待ちの候補もある（[indexes.md](indexes.md)）。
+  - 条件 (2) の本番規模の EXPLAIN は無く、手元の合成データのベンチで代えている。本番に適用する前に本番規模で確かめる。
+  - 0f3234b は書き込みの経路（既読化、収集後の通知）の未読判定も書き換えている。1 章の表では書き込み側の SQL は「待つ」だが、変更前に書き込みの行列で未読のフラグとイベントを固定し（4ec1f92）、オーナーの許可（2026-12-09）を得て入れた。
+
+---
+
 ## 1. 結論
 
 **今のゲートで、Phase 2 の全種類の作業を並行して始めるのはまだ早いです。**
@@ -49,9 +73,11 @@
 | jsdom / parse5 / mfm-js の更新 | 待つ | M4（単体のゴールデン、S）。jsdom は M9 も。dependency-contracts の jsdom 契約だけでは MfmService の出力を守れない。 |
 | aws-sdk v2 から v3 への移行 | P0 で決める | 本番がオブジェクトストレージを使っているなら H3。使っていないなら、H3 を対象外にして移行は見送る。 |
 | nodemailer / multer / speakeasy / bcryptjs / http-signature / deep-email-validator / cbor / twemoji / pureimage | 待つ | それぞれ M12、M16b、M11/M13、M7、M12、M11、C3、M2 |
-| 承認済みのセキュリティ修正 | 修正ごとに判断 | 原則として、修正前のビルドで現状の挙動を固定してから修正する。GHSA-2m5x（TOTP）は M11・M13、GHSA-9fj2 / GHSA-38w6（bull-board）は M18、GHSA-gq5q（media proxy の UA）は M16a、GHSA-gmq6（AiScript の Mk:api）は C5。 |
+| 承認済みのセキュリティ修正（オーナーが修正を承認したもの。2026-12-09 時点で承認済みのものは無い） | 修正ごとに判断 | 原則として、修正前のビルドで現状の挙動を固定してから修正する。GHSA-2m5x（TOTP）は M11・M13、GHSA-9fj2 / GHSA-38w6（bull-board）は M18、GHSA-gq5q（media proxy の UA）は M16a、GHSA-gmq6（AiScript の Mk:api）は C4。GHSA-9fj2 は [影響確認](advisory-impact-2026-10-28.md) で非該当と判定済みで、M18 は bull-board の認可の回帰を防ぐために残す。 |
 
 ### オーナーの判断が必要な事項（作業開始前）
+
+回答の状況は [status.md](status.md) の「判断待ち」、回答の内容は [decisions.md](decisions.md) にある。以下は 2026-12-08 時点の問いの原文。
 
 1. **P0 の本番構成**（2 章）。H3、M16a、M19、M13 の規模と、対象外にするかどうかが決まる。
 2. **固定済みのはずが、既に更新後の挙動になっているもの。** 基準を取る前に、v12 の挙動に戻すか、差として受け入れるかを決める必要がある。
@@ -68,8 +94,8 @@
    - リモートのブロック対象ホストの 451 が、ただのオブジェクトとして投げられて再試行され続ける（既に記載があるなら参照する）。
    - lc_messages に依存して壊れうること。
 4. **ドキュメントとテストの訂正。**
-   - read-matrix.md:146 は AP コレクションのページングを網羅済みと書いているが、実際には未実装。
-   - write-matrix.md:27 と regression-testing.md:203 の除外理由のうち、リレー、オブジェクトストレージ、チャートの cron 競合は根拠が弱い。各作業項目が終わったら更新する。
+   - read-matrix.md（「行列」の節の AP コレクションの記述） は AP コレクションのページングを網羅済みと書いているが、実際には未実装。（2026-12-09 に未実装と明記した）
+   - write-matrix.md:27 と regression-testing.md（「残る範囲と限界」の表） の除外理由のうち、リレー、オブジェクトストレージ、チャートの cron 競合は根拠が弱い。各作業項目が終わったら更新する。
    - 実行されていない packages/backend/test/tests/mfm.ts を削除するか、M4 に置き換える。
    - test/_e2e/endpoints.ts:231 の古い期待値を整理する。
 5. **write matrix の fixture の maxFileSize。** 提案ごとに値が食い違っている（2 MiB、256 KiB、8 MB 超の multipart）。そこでハーネスに maxFileSize のオプションを足し、上限系のシナリオ（M16b）は専用の fixture で 256 KiB にする。既存の fixture のうち最大の観測済みアップロードは account.mjs:410 の 50001 バイトなので、この値で問題ない。H3 の 8 MB 超の multipart は、既定値の fixture 側で行う。
@@ -204,7 +230,7 @@
     - WebFinger の各形式、422 / 400 / 404、XRD、host-meta、OPTIONS で 204、未知の .well-known で 404。
     - /@user の AP 表現、リモートノートへの 302、publickey / emojis / likes のスモーク。
 - 対象外: isSelfHost の 500
-- 依存: I1。read-matrix.md:146 を訂正する。
+- 依存: I1。read-matrix.md（「行列」の節の AP コレクションの記述） を訂正する。
 
 **M4 MFM と HTML の変換**（単体は S、エンドツーエンドを含めて M）
 - id: mfm-html-conversion（連合側とコアサービス側の 2 件）
@@ -278,7 +304,7 @@
   - 単体テスト ld-signature-vectors.ts: 固定の鍵と文書で normalize と verifyData の文字列を固定する。可能なら独立した実装（Mastodon の Ruby など）で作った署名ベクターも入れる。
   - write matrix の admin ドメイン: リレーの Accept / Reject による状態遷移。
   - 回帰ハーネス（DB は新規）: リレーが accepted になった後の公開配送。署名は nonce と値をマスクする。
-- 依存: なし。write-matrix.md:27 と regression-testing.md:203 を更新する。
+- 依存: なし。write-matrix.md:27 と regression-testing.md（「残る範囲と限界」の表） を更新する。
 
 **M9 リモートユーザーの解決とインスタンスのメタデータ**（M）
 - id: webfinger-acct-resolution、instance-metadata-fetch、instance-metadata-html-fallback
@@ -576,13 +602,13 @@
 - read matrix が固定している読み取り API は着手してよい。SQL 文字列の固定（M19 (1)）ができた後は、差分に EXPLAIN を添付する。
 - 次の箇所は、それぞれの作業項目が済むまで触らない: チャートの tick と resync（M15）、配送先と共有 inbox（M5）、ブロックと meta のガード（M17）、ドライブ使用量（M16b）、featured（H1）、sinceDate / untilDate の id 範囲化（M19 の同時刻）。
 
-**承認済みのセキュリティ修正**
+**承認済みのセキュリティ修正**（オーナーが承認したものに限る。承認は [decisions.md](decisions.md) に記録する）
 - 修正前の挙動を固定してから修正し、基準の変化を意図したものとして記録する。対応する作業項目は次のとおり。
   - GHSA-2m5x（TOTP の再利用）: M11 と M13
-  - GHSA-9fj2 / GHSA-38w6（bull-board）: M18
+  - GHSA-38w6（bull-board の Cookie と CSRF）: M18。GHSA-9fj2 は影響確認で非該当だが、認可の回帰は M18 で防ぐ。
   - GHSA-gq5q（media proxy の UA）: M16a
   - GHSA-gmq6（AiScript の Mk:api）: C4
 - advisory-tests.json に紐付けを足す。
 
 **本番構成に依存する部分**
-- P0 の結果を docs/maintenance/README.md の「本番反映前の条件」に書く。オブジェクトストレージ、proxyRemoteFiles と mediaProxy、PG と Redis のメジャー、Redis の prefix が対象。未確認のまま該当箇所を変更しない。
+- P0 の結果を [status.md](status.md) の「本番構成」に書く。オブジェクトストレージ、proxyRemoteFiles と mediaProxy、PG と Redis のメジャー、Redis の prefix が対象。未確認のまま該当箇所を変更しない。
