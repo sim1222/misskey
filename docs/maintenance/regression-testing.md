@@ -29,6 +29,9 @@ DB リセット方法を含み、そのまま復活させていない。新し�
 
 ## 実行方法
 
+保守作業ではホストに Node や依存を入れず、下の maintenance-env（Docker）の中で実行する（[README](README.md) の「ゲートの回し方」）。
+この節の前半は、各コマンドが何を前提にしているかの説明として残している。
+
 Node と Yarn はリポジトリ指定の版を使い、依存を frozen lockfile でインストールし、
 `yarn build` でフロントエンドもビルドしておく。テスト DB は **PostgreSQL 18** を使い、
 接続時にメジャーバージョンを検証する。ローカル PostgreSQL のユーザーには
@@ -70,6 +73,8 @@ docker compose -f scripts/maintenance-env/compose.yml exec runner yarn test:regr
 ```
 
 ソースを編集したら `sync-source` を再実行する。`docker compose ... down -v` でボリュームごと削除できる。
+
+CI の検証を一度に回すときは `docker compose -f scripts/maintenance-env/compose.yml exec runner gates`（[gates.sh](../../scripts/maintenance-env/gates.sh)）を使う。段の一覧と、gates に含まれないもの（連合試験、変更行のカバレッジ、決定性、画面の A/B 比較）は [保守作業の README](README.md) の「ゲートの回し方」にある。
 
 生成物は `.maintenance-regression/latest/` に出る。同じ checkout での実行は直列に行う。
 Actions の `Maintenance validation` でも全検証を行い、失敗時も生成済みの結果を
@@ -158,7 +163,7 @@ node scripts/regression/determinism.mjs 5 read-matrix   # 読み取り行列だ�
 - `yarn test:regression:harness` は、凍結した migration の内容が変わっていないこと、以後に追加した migration が
   `queryRunner.query` にリテラルの `CREATE [UNIQUE] INDEX` / `DROP INDEX` だけを渡すことを静的に確認する。
   `CONCURRENTLY` は、`migration:run` が全 migration を 1 つのトランザクションで実行するため現状は拒否する。
-  大きなテーブルへのインデックスの作り方は、本番の migration 実行方法を変える判断になるので個別に決める。
+  大きなテーブルへのインデックスは、通常の `CREATE INDEX` をメンテナンス時間に適用すると決めた（2026-12-09、[indexes.md](indexes.md)）。
 - `run.mjs` は migration 後のスキーマを凍結値と比較し、インデックス以外の差、無効・未完了のインデックスがあれば失敗する。
   型と enum は別のクエリで取り、`baseline.json` の観測は変えない。
 
@@ -204,8 +209,8 @@ null、キーの有無、公開範囲、権限の配列、要素の順序、本�
 | 外部サービス | 外向き TCP をテストプロセスで拒否し、ブラウザも同一 origin に制限。S3、OAuth 外部プロバイダー、CAPTCHA、DNS・リダイレクトを含む SSRF、URL プレビュー、RSS、SMTP サービスとの実相互運用には専用の相手役が必要 |
 | セキュリティ攻撃の再現 | 全登録 API に共通の拒否検証はあるが、48 件の公式アドバイザリーすべてに攻撃再現テストがある状態ではない。`misskey-advisories.json` の適用確認・専用回帰ケースを各パッチで追加し、テスト成功だけで修正済みに変更しない |
 | 非同期・運用 | Redis による権限状態の伝播を状態で待つ。複数 worker・複数ノードの競合、再起動中のジョブ、障害復旧、並行実行、長時間の漏れ、負荷・DoS は未検証 |
-| 認証 | パスワード・TOTP・MiAuth・旧アプリの主要フローは検証。WebAuthn 実機、メール認証・パスワード再発行、全 cookie・CSRF 条件の検証は別途必要 |
-| UI | Chromium の主要操作。全画面・各表示モード・Firefox/WebKit・モバイル・アクセシビリティ・見た目の画素比較・全 XSS 入力は未検証。操作の安定化のため装飾アニメーションは無効化 |
+| 認証 | パスワード・TOTP・MiAuth・旧アプリの主要フローは検証。メールアドレスの確認とパスワード再発行は [書き込みの行列](write-matrix.md) の account ドメインで固定した。WebAuthn 実機、全 cookie・CSRF 条件の検証は別途必要 |
+| UI | Chromium の主要操作。主要な画面の構造・スタイル・スクリーンショット（モバイル幅、ダークモード、デッキを含む）は [画面の行列](screen-matrix.md) と `screen-ab.yml` の A/B 比較で見る。全画面・Firefox/WebKit・アクセシビリティ・全 XSS 入力は未検証。操作の安定化のため装飾アニメーションは無効化 |
 | DB 互換性 | 空 DB への migration と小さい再現データでの操作を確認。巨大 DB の移行時間・ロック・実行計画・データの特殊値は保証しない。スキーマやデータ変換を変更する場合は、対象の旧スキーマと特殊値を再現する小さな移行 fixture が必要 |
 | バックグラウンド機能 | 削除・import/export・一括整理等の全ジョブ、すべての設定組み合わせ、OS・ネイティブ依存の全形式は未検証 |
 

@@ -60,8 +60,8 @@ API ごとのクエリ特性は [endpoint-query-inventory.json](endpoint-query-i
 - 記録: ケースごとに `{ status, rows: [[別名, 行の digest]] }`、組み合わせごとに SQL クエリ数（下記）。シードの ID と作成時刻はシード上の役割名で別名にする。
   シードに無い ID が応答に出たら、出現順の自動採番はせずにその場で失敗する。
 - 実行: `--variant normal`・`--variant planner`（`enable_seqscan`・`enable_bitmapscan`・`jit` を off）・`--variant timezone`（下記）が
-  同じ [read-matrix-baseline.json](../../scripts/regression/read-matrix-baseline.json) と一致すること。CI の `read-matrix` ジョブで両方を並列に、
-  決定性のジョブで通常設定を 5 回（1 回ずつ別ジョブ）実行する。カバレッジは `patch-coverage` ジョブで変更行の判定に合算する。
+  同じ [read-matrix-baseline.json](../../scripts/regression/read-matrix-baseline.json) と一致すること。CI の `read-matrix` ジョブで 3 つの変種を並列に、
+  決定性のジョブで通常設定を 5 回（1 回ずつ別ジョブ）実行する。カバレッジは `patch-coverage` ジョブで変更行の判定に合算する（合算するのは通常・プランナー変種だけ）。
 
 v12 の既知の不具合（修正を決めたもの以外は、行列で v12 の挙動として残す）:
 
@@ -84,10 +84,13 @@ v12 の既知の不具合（修正を決めたもの以外は、行列で v12 �
 node scripts/regression/build.mjs
 node scripts/regression/read-matrix.mjs --variant normal
 node scripts/regression/read-matrix.mjs --variant planner
+node scripts/regression/read-matrix.mjs --variant timezone
 node scripts/regression/read-matrix.mjs --variant normal --record   # 候補を出力するだけで基準は上書きしない
 ```
 
-未実装: 同時刻の群と aid の一周対策（いまのシードは同時刻の行を作らない）、ストリーミング（別のゲートとして作る）。
+未実装: 同時刻の群と aid の一周対策（いまのシードは同時刻の行を作らない。[gap-audit.md](gap-audit.md) の M19）、ActivityPub のコレクションのページング（M3）、`limit=0`/`101` の拒否のケース、入力スキーマからのパラメータの生成（spec は領域モジュールに手で書く）。
+ストリーミングは別のゲート（[配信の行列](stream-matrix.md)）として実装済み。
+以下の「構成」以降は設計時の記述を含む。実装と食い違う箇所は、この段落と注記を正とする。
 
 ## 構成
 
@@ -99,11 +102,11 @@ node scripts/regression/read-matrix.mjs --variant normal --record   # 候補を�
 
 - `scripts/regression/read-matrix.mjs`: 独立した fixture（専用 DB・アプリプロセス・出力先）で、シード → 行列 → 比較を行う。
   既存の `run.mjs` の観測（アカウント数・タイムライン・DB 行）を汚さないため、同じアプリには入れない。
-- 2 回実行する。
+- 変種ごとに実行する（設計時は 2 回。のちに `timezone` を足して 3 変種になった。上の「実行」を参照）。
   1. 通常のプランナー設定。
   2. `ALTER DATABASE ... SET enable_seqscan = off` を migration 後・アプリ起動前に設定。小さなシードでは
      planner が新しいインデックスを使わないため、インデックス経路でも同じ結果になることをこちらで確認する。
-  どちらも同じ基準 `scripts/regression/read-matrix-baseline.json` と完全一致しなければ失敗する。
+  いずれも同じ基準 `scripts/regression/read-matrix-baseline.json` と完全一致しなければ失敗する。
 - 実行ごとの V8 カバレッジを出し、変更行カバレッジは回帰・連合・行列のカバレッジを合算して判定する。
 - 決定性ジョブの繰り返しには通常設定の行列だけを入れる。プランナー変種は push ごとに 1 回。
 
@@ -137,13 +140,13 @@ API と署名付き inbox だけで作る（DB 直接挿入はリモート Actor
 - 既定の `limit` を超える件数の一覧を少なくとも 1 つ作る。
 - **境界の形**:
   - フィルタされる行を `limit` の窓の内側と境界に置く（limit=1、窓のちょうど外）。
-  - リモートノートの `published` を一部同一にして `createdAt` が同時刻の行を作る。
+  - リモートノートの `published` を一部同一にして `createdAt` が同時刻の行を作る（未実装。M19）。
   - NULL を含む列（`replyId`/`renoteId`/`channelId`/`userHost`/`fileIds` 空配列）の組み合わせ。
 
 ## 行列
 
 対象: 在庫で `mutates=false` かつ一覧/単体/集計を返し、外部サービス不要のもの。チャートは既存どおり形状のみ。
-ActivityPub の outbox・followers・following・featured のページングも含め、localOnly ノートが AP で拒否されることも確認する。
+localOnly ノートが AP で拒否されることを確認する（`ap/get`、admin ドメイン）。ActivityPub の outbox・followers・following・featured のページングは設計にあったが未実装（[gap-audit.md](gap-audit.md) の M3）。
 閲覧者: 匿名・本人・フォロワー・無関係・ミュート中・ブロック中・管理者のうち、その API の認証要件で意味のあるもの。
 
 パラメータは API の入力スキーマから生成する。
@@ -151,7 +154,7 @@ ActivityPub の outbox・followers・following・featured のページングも�
 - 参照 ID（`userId`, `noteId`, `listId`, `antennaId`, `channelId`, `clipId`, `groupId`, `tag`, `query` 等）はシードの候補表から。
 - boolean と enum は、ノート系タイムライン（約 10 API）だけ「既定」「1 つずつ反転」「全て true」「全て false」。
   その他の API は既定とページング 3 種程度に絞る。
-- ページング: 既定・`limit=1`・`limit=3`・`limit=100`・`limit=0`/`101`（拒否）、`offset`、既定応答から選んだ `untilId`・`sinceId`・両方、
+- ページング: 既定・`limit=1`・`limit=3`・`limit=100`・`limit=0`/`101`（拒否。未実装）、`offset`、既定応答から選んだ `untilId`・`sinceId`・両方、
   `sinceDate`・`untilDate`・両方、ID と日時の混在（ID が優先）、`sinceDate=0`（偽としてカーソル無し）。
   カーソルは同じケースの既定応答の要素から決定的に選ぶ。
 
@@ -168,6 +171,7 @@ ActivityPub の outbox・followers・following・featured のページングも�
 - `notes/featured` は score 上位 30 件で切った後に JS で並べるため、30 件の境界に同点を作らない。
 
 `aid` の末尾 2 文字は 1296 で一周するカウンタなので、同時刻の行どうしの ID の大小は一周をまたぐと作成順と逆になる。
+（以下は設計。同時刻の群が未実装のため、この対策も未実装。）
 同時刻のノート群を作る直前に、直近に生成された ID から一周までの残りを調べ、足りなければ観測されない書き込み
 （行列の対象外のユーザーのレジストリ）で読み飛ばす。シード後に、同時刻の群の ID 順が作成順と一致することを DB で確認する。
 
@@ -230,4 +234,6 @@ CI の `read-matrix` ジョブで通常・プランナー変種と並列に実�
 4. 記録・比較・同時刻区間の正規化（純関数としてテスト）。
 5. 2 回実行・カバレッジ合算・CI 組み込み・決定性ジョブへの追加。
 6. クエリ数の記録と増加ゲート。
-7. ストリーミング（home/local/hybrid/global/antenna/userList/channel）の配送行列は別のゲートとして後で作る。
+7. ストリーミング（home/local/hybrid/global/antenna/userList/channel）の配送行列は別のゲートとして作る（実装済み。[配信の行列](stream-matrix.md)）。
+
+1〜7 は実装済み。ただし 3 のパラメータは入力スキーマから生成しておらず、領域モジュール（`read-domains/*.mjs`）に手で書いた spec から、ページングとフラグの変種だけを生成している。

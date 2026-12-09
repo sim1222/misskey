@@ -117,9 +117,13 @@ Critical の監査警告は全スコープで 0 件になったが、High を含
 
 ## 残件
 
+2026-10-23 時点の残件。その後に済んだものは各項目の注記のとおり。現在の残件は [status.md](status.md) を参照。
+
 - 依存更新時点ではbackendの型検査に301件の診断が残っていた。その後の [型整合性の修正](type-safety.md) で0件になり、型エラーがあればビルド・CIを失敗させるよう変更した。
 - NestJS のメジャー移行、AWS SDK v2 → v3、古い summaly と private-ip の置き換えなどは未完了。特に private-ip に修正版のない警告があり、単純なバージョン更新で SSRF の修正済みとは言えない。
+  （後日の注記: private-ip は直接・間接とも削除し、summaly は修正版を同梱した。[セキュリティパッチ](security-patches-2026-10-25.md) を参照。NestJS と AWS SDK は未着手。）
 - jsrsasign 11.1.5 は監査上の修正版だが、保守終了の警告がある。将来は Node の X509/crypto 等への置き換えを別途検証する。
+  （後日の注記: 4b744bb で jsrsasign を削除し、Node の `crypto.X509Certificate` に置き換えた。）
 - Misskey 本体の署名検証・認可・SSRF 等のアドバイザリー対応、連合相互運用、本番の大きな DB での性能・復元検証は引き続き必要。
 - 外部 SMTP、オブジェクトストレージ、OAuth 等の実資格情報を必要とする接続先は検証していない。
 

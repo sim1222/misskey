@@ -25,6 +25,7 @@ Docker の内部ネットワーク上に Misskey 3 コンテナ、PostgreSQL 18 
 ## 実行方法
 
 Docker、OpenSSL、リポジトリ指定版の Node / Yarn、インストール済みの依存が必要。
+保守作業ではホストに Node や依存を入れない決まりなので（[README](README.md) の「作業の決まり」）、この試験は CI の `validate` ジョブの結果で確かめる。maintenance-env の runner には Docker が無く、中では動かない。
 初回はフロントエンドも含め `yarn build` を実行する。
 
 ```sh
@@ -89,8 +90,8 @@ Bull の送信・受信プロセッサ、実 DB を使う。テストドライ�
 
 同じビルドで先に `yarn test:regression` を通していれば、そのカバレッジと統合し
 `combined-coverage.json` を作る。ビルドのハッシュが違う結果は混ぜない。
-CI は `validate`（回帰テスト → 連合試験）と `read-matrix`（通常・プランナー変種を並列）と `stream-matrix`・`screen-matrix`・`write-matrix` を並べて実行し、
-それらの成果物を集めた `patch-coverage` ジョブが統合カバレッジによる変更行・分岐チェックを行う。
+CI は `validate`（回帰テスト → 連合試験）と `read-matrix`（通常・プランナー・タイムゾーンの 3 変種を並列）と `stream-matrix`・`screen-matrix`・`write-matrix` を並べて実行し、
+それらの成果物を集めた `patch-coverage` ジョブが統合カバレッジによる変更行・分岐チェックを行う（読み取りの行列は通常・プランナー変種のカバレッジだけを合算し、タイムゾーン変種は合算しない）。
 失敗時も作成済みの証拠を artifact に保存する。`REGRESSION_PATCH_COVERAGE` には istanbul の JSON を
 `:`（`path.delimiter`）区切りで複数渡せ、すべて統合して判定する。
 
