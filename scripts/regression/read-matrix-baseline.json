@@ -108702,7 +108702,7 @@
     "rows": "39eb84a2aa74612f",
     "status": 400
   },
-  "users as viewer flags default queries": 274,
+  "users as viewer flags default queries": 38,
   "users as viewer default": {
     "rows": [
       [
@@ -109036,7 +109036,7 @@
     "rows": [],
     "status": 200
   },
-  "users as viewer state=moderator queries": 28,
+  "users as viewer state=moderator queries": 10,
   "users as viewer {state=moderator} default": {
     "rows": [
       [
@@ -109076,7 +109076,7 @@
     ],
     "status": 200
   },
-  "users as viewer state=adminOrModerator queries": 37,
+  "users as viewer state=adminOrModerator queries": 10,
   "users as viewer {state=adminOrModerator} default": {
     "rows": [
       [
@@ -109124,7 +109124,7 @@
     ],
     "status": 200
   },
-  "users as viewer state=alive queries": 157,
+  "users as viewer state=alive queries": 38,
   "users as viewer {state=alive} default": {
     "rows": [
       [
@@ -109236,7 +109236,7 @@
     ],
     "status": 200
   },
-  "users as viewer origin=combined queries": 382,
+  "users as viewer origin=combined queries": 38,
   "users as viewer {origin=combined} default": {
     "rows": [
       [
@@ -109448,7 +109448,7 @@
     ],
     "status": 200
   },
-  "users as viewer origin=remote queries": 109,
+  "users as viewer origin=remote queries": 10,
   "users as viewer {origin=remote} default": {
     "rows": [
       [
@@ -109565,7 +109565,7 @@
     "rows": [],
     "status": 200
   },
-  "users as viewer origin=combined hostname=REMOTE-A.EXAMPLE.INVALID queries": 28,
+  "users as viewer origin=combined hostname=REMOTE-A.EXAMPLE.INVALID queries": 10,
   "users as viewer {origin=combined hostname=REMOTE-A.EXAMPLE.INVALID} default": {
     "rows": [
       [
@@ -109605,7 +109605,7 @@
     ],
     "status": 200
   },
-  "users as users:muter flags default queries": 240,
+  "users as users:muter flags default queries": 27,
   "users as users:muter default": {
     "rows": [
       [
@@ -109923,7 +109923,7 @@
     "rows": [],
     "status": 200
   },
-  "users as users:muter state=moderator queries": 28,
+  "users as users:muter state=moderator queries": 10,
   "users as users:muter {state=moderator} default": {
     "rows": [
       [
@@ -109963,7 +109963,7 @@
     ],
     "status": 200
   },
-  "users as users:muter state=adminOrModerator queries": 37,
+  "users as users:muter state=adminOrModerator queries": 10,
   "users as users:muter {state=adminOrModerator} default": {
     "rows": [
       [
@@ -110011,7 +110011,7 @@
     ],
     "status": 200
   },
-  "users as users:muter state=alive queries": 132,
+  "users as users:muter state=alive queries": 27,
   "users as users:muter {state=alive} default": {
     "rows": [
       [
@@ -110119,7 +110119,7 @@
     ],
     "status": 200
   },
-  "users as users:muter origin=combined queries": 339,
+  "users as users:muter origin=combined queries": 27,
   "users as users:muter {origin=combined} default": {
     "rows": [
       [
@@ -110319,7 +110319,7 @@
     ],
     "status": 200
   },
-  "users as users:muter origin=remote queries": 100,
+  "users as users:muter origin=remote queries": 10,
   "users as users:muter {origin=remote} default": {
     "rows": [
       [
@@ -110432,7 +110432,7 @@
     "rows": [],
     "status": 200
   },
-  "users as users:muter origin=combined hostname=REMOTE-A.EXAMPLE.INVALID queries": 19,
+  "users as users:muter origin=combined hostname=REMOTE-A.EXAMPLE.INVALID queries": 10,
   "users as users:muter {origin=combined hostname=REMOTE-A.EXAMPLE.INVALID} default": {
     "rows": [
       [
@@ -110464,7 +110464,7 @@
     ],
     "status": 200
   },
-  "users as anonymous flags default queries": 76,
+  "users as anonymous flags default queries": 10,
   "users as anonymous default": {
     "rows": [
       [
@@ -110822,7 +110822,7 @@
     "rows": [],
     "status": 200
   },
-  "users as anonymous state=moderator queries": 7,
+  "users as anonymous state=moderator queries": 3,
   "users as anonymous {state=moderator} default": {
     "rows": [
       [
@@ -110862,7 +110862,7 @@
     ],
     "status": 200
   },
-  "users as anonymous state=adminOrModerator queries": 9,
+  "users as anonymous state=adminOrModerator queries": 3,
   "users as anonymous {state=adminOrModerator} default": {
     "rows": [
       [
@@ -110910,7 +110910,7 @@
     ],
     "status": 200
   },
-  "users as anonymous state=alive queries": 50,
+  "users as anonymous state=alive queries": 10,
   "users as anonymous {state=alive} default": {
     "rows": [
       [
@@ -111034,7 +111034,7 @@
     ],
     "status": 200
   },
-  "users as anonymous origin=combined queries": 100,
+  "users as anonymous origin=combined queries": 10,
   "users as anonymous {origin=combined} default": {
     "rows": [
       [
@@ -111258,7 +111258,7 @@
     ],
     "status": 200
   },
-  "users as anonymous origin=remote queries": 25,
+  "users as anonymous origin=remote queries": 3,
   "users as anonymous {origin=remote} default": {
     "rows": [
       [
@@ -111375,7 +111375,7 @@
     "rows": [],
     "status": 200
   },
-  "users as anonymous origin=combined hostname=REMOTE-A.EXAMPLE.INVALID queries": 7,
+  "users as anonymous origin=combined hostname=REMOTE-A.EXAMPLE.INVALID queries": 3,
   "users as anonymous {origin=combined hostname=REMOTE-A.EXAMPLE.INVALID} default": {
     "rows": [
       [
@@ -111415,7 +111415,7 @@
     ],
     "status": 200
   },
-  "users sort=+follower as anonymous flags default queries": 76,
+  "users sort=+follower as anonymous flags default queries": 10,
   "users sort=+follower as anonymous default": {
     "rows": [
       [
@@ -111541,7 +111541,7 @@
     ],
     "status": 200
   },
-  "users sort=+follower as anonymous sort=-follower queries": 76,
+  "users sort=+follower as anonymous sort=-follower queries": 10,
   "users sort=+follower as anonymous {sort=-follower} default": {
     "rows": [
       [
@@ -111667,7 +111667,7 @@
     ],
     "status": 200
   },
-  "users sort=+follower as anonymous origin=combined queries": 100,
+  "users sort=+follower as anonymous origin=combined queries": 10,
   "users sort=+follower as anonymous {origin=combined} default": {
     "rows": [
       [
@@ -111841,7 +111841,7 @@
     ],
     "status": 200
   },
-  "users sort=+createdAt as anonymous flags default queries": 76,
+  "users sort=+createdAt as anonymous flags default queries": 10,
   "users sort=+createdAt as anonymous default": {
     "rows": [
       [
@@ -111967,7 +111967,7 @@
     ],
     "status": 200
   },
-  "users sort=+createdAt as anonymous sort=-createdAt queries": 76,
+  "users sort=+createdAt as anonymous sort=-createdAt queries": 10,
   "users sort=+createdAt as anonymous {sort=-createdAt} default": {
     "rows": [
       [
@@ -112093,7 +112093,7 @@
     ],
     "status": 200
   },
-  "users sort=+createdAt as anonymous origin=combined queries": 100,
+  "users sort=+createdAt as anonymous origin=combined queries": 10,
   "users sort=+createdAt as anonymous {origin=combined} default": {
     "rows": [
       [
@@ -112267,7 +112267,7 @@
     ],
     "status": 200
   },
-  "users sort=+createdAt as anonymous origin=combined sort=-createdAt queries": 100,
+  "users sort=+createdAt as anonymous origin=combined sort=-createdAt queries": 10,
   "users sort=+createdAt as anonymous {origin=combined sort=-createdAt} default": {
     "rows": [
       [
@@ -112441,7 +112441,7 @@
     ],
     "status": 200
   },
-  "users sort=+updatedAt as anonymous flags default queries": 52,
+  "users sort=+updatedAt as anonymous flags default queries": 10,
   "users sort=+updatedAt as anonymous default": {
     "rows": [
       [
@@ -112519,7 +112519,7 @@
     ],
     "status": 200
   },
-  "users sort=+updatedAt as anonymous sort=-updatedAt queries": 52,
+  "users sort=+updatedAt as anonymous sort=-updatedAt queries": 10,
   "users sort=+updatedAt as anonymous {sort=-updatedAt} default": {
     "rows": [
       [
@@ -112597,7 +112597,7 @@
     ],
     "status": 200
   },
-  "users sort=+updatedAt as anonymous state=alive queries": 50,
+  "users sort=+updatedAt as anonymous state=alive queries": 10,
   "users sort=+updatedAt as anonymous {state=alive} default": {
     "rows": [
       [
@@ -112671,7 +112671,7 @@
     ],
     "status": 200
   },
-  "users sort=+updatedAt as anonymous origin=combined queries": 76,
+  "users sort=+updatedAt as anonymous origin=combined queries": 10,
   "users sort=+updatedAt as anonymous {origin=combined} default": {
     "rows": [
       [
@@ -112797,7 +112797,7 @@
     ],
     "status": 200
   },
-  "users/search query=@mxus as users:fan flags default queries": 107,
+  "users/search query=@mxus as users:fan flags default queries": 28,
   "users/search query=@mxus as users:fan default": {
     "rows": [
       [
@@ -112985,7 +112985,7 @@
     "rows": [],
     "status": 200
   },
-  "users/search query=@mxus as users:muter flags default queries": 107,
+  "users/search query=@mxus as users:muter flags default queries": 28,
   "users/search query=@mxus as users:muter default": {
     "rows": [
       [
@@ -113173,7 +113173,7 @@
     "rows": [],
     "status": 200
   },
-  "users/search query=@mxus as anonymous flags default queries": 31,
+  "users/search query=@mxus as anonymous flags default queries": 8,
   "users/search query=@mxus as anonymous default": {
     "rows": [
       [
@@ -113361,7 +113361,7 @@
     "rows": [],
     "status": 200
   },
-  "users/search query=findme as anonymous flags default queries": 14,
+  "users/search query=findme as anonymous flags default queries": 5,
   "users/search query=findme as anonymous default": {
     "rows": [
       [
@@ -113455,7 +113455,7 @@
     "rows": [],
     "status": 200
   },
-  "users/search query=findme as anonymous detail=false queries": 6,
+  "users/search query=findme as anonymous detail=false queries": 3,
   "users/search query=findme as anonymous {detail=false} default": {
     "rows": [
       [
@@ -113512,7 +113512,7 @@
     "rows": [],
     "status": 200
   },
-  "users/search query=find_e as anonymous flags default queries": 14,
+  "users/search query=find_e as anonymous flags default queries": 5,
   "users/search query=find_e as anonymous default": {
     "rows": [
       [
@@ -113606,7 +113606,7 @@
     "rows": [],
     "status": 200
   },
-  "users/search query=@MXREMOTE as anonymous flags default queries": 5,
+  "users/search query=@MXREMOTE as anonymous flags default queries": 3,
   "users/search query=@MXREMOTE as anonymous default": {
     "rows": [
       [
@@ -113685,7 +113685,7 @@
     "rows": [],
     "status": 200
   },
-  "users/search query=@MXREMOTE as anonymous origin=remote queries": 5,
+  "users/search query=@MXREMOTE as anonymous origin=remote queries": 3,
   "users/search query=@MXREMOTE as anonymous {origin=remote} default": {
     "rows": [
       [
@@ -113844,7 +113844,7 @@
     "rows": [],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as users:fan flags default queries": 86,
+  "users/search-by-username-and-host username=mxus as users:fan flags default queries": 18,
   "users/search-by-username-and-host username=mxus as users:fan default": {
     "rows": [
       [
@@ -113882,7 +113882,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as users:fan limit=3 queries": 30,
+  "users/search-by-username-and-host username=mxus as users:fan limit=3 queries": 11,
   "users/search-by-username-and-host username=mxus as users:fan {limit=3} default": {
     "rows": [
       [
@@ -113900,7 +113900,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as users:fan limit=5 queries": 59,
+  "users/search-by-username-and-host username=mxus as users:fan limit=5 queries": 18,
   "users/search-by-username-and-host username=mxus as users:fan {limit=5} default": {
     "rows": [
       [
@@ -113926,7 +113926,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as users:pend flags default queries": 95,
+  "users/search-by-username-and-host username=mxus as users:pend flags default queries": 18,
   "users/search-by-username-and-host username=mxus as users:pend default": {
     "rows": [
       [
@@ -113968,7 +113968,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as users:pend limit=3 queries": 29,
+  "users/search-by-username-and-host username=mxus as users:pend limit=3 queries": 11,
   "users/search-by-username-and-host username=mxus as users:pend {limit=3} default": {
     "rows": [
       [
@@ -113986,7 +113986,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as users:pend limit=5 queries": 47,
+  "users/search-by-username-and-host username=mxus as users:pend limit=5 queries": 11,
   "users/search-by-username-and-host username=mxus as users:pend {limit=5} default": {
     "rows": [
       [
@@ -114012,7 +114012,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as anonymous flags default queries": 29,
+  "users/search-by-username-and-host username=mxus as anonymous flags default queries": 8,
   "users/search-by-username-and-host username=mxus as anonymous default": {
     "rows": [
       [
@@ -114054,7 +114054,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as anonymous limit=3 queries": 7,
+  "users/search-by-username-and-host username=mxus as anonymous limit=3 queries": 3,
   "users/search-by-username-and-host username=mxus as anonymous {limit=3} default": {
     "rows": [
       [
@@ -114072,7 +114072,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=mxus as anonymous limit=5 queries": 11,
+  "users/search-by-username-and-host username=mxus as anonymous limit=5 queries": 3,
   "users/search-by-username-and-host username=mxus as anonymous {limit=5} default": {
     "rows": [
       [
@@ -114118,7 +114118,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host username=MXUSF as anonymous flags default queries": 5,
+  "users/search-by-username-and-host username=MXUSF as anonymous flags default queries": 3,
   "users/search-by-username-and-host username=MXUSF as anonymous default": {
     "rows": [
       [
@@ -114176,7 +114176,7 @@
     ],
     "status": 200
   },
-  "users/search-by-username-and-host host=remote as anonymous flags default queries": 17,
+  "users/search-by-username-and-host host=remote as anonymous flags default queries": 3,
   "users/search-by-username-and-host host=remote as anonymous default": {
     "rows": [
       [
@@ -114229,7 +114229,7 @@
     "rows": [],
     "status": 200
   },
-  "users/followers of pop as users:fan flags default queries": 64,
+  "users/followers of pop as users:fan flags default queries": 25,
   "users/followers of pop as users:fan default": {
     "rows": [
       [
@@ -114470,7 +114470,7 @@
     ],
     "status": 200
   },
-  "users/followers of pop as users:pend flags default queries": 60,
+  "users/followers of pop as users:pend flags default queries": 14,
   "users/followers of pop as users:pend default": {
     "rows": [
       [
@@ -114711,7 +114711,7 @@
     ],
     "status": 200
   },
-  "users/followers of pop as anonymous flags default queries": 18,
+  "users/followers of pop as anonymous flags default queries": 7,
   "users/followers of pop as anonymous default": {
     "rows": [
       [
@@ -115229,7 +115229,7 @@
     "rows": "69dd69561d682d2d",
     "status": 400
   },
-  "users/following of fan as users:fan flags default queries": 61,
+  "users/following of fan as users:fan flags default queries": 20,
   "users/following of fan as users:fan default": {
     "rows": [
       [
@@ -115442,7 +115442,7 @@
     ],
     "status": 200
   },
-  "users/following of fan as users:pend flags default queries": 61,
+  "users/following of fan as users:pend flags default queries": 20,
   "users/following of fan as users:pend default": {
     "rows": [
       [
@@ -115655,7 +115655,7 @@
     ],
     "status": 200
   },
-  "users/following of fan as anonymous flags default queries": 24,
+  "users/following of fan as anonymous flags default queries": 11,
   "users/following of fan as anonymous default": {
     "rows": [
       [
@@ -115868,7 +115868,7 @@
     ],
     "status": 200
   },
-  "users/following of ffl as users:fan flags default queries": 24,
+  "users/following of ffl as users:fan flags default queries": 20,
   "users/following of ffl as users:fan default": {
     "rows": [
       [
@@ -115941,7 +115941,7 @@
     "rows": "4d44cd774113d31b",
     "status": 400
   },
-  "users/following of hidden as users:hidden flags default queries": 23,
+  "users/following of hidden as users:hidden flags default queries": 19,
   "users/following of hidden as users:hidden default": {
     "rows": [
       [
@@ -118297,7 +118297,7 @@
     "rows": "954b1eee9b2e053d",
     "status": 400
   },
-  "users/get-frequently-replied-users of replier as anonymous flags default queries": 27,
+  "users/get-frequently-replied-users of replier as anonymous flags default queries": 10,
   "users/get-frequently-replied-users of replier as anonymous default": {
     "rows": [
       [
@@ -118319,7 +118319,7 @@
     ],
     "status": 200
   },
-  "users/get-frequently-replied-users of replier as users:replier flags default queries": 61,
+  "users/get-frequently-replied-users of replier as users:replier flags default queries": 30,
   "users/get-frequently-replied-users of replier as users:replier default": {
     "rows": [
       [
@@ -118341,7 +118341,7 @@
     ],
     "status": 200
   },
-  "users/get-frequently-replied-users of replier as users:muter flags default queries": 57,
+  "users/get-frequently-replied-users of replier as users:muter flags default queries": 19,
   "users/get-frequently-replied-users of replier as users:muter default": {
     "rows": [
       [
@@ -118412,7 +118412,7 @@
     "rows": "d867cd3655119292",
     "status": 400
   },
-  "users/relation of base users as viewer flags default queries": 70,
+  "users/relation of base users as viewer flags default queries": 7,
   "users/relation of base users as viewer default": {
     "rows": [
       [
@@ -118458,7 +118458,7 @@
     ],
     "status": 200
   },
-  "users/relation of domain users as users:ffl flags default queries": 35,
+  "users/relation of domain users as users:ffl flags default queries": 7,
   "users/relation of domain users as users:ffl default": {
     "rows": [
       [
@@ -118519,7 +118519,7 @@
     "rows": "7f0ab73c3761b339",
     "status": 400
   },
-  "following/requests/list as users:ffl flags default queries": 17,
+  "following/requests/list as users:ffl flags default queries": 2,
   "following/requests/list as users:ffl default": {
     "rows": [
       [
@@ -118546,7 +118546,7 @@
     "rows": [],
     "status": 200
   },
-  "blocking/list as users:blocker flags default queries": 56,
+  "blocking/list as users:blocker flags default queries": 11,
   "blocking/list as users:blocker default": {
     "rows": [
       [
@@ -118792,7 +118792,7 @@
     "rows": [],
     "status": 200
   },
-  "mute/list as users:muter flags default queries": 66,
+  "mute/list as users:muter flags default queries": 17,
   "mute/list as users:muter default": {
     "rows": [
       [
@@ -119038,7 +119038,7 @@
     "rows": [],
     "status": 200
   },
-  "pinned-users as anonymous flags default queries": 27,
+  "pinned-users as anonymous flags default queries": 14,
   "pinned-users as anonymous default": {
     "rows": [
       [
@@ -119064,7 +119064,7 @@
     ],
     "status": 200
   },
-  "pinned-users as users:fan flags default queries": 64,
+  "pinned-users as users:fan flags default queries": 23,
   "pinned-users as users:fan default": {
     "rows": [
       [
@@ -119090,7 +119090,7 @@
     ],
     "status": 200
   },
-  "pinned-users as users:muter flags default queries": 64,
+  "pinned-users as users:muter flags default queries": 23,
   "pinned-users as users:muter default": {
     "rows": [
       [
@@ -132610,7 +132610,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as anonymous flags default queries": 11,
+  "hashtags/users of mxprofile as anonymous flags default queries": 3,
   "hashtags/users of mxprofile as anonymous default": {
     "rows": [
       [
@@ -132636,7 +132636,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as anonymous sort=-follower queries": 11,
+  "hashtags/users of mxprofile as anonymous sort=-follower queries": 3,
   "hashtags/users of mxprofile as anonymous {sort=-follower} default": {
     "rows": [
       [
@@ -132662,7 +132662,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as anonymous state=alive queries": 9,
+  "hashtags/users of mxprofile as anonymous state=alive queries": 3,
   "hashtags/users of mxprofile as anonymous {state=alive} default": {
     "rows": [
       [
@@ -132684,7 +132684,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as anonymous origin=remote queries": 13,
+  "hashtags/users of mxprofile as anonymous origin=remote queries": 3,
   "hashtags/users of mxprofile as anonymous {origin=remote} default": {
     "rows": [
       [
@@ -132714,7 +132714,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as anonymous origin=combined queries": 23,
+  "hashtags/users of mxprofile as anonymous origin=combined queries": 3,
   "hashtags/users of mxprofile as anonymous {origin=combined} default": {
     "rows": [
       [
@@ -132764,7 +132764,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as anonymous origin=combined state=alive queries": 19,
+  "hashtags/users of mxprofile as anonymous origin=combined state=alive queries": 3,
   "hashtags/users of mxprofile as anonymous {origin=combined state=alive} default": {
     "rows": [
       [
@@ -132806,7 +132806,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as anonymous limit=3 queries": 7,
+  "hashtags/users of mxprofile as anonymous limit=3 queries": 3,
   "hashtags/users of mxprofile as anonymous {limit=3} default": {
     "rows": [
       [
@@ -132824,7 +132824,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as viewer flags default queries": 46,
+  "hashtags/users of mxprofile as viewer flags default queries": 10,
   "hashtags/users of mxprofile as viewer default": {
     "rows": [
       [
@@ -132850,7 +132850,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as viewer sort=-follower queries": 46,
+  "hashtags/users of mxprofile as viewer sort=-follower queries": 10,
   "hashtags/users of mxprofile as viewer {sort=-follower} default": {
     "rows": [
       [
@@ -132876,7 +132876,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as viewer state=alive queries": 37,
+  "hashtags/users of mxprofile as viewer state=alive queries": 10,
   "hashtags/users of mxprofile as viewer {state=alive} default": {
     "rows": [
       [
@@ -132898,7 +132898,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as viewer origin=remote queries": 55,
+  "hashtags/users of mxprofile as viewer origin=remote queries": 10,
   "hashtags/users of mxprofile as viewer {origin=remote} default": {
     "rows": [
       [
@@ -132928,7 +132928,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as viewer origin=combined queries": 100,
+  "hashtags/users of mxprofile as viewer origin=combined queries": 10,
   "hashtags/users of mxprofile as viewer {origin=combined} default": {
     "rows": [
       [
@@ -132978,7 +132978,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as viewer origin=combined state=alive queries": 82,
+  "hashtags/users of mxprofile as viewer origin=combined state=alive queries": 10,
   "hashtags/users of mxprofile as viewer {origin=combined state=alive} default": {
     "rows": [
       [
@@ -133020,7 +133020,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile as viewer limit=3 queries": 28,
+  "hashtags/users of mxprofile as viewer limit=3 queries": 10,
   "hashtags/users of mxprofile as viewer {limit=3} default": {
     "rows": [
       [
@@ -133038,7 +133038,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile sorted +createdAt as anonymous flags default queries": 11,
+  "hashtags/users of mxprofile sorted +createdAt as anonymous flags default queries": 3,
   "hashtags/users of mxprofile sorted +createdAt as anonymous default": {
     "rows": [
       [
@@ -133064,7 +133064,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile sorted -createdAt as anonymous flags default queries": 11,
+  "hashtags/users of mxprofile sorted -createdAt as anonymous flags default queries": 3,
   "hashtags/users of mxprofile sorted -createdAt as anonymous default": {
     "rows": [
       [
@@ -133090,7 +133090,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile sorted +updatedAt as anonymous flags default queries": 11,
+  "hashtags/users of mxprofile sorted +updatedAt as anonymous flags default queries": 3,
   "hashtags/users of mxprofile sorted +updatedAt as anonymous default": {
     "rows": [
       [
@@ -133116,7 +133116,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of mxprofile sorted -updatedAt as anonymous flags default queries": 11,
+  "hashtags/users of mxprofile sorted -updatedAt as anonymous flags default queries": 3,
   "hashtags/users of mxprofile sorted -updatedAt as anonymous default": {
     "rows": [
       [
@@ -133142,7 +133142,7 @@
     ],
     "status": 200
   },
-  "hashtags/users of MXPROFILE as anonymous flags default queries": 11,
+  "hashtags/users of MXPROFILE as anonymous flags default queries": 3,
   "hashtags/users of MXPROFILE as anonymous default": {
     "rows": [
       [
@@ -136288,7 +136288,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator flags default queries": 81,
+  "admin/abuse-user-reports as admin:moderator flags default queries": 4,
   "admin/abuse-user-reports as admin:moderator default": {
     "rows": [
       [
@@ -136585,7 +136585,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator forwarded=true queries": 81,
+  "admin/abuse-user-reports as admin:moderator forwarded=true queries": 4,
   "admin/abuse-user-reports as admin:moderator {forwarded=true} default": {
     "rows": [
       [
@@ -136699,7 +136699,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator state=resolved queries": 49,
+  "admin/abuse-user-reports as admin:moderator state=resolved queries": 4,
   "admin/abuse-user-reports as admin:moderator {state=resolved} default": {
     "rows": [
       [
@@ -136765,7 +136765,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator state=unresolved queries": 33,
+  "admin/abuse-user-reports as admin:moderator state=unresolved queries": 4,
   "admin/abuse-user-reports as admin:moderator {state=unresolved} default": {
     "rows": [
       [
@@ -136831,7 +136831,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator state=bogus queries": 81,
+  "admin/abuse-user-reports as admin:moderator state=bogus queries": 4,
   "admin/abuse-user-reports as admin:moderator {state=bogus} default": {
     "rows": [
       [
@@ -136945,7 +136945,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator reporterOrigin=local queries": 53,
+  "admin/abuse-user-reports as admin:moderator reporterOrigin=local queries": 4,
   "admin/abuse-user-reports as admin:moderator {reporterOrigin=local} default": {
     "rows": [
       [
@@ -137023,7 +137023,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator reporterOrigin=remote queries": 29,
+  "admin/abuse-user-reports as admin:moderator reporterOrigin=remote queries": 4,
   "admin/abuse-user-reports as admin:moderator {reporterOrigin=remote} default": {
     "rows": [
       [
@@ -137050,7 +137050,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator targetUserOrigin=local queries": 49,
+  "admin/abuse-user-reports as admin:moderator targetUserOrigin=local queries": 4,
   "admin/abuse-user-reports as admin:moderator {targetUserOrigin=local} default": {
     "rows": [
       [
@@ -137128,7 +137128,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator targetUserOrigin=remote queries": 33,
+  "admin/abuse-user-reports as admin:moderator targetUserOrigin=remote queries": 4,
   "admin/abuse-user-reports as admin:moderator {targetUserOrigin=remote} default": {
     "rows": [
       [
@@ -137155,7 +137155,7 @@
     ],
     "status": 200
   },
-  "admin/abuse-user-reports as admin:moderator state=unresolved targetUserOrigin=remote queries": 9,
+  "admin/abuse-user-reports as admin:moderator state=unresolved targetUserOrigin=remote queries": 4,
   "admin/abuse-user-reports as admin:moderator {state=unresolved targetUserOrigin=remote} default": {
     "rows": [
       [
@@ -138400,7 +138400,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-moderation-logs as admin:moderator flags default queries": 57,
+  "admin/show-moderation-logs as admin:moderator flags default queries": 4,
   "admin/show-moderation-logs as admin:moderator default": {
     "rows": [
       [
@@ -139005,7 +139005,7 @@
     },
     "status": 500
   },
-  "admin/show-users as admin flags default queries": 450,
+  "admin/show-users as admin flags default queries": 33,
   "admin/show-users as admin default": {
     "rows": [
       [
@@ -139476,7 +139476,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin state=available queries": 432,
+  "admin/show-users as admin state=available queries": 33,
   "admin/show-users as admin {state=available} default": {
     "rows": [
       [
@@ -139712,7 +139712,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin state=alive queries": 306,
+  "admin/show-users as admin state=alive queries": 33,
   "admin/show-users as admin {state=alive} default": {
     "rows": [
       [
@@ -139915,7 +139915,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin state=moderator queries": 28,
+  "admin/show-users as admin state=moderator queries": 10,
   "admin/show-users as admin {state=moderator} default": {
     "rows": [
       [
@@ -139955,7 +139955,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin state=adminOrModerator queries": 41,
+  "admin/show-users as admin state=adminOrModerator queries": 21,
   "admin/show-users as admin {state=adminOrModerator} default": {
     "rows": [
       [
@@ -140026,7 +140026,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin state=suspended queries": 19,
+  "admin/show-users as admin state=suspended queries": 10,
   "admin/show-users as admin {state=suspended} default": {
     "rows": [
       [
@@ -140058,7 +140058,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin origin=local queries": 333,
+  "admin/show-users as admin origin=local queries": 33,
   "admin/show-users as admin {origin=local} default": {
     "rows": [
       [
@@ -140250,7 +140250,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin origin=remote queries": 118,
+  "admin/show-users as admin origin=remote queries": 10,
   "admin/show-users as admin {origin=remote} default": {
     "rows": [
       [
@@ -140358,7 +140358,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin username=MXADM queries": 95,
+  "admin/show-users as admin username=MXADM queries": 21,
   "admin/show-users as admin {username=MXADM} default": {
     "rows": [
       [
@@ -140467,7 +140467,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin hostname=MXADM-A.EXAMPLE.INVALID queries": 19,
+  "admin/show-users as admin hostname=MXADM-A.EXAMPLE.INVALID queries": 10,
   "admin/show-users as admin {hostname=MXADM-A.EXAMPLE.INVALID} default": {
     "rows": [
       [
@@ -140522,7 +140522,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin state=adminOrModerator username=MXADMMOD queries": 23,
+  "admin/show-users as admin state=adminOrModerator username=MXADMMOD queries": 21,
   "admin/show-users as admin {state=adminOrModerator username=MXADMMOD} default": {
     "rows": [
       [
@@ -140577,7 +140577,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin:moderator flags default queries": 450,
+  "admin/show-users as admin:moderator flags default queries": 33,
   "admin/show-users as admin:moderator default": {
     "rows": [
       [
@@ -141048,7 +141048,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin:moderator state=available queries": 432,
+  "admin/show-users as admin:moderator state=available queries": 33,
   "admin/show-users as admin:moderator {state=available} default": {
     "rows": [
       [
@@ -141284,7 +141284,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin:moderator state=alive queries": 302,
+  "admin/show-users as admin:moderator state=alive queries": 22,
   "admin/show-users as admin:moderator {state=alive} default": {
     "rows": [
       [
@@ -141487,7 +141487,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin:moderator state=moderator queries": 32,
+  "admin/show-users as admin:moderator state=moderator queries": 21,
   "admin/show-users as admin:moderator {state=moderator} default": {
     "rows": [
       [
@@ -141527,7 +141527,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin:moderator state=adminOrModerator queries": 41,
+  "admin/show-users as admin:moderator state=adminOrModerator queries": 21,
   "admin/show-users as admin:moderator {state=adminOrModerator} default": {
     "rows": [
       [
@@ -141598,7 +141598,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin:moderator state=suspended queries": 19,
+  "admin/show-users as admin:moderator state=suspended queries": 10,
   "admin/show-users as admin:moderator {state=suspended} default": {
     "rows": [
       [
@@ -141630,7 +141630,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin:moderator origin=local queries": 333,
+  "admin/show-users as admin:moderator origin=local queries": 33,
   "admin/show-users as admin:moderator {origin=local} default": {
     "rows": [
       [
@@ -141822,7 +141822,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin:moderator origin=remote queries": 118,
+  "admin/show-users as admin:moderator origin=remote queries": 10,
   "admin/show-users as admin:moderator {origin=remote} default": {
     "rows": [
       [
@@ -141930,7 +141930,7 @@
     ],
     "status": 200
   },
-  "admin/show-users as admin:moderator username=MXADM queries": 95,
+  "admin/show-users as admin:moderator username=MXADM queries": 21,
   "admin/show-users as admin:moderator {username=MXADM} default": {
     "rows": [
       [
@@ -142039,7 +142039,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin:moderator hostname=MXADM-A.EXAMPLE.INVALID queries": 19,
+  "admin/show-users as admin:moderator hostname=MXADM-A.EXAMPLE.INVALID queries": 10,
   "admin/show-users as admin:moderator {hostname=MXADM-A.EXAMPLE.INVALID} default": {
     "rows": [
       [
@@ -142094,7 +142094,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users as admin:moderator state=adminOrModerator username=MXADMMOD queries": 23,
+  "admin/show-users as admin:moderator state=adminOrModerator username=MXADMMOD queries": 21,
   "admin/show-users as admin:moderator {state=adminOrModerator username=MXADMMOD} default": {
     "rows": [
       [
@@ -142149,7 +142149,7 @@
     "rows": [],
     "status": 200
   },
-  "admin/show-users sort=+follower as admin flags default queries": 450,
+  "admin/show-users sort=+follower as admin flags default queries": 33,
   "admin/show-users sort=+follower as admin default": {
     "rows": [
       [
@@ -142343,7 +142343,7 @@
     ],
     "status": 200
   },
-  "admin/show-users sort=-follower as admin flags default queries": 450,
+  "admin/show-users sort=-follower as admin flags default queries": 33,
   "admin/show-users sort=-follower as admin default": {
     "rows": [
       [
@@ -142537,7 +142537,7 @@
     ],
     "status": 200
   },
-  "admin/show-users sort=+createdAt as admin flags default queries": 450,
+  "admin/show-users sort=+createdAt as admin flags default queries": 33,
   "admin/show-users sort=+createdAt as admin default": {
     "rows": [
       [
@@ -142731,7 +142731,7 @@
     ],
     "status": 200
   },
-  "admin/show-users sort=-createdAt as admin flags default queries": 450,
+  "admin/show-users sort=-createdAt as admin flags default queries": 33,
   "admin/show-users sort=-createdAt as admin default": {
     "rows": [
       [
@@ -142925,7 +142925,7 @@
     ],
     "status": 200
   },
-  "admin/show-users sort=+updatedAt as admin flags default queries": 450,
+  "admin/show-users sort=+updatedAt as admin flags default queries": 33,
   "admin/show-users sort=+updatedAt as admin default": {
     "rows": [
       [
@@ -143119,7 +143119,7 @@
     ],
     "status": 200
   },
-  "admin/show-users sort=-updatedAt as admin flags default queries": 450,
+  "admin/show-users sort=-updatedAt as admin flags default queries": 33,
   "admin/show-users sort=-updatedAt as admin default": {
     "rows": [
       [
@@ -144535,7 +144535,7 @@
     ],
     "status": 200
   },
-  "federation/following of mxadm-a.example.invalid as admin:noted flags default queries": 53,
+  "federation/following of mxadm-a.example.invalid as admin:noted flags default queries": 33,
   "federation/following of mxadm-a.example.invalid as admin:noted default": {
     "rows": [
       [
@@ -144710,7 +144710,7 @@
     "rows": [],
     "status": 200
   },
-  "federation/following of mxadm-a.example.invalid as anonymous flags default queries": 17,
+  "federation/following of mxadm-a.example.invalid as anonymous flags default queries": 4,
   "federation/following of mxadm-a.example.invalid as anonymous default": {
     "rows": [
       [
@@ -145017,7 +145017,7 @@
     "rows": [],
     "status": 200
   },
-  "federation/followers of mxadm-b.example.invalid as admin:noted flags default queries": 45,
+  "federation/followers of mxadm-b.example.invalid as admin:noted flags default queries": 11,
   "federation/followers of mxadm-b.example.invalid as admin:noted default": {
     "rows": [
       [
@@ -145192,7 +145192,7 @@
     "rows": [],
     "status": 200
   },
-  "federation/followers of mxadm-b.example.invalid as anonymous flags default queries": 17,
+  "federation/followers of mxadm-b.example.invalid as anonymous flags default queries": 4,
   "federation/followers of mxadm-b.example.invalid as anonymous default": {
     "rows": [
       [
@@ -145499,7 +145499,7 @@
     "rows": [],
     "status": 200
   },
-  "federation/users of mxadm-a.example.invalid as admin:noted flags default queries": 19,
+  "federation/users of mxadm-a.example.invalid as admin:noted flags default queries": 10,
   "federation/users of mxadm-a.example.invalid as admin:noted default": {
     "rows": [
       [
@@ -145582,7 +145582,7 @@
     ],
     "status": 200
   },
-  "federation/users of mxadm-a.example.invalid as anonymous flags default queries": 5,
+  "federation/users of mxadm-a.example.invalid as anonymous flags default queries": 3,
   "federation/users of mxadm-a.example.invalid as anonymous default": {
     "rows": [
       [

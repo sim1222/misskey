@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type { ModerationLogsRepository } from '@/models/index.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
@@ -35,10 +36,40 @@ export class ModerationLogEntityService {
 		});
 	}
 
-	public packMany(
+	public async packMany(
 		reports: any[],
 	) {
-		return Promise.all(reports.map(x => this.pack(x)));
+		if (reports.length === 0) return [];
+
+		const missingIds = Array.from(new Set(
+			reports.filter((x): x is ModerationLog['id'] => typeof x === 'string'),
+		));
+		let resolvedLogs: ModerationLog[];
+		if (missingIds.length > 0) {
+			const fetched = await this.moderationLogsRepository.findBy({ id: In(missingIds) });
+			const fetchedById = new Map(fetched.map(x => [x.id, x] as const));
+			resolvedLogs = await Promise.all(reports.map(async x =>
+				typeof x === 'object' ? x as ModerationLog :
+				fetchedById.get(x) ?? await this.moderationLogsRepository.findOneByOrFail({ id: x }),
+			));
+		} else {
+			resolvedLogs = reports as ModerationLog[];
+		}
+
+		const packedUsers = await this.userEntityService.packMany(
+			resolvedLogs.map(log => log.user ?? log.userId),
+			null,
+			{ detail: true },
+		);
+
+		return resolvedLogs.map((log, i) => ({
+			id: log.id,
+			createdAt: log.createdAt.toISOString(),
+			type: log.type,
+			info: log.info,
+			userId: log.userId,
+			user: packedUsers[i],
+		}));
 	}
 }
 

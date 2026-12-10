@@ -58,7 +58,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 				followeeId: me.id,
 			});
 
-			return await Promise.all(reqs.map(req => this.followRequestEntityService.pack(req)));
+			return await this.followRequestEntityService.packMany(reqs);
 		});
 	}
 }

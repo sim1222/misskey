@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type { FollowingsRepository } from '@/models/index.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
@@ -84,15 +85,61 @@ export class FollowingEntityService {
 		});
 	}
 
-	public packMany(
+	public async packMany(
 		followings: any[],
 		me?: { id: User['id'] } | null | undefined,
 		opts?: {
 			populateFollowee?: boolean;
 			populateFollower?: boolean;
 		},
-	) {
-		return Promise.all(followings.map(x => this.pack(x, me, opts)));
+	): Promise<Packed<'Following'>[]> {
+		if (followings.length === 0) return [];
+
+		const missingIds = Array.from(new Set(
+			followings.filter((x): x is Following['id'] => typeof x === 'string'),
+		));
+		let resolvedFollowings: Following[];
+		if (missingIds.length > 0) {
+			const fetched = await this.followingsRepository.findBy({ id: In(missingIds) });
+			const fetchedById = new Map(fetched.map(x => [x.id, x] as const));
+			resolvedFollowings = await Promise.all(followings.map(async x =>
+				typeof x === 'object' ? x as Following :
+				fetchedById.get(x) ?? await this.followingsRepository.findOneByOrFail({ id: x }),
+			));
+		} else {
+			resolvedFollowings = followings as Following[];
+		}
+
+		const options = opts ?? {};
+		const userSrcs: (User['id'] | User)[] = [];
+		const followeeSlots: number[] = [];
+		const followerSlots: number[] = [];
+
+		if (options.populateFollowee) {
+			for (const following of resolvedFollowings) {
+				followeeSlots.push(userSrcs.length);
+				userSrcs.push(following.followee ?? following.followeeId);
+			}
+		}
+		if (options.populateFollower) {
+			for (const following of resolvedFollowings) {
+				followerSlots.push(userSrcs.length);
+				userSrcs.push(following.follower ?? following.followerId);
+			}
+		}
+
+		const packedUsers = userSrcs.length > 0
+			? await this.userEntityService.packMany(userSrcs, me, { detail: true })
+			: [];
+
+		return resolvedFollowings.map((following, i) => ({
+			id: following.id,
+			createdAt: following.createdAt.toISOString(),
+			followeeId: following.followeeId,
+			followerId: following.followerId,
+			followee: options.populateFollowee ? packedUsers[followeeSlots[i]] : undefined,
+			follower: options.populateFollower ? packedUsers[followerSlots[i]] : undefined,
+		}));
 	}
 }
 

@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type { BlockingsRepository } from '@/models/index.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
@@ -33,10 +34,38 @@ export class BlockingEntityService {
 		});
 	}
 
-	public packMany(
+	public async packMany(
 		blockings: any[],
 		me: { id: User['id'] },
-	) {
-		return Promise.all(blockings.map(x => this.pack(x, me)));
+	): Promise<Packed<'Blocking'>[]> {
+		if (blockings.length === 0) return [];
+
+		const missingIds = Array.from(new Set(
+			blockings.filter((x): x is Blocking['id'] => typeof x === 'string'),
+		));
+		let resolvedBlockings: Blocking[];
+		if (missingIds.length > 0) {
+			const fetched = await this.blockingsRepository.findBy({ id: In(missingIds) });
+			const fetchedById = new Map(fetched.map(x => [x.id, x] as const));
+			resolvedBlockings = await Promise.all(blockings.map(async x =>
+				typeof x === 'object' ? x as Blocking :
+				fetchedById.get(x) ?? await this.blockingsRepository.findOneByOrFail({ id: x }),
+			));
+		} else {
+			resolvedBlockings = blockings as Blocking[];
+		}
+
+		const packedBlockees = await this.userEntityService.packMany(
+			resolvedBlockings.map(b => b.blockee ?? b.blockeeId),
+			me,
+			{ detail: true },
+		);
+
+		return resolvedBlockings.map((blocking, i) => ({
+			id: blocking.id,
+			createdAt: blocking.createdAt.toISOString(),
+			blockeeId: blocking.blockeeId,
+			blockee: packedBlockees[i],
+		}));
 	}
 }

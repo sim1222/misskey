@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type { MutingsRepository } from '@/models/index.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
@@ -35,11 +36,40 @@ export class MutingEntityService {
 		});
 	}
 
-	public packMany(
+	public async packMany(
 		mutings: any[],
 		me: { id: User['id'] },
-	) {
-		return Promise.all(mutings.map(x => this.pack(x, me)));
+	): Promise<Packed<'Muting'>[]> {
+		if (mutings.length === 0) return [];
+
+		const missingIds = Array.from(new Set(
+			mutings.filter((x): x is Muting['id'] => typeof x === 'string'),
+		));
+		let resolvedMutings: Muting[];
+		if (missingIds.length > 0) {
+			const fetched = await this.mutingsRepository.findBy({ id: In(missingIds) });
+			const fetchedById = new Map(fetched.map(x => [x.id, x] as const));
+			resolvedMutings = await Promise.all(mutings.map(async x =>
+				typeof x === 'object' ? x as Muting :
+				fetchedById.get(x) ?? await this.mutingsRepository.findOneByOrFail({ id: x }),
+			));
+		} else {
+			resolvedMutings = mutings as Muting[];
+		}
+
+		const packedMutees = await this.userEntityService.packMany(
+			resolvedMutings.map(m => m.mutee ?? m.muteeId),
+			me,
+			{ detail: true },
+		);
+
+		return resolvedMutings.map((muting, i) => ({
+			id: muting.id,
+			createdAt: muting.createdAt.toISOString(),
+			expiresAt: muting.expiresAt ? muting.expiresAt.toISOString() : null,
+			muteeId: muting.muteeId,
+			mutee: packedMutees[i],
+		}));
 	}
 }
 
