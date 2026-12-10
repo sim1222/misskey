@@ -76543,5 +76543,1109 @@
   "screen viewer deck en failed requests": [
     "400 /api/i/registry/get"
   ],
-  "unhandled runtime errors": []
+  "unhandled runtime errors": [],
+  "screen icon glyphs": {
+    "fa fa-ellipsis-h": [
+      "U+F141",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fa-brands fa-youtube": [
+      "U+F167",
+      "\"Font Awesome 6 Brands\"",
+      "400"
+    ],
+    "fa-solid fa-arrow-rotate-right": [
+      "U+F01E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fab fa-discord": [
+      "U+F392",
+      "\"Font Awesome 6 Brands\"",
+      "400"
+    ],
+    "fab fa-github": [
+      "U+F09B",
+      "\"Font Awesome 6 Brands\"",
+      "400"
+    ],
+    "fab fa-twitter": [
+      "U+F099",
+      "\"Font Awesome 6 Brands\"",
+      "400"
+    ],
+    "far fa-circle": [
+      "U+F111",
+      "\"Font Awesome 6 Free\"",
+      "400"
+    ],
+    "far fa-clock": [
+      "U+F017",
+      "\"Font Awesome 6 Free\"",
+      "400"
+    ],
+    "far fa-copy": [
+      "U+F0C5",
+      "\"Font Awesome 6 Free\"",
+      "400"
+    ],
+    "far fa-file-video": [
+      "U+F1C8",
+      "\"Font Awesome 6 Free\"",
+      "400"
+    ],
+    "far fa-heart": [
+      "U+F004",
+      "\"Font Awesome 6 Free\"",
+      "400"
+    ],
+    "far fa-question-circle": [
+      "U+F059",
+      "\"Font Awesome 6 Free\"",
+      "400"
+    ],
+    "fas fa-align-center": [
+      "U+F037",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-align-left": [
+      "U+F036",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-align-right": [
+      "U+F038",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-angle-double-right": [
+      "U+F101",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-angle-down": [
+      "U+F107",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-angle-right": [
+      "U+F105",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-angle-up": [
+      "U+F106",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-arrow-circle-down": [
+      "U+F0AB",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-arrow-down": [
+      "U+F063",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-arrow-left": [
+      "U+F060",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-arrow-right": [
+      "U+F061",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-arrow-up": [
+      "U+F062",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-arrows-up-down-left-right": [
+      "U+F047",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-asterisk": [
+      "U+002A",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-at": [
+      "U+0040",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-audio-description": [
+      "U+F29E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-ban": [
+      "U+F05E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-bars": [
+      "U+F0C9",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-bars-progress": [
+      "U+F828",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-bars-staggered": [
+      "U+F550",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-bell": [
+      "U+F0F3",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-biohazard": [
+      "U+F780",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-birthday-cake": [
+      "U+F1FD",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-bolt": [
+      "U+F0E7",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-bookmark": [
+      "U+F02E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-boxes": [
+      "U+F468",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-broadcast-tower": [
+      "U+F519",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-bullhorn": [
+      "U+F0A1",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-calculator": [
+      "U+F1EC",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-calendar-alt": [
+      "U+F073",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-camera": [
+      "U+F030",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-caret-down": [
+      "U+F0D7",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-caret-right": [
+      "U+F0DA",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-chart-line": [
+      "U+F201",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-chart-simple": [
+      "U+E473",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-check": [
+      "U+F00C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-chevron-down": [
+      "U+F078",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-chevron-left": [
+      "U+F053",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-chevron-right": [
+      "U+F054",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-chevron-up": [
+      "U+F077",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-circle": [
+      "U+F111",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-circle-down": [
+      "U+F358",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-circle-minus": [
+      "U+F056",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-circle-pause": [
+      "U+F28B",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-clipboard-list": [
+      "U+F46D",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-clock": [
+      "U+F017",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-cloud": [
+      "U+F0C2",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-code": [
+      "U+F121",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-cog": [
+      "U+F013",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-cogs": [
+      "U+F085",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-columns": [
+      "U+F0DB",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-comment-alt": [
+      "U+F27A",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-comment-slash": [
+      "U+F4B3",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-comments": [
+      "U+F086",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-compress": [
+      "U+F066",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-copy": [
+      "U+F0C5",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-database": [
+      "U+F1C0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-desktop": [
+      "U+F390",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-dice": [
+      "U+F522",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-divide": [
+      "U+F529",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-door-open": [
+      "U+F52B",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-download": [
+      "U+F019",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-edit": [
+      "U+F044",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-ellipsis": [
+      "U+F141",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-ellipsis-h": [
+      "U+F141",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-envelope": [
+      "U+F0E0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-equals": [
+      "U+003D",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-exchange-alt": [
+      "U+F362",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-exclamation-circle": [
+      "U+F06A",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-exclamation-triangle": [
+      "U+F071",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-expand": [
+      "U+F065",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-expand-alt": [
+      "U+F424",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-external-link-alt": [
+      "U+F35D",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-external-link-square-alt": [
+      "U+F360",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-eye": [
+      "U+F06E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-eye-slash": [
+      "U+F070",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-file": [
+      "U+F15B",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-file-alt": [
+      "U+F15C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-file-archive": [
+      "U+F1C6",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-file-code": [
+      "U+F1C9",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-file-csv": [
+      "U+F6DD",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-file-image": [
+      "U+F1C5",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-file-pdf": [
+      "U+F1C1",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-file-video": [
+      "U+F1C8",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-film": [
+      "U+F008",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-filter": [
+      "U+F0B0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-fire-alt": [
+      "U+F7E4",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-flag": [
+      "U+F024",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-flask": [
+      "U+F0C3",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-floppy-disk": [
+      "U+F0C7",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-folder": [
+      "U+F07B",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-folder-open": [
+      "U+F07C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-folder-plus": [
+      "U+F65E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-gavel": [
+      "U+F0E3",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-ghost": [
+      "U+F6E2",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-globe": [
+      "U+F0AC",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-greater-than": [
+      "U+003E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-greater-than-equal": [
+      "U+F532",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-hand-holding-medical": [
+      "U+E05C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-hashtag": [
+      "U+0023",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-hdd": [
+      "U+F0A0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-heart": [
+      "U+F004",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-history": [
+      "U+F1DA",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-home": [
+      "U+F015",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-hourglass-half": [
+      "U+F252",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-i-cursor": [
+      "U+F246",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-icons": [
+      "U+F86D",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-id-card-alt": [
+      "U+F47F",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-image": [
+      "U+F03E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-indent": [
+      "U+F03C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-info-circle": [
+      "U+F05A",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-key": [
+      "U+F084",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-kiss-wink-heart": [
+      "U+F598",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-language": [
+      "U+F1AB",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-laugh": [
+      "U+F599",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-laugh-squint": [
+      "U+F59B",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-layer-group": [
+      "U+F5FD",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-leaf": [
+      "U+F06C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-less-than": [
+      "U+003C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-less-than-equal": [
+      "U+F537",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-link": [
+      "U+F0C1",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-list": [
+      "U+F03A",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-list-ul": [
+      "U+F0CA",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-lock": [
+      "U+F023",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-lock-open": [
+      "U+F3C1",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-magic": [
+      "U+F0D0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-map-marker": [
+      "U+F041",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-map-marker-alt": [
+      "U+F3C5",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-memory": [
+      "U+F538",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-microchip": [
+      "U+F2DB",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-microphone-slash": [
+      "U+F131",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-minus": [
+      "U+F068",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-minus-circle": [
+      "U+F056",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-mobile-alt": [
+      "U+F3CD",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-moon": [
+      "U+F186",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-music": [
+      "U+F001",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-not-equal": [
+      "U+F53E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-paint-brush": [
+      "U+F1FC",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-paint-roller": [
+      "U+F5AA",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-palette": [
+      "U+F53F",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-paper-plane": [
+      "U+F1D8",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-paperclip": [
+      "U+F0C6",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-pencil-alt": [
+      "U+F303",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-photo-video": [
+      "U+F87C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-play": [
+      "U+F04B",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-play-circle": [
+      "U+F144",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-plug": [
+      "U+F1E6",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-plus": [
+      "U+002B",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-poll-h": [
+      "U+F682",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-question": [
+      "U+003F",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-question-circle": [
+      "U+F059",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-quote-left": [
+      "U+F10D",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-quote-right": [
+      "U+F10E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-recycle": [
+      "U+F1B8",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-redo": [
+      "U+F01E",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-redo-alt": [
+      "U+F2F9",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-refresh": [
+      "U+F021",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-reply": [
+      "U+F3E5",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-reply-all": [
+      "U+F122",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-retweet": [
+      "U+F079",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-robot": [
+      "U+F544",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-rocket": [
+      "U+F135",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-rss-square": [
+      "U+F143",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-satellite": [
+      "U+F7BF",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-satellite-dish": [
+      "U+F7C0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-save": [
+      "U+F0C7",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-search": [
+      "U+F002",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-server": [
+      "U+F233",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-share-alt": [
+      "U+F1E0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-shield-alt": [
+      "U+F3ED",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-shield-halved": [
+      "U+F3ED",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-sign-in-alt": [
+      "U+F2F6",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-snowflake": [
+      "U+F2DC",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-sort": [
+      "U+F0DC",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-sort-numeric-up": [
+      "U+F163",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-spinner": [
+      "U+F110",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-square-root-alt": [
+      "U+F698",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-star": [
+      "U+F005",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-sticky-note": [
+      "U+F249",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-sun": [
+      "U+F185",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-sync": [
+      "U+F021",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-sync-alt": [
+      "U+F2F1",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-table-list": [
+      "U+F00B",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-tablet-alt": [
+      "U+F3FA",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-tachometer-alt": [
+      "U+F625",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-terminal": [
+      "U+F120",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-thumbtack": [
+      "U+F08D",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-times": [
+      "U+F00D",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-times-circle": [
+      "U+F057",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-toggle-off": [
+      "U+F204",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-toggle-on": [
+      "U+F205",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-trash": [
+      "U+F1F8",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-trash-alt": [
+      "U+F2ED",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-trash-can": [
+      "U+F2ED",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-triangle-exclamation": [
+      "U+F071",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-undo": [
+      "U+F0E2",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-unlink": [
+      "U+F127",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-unlock": [
+      "U+F09C",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-up-right-from-square": [
+      "U+F35D",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-upload": [
+      "U+F093",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-user": [
+      "U+F007",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-user-clock": [
+      "U+F4FD",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-users": [
+      "U+F0C0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-volume-mute": [
+      "U+F6A9",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-window-maximize": [
+      "U+F2D0",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ],
+    "fas fa-window-restore": [
+      "U+F2D2",
+      "\"Font Awesome 6 Free\"",
+      "900"
+    ]
+  },
+  "screen icon fonts": {
+    "loaded": {
+      "400 16px \"Font Awesome 6 Brands\"": true,
+      "400 16px \"Font Awesome 6 Free\"": true,
+      "900 16px \"Font Awesome 6 Free\"": true
+    },
+    "modifiers": [
+      "fa-flip-horizontal",
+      "fa-fw",
+      "fa-pulse"
+    ]
+  }
 }
