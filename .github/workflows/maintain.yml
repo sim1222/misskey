@@ -3,6 +3,8 @@ name: Maintenance validation
 on:
   push:
     branches: [v12-mod-maintain]
+  pull_request:
+    branches: [v12-mod-maintain]
   workflow_dispatch:
     inputs:
       determinism-runs:
@@ -13,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: maintenance-${{ github.ref }}
+  group: maintenance-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -36,7 +38,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -132,7 +134,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -177,7 +179,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -220,7 +222,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -272,7 +274,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -320,7 +322,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -366,7 +368,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -391,10 +393,26 @@ jobs:
             .maintenance-regression/cluster-smoke
             .maintenance-regression/cluster-smoke-shutdown
 
+  # Production Dockerfile build and multi-worker startup against PostgreSQL 18 and
+  # the pinned Redis image from docker-compose.yml.
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Build production image and verify cluster startup and shutdown
+        run: node scripts/regression/docker-smoke.mjs
+
   # Changed backend lines must be executed by the regression, federation, matrix or unit runs.
   patch-coverage:
     needs: [validate, read-matrix, stream-matrix, screen-matrix, write-matrix, config-variants]
-    if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -442,7 +460,7 @@ jobs:
           path: .maintenance-regression/config-variant-redis-default-prefix
       - name: Require coverage for changed backend behavior
         env:
-          REGRESSION_BASE_REF: ${{ github.event.before }}
+          REGRESSION_BASE_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           REGRESSION_PATCH_COVERAGE: .maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json:.maintenance-regression/stream-matrix/coverage/coverage-final.json:.maintenance-regression/screen-matrix/coverage/coverage-final.json:.maintenance-regression/write-matrix/coverage/coverage-final.json:.maintenance-regression/config-variant-media-proxy/coverage/coverage-final.json:.maintenance-regression/config-variant-object-storage/coverage/coverage-final.json:.maintenance-regression/config-variant-redis-default-prefix/coverage/coverage-final.json
           REGRESSION_UNIT_COVERAGE: packages/backend/coverage
         run: |
@@ -456,6 +474,7 @@ jobs:
   # separately from baseline drift so flaky comparisons cannot hide or imitate
   # behavior changes.
   determinism-plan:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'run-determinism')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -493,7 +512,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"

@@ -7,17 +7,19 @@ name: Screen comparison
 on:
   push:
     branches: [v12-mod-maintain]
+  pull_request:
+    branches: [v12-mod-maintain]
 
 permissions:
   contents: read
 
 concurrency:
-  group: screen-ab-${{ github.sha }}
-  cancel-in-progress: false
+  group: screen-ab-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   screen-ab:
-    if: github.event.before != '0000000000000000000000000000000000000000'
+    if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -36,7 +38,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test-misskey"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:7
+        image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
         ports: ['56312:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -58,7 +60,7 @@ jobs:
       - name: Screens of the previous branch head
         id: before
         env:
-          BASE_REF: ${{ github.event.before }}
+          BASE_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           REGRESSION_APP_PORT: '61900'
         run: |
           git fetch --no-tags --depth=1 origin "$BASE_REF"
