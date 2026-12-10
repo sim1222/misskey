@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Brackets } from 'typeorm';
+import { In } from 'typeorm';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { MessagingMessage } from '@/models/entities/MessagingMessage.js';
 import type { MutingsRepository, UserGroupJoiningsRepository, MessagingMessagesRepository } from '@/models/index.js';
@@ -49,62 +49,91 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 		private messagingMessageEntityService: MessagingMessageEntityService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
-			const mute = await this.mutingsRepository.findBy({
-				muterId: me.id,
-			});
+			let ids: MessagingMessage['id'][];
 
-			const groups = ps.group ? await this.userGroupJoiningsRepository.findBy({
-				userId: me.id,
-			}).then(xs => xs.map(x => x.userGroupId)) : [];
+			if (ps.group) {
+				const groups = await this.userGroupJoiningsRepository.find({
+					where: { userId: me.id },
+					select: { userGroupId: true },
+				}).then(xs => xs.map(x => x.userGroupId));
 
-			if (ps.group && groups.length === 0) {
+				if (groups.length === 0) {
+					return [];
+				}
+
+				const rows: { id: MessagingMessage['id'] }[] = await this.messagingMessagesRepository.query(
+					`SELECT latest.id
+					FROM (
+						SELECT DISTINCT ON (m."groupId") m.id, m."createdAt"
+						FROM messaging_message m
+						WHERE m."groupId" = ANY($1::varchar[])
+						ORDER BY m."groupId", m."createdAt" DESC
+					) latest
+					ORDER BY latest."createdAt" DESC
+					LIMIT $2`,
+					[groups, ps.limit],
+				);
+				ids = rows.map(r => r.id);
+			} else {
+				const muteIds = await this.mutingsRepository.find({
+					where: { muterId: me.id },
+					select: { muteeId: true },
+				}).then(xs => xs.map(x => x.muteeId));
+
+				const rows: { id: MessagingMessage['id'] }[] = muteIds.length > 0
+					? await this.messagingMessagesRepository.query(
+						`SELECT latest.id
+						FROM (
+							SELECT DISTINCT ON (
+								CASE WHEN m."userId" = $1 THEN m."recipientId" ELSE m."userId" END
+							) m.id, m."createdAt"
+							FROM messaging_message m
+							WHERE (m."userId" = $1 OR m."recipientId" = $1)
+								AND m."groupId" IS NULL
+								AND m."userId" <> ALL($2::varchar[])
+								AND m."recipientId" <> ALL($2::varchar[])
+							ORDER BY
+								CASE WHEN m."userId" = $1 THEN m."recipientId" ELSE m."userId" END,
+								m."createdAt" DESC
+						) latest
+						ORDER BY latest."createdAt" DESC
+						LIMIT $3`,
+						[me.id, muteIds, ps.limit],
+					)
+					: await this.messagingMessagesRepository.query(
+						`SELECT latest.id
+						FROM (
+							SELECT DISTINCT ON (
+								CASE WHEN m."userId" = $1 THEN m."recipientId" ELSE m."userId" END
+							) m.id, m."createdAt"
+							FROM messaging_message m
+							WHERE (m."userId" = $1 OR m."recipientId" = $1)
+								AND m."groupId" IS NULL
+							ORDER BY
+								CASE WHEN m."userId" = $1 THEN m."recipientId" ELSE m."userId" END,
+								m."createdAt" DESC
+						) latest
+						ORDER BY latest."createdAt" DESC
+						LIMIT $2`,
+						[me.id, ps.limit],
+					);
+				ids = rows.map(r => r.id);
+			}
+
+			if (ids.length === 0) {
 				return [];
 			}
 
-			const history: MessagingMessage[] = [];
+			// Fetch full MessagingMessage entities by PK and preserve the winning createdAt DESC order.
+			const messages = await this.messagingMessagesRepository.findBy({
+				id: In(ids),
+			});
+			const messageById = new Map(messages.map(m => [m.id, m] as const));
+			const history = ids
+				.map(id => messageById.get(id))
+				.filter((m): m is MessagingMessage => m != null);
 
-			for (let i = 0; i < ps.limit; i++) {
-				const found = ps.group
-					? history.map(m => m.groupId!)
-					: history.map(m => (m.userId === me.id) ? m.recipientId! : m.userId!);
-
-				const query = this.messagingMessagesRepository.createQueryBuilder('message')
-					.orderBy('message.createdAt', 'DESC');
-
-				if (ps.group) {
-					query.where('message.groupId IN (:...groups)', { groups: groups });
-
-					if (found.length > 0) {
-						query.andWhere('message.groupId NOT IN (:...found)', { found: found });
-					}
-				} else {
-					query.where(new Brackets(qb => { qb
-						.where('message.userId = :userId', { userId: me.id })
-						.orWhere('message.recipientId = :userId', { userId: me.id });
-					}));
-					query.andWhere('message.groupId IS NULL');
-
-					if (found.length > 0) {
-						query.andWhere('message.userId NOT IN (:...found)', { found: found });
-						query.andWhere('message.recipientId NOT IN (:...found)', { found: found });
-					}
-
-					if (mute.length > 0) {
-						query.andWhere('message.userId NOT IN (:...mute)', { mute: mute.map(m => m.muteeId) });
-						query.andWhere('message.recipientId NOT IN (:...mute)', { mute: mute.map(m => m.muteeId) });
-					}
-				}
-
-				const message = await query.getOne();
-
-				if (message) {
-					history.push(message);
-				} else {
-					break;
-				}
-			}
-
-			return await Promise.all(history.map(h => this.messagingMessageEntityService.pack(h.id, me)));
+			return await this.messagingMessageEntityService.packMany(history, me);
 		});
 	}
 }

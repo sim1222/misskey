@@ -133688,7 +133688,7 @@
     "rows": "452178a7cdbcf794",
     "status": 400
   },
-  "messaging/history as viewer flags default queries": 68,
+  "messaging/history as viewer flags default queries": 4,
   "messaging/history as viewer default": {
     "rows": [
       [
@@ -133734,7 +133734,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer group=true queries": 27,
+  "messaging/history as viewer group=true queries": 6,
   "messaging/history as viewer {group=true} default": {
     "rows": [
       [
@@ -133756,7 +133756,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer limit=2 queries": 68,
+  "messaging/history as viewer limit=2 queries": 4,
   "messaging/history as viewer {limit=2} default": {
     "rows": [
       [
@@ -133770,7 +133770,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer limit=100 queries": 68,
+  "messaging/history as viewer limit=100 queries": 4,
   "messaging/history as viewer {limit=100} default": {
     "rows": [
       [
@@ -133820,7 +133820,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer group limit=2 queries": 27,
+  "messaging/history as viewer group limit=2 queries": 6,
   "messaging/history as viewer {group limit=2} default": {
     "rows": [
       [
@@ -133834,7 +133834,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer2 flags default queries": 14,
+  "messaging/history as viewer2 flags default queries": 4,
   "messaging/history as viewer2 default": {
     "rows": [
       [
@@ -133848,7 +133848,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer2 group=true queries": 9,
+  "messaging/history as viewer2 group=true queries": 6,
   "messaging/history as viewer2 {group=true} default": {
     "rows": [
       [
@@ -133858,7 +133858,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer2 limit=2 queries": 14,
+  "messaging/history as viewer2 limit=2 queries": 4,
   "messaging/history as viewer2 {limit=2} default": {
     "rows": [
       [
@@ -133872,7 +133872,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer2 limit=100 queries": 14,
+  "messaging/history as viewer2 limit=100 queries": 4,
   "messaging/history as viewer2 {limit=100} default": {
     "rows": [
       [
@@ -133886,7 +133886,7 @@
     ],
     "status": 200
   },
-  "messaging/history as viewer2 group limit=2 queries": 9,
+  "messaging/history as viewer2 group limit=2 queries": 6,
   "messaging/history as viewer2 {group limit=2} default": {
     "rows": [
       [
@@ -133896,7 +133896,7 @@
     ],
     "status": 200
   },
-  "messaging/history as muted flags default queries": 14,
+  "messaging/history as muted flags default queries": 4,
   "messaging/history as muted default": {
     "rows": [
       [
@@ -133910,7 +133910,7 @@
     ],
     "status": 200
   },
-  "messaging/history as muted group=true queries": 9,
+  "messaging/history as muted group=true queries": 6,
   "messaging/history as muted {group=true} default": {
     "rows": [
       [
@@ -133920,7 +133920,7 @@
     ],
     "status": 200
   },
-  "messaging/history as muted limit=2 queries": 14,
+  "messaging/history as muted limit=2 queries": 4,
   "messaging/history as muted {limit=2} default": {
     "rows": [
       [
@@ -133934,7 +133934,7 @@
     ],
     "status": 200
   },
-  "messaging/history as muted limit=100 queries": 14,
+  "messaging/history as muted limit=100 queries": 4,
   "messaging/history as muted {limit=100} default": {
     "rows": [
       [
@@ -133948,7 +133948,7 @@
     ],
     "status": 200
   },
-  "messaging/history as muted group limit=2 queries": 9,
+  "messaging/history as muted group limit=2 queries": 6,
   "messaging/history as muted {group limit=2} default": {
     "rows": [
       [
@@ -133958,7 +133958,7 @@
     ],
     "status": 200
   },
-  "messaging/history as stranger flags default queries": 8,
+  "messaging/history as stranger flags default queries": 4,
   "messaging/history as stranger default": {
     "rows": [
       [
@@ -133968,12 +133968,12 @@
     ],
     "status": 200
   },
-  "messaging/history as stranger group=true queries": 3,
+  "messaging/history as stranger group=true queries": 2,
   "messaging/history as stranger {group=true} default": {
     "rows": [],
     "status": 200
   },
-  "messaging/history as stranger limit=2 queries": 8,
+  "messaging/history as stranger limit=2 queries": 4,
   "messaging/history as stranger {limit=2} default": {
     "rows": [
       [
@@ -133983,7 +133983,7 @@
     ],
     "status": 200
   },
-  "messaging/history as stranger limit=100 queries": 8,
+  "messaging/history as stranger limit=100 queries": 4,
   "messaging/history as stranger {limit=100} default": {
     "rows": [
       [
@@ -133993,7 +133993,7 @@
     ],
     "status": 200
   },
-  "messaging/history as stranger group limit=2 queries": 3,
+  "messaging/history as stranger group limit=2 queries": 2,
   "messaging/history as stranger {group limit=2} default": {
     "rows": [],
     "status": 200
@@ -134003,7 +134003,7 @@
     "rows": [],
     "status": 200
   },
-  "messaging/history as lonely group=true queries": 2,
+  "messaging/history as lonely group=true queries": 1,
   "messaging/history as lonely {group=true} default": {
     "rows": [],
     "status": 200
@@ -134018,7 +134018,7 @@
     "rows": [],
     "status": 200
   },
-  "messaging/history as lonely group limit=2 queries": 2,
+  "messaging/history as lonely group limit=2 queries": 1,
   "messaging/history as lonely {group limit=2} default": {
     "rows": [],
     "status": 200
