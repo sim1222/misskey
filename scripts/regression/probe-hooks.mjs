@@ -52,13 +52,20 @@ globalThis.setInterval = function (callback, delay, ...args) {
 // the request armed. Startup intervals and queue jobs run outside that context.
 // A query that arrives after its request's count was read is reported as a
 // runtime error, so a late timer cannot silently drop out of the count.
+// Each counted query also keeps its statement text, in the order issued, with
+// runs of whitespace collapsed; placeholders ($1, ...) stay as written and
+// parameter values are never kept.
 const requests = new AsyncLocalStorage();
 const queryCounts = new Map();
+function statementText(query) {
+	const text = typeof query === 'string' ? query : query?.text;
+	return typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '<no statement text>';
+}
 const emit = http.Server.prototype.emit;
 http.Server.prototype.emit = function (event, request, ...rest) {
 	const id = event === 'request' ? request.headers['x-regression-request'] : undefined;
 	if (typeof id !== 'string') return emit.call(this, event, request, ...rest);
-	const store = { id, count: 0, closed: false };
+	const store = { id, count: 0, texts: [], closed: false };
 	queryCounts.set(id, store);
 	return requests.run(store, () => emit.call(this, event, request, ...rest));
 };
@@ -70,7 +77,7 @@ if (pg?.Client) {
 		begin();
 		const request = requests.getStore();
 		if (request?.closed) record('lateQuery', new Error(`query after the count of request ${request.id} was read`));
-		else if (request) request.count++;
+		else if (request) { request.count++; request.texts.push(statementText(args[0])); }
 		let finished = false;
 		const finish = () => { if (!finished) { finished = true; end(); } };
 		const last = args.length - 1;
@@ -160,6 +167,9 @@ process.on('message', async message => {
 		const store = queryCounts.get(message.id);
 		queryCounts.delete(message.id);
 		if (store) store.closed = true;
-		process.send({ kind: 'queries', id: message.id, count: store?.count ?? null });
+		const answer = { kind: 'queries', id: message.id, count: store?.count ?? null };
+		// The statements are sent only when asked, so a count-only read stays small.
+		if (message.texts === true) answer.texts = store?.texts ?? null;
+		process.send(answer);
 	}
 });

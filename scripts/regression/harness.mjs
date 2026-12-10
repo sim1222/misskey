@@ -4,9 +4,10 @@ import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
-import { spawn } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { resolve } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -88,6 +89,141 @@ export function validateCluster(cluster) {
 	return cluster;
 }
 
+const effectiveTimeZone = 'process.stdout.write(String(Intl.DateTimeFormat().resolvedOptions().timeZone))';
+
+/**
+ * Checks a fixture's application time zone: null (the application inherits TZ)
+ * or a zone name such as `America/St_Johns` that a process started with it as
+ * TZ runs in. Node falls back to UTC for an unknown TZ, which would hide the
+ * setting. Intl accepts a name in any letter case (`America/ST_JOHNS`), but TZ
+ * needs the exact spelling, so a child process started with the name must
+ * report the zone Intl resolves it to (aliases such as `US/Eastern` resolve to
+ * the same zone in both).
+ * @param {string | null} tz
+ * @returns {string | null} the same value
+ */
+export function validateTimeZone(tz) {
+	if (tz === null) return null;
+	assert.ok(typeof tz === 'string' && /^[A-Z][A-Za-z0-9_+-]*(\/[A-Z][A-Za-z0-9_+-]*)*$/.test(tz), `Unsupported time zone ${JSON.stringify(tz)}`);
+	let expected;
+	try {
+		expected = new Intl.DateTimeFormat('en-US', { timeZone: tz }).resolvedOptions().timeZone;
+	} catch {
+		assert.fail(`Unknown time zone ${tz}`);
+	}
+	const child = spawnSync(process.execPath, ['-e', effectiveTimeZone], { env: { ...process.env, TZ: tz }, encoding: 'utf8', timeout: 10000 });
+	assert.ok(child.status === 0 && child.stdout === expected, `Time zone ${tz} is not the exact name TZ needs: a process started with TZ=${tz} runs in ${JSON.stringify(child.stdout ?? '')}, not ${expected}${child.error ? ` (${child.error.message})` : ''}`);
+	return tz;
+}
+
+/**
+ * Checks a fixture's temporary directory option: null (the application inherits
+ * TMPDIR), true (a new directory under the OS temporary directory that stop()
+ * removes) or an absolute path that the caller owns and that stop() keeps.
+ * @param {true | string | null} tmpDir
+ * @returns {true | string | null} the same value
+ */
+export function validateTmpDir(tmpDir) {
+	if (tmpDir === null || tmpDir === true) return tmpDir;
+	assert.ok(typeof tmpDir === 'string' && isAbsolute(tmpDir), `tmpDir must be null, true or an absolute path, not ${JSON.stringify(tmpDir)}`);
+	return tmpDir;
+}
+
+/**
+ * Checks a fixture's omitRedisPrefix option. Without a prefix of its own the
+ * application's keys go under its host and port, which tell fixtures apart
+ * only while each has its own port: a fixed REGRESSION_APP_PORT (any non-empty
+ * value) gives every run the same one, so the two are never combined.
+ * @param {boolean} omitRedisPrefix
+ * @param {string | undefined} fixedPort the value of REGRESSION_APP_PORT
+ * @returns {boolean} the same value
+ */
+export function validateOmitRedisPrefix(omitRedisPrefix, fixedPort) {
+	assert.ok(typeof omitRedisPrefix === 'boolean', 'omitRedisPrefix must be a boolean');
+	assert.ok(!omitRedisPrefix || !fixedPort, `omitRedisPrefix cannot be used with REGRESSION_APP_PORT=${fixedPort}: fixtures on the same port would share their Redis keys`);
+	return omitRedisPrefix;
+}
+
+/**
+ * The environment variables a fixture sets on its application process: TZ and
+ * TMPDIR, each only when given, so the application otherwise inherits them.
+ * @param {{ tz?: string | null, tmpDir?: string | null }} settings
+ * @returns {Record<string, string>}
+ */
+export function applicationEnvironment({ tz = null, tmpDir = null } = {}) {
+	const environment = {};
+	if (tz !== null) environment.TZ = tz;
+	if (tmpDir !== null) environment.TMPDIR = tmpDir;
+	return environment;
+}
+
+/**
+ * The application configuration of a fixture database `name` served at `base`.
+ * Redis keys go under the fixture name, unless `omitRedisPrefix` leaves the
+ * prefix to the application's default (see applicationRedisPrefix).
+ */
+export function fixtureConfig({ name, base, port, cluster = null, database, redis, overrides = {}, omitRedisPrefix = false }) {
+	return {
+		url: base, port, id: 'aid', clusterLimit: cluster?.workers ?? 1,
+		// Only the loopback fixture servers are allowed as outbound targets.
+		allowedPrivateNetworks: ['127.0.0.0/8', '::1/128'],
+		db: { host: database.host, port: database.port, user: database.user, pass: database.password, db: name },
+		redis: omitRedisPrefix ? { ...redis } : { ...redis, prefix: name },
+		...overrides,
+	};
+}
+
+/**
+ * The prefix of every Redis key the application writes, as its loadConfig()
+ * derives it: `redis.prefix`, or else the host of `url` including the port.
+ * Queues add `:queue` to it.
+ * @param {{ url: string, redis: { prefix?: string } }} config
+ * @returns {string}
+ */
+export function applicationRedisPrefix(config) {
+	return config.redis.prefix || new URL(config.url).host;
+}
+
+/**
+ * Deletes the Redis keys `<prefix>:*` with SCAN, never FLUSHDB or FLUSHALL, so
+ * other fixtures that share the server keep their keys.
+ * @param {{ scan: Function, del: Function }} redis an ioredis client
+ * @param {string} prefix
+ */
+export async function deleteKeysWithPrefix(redis, prefix) {
+	assert.ok(typeof prefix === 'string' && prefix.length > 0, 'A Redis key prefix is required');
+	let cursor = '0';
+	do {
+		const [next, keys] = await redis.scan(cursor, 'MATCH', `${prefix}:*`, 'COUNT', 100);
+		cursor = next;
+		if (keys.length) await redis.del(...keys);
+	} while (cursor !== '0');
+}
+
+/**
+ * Claims a Redis prefix that is not named after the fixture (one the
+ * application derives from its host and port): resolves to `prefix` once a
+ * SCAN of `<prefix>:*` to its end finds no key, so the caller may delete the
+ * keys under it when it stops. Keys there were left by another run (one killed
+ * before it stopped, on a port now reused); the claim then fails, naming a few,
+ * and leaves them in place instead of mixing them into this run or deleting them.
+ * @param {{ scan: Function }} redis an ioredis client
+ * @param {string} prefix
+ * @returns {Promise<string>} the same prefix
+ */
+export async function claimUnusedRedisPrefix(redis, prefix) {
+	assert.ok(typeof prefix === 'string' && prefix.length > 0, 'A Redis key prefix is required');
+	const found = [];
+	let cursor = '0';
+	do {
+		const [next, keys] = await redis.scan(cursor, 'MATCH', `${prefix}:*`, 'COUNT', 100);
+		cursor = next;
+		found.push(...keys);
+	} while (cursor !== '0' && found.length === 0);
+	assert.ok(found.length === 0, `Redis already holds keys under ${prefix}: (${found.slice(0, 5).join(', ')}${found.length > 5 ? ', ...' : ''}), left by another run; they are kept. Delete them once no fixture serves that port.`);
+	return prefix;
+}
+
 /**
  * Starts a fixture's application once its database is ready: `prepare()`
  * (migrations and checks), then the caller's `beforeStart(db)` for rows the
@@ -143,15 +279,24 @@ const chartCount = 12;
 /**
  * Starts the built application on a new database. `cluster: { workers }` starts
  * the primary with its workers and the daemons; the process hooks (idle,
- * queries, chartsSave, runtimeErrors, endpoints) then do not reach the workers.
+ * queries, queryLog, chartsSave, runtimeErrors, endpoints) then do not reach the workers.
  * `beforeStart(db)` runs after the migrations; `stop({ beforeDrop })` stops the
  * application, runs `beforeDrop(db)` before the database is dropped and
  * returns the application's exit `{ code, signal }`.
+ * Options for the application: `tz` sets its TZ (validateTimeZone);
+ * `omitRedisPrefix` leaves `redis.prefix` out of its configuration, so its keys
+ * go under the URL's host and port (`f.redisPrefix`; refused with
+ * REGRESSION_APP_PORT, and the start fails if keys are already there, see
+ * validateOmitRedisPrefix and claimUnusedRedisPrefix); `tmpDir` sets its TMPDIR
+ * (validateTmpDir; `f.tmpDir`).
  */
-export async function fixture({ output: outputName = 'latest', databaseSettings = {}, config: overrides = {}, cluster = null, beforeStart = null } = {}) {
+export async function fixture({ output: outputName = 'latest', databaseSettings = {}, config: overrides = {}, cluster = null, beforeStart = null, tz = null, omitRedisPrefix = false, tmpDir: tmpDirOption = null } = {}) {
 	validateConfigOverrides(overrides);
 	validateCluster(cluster);
 	assert.ok(beforeStart === null || typeof beforeStart === 'function', 'beforeStart must be a function');
+	validateTimeZone(tz);
+	validateOmitRedisPrefix(omitRedisPrefix, process.env.REGRESSION_APP_PORT);
+	validateTmpDir(tmpDirOption);
 	const { Client } = requireBackend('pg');
 	const Redis = requireBackend('ioredis');
 	const adminOptions = {
@@ -179,6 +324,11 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 	let child;
 	let created = false;
 	let log;
+	// With omitRedisPrefix the application derives the prefix from its URL, so it is
+	// unknown (and no key is deleted) until the port is chosen and the prefix claimed.
+	let redisPrefix = omitRedisPrefix ? null : name;
+	let tmpDir = typeof tmpDirOption === 'string' ? tmpDirOption : null;
+	let createdTmpDir = false;
 	const release = async () => {
 		// Output that arrives after the wait in stopProcess must not be written to the ended log.
 		for (const stream of [child?.stdout, child?.stderr]) {
@@ -190,16 +340,12 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		if (created) {
 			await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`);
 		}
-		// Never FLUSHDB/FLUSHALL: delete only this randomly named fixture's keys.
-		let cursor = '0';
-		do {
-			const [next, keys] = await redis.scan(cursor, 'MATCH', `${name}:*`, 'COUNT', 100);
-			cursor = next;
-			if (keys.length) await redis.del(...keys);
-		} while (cursor !== '0');
+		// Only this fixture's keys: its random name, or the host and port it alone serves.
+		if (redisPrefix !== null) await deleteKeysWithPrefix(redis, redisPrefix);
 		await redis.quit();
 		await admin.end();
 		await rm(directory, { recursive: true, force: true });
+		if (createdTmpDir) await rm(tmpDir, { recursive: true, force: true });
 	};
 	const stop = ({ beforeDrop = null } = {}) => teardown({ stopApplication: () => stopProcess(child), beforeDrop, db, release });
 	try {
@@ -235,15 +381,14 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		await symlink(resolve(root, 'packages/backend/assets'), resolve(backend, 'assets'), 'dir');
 		await symlink(resolve(root, 'built'), resolve(directory, 'built'), 'dir');
 		await symlink(resolve(root, 'packages/client'), resolve(directory, 'packages/client'), 'dir');
-		const config = {
-			url: base, port, id: 'aid', clusterLimit: cluster?.workers ?? 1,
-			// Only the loopback fixture servers are allowed as outbound targets.
-			allowedPrivateNetworks: ['127.0.0.0/8', '::1/128'],
-			db: { host: adminOptions.host, port: adminOptions.port, user: adminOptions.user, pass: adminOptions.password, db: name },
-			redis: { ...redisOptions, prefix: name },
-			...overrides,
-		};
+		const config = fixtureConfig({ name, base, port, cluster, database: adminOptions, redis: redisOptions, overrides, omitRedisPrefix });
+		// stop() deletes a derived prefix's keys only once the claim has found none there.
+		redisPrefix = omitRedisPrefix ? await claimUnusedRedisPrefix(redis, applicationRedisPrefix(config)) : applicationRedisPrefix(config);
 		await writeFile(resolve(directory, '.config/default.yml'), JSON.stringify(config));
+		if (tmpDirOption === true) {
+			tmpDir = await mkdtemp(resolve(tmpdir(), `${name}-tmp-`));
+			createdTmpDir = true;
+		}
 		const env = { ...process.env, NODE_ENV: 'production', MK_DISABLE_CLUSTERING: '1', MK_NO_DAEMONS: '1' };
 		if (cluster) {
 			delete env.MK_DISABLE_CLUSTERING;
@@ -273,7 +418,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		};
 		const launch = async () => {
 			log = createWriteStream(resolve(output, 'application.log'));
-			child = run(['--import', resolve(root, 'scripts/regression/probe-hooks.mjs'), 'built/boot/index.js'], { NODE_V8_COVERAGE: resolve(output, 'v8') }, true);
+			child = run(['--import', resolve(root, 'scripts/regression/probe-hooks.mjs'), 'built/boot/index.js'], { NODE_V8_COVERAGE: resolve(output, 'v8'), ...applicationEnvironment({ tz, tmpDir }) }, true);
 			child.stdout.pipe(log, { end: false });
 			child.stderr.pipe(log, { end: false });
 			await eventually(async () => {
@@ -285,7 +430,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		await startAfterPrepare({ prepare, beforeStart, db, launch });
 		if (cluster) {
 			const unavailable = async () => { throw new Error('not available with cluster'); };
-			return { base, db, redis, name, output, directory, pid: child.pid, stop, idle: unavailable, queries: unavailable, chartsSave: unavailable, runtimeErrors: unavailable };
+			return { base, db, redis, name, redisPrefix, tmpDir, output, directory, pid: child.pid, stop, idle: unavailable, queries: unavailable, queryLog: unavailable, chartsSave: unavailable, runtimeErrors: unavailable };
 		}
 		const query = (request, kind, timeout = 10000) => new Promise((done, reject) => {
 			const timer = setTimeout(() => { child.off('message', receive); reject(new Error(`IPC timeout: ${kind}`)); }, timeout);
@@ -306,17 +451,28 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		// pg queries issued for the request sent with header x-regression-request: id
 		// (read once; call after idle so work continued after the response is included).
 		const queries = async id => (await query({ type: 'regression:queries', id }, 'queries')).count;
+		// The same read with the statements: { count, texts }, where texts holds each
+		// query's SQL in the order issued, whitespace collapsed and $n placeholders
+		// kept; parameter values are never captured. Use it instead of queries(id),
+		// not after it, since a request is read once.
+		const queryLog = async id => {
+			const { count, texts } = await query({ type: 'regression:queries', id, texts: true }, 'queries');
+			return { count, texts };
+		};
 		// Writes the chart buffers now, as the 20-minute interval would, and resolves
-		// once every save has settled and the application is idle.
-		const chartsSave = async () => {
+		// once every save has settled and the application is idle, with
+		// { saved, errors }: the messages of the rejected saves. A rejected save
+		// fails unless allowErrors, which leaves the errors to the caller.
+		const chartsSave = async ({ allowErrors = false } = {}) => {
 			const result = await query('regression:charts-save', 'chartsSaved', 30000);
 			assert.ok(!result.error, result.error);
-			assert.deepEqual(result.errors, [], 'Chart saves failed');
+			if (!allowErrors) assert.deepEqual(result.errors, [], 'Chart saves failed');
 			assert.equal(result.timedOut, false, 'Chart saves or the work after them did not finish');
 			// No saves at all would mean the probe wrapped another copy of the chart module.
 			assert.equal(result.saved, chartCount, `Expected ${chartCount} chart saves, found ${result.saved}`);
+			return { saved: result.saved, errors: result.errors };
 		};
-		return { base, db, redis, name, output, directory, pid: child.pid, stop, idle, queries, chartsSave, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
+		return { base, db, redis, name, redisPrefix, tmpDir, output, directory, pid: child.pid, stop, idle, queries, queryLog, chartsSave, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
 	} catch (error) {
 		await stop();
 		throw error;

@@ -72,9 +72,23 @@ export async function remoteActor(f, { id, instanceId, username, host, template,
 	return { id, uri, keyId, privateKey, post };
 }
 
-/** Bull queues of the fixture application, for waiting on inbox processing and reading deliveries. */
-export function fixtureQueues(f, names) {
+/**
+ * The Bull key prefix of a fixture application's queues: `prefix` when given,
+ * else the application's Redis prefix (`f.redisPrefix`, or `f.name` for
+ * fixtures that do not report one) followed by `:queue`, as the application builds it.
+ */
+export function fixtureQueuePrefix(f, { prefix } = {}) {
+	if (prefix === undefined) return `${f.redisPrefix ?? f.name}:queue`;
+	assert.ok(typeof prefix === 'string' && prefix.length > 0, 'A queue prefix must be a non-empty string');
+	return prefix;
+}
+
+/**
+ * Bull queues of the fixture application, for waiting on inbox processing and
+ * reading deliveries. `prefix` replaces the Bull key prefix (fixtureQueuePrefix).
+ */
+export function fixtureQueues(f, names, { prefix } = {}) {
 	const Bull = requireBackend('bull');
-	const prefix = `${f.name}:queue`;
-	return names.map(name => new Bull(name, { prefix, redis: { host: '127.0.0.1', port: Number(process.env.REGRESSION_REDIS_PORT ?? 56318) } }));
+	const queuePrefix = fixtureQueuePrefix(f, { prefix });
+	return names.map(name => new Bull(name, { prefix: queuePrefix, redis: { host: '127.0.0.1', port: Number(process.env.REGRESSION_REDIS_PORT ?? 56318) } }));
 }

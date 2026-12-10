@@ -43,6 +43,16 @@ process.on('message', message => {
 		setInterval(() => client.query('SELECT 1'), 5);
 		server.listen(0, '127.0.0.1', () => process.send({ kind: 'http', port: server.address().port }));
 	}
+	if (message?.type === 'start:sql') {
+		// Each request issues the given queries in order: a text with its values, or a
+		// query config object; a timer keeps querying outside any request.
+		const server = require('node:http').createServer(async (request, response) => {
+			for (const { text, values } of message.queries) await (values ? client.query(text, values) : client.query(text));
+			response.end('ok');
+		});
+		setInterval(() => client.query('SELECT 1'), 5);
+		server.listen(0, '127.0.0.1', () => process.send({ kind: 'sql', port: server.address().port }));
+	}
 	if (message?.type === 'start:charts') {
 		// Like ChartManagementService.run(): one 20-minute interval that saves every chart.
 		import(require('node:url').pathToFileURL(require('node:path').resolve('built/core/chart/core.js')).href).then(({ default: Chart }) => {
@@ -146,6 +156,35 @@ test('queries are counted per tagged request, including work continued after the
 		assert.deepEqual(await ask(child, { type: 'regression:queries', id: 'first' }, 'queries'), { kind: 'queries', id: 'first', count: null }, 'a count is read once');
 		await fetch(`http://127.0.0.1:${port}/?n=2`);
 		assert.deepEqual(await ask(child, { type: 'regression:queries', id: 'untagged' }, 'queries'), { kind: 'queries', id: 'untagged', count: null }, 'untagged requests are not tracked');
+	});
+});
+
+test('a tagged request keeps its statements in order, whitespace collapsed and without values, when asked', async () => {
+	// Sent over IPC so the whitespace reaches the application as written.
+	const queries = [
+		{ text: 'SELECT  "note"."id"\n\tFROM "note" "note"\n WHERE "note"."userId" = $1 AND "note"."id" > $2 ', values: ['secret-user-id', 'secret-note-id'] },
+		{ text: { text: '\n  UPDATE "user"   SET "notesCount" = "notesCount" + 1\r\nWHERE "id" = $1', values: ['secret-config-id'] } },
+		{ text: { name: 'without-text' } },
+	];
+	const texts = [
+		'SELECT "note"."id" FROM "note" "note" WHERE "note"."userId" = $1 AND "note"."id" > $2',
+		'UPDATE "user" SET "notesCount" = "notesCount" + 1 WHERE "id" = $1',
+		'<no statement text>',
+	];
+	await withApplication(async child => {
+		const { port } = await ask(child, { type: 'start:sql', queries }, 'sql');
+		for (const id of ['with-texts', 'count-only']) {
+			const response = await fetch(`http://127.0.0.1:${port}/`, { headers: { 'x-regression-request': id } });
+			assert.equal(await response.text(), 'ok');
+		}
+		await new Promise(done => setTimeout(done, 60));
+		const answer = await ask(child, { type: 'regression:queries', id: 'with-texts', texts: true }, 'queries');
+		assert.deepEqual(answer, { kind: 'queries', id: 'with-texts', count: 3, texts }, 'background queries are not attributed');
+		assert.doesNotMatch(JSON.stringify(answer), /secret/, 'parameter values are not kept');
+		assert.deepEqual(await ask(child, { type: 'regression:queries', id: 'count-only' }, 'queries'), { kind: 'queries', id: 'count-only', count: 3 }, 'a count-only read is unchanged');
+		assert.deepEqual(await ask(child, { type: 'regression:queries', id: 'with-texts', texts: true }, 'queries'), { kind: 'queries', id: 'with-texts', count: null, texts: null }, 'statements are read once, with the count');
+		await fetch(`http://127.0.0.1:${port}/`);
+		assert.deepEqual(await ask(child, { type: 'regression:queries', id: 'untagged', texts: true }, 'queries'), { kind: 'queries', id: 'untagged', count: null, texts: null }, 'untagged requests are not tracked');
 	});
 });
 
