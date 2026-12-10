@@ -56924,6 +56924,730 @@
       "userId": "<remote-user>"
     }
   ],
+  "api transport preflight notes/create": {
+    "body": "",
+    "contentType": null,
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "content-type",
+      "access-control-allow-methods": "GET,HEAD,PUT,POST,DELETE,PATCH",
+      "access-control-allow-origin": "*",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "api transport preflight signin": {
+    "body": "",
+    "contentType": null,
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "content-type",
+      "access-control-allow-methods": "GET,HEAD,PUT,POST,DELETE,PATCH",
+      "access-control-allow-origin": "*",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "api transport preflight drive/files/create": {
+    "body": "",
+    "contentType": null,
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "content-type",
+      "access-control-allow-methods": "GET,HEAD,PUT,POST,DELETE,PATCH",
+      "access-control-allow-origin": "*",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "api transport OPTIONS without a request method": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 404
+  },
+  "api transport meta": {
+    "body": "<meta>",
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 200
+  },
+  "api transport no content": {
+    "body": "",
+    "contentType": null,
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "api transport no content removal": {
+    "body": "",
+    "contentType": null,
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "api transport invalid param": {
+    "body": {
+      "error": {
+        "code": "INVALID_PARAM",
+        "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+        "info": {
+          "param": "#/properties/noteId/format",
+          "reason": "must match format \"misskey:id\""
+        },
+        "kind": "client",
+        "message": "Invalid param."
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 400
+  },
+  "api transport invalid token": {
+    "body": {
+      "error": {
+        "code": "AUTHENTICATION_FAILED",
+        "id": "b0a7f5f8-dc2f-4171-b91f-de88ad238e14",
+        "kind": "client",
+        "message": "Authentication failed. Please ensure your token is correct."
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 403
+  },
+  "api transport credential required": {
+    "body": {
+      "error": {
+        "code": "CREDENTIAL_REQUIRED",
+        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "kind": "client",
+        "message": "Credential required."
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 401
+  },
+  "api transport admin only": {
+    "body": {
+      "error": {
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
+        "info": {
+          "reason": "You are not the admin."
+        },
+        "kind": "client",
+        "message": "Access denied."
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 400
+  },
+  "api transport malformed JSON": {
+    "body": "Bad Request",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 400
+  },
+  "api transport JSON that is not an object or array": {
+    "body": "Bad Request",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 400
+  },
+  "api transport JSON body sent as text/plain": {
+    "body": "<meta>",
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 200
+  },
+  "api transport empty body": {
+    "body": "<meta>",
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 200
+  },
+  "api transport array body": {
+    "body": {
+      "error": {
+        "code": "INVALID_PARAM",
+        "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+        "info": {
+          "param": "#/type",
+          "reason": "must be object"
+        },
+        "kind": "client",
+        "message": "Invalid param."
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 400
+  },
+  "api transport payload over the limit": {
+    "body": "request entity too large",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 413
+  },
+  "api transport payload over the limit stores nothing": 0,
+  "api transport payload at the limit": {
+    "body": "",
+    "contentType": null,
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "api transport payload at the limit removal": {
+    "body": "",
+    "contentType": null,
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "api transport unknown endpoint": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 404
+  },
+  "api transport unknown endpoint by GET": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 404
+  },
+  "api transport GET on a POST-only endpoint": {
+    "body": "Method Not Allowed",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 405
+  },
+  "api transport underscore alias": {
+    "body": {
+      "error": {
+        "code": "AUTHENTICATION_FAILED",
+        "id": "b0a7f5f8-dc2f-4171-b91f-de88ad238e14",
+        "kind": "client",
+        "message": "Authentication failed. Please ensure your token is correct."
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 403
+  },
+  "api transport underscore alias by GET": {
+    "body": "Method Not Allowed",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 405
+  },
+  "api transport underscore alias of a GET endpoint": {
+    "body": {
+      "deliverFailed": "array(30)",
+      "deliverSucceeded": "array(30)",
+      "inboxReceived": "array(30)"
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "public, max-age=3600",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 200
+  },
+  "api transport anonymous GET": {
+    "body": {
+      "local": {
+        "dec": "array(30)",
+        "diffs": {
+          "normal": "array(30)",
+          "renote": "array(30)",
+          "reply": "array(30)",
+          "withFile": "array(30)"
+        },
+        "inc": "array(30)",
+        "total": "array(30)"
+      },
+      "remote": {
+        "dec": "array(30)",
+        "diffs": {
+          "normal": "array(30)",
+          "renote": "array(30)",
+          "reply": "array(30)",
+          "withFile": "array(30)"
+        },
+        "inc": "array(30)",
+        "total": "array(30)"
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "public, max-age=3600",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 200
+  },
+  "api transport authenticated GET": {
+    "body": {
+      "local": {
+        "dec": "array(30)",
+        "diffs": {
+          "normal": "array(30)",
+          "renote": "array(30)",
+          "reply": "array(30)",
+          "withFile": "array(30)"
+        },
+        "inc": "array(30)",
+        "total": "array(30)"
+      },
+      "remote": {
+        "dec": "array(30)",
+        "diffs": {
+          "normal": "array(30)",
+          "renote": "array(30)",
+          "reply": "array(30)",
+          "withFile": "array(30)"
+        },
+        "inc": "array(30)",
+        "total": "array(30)"
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 200
+  },
+  "api transport GET parameter that cannot be cast": {
+    "body": {
+      "error": {
+        "code": "INVALID_PARAM",
+        "id": "0b5f1631-7c1a-41a6-b399-cce335f34d85",
+        "info": {
+          "param": "limit",
+          "reason": "cannot cast to integer"
+        },
+        "kind": "client",
+        "message": "Invalid param."
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 400
+  },
+  "api transport GET parameter cast from a string": {
+    "body": {
+      "local": {
+        "dec": "array(1)",
+        "diffs": {
+          "normal": "array(1)",
+          "renote": "array(1)",
+          "reply": "array(1)",
+          "withFile": "array(1)"
+        },
+        "inc": "array(1)",
+        "total": "array(1)"
+      },
+      "remote": {
+        "dec": "array(1)",
+        "diffs": {
+          "normal": "array(1)",
+          "renote": "array(1)",
+          "reply": "array(1)",
+          "withFile": "array(1)"
+        },
+        "inc": "array(1)",
+        "total": "array(1)"
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "public, max-age=3600",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 200
+  },
+  "api transport signin": {
+    "body": {
+      "error": {
+        "id": "6cc579cc-885d-43d8-95c2-b8c7fc963280"
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-credentials",
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "<instance>",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 404
+  },
+  "api transport peers": {
+    "body": [
+      "peer.example.invalid"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 200
+  },
+  "api transport peers by POST": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-origin",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 404
+  },
   "unhandled runtime errors (known defects included)": [],
   "valid forwarded LD-signed create": {
     "status": 202,
