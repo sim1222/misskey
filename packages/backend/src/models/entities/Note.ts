@@ -11,6 +11,9 @@ import type { DriveFile } from './DriveFile.js';
 @Index('IDX_NOTE_VISIBLE_USER_IDS', { synchronize: false })
 // Serves local-timeline scans of local public notes in id order.
 @Index('IDX_note_local_public_id', ['id'], { where: '"userHost" IS NULL AND "visibility" = \'public\'' })
+// Serves users/stats repliedCount and renotedCount without full note scans.
+@Index('IDX_note_replyUserId', ['replyUserId'], { where: '"replyUserId" IS NOT NULL' })
+@Index('IDX_note_renoteUserId', ['renoteUserId'], { where: '"renoteUserId" IS NOT NULL' })
 export class Note {
 	@PrimaryColumn(id())
 	public id: string;

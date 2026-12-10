@@ -155,23 +155,20 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 			}
 
 			const result = await awaitAll({
-				notesCount: this.notesRepository.createQueryBuilder('note')
+				noteStats: this.notesRepository.createQueryBuilder('note')
+					.select('COUNT(*)::int', 'notesCount')
+					.addSelect('COUNT(note.replyId)::int', 'repliesCount')
+					.addSelect('COUNT(note.renoteId)::int', 'renotesCount')
 					.where('note.userId = :userId', { userId: user.id })
-					.getCount(),
-				repliesCount: this.notesRepository.createQueryBuilder('note')
-					.where('note.userId = :userId', { userId: user.id })
-					.andWhere('note.replyId IS NOT NULL')
-					.getCount(),
-				renotesCount: this.notesRepository.createQueryBuilder('note')
-					.where('note.userId = :userId', { userId: user.id })
-					.andWhere('note.renoteId IS NOT NULL')
-					.getCount(),
+					.getRawOne<{ notesCount: number; repliesCount: number; renotesCount: number }>(),
 				repliedCount: this.notesRepository.createQueryBuilder('note')
+					.select('COUNT(*)::int', 'cnt')
 					.where('note.replyUserId = :userId', { userId: user.id })
-					.getCount(),
+					.getRawOne<{ cnt: number }>(),
 				renotedCount: this.notesRepository.createQueryBuilder('note')
+					.select('COUNT(*)::int', 'cnt')
 					.where('note.renoteUserId = :userId', { userId: user.id })
-					.getCount(),
+					.getRawOne<{ cnt: number }>(),
 				pollVotesCount: this.pollVotesRepository.createQueryBuilder('vote')
 					.where('vote.userId = :userId', { userId: user.id })
 					.getCount(),
@@ -179,22 +176,16 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 					.innerJoin('vote.note', 'note')
 					.where('note.userId = :userId', { userId: user.id })
 					.getCount(),
-				localFollowingCount: this.followingsRepository.createQueryBuilder('following')
+				followingStats: this.followingsRepository.createQueryBuilder('following')
+					.select('COUNT(*) FILTER (WHERE following.followeeHost IS NULL)::int', 'localFollowingCount')
+					.addSelect('COUNT(*) FILTER (WHERE following.followeeHost IS NOT NULL)::int', 'remoteFollowingCount')
 					.where('following.followerId = :userId', { userId: user.id })
-					.andWhere('following.followeeHost IS NULL')
-					.getCount(),
-				remoteFollowingCount: this.followingsRepository.createQueryBuilder('following')
-					.where('following.followerId = :userId', { userId: user.id })
-					.andWhere('following.followeeHost IS NOT NULL')
-					.getCount(),
-				localFollowersCount: this.followingsRepository.createQueryBuilder('following')
+					.getRawOne<{ localFollowingCount: number; remoteFollowingCount: number }>(),
+				followersStats: this.followingsRepository.createQueryBuilder('following')
+					.select('COUNT(*) FILTER (WHERE following.followerHost IS NULL)::int', 'localFollowersCount')
+					.addSelect('COUNT(*) FILTER (WHERE following.followerHost IS NOT NULL)::int', 'remoteFollowersCount')
 					.where('following.followeeId = :userId', { userId: user.id })
-					.andWhere('following.followerHost IS NULL')
-					.getCount(),
-				remoteFollowersCount: this.followingsRepository.createQueryBuilder('following')
-					.where('following.followeeId = :userId', { userId: user.id })
-					.andWhere('following.followerHost IS NOT NULL')
-					.getCount(),
+					.getRawOne<{ localFollowersCount: number; remoteFollowersCount: number }>(),
 				sentReactionsCount: this.noteReactionsRepository.createQueryBuilder('reaction')
 					.where('reaction.userId = :userId', { userId: user.id })
 					.getCount(),
@@ -218,10 +209,29 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 				driveUsage: this.driveFileEntityService.calcDriveUsageOf(user),
 			});
 
+			const { noteStats, followingStats, followersStats } = result;
+
 			return {
-				...result,
-				followingCount: result.localFollowingCount + result.remoteFollowingCount,
-				followersCount: result.localFollowersCount + result.remoteFollowersCount,
+				notesCount: noteStats!.notesCount,
+				repliesCount: noteStats!.repliesCount,
+				renotesCount: noteStats!.renotesCount,
+				repliedCount: result.repliedCount!.cnt,
+				renotedCount: result.renotedCount!.cnt,
+				pollVotesCount: result.pollVotesCount,
+				pollVotedCount: result.pollVotedCount,
+				localFollowingCount: followingStats!.localFollowingCount,
+				remoteFollowingCount: followingStats!.remoteFollowingCount,
+				localFollowersCount: followersStats!.localFollowersCount,
+				remoteFollowersCount: followersStats!.remoteFollowersCount,
+				sentReactionsCount: result.sentReactionsCount,
+				receivedReactionsCount: result.receivedReactionsCount,
+				noteFavoritesCount: result.noteFavoritesCount,
+				pageLikesCount: result.pageLikesCount,
+				pageLikedCount: result.pageLikedCount,
+				driveFilesCount: result.driveFilesCount,
+				driveUsage: result.driveUsage,
+				followingCount: followingStats!.localFollowingCount + followingStats!.remoteFollowingCount,
+				followersCount: followersStats!.localFollowersCount + followersStats!.remoteFollowersCount,
 			};
 		});
 	}
