@@ -1,0 +1,285 @@
+{
+	"reference": "0605262c71c1678446e5e26ce039f6b862f927ae",
+	"dependencies": {
+		"mfm-js": "0.23.0",
+		"jsdom": "20.0.3",
+		"parse5": "7.3.0"
+	},
+	"toHtml": {
+		"legacy: br": "<p><span>foo<br>bar<br>baz</span></p>",
+		"legacy: br alt": "<p><span>foo<br>bar<br>baz</span></p>",
+		"null": null,
+		"empty": "<p></p>",
+		"bold with asterisks": "<p><b><span>b</span></b></p>",
+		"bold with underscores": "<p><b><span>b</span></b></p>",
+		"bold with tag": "<p><b><span>b</span></b></p>",
+		"small": "<p><small><span>s</span></small></p>",
+		"strike with tildes": "<p><del><span>s</span></del></p>",
+		"strike with tag": "<p><del><span>s</span></del></p>",
+		"italic with tag": "<p><i><span>i</span></i></p>",
+		"italic with asterisk": "<p><i><span>i</span></i></p>",
+		"fn": "<p><i><span>big</span></i></p>",
+		"fn with arguments": "<p><i><span>spin</span></i></p>",
+		"block code": "<p><pre><code>const a = '&lt;b&gt;';</code></pre></p>",
+		"center": "<p><div><span>c</span></div></p>",
+		"emoji code": "<p>\u200b:wm_emoji:\u200b</p>",
+		"unicode emoji": "<p>🍮</p>",
+		"unicode emoji with zero width joiners": "<p>👨\u200d👩\u200d👧</p>",
+		"hashtag": "<p><a href=\"https://misskey.example/tags/misskey\" rel=\"tag\">#misskey</a></p>",
+		"hashtag with non-ASCII characters": "<p><a href=\"https://misskey.example/tags/ミスキー\" rel=\"tag\">#ミスキー</a></p>",
+		"inline code": "<p><code>&lt;i&gt;</code></p>",
+		"math inline": "<p><code>x^2</code></p>",
+		"math block": "<p><code>x^2</code></p>",
+		"link": "<p><a href=\"https://example.com/a?b=c&amp;d=e\"><span>label</span></a></p>",
+		"silent link": "<p><a href=\"https://example.com/\"><span>silent</span></a></p>",
+		"url with non-ASCII characters": "<p><a href=\"https://example.com/\">https://example.com/</a><span>ä?q=1#f</span></p>",
+		"url with parentheses": "<p><a href=\"https://example.com/(paren)\">https://example.com/(paren)</a></p>",
+		"url in angle brackets with parentheses": "<p><a href=\"https://example.com/(paren)\">https://example.com/(paren)</a></p>",
+		"mention of a local user": "<p><a href=\"https://misskey.example/@alice\" class=\"u-url mention\">@alice</a></p>",
+		"mention with the local host": "<p><a href=\"https://misskey.example/@alice@misskey.example\" class=\"u-url mention\">@alice@misskey.example</a></p>",
+		"mention of a remote user with url": "<p><a href=\"https://remote.example/@bob\" class=\"u-url mention\">@bob@remote.example</a></p>",
+		"mention of a remote user with uri only": "<p><a href=\"https://remote.example/users/dave\" class=\"u-url mention\">@dave@remote.example</a></p>",
+		"mention of a remote user in different letter case": "<p><a href=\"https://misskey.example/@Bob@Remote.Example\" class=\"u-url mention\">@Bob@Remote.Example</a></p>",
+		"mention of an unlisted remote user": "<p><a href=\"https://misskey.example/@carol@other.example\" class=\"u-url mention\">@carol@other.example</a></p>",
+		"quote": "<p><blockquote><span>q1<br>q2</span></blockquote></p>",
+		"search": "<p><a href=\"https://www.google.com/search?q=misskey\">misskey 検索</a></p>",
+		"search with bracketed keyword": "<p><a href=\"https://www.google.com/search?q=misskey\">misskey [Search]</a></p>",
+		"search with reserved characters": "<p><a href=\"https://www.google.com/search?q=a&amp;b=c d%20\">a&amp;b=c d%20 検索</a></p>",
+		"plain": "<p><span><span>**x** #y</span></span></p>",
+		"html special characters": "<p><span>&lt;script&gt;&amp;\"'&lt;/script&gt;</span></p>",
+		"nested formatting": "<p><b><del><i><span>x</span></i></del></b></p>",
+		"quote suffix": "<p><span>text<br><br>RE: </span><a href=\"https://misskey.example/notes/9abc\">https://misskey.example/notes/9abc</a></p>",
+		"combined line": "<p><b><span>b</span></b><span> </span><small><span>s</span></small><span> </span><del><span>s</span></del><span> </span><i><span>i</span></i><span> </span><i><span>f</span></i><span> </span>\u200b:e:\u200b<span> </span>🍮<span> </span><a href=\"https://misskey.example/tags/tag\" rel=\"tag\">#tag</a><span> </span><code>c</code><span> </span><code>x</code><span> </span><a href=\"https://example.com/l\"><span>l</span></a><span> </span><a href=\"https://example.com/u\">https://example.com/u</a><span> </span><a href=\"https://misskey.example/@alice\" class=\"u-url mention\">@alice</a><span> </span><a href=\"https://remote.example/@bob\" class=\"u-url mention\">@bob@remote.example</a><span> </span><span><span>**p**</span></span></p>",
+		"block lines": "<p><span>a</span><blockquote><span>q</span></blockquote><pre><code>code</code></pre><div><span>c</span></div><code>x</code><a href=\"https://www.google.com/search?q=misskey\">misskey 検索</a></p>"
+	},
+	"fromHtml": {
+		"legacy: p": {
+			"text": "a\n\nb"
+		},
+		"legacy: block element": {
+			"text": "a\nb"
+		},
+		"legacy: inline element": {
+			"text": "a\nb"
+		},
+		"legacy: block code": {
+			"text": "```\na\nb\n```"
+		},
+		"legacy: inline code": {
+			"text": "`a`"
+		},
+		"legacy: quote": {
+			"text": "> a\n> b"
+		},
+		"legacy: br": {
+			"text": "abc\n\nd"
+		},
+		"legacy: link with different text": {
+			"text": "a [c](https://example.com/b) d"
+		},
+		"legacy: link with different text, but not encoded": {
+			"text": "a [c](<https://example.com/ä>) d"
+		},
+		"legacy: link with same text": {
+			"text": "a https://example.com/b d"
+		},
+		"legacy: link with same text, but not encoded": {
+			"text": "a <https://example.com/ä> d"
+		},
+		"legacy: link with no url": {
+			"text": "a [c](b) d"
+		},
+		"legacy: link without href": {
+			"text": "a c d"
+		},
+		"legacy: link without text": {
+			"text": "a https://example.com/b d"
+		},
+		"legacy: link without both": {
+			"text": "a  d"
+		},
+		"legacy: mention": {
+			"text": "a @user@example.com d"
+		},
+		"legacy: hashtag": {
+			"text": "a #a d"
+		},
+		"br followed by lf": {
+			"text": "a\nb"
+		},
+		"self-closing br followed by crlf": {
+			"text": "a\nb"
+		},
+		"uppercase br with a space followed by lf": {
+			"text": "a\nb"
+		},
+		"br with a space and a slash followed by lf": {
+			"text": "a\nb"
+		},
+		"entities": {
+			"text": "&<>\"'\u00a0🍮"
+		},
+		"comment": {
+			"text": "ab"
+		},
+		"doctype": {
+			"text": "a"
+		},
+		"hashtag in different letter case": {
+			"text": "#tag"
+		},
+		"hashtag name without href": {
+			"text": "#tag"
+		},
+		"hashtag not in the names": {
+			"text": "[#other](https://example.com/tags/other)"
+		},
+		"mention with two parts and href": {
+			"text": "@bob@remote.example"
+		},
+		"mention with two parts without href": {
+			"text": "ab"
+		},
+		"mention with three parts": {
+			"text": "@bob@remote.example"
+		},
+		"mention with three parts without href": {
+			"text": "@bob@remote.example"
+		},
+		"mention with four parts": {
+			"text": "ab"
+		},
+		"mention with rel me": {
+			"text": "[@bob](https://remote.example/@bob)"
+		},
+		"mention with rel me only": {
+			"text": "@bob@remote.example"
+		},
+		"mention with relative href": {
+			"error": "TypeError"
+		},
+		"link without text and with non-url href": {
+			"text": "<b>"
+		},
+		"link with empty href": {
+			"text": "[c]()"
+		},
+		"link with markup in text": {
+			"text": "[x](https://example.com/)"
+		},
+		"h1": {
+			"text": "【t】\nx"
+		},
+		"b": {
+			"text": "**x**"
+		},
+		"strong": {
+			"text": "**x**"
+		},
+		"small": {
+			"text": "<small>x</small>"
+		},
+		"s": {
+			"text": "~~x~~"
+		},
+		"del": {
+			"text": "~~x~~"
+		},
+		"i": {
+			"text": "<i>x</i>"
+		},
+		"em": {
+			"text": "<i>x</i>"
+		},
+		"pre with multiple children": {
+			"text": "`a``b`"
+		},
+		"pre with text": {
+			"text": "a\nb"
+		},
+		"code with markup": {
+			"text": "`**x**`"
+		},
+		"blockquote with paragraphs": {
+			"text": "> ab"
+		},
+		"empty blockquote": {
+			"text": "ab"
+		},
+		"blockquote with br": {
+			"text": "> a\n> b"
+		},
+		"link with br and comment in text": {
+			"text": "[x\ny](https://example.com/)"
+		},
+		"h2": {
+			"text": "a\n\nx"
+		},
+		"h3": {
+			"text": "a\n\nx"
+		},
+		"h4": {
+			"text": "a\n\nx"
+		},
+		"h5": {
+			"text": "a\n\nx"
+		},
+		"h6": {
+			"text": "a\n\nx"
+		},
+		"div": {
+			"text": "a\nx"
+		},
+		"header": {
+			"text": "a\nx"
+		},
+		"footer": {
+			"text": "a\nx"
+		},
+		"article": {
+			"text": "a\nx"
+		},
+		"li": {
+			"text": "a\nx"
+		},
+		"dt": {
+			"text": "a\nx"
+		},
+		"dd": {
+			"text": "a\nx"
+		},
+		"span": {
+			"text": "axb"
+		},
+		"unknown element": {
+			"text": "axb"
+		},
+		"img": {
+			"text": "ab"
+		},
+		"Mastodon mention": {
+			"text": "@alice@mastodon.example"
+		},
+		"Mastodon hashtag": {
+			"text": "#Tag"
+		},
+		"Mastodon shortened url": {
+			"text": "https://example.com/very/long/path"
+		},
+		"Mastodon post": {
+			"text": "Hello @alice@mastodon.example #Tag\n\nsecond"
+		},
+		"surrounding whitespace": {
+			"text": "a"
+		},
+		"Pixelfed br": {
+			"text": "a\nb\nc"
+		},
+		"round trip of the combined line": {
+			"text": "**b** <small>s</small> ~~s~~ <i>i</i> <i>f</i> \u200b:e:\u200b 🍮 #tag `c` `x` [l](https://example.com/l) https://example.com/u @alice@misskey.example @bob@remote.example **p**"
+		},
+		"round trip of the block lines": {
+			"text": "a\n> q\n```\ncode\n```\n\nc`x`[misskey 検索](https://www.google.com/search?q=misskey)"
+		}
+	}
+}
