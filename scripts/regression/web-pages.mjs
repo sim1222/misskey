@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { readFile, readdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { root } from './harness.mjs';
 import { embeddedAids } from './aid.mjs';
 import { fixtureQueues } from './remote-actor.mjs';
-import { decodePng, sampleGrid } from './png-pixels.mjs';
+import { capture, remove } from './queue-tools.mjs';
+import { alphaCoverage, decodePng, sampleGrid } from './png-pixels.mjs';
 import { headElements } from './html-head.mjs';
 
 // gen-identicon.ts draws 5×5 cells of 12.8 px on a 128 px canvas inside a 32 px margin. Sampling the
@@ -38,6 +43,35 @@ function identiconBody(bytes) {
 	return { width: image.width, height: image.height, palette, grid };
 }
 
+/** The size and the share of non-transparent pixels of a badge PNG, not its bytes, which depend on the SVG renderer and the PNG encoder. */
+function badgeBody(bytes) {
+	const image = decodePng(bytes);
+	return { width: image.width, height: image.height, alphaCoverage: alphaCoverage(image) };
+}
+
+/** The client's `char2fileName` (packages/client/src/scripts/twemoji-base.ts), unchanged. */
+function char2fileName(char) {
+	let codes = Array.from(char).map(x => x.codePointAt(0)?.toString(16));
+	if (!codes.includes('200d')) codes = codes.filter(x => x !== 'fe0f');
+	codes = codes.filter(x => x && x.length);
+	return codes.join('-');
+}
+
+/**
+ * The SVG file names that the client derives with `char2fileName` from the
+ * emoji of its picker list (packages/client/src/emojilist.json) and that are
+ * missing from the directory the backend serves `/twemoji/*.svg` and renders
+ * `/twemoji-badge/*.png` from, sorted.
+ */
+async function twemojiMissingFromBackend() {
+	const emojis = JSON.parse(await readFile(resolve(root, 'packages/client/src/emojilist.json'), 'utf8'));
+	// ClientServerService resolves it from packages/backend/built/server/web.
+	const served = new Set(await readdir(resolve(root, 'packages/backend/node_modules/@discordapp/twemoji/dist/svg')));
+	assert.ok(served.has('2764.svg'), 'The backend twemoji directory must hold the heart that the other observations request');
+	const names = new Set(emojis.map(emoji => `${char2fileName(emoji.char)}.svg`));
+	return { emoji: emojis.length, missing: [...names].filter(name => !served.has(name)).sort() };
+}
+
 /** The `content` of the first `<meta>` in `headElements` output whose `attribute` is `value`. */
 function metaContent(elements, attribute, value) {
 	return elements.find(element => element.tag === 'meta' && element.attributes?.[attribute] === value)?.attributes.content;
@@ -45,11 +79,13 @@ function metaContent(elements, attribute, value) {
 
 /**
  * Observes the web layer outside `/api`: the `<head>` of server-rendered
- * pages, redirects, static routes, identicons and the Accept negotiation
- * between ActivityPub and HTML. Every key starts with `web `.
+ * pages, redirects, static routes (twemoji and its badges among them),
+ * identicons, the Accept negotiation between ActivityPub and HTML, and the
+ * ActivityPub rendering and deliveries of local notes addressed to the remote
+ * peer (`notesAddressedToPeer`). Every key starts with `web `.
  *
- * The writes it needs (a remote note, a gallery post and carol's noCrawle
- * setting) are undone again, and the aliases it adds are forgotten, so
+ * The writes it needs (a remote note, a gallery post, carol's noCrawle
+ * setting and those local notes) are undone again, and the aliases it adds are forgotten, so
  * observations recorded after it keep their `id-N` labels. `started` (default
  * `o.started`) bounds the ids that must not appear without an alias.
  */
@@ -57,7 +93,7 @@ export async function webPages(f, o, { alice, bob, carol, peer }, { started } = 
 	const since = started ?? o.started;
 	assert.equal(typeof since, 'number', 'webPages needs the time the fixture started');
 	const savedAliases = new Map(o.aliases);
-	const [inbox] = fixtureQueues(f, ['inbox']);
+	const [inbox, deliver] = fixtureQueues(f, ['inbox', 'deliver']);
 
 	const verify = key => assert.deepEqual(embeddedAids(o.values[key], since, Date.now()), [], `${key}: ids without an alias were recorded`);
 	const observe = async (name, path, expected, { body, ...init } = {}) => {
@@ -170,6 +206,14 @@ export async function webPages(f, o, { alice, bob, carol, peer }, { started } = 
 		await rawGet(o, 'web twemoji parent path refused', '/twemoji/../x', 404);
 		verify('web twemoji parent path refused');
 		await observe('twemoji other than svg refused', '/twemoji/zz.png', 404);
+		await observe('twemoji badge', '/twemoji-badge/2764.png', 200, { body: badgeBody });
+		await observe('twemoji badge sequence', '/twemoji-badge/2764-fe0f-200d-1f525.png', 200, { body: badgeBody });
+		await observe('twemoji badge other than png refused', '/twemoji-badge/2764.svg', 404);
+		// v12 behavior pinned as it is: the name passes the route's pattern, so the missing SVG
+		// reaches the renderer, whose error the route does not catch.
+		await observe('twemoji badge unknown emoji', '/twemoji-badge/fffff.png', 500);
+		o.record('web twemoji missing from backend', await twemojiMissingFromBackend());
+		verify('web twemoji missing from backend');
 		await observe('streaming without upgrade', '/streaming', 503);
 
 		await observe('identicon a', '/identicon/regression-identicon-a', 200, { body: identiconBody });
@@ -188,13 +232,61 @@ export async function webPages(f, o, { alice, bob, carol, peer }, { started } = 
 			}
 		}
 
+		// After the observations of the remote note, so that its reply and renote counts do not reach them.
+		await notesAddressedToPeer(f, o, { alice, remoteNote, deliver, call, observe, label, verify });
+
 		await call('i/update', { noCrawle: false }, carol);
 		await call('gallery/posts/delete', { postId: gallery.id }, alice, 204);
 		await deleteRemoteNote(f, peer, inbox, remoteNote.uri);
 	} finally {
 		o.aliases.clear();
 		for (const [value, alias] of savedAliases) o.aliases.set(value, alias);
-		await inbox.close();
+		await Promise.all([inbox.close(), deliver.close()]);
+	}
+}
+
+/**
+ * Records the ActivityPub rendering of three public notes of alice addressed
+ * to the remote peer (one mentions it, one replies to `remoteNote`, one quotes
+ * it), then deletes them before `remoteNote` goes, so no cascade deletes them.
+ * Each create and each delete enqueues one delivery to the peer's inbox, which
+ * is never reachable: the deliver queue stays paused, and those jobs are
+ * recorded (`to` and the activity without `@context`) and removed. `call`,
+ * `observe`, `label` and `verify` are those of `webPages`.
+ */
+async function notesAddressedToPeer(f, o, { alice, remoteNote, deliver, call, observe, label, verify }) {
+	const cases = [
+		['note mentioning a remote user', 'web-remote-mention', { text: '@regremote@peer.example.invalid remote mention contract' }],
+		['reply to a remote note', 'web-remote-reply', { text: 'remote reply contract', replyId: remoteNote.id }],
+		['quote of a remote note', 'web-remote-quote', { text: 'remote quote contract', renoteId: remoteNote.id }],
+	];
+	const captured = [];
+	/** Captures the deliveries of `type` about the local note `id()` that `action` enqueues, and records them. */
+	const deliveries = async (name, type, id, action) => {
+		const jobs = await capture(deliver, action, { match: ({ data }) => data.content?.type === type && data.content.object?.id === `${f.base}/notes/${id()}`, settle: f.idle });
+		captured.push(...jobs);
+		const key = `web delivery ${name}`;
+		o.record(key, jobs.map(({ data: { to, content: { '@context': _context, ...content } } }) => ({ to, content })));
+		verify(key);
+	};
+	try {
+		const created = [];
+		for (const [name, alias, params] of cases) {
+			let note;
+			await deliveries(`of ${name}`, 'Create', () => note.id, async () => {
+				note = (await call('notes/create', params, alice)).createdNote;
+				label(note.id, alias);
+			});
+			await observe(`activitypub ${name}`, `/notes/${note.id}`, 200, { headers: { accept: 'application/activity+json' } });
+			created.push([name, note]);
+		}
+		for (const [name, note] of created) {
+			// notes/delete allows one call per second and user.
+			await delay(1100);
+			await deliveries(`of deleting ${name}`, 'Delete', () => note.id, () => call('notes/delete', { noteId: note.id }, alice, 204));
+		}
+	} finally {
+		try { await remove(captured); } finally { await deliver.resume(); }
 	}
 }
 

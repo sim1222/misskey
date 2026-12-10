@@ -216,11 +216,15 @@ async function federation(f, o, alice, notes) {
 }
 
 /**
- * Records the ActivityPub rendering of rich MFM in a note, a quote and a profile.
- * Local MFM only: remote mentions would be resolved through WebFinger outside the fixture.
+ * Records the ActivityPub rendering of rich MFM in a note, a quote and a profile, and of a local
+ * custom emoji (the `tag` Emoji) in a note and a profile. Local notes only: `webPages` records the
+ * notes addressed to a remote user, because it can capture the deliveries they enqueue.
  */
-export async function richMfmScenarios(o, { alice, bob }) {
-	await withTransientAliases(o, () => richMfm(o, { alice, bob }));
+export async function richMfmScenarios(o, { admin, alice, bob }) {
+	await withTransientAliases(o, async () => {
+		await richMfm(o, { alice, bob });
+		await customEmoji(o, { admin, alice, bob });
+	});
 }
 
 async function richMfm(o, { alice, bob }) {
@@ -253,6 +257,38 @@ async function richMfm(o, { alice, bob }) {
 	await o.api('profile with rich MFM', 'i/update', { description: richProfileMfm }, bob);
 	await o.http('activitypub rich MFM profile', `/users/${bob.id}`, 200, { headers, observe });
 	await o.api('restore bob profile', 'i/update', { description: null }, bob);
+}
+
+/**
+ * A local custom emoji named `regapemoji` in a note and in a profile. admin/emoji/add names the
+ * emoji after the drive file, so the file is uploaded under that name first; the emoji and the file
+ * are deleted again. The file URLs hold a random access key and get aliases.
+ */
+async function customEmoji(o, { admin, alice, bob }) {
+	const headers = { accept: 'application/activity+json' };
+	const observe = { headers: true, headerNames: true };
+	const form = new FormData();
+	form.set('i', admin.token);
+	form.set('name', 'regapemoji.png');
+	form.set('file', new Blob([await readFile(resolve(root, 'packages/backend/test/resources/with-alpha.png'))], { type: 'image/png' }), 'regapemoji.png');
+	const upload = await fetch(`${o.base}/api/drive/files/create`, { method: 'POST', body: form, signal: AbortSignal.timeout(15000) });
+	const file = await upload.json();
+	await o.settle();
+	assert.equal(upload.status, 200, JSON.stringify(file));
+	assert.equal(file.name, 'regapemoji.png', 'The emoji file must not be deduplicated into another drive file');
+	for (const key of ['url', 'webpublicUrl', 'thumbnailUrl']) if (file[key]) o.alias(file[key], `ap-emoji-file-${key}`);
+	const emoji = await o.api('add custom emoji for activitypub', 'admin/emoji/add', { fileId: file.id }, admin);
+	const note = (await o.api('create note with custom emoji', 'notes/create', { text: ':regapemoji: custom emoji contract' }, alice)).createdNote;
+	o.alias(note.id, 'note-custom-emoji');
+	await o.http('activitypub note with custom emoji', `/notes/${note.id}`, 200, { headers, observe });
+	// notes/delete allows one call per second and user; alice deleted a note in richMfm.
+	await delay(1100);
+	await o.api('delete note with custom emoji', 'notes/delete', { noteId: note.id }, alice, 204);
+	await o.api('profile with custom emoji', 'i/update', { description: 'custom emoji :regapemoji:' }, bob);
+	await o.http('activitypub profile with custom emoji', `/users/${bob.id}`, 200, { headers, observe });
+	await o.api('restore bob profile after custom emoji', 'i/update', { description: null }, bob);
+	await o.api('delete custom emoji for activitypub', 'admin/emoji/delete', { id: emoji.id }, admin, 204);
+	await o.api('delete custom emoji file', 'drive/files/delete', { fileId: file.id }, admin, 204);
 }
 
 /**

@@ -55602,6 +55602,16 @@
       "tablename": "note"
     },
     {
+      "indexdef": "CREATE INDEX \"IDX_note_renoteUserId\" ON public.note USING btree (\"renoteUserId\") WHERE (\"renoteUserId\" IS NOT NULL)",
+      "indexname": "IDX_note_renoteUserId",
+      "tablename": "note"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_note_replyUserId\" ON public.note USING btree (\"replyUserId\") WHERE (\"replyUserId\" IS NOT NULL)",
+      "indexname": "IDX_note_replyUserId",
+      "tablename": "note"
+    },
+    {
       "indexdef": "CREATE UNIQUE INDEX \"PK_96d0c172a4fba276b1bbed43058\" ON public.note USING btree (id)",
       "indexname": "PK_96d0c172a4fba276b1bbed43058",
       "tablename": "note"
@@ -55699,6 +55709,21 @@
     {
       "indexdef": "CREATE INDEX \"IDX_e637cba4dc4410218c4251260e\" ON public.note_unread USING btree (\"noteId\")",
       "indexname": "IDX_e637cba4dc4410218c4251260e",
+      "tablename": "note_unread"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_note_unread_userId_channelId_id\" ON public.note_unread USING btree (\"userId\", \"noteChannelId\", id) WHERE (\"noteChannelId\" IS NOT NULL)",
+      "indexname": "IDX_note_unread_userId_channelId_id",
+      "tablename": "note_unread"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_note_unread_userId_id_mentioned\" ON public.note_unread USING btree (\"userId\", id) WHERE (\"isMentioned\" = true)",
+      "indexname": "IDX_note_unread_userId_id_mentioned",
+      "tablename": "note_unread"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_note_unread_userId_id_specified\" ON public.note_unread USING btree (\"userId\", id) WHERE (\"isSpecified\" = true)",
+      "indexname": "IDX_note_unread_userId_id_specified",
       "tablename": "note_unread"
     },
     {
@@ -56062,6 +56087,11 @@
       "tablename": "user"
     },
     {
+      "indexdef": "CREATE INDEX \"IDX_user_host_pattern\" ON public.\"user\" USING btree (host varchar_pattern_ops) WHERE (host IS NOT NULL)",
+      "indexname": "IDX_user_host_pattern",
+      "tablename": "user"
+    },
+    {
       "indexdef": "CREATE INDEX \"IDX_user_suspended_id\" ON public.\"user\" USING btree (id) WHERE (\"isSuspended\" = true)",
       "indexname": "IDX_user_suspended_id",
       "tablename": "user"
@@ -56069,6 +56099,11 @@
     {
       "indexdef": "CREATE INDEX \"IDX_user_tags_gin\" ON public.\"user\" USING gin (tags)",
       "indexname": "IDX_user_tags_gin",
+      "tablename": "user"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_user_usernameLower_pattern\" ON public.\"user\" USING btree (\"usernameLower\" varchar_pattern_ops)",
+      "indexname": "IDX_user_usernameLower_pattern",
       "tablename": "user"
     },
     {
@@ -56254,6 +56289,11 @@
     {
       "indexdef": "CREATE INDEX \"IDX_dce530b98e454793dac5ec2f5a\" ON public.user_profile USING btree (\"userHost\")",
       "indexname": "IDX_dce530b98e454793dac5ec2f5a",
+      "tablename": "user_profile"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_user_profile_email_verified\" ON public.user_profile USING btree (email) WHERE (\"emailVerified\" = true)",
+      "indexname": "IDX_user_profile_email_verified",
       "tablename": "user_profile"
     },
     {
@@ -64794,5 +64834,872 @@
       "content-type": "text/plain; charset=utf-8"
     },
     "status": 404
-  }
+  },
+  "add custom emoji for activitypub": {
+    "body": {
+      "id": "<id-77>"
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "create note with custom emoji": {
+    "body": {
+      "createdNote": {
+        "createdAt": "<timestamp>",
+        "cw": null,
+        "emojis": [
+          {
+            "name": "regapemoji",
+            "url": "<ap-emoji-file-url>"
+          }
+        ],
+        "fileIds": [],
+        "files": [],
+        "id": "<id-78>",
+        "localOnly": false,
+        "reactions": {},
+        "renoteCount": 0,
+        "renoteId": null,
+        "repliesCount": 0,
+        "replyId": null,
+        "text": ":regapemoji: custom emoji contract",
+        "user": {
+          "avatarBlurhash": null,
+          "avatarColor": null,
+          "avatarUrl": "<instance>/identicon/<alice>",
+          "driveCapacityOverrideMb": null,
+          "emojis": [],
+          "host": null,
+          "id": "<alice>",
+          "isAdmin": false,
+          "isBot": false,
+          "isCat": false,
+          "isModerator": false,
+          "name": "Alice 日本語 🐈",
+          "onlineStatus": "online",
+          "username": "regalice"
+        },
+        "userId": "<alice>",
+        "visibility": "public"
+      }
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "activitypub note with custom emoji": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "_misskey_content": ":regapemoji: custom emoji contract",
+      "attachment": [],
+      "attributedTo": "<instance>/users/<alice>",
+      "cc": [
+        "<instance>/users/<alice>/followers"
+      ],
+      "content": "<p>​:regapemoji:​<span> custom emoji contract</span></p>",
+      "id": "<instance>/notes/<note-custom-emoji>",
+      "inReplyTo": null,
+      "published": "<timestamp>",
+      "sensitive": false,
+      "source": {
+        "content": ":regapemoji: custom emoji contract",
+        "mediaType": "text/x.misskeymarkdown"
+      },
+      "summary": null,
+      "tag": [
+        {
+          "icon": {
+            "mediaType": "image/png",
+            "type": "Image",
+            "url": "<ap-emoji-file-url>"
+          },
+          "id": "<instance>/emojis/regapemoji",
+          "name": ":regapemoji:",
+          "type": "Emoji",
+          "updated": "<timestamp>"
+        }
+      ],
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ],
+      "type": "Note"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "delete note with custom emoji": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "profile with custom emoji": {
+    "body": {
+      "alwaysMarkNsfw": false,
+      "autoAcceptFollowed": true,
+      "autoSensitive": false,
+      "avatarBlurhash": null,
+      "avatarColor": null,
+      "avatarId": null,
+      "avatarUrl": "<instance>/identicon/<bob>",
+      "bannerBlurhash": null,
+      "bannerColor": null,
+      "bannerId": null,
+      "bannerUrl": null,
+      "birthday": null,
+      "carefulBot": false,
+      "createdAt": "<timestamp>",
+      "description": "custom emoji :regapemoji:",
+      "driveCapacityOverrideMb": null,
+      "email": null,
+      "emailNotificationTypes": [
+        "follow",
+        "receiveFollowRequest",
+        "groupInvited"
+      ],
+      "emailVerified": false,
+      "emojis": [
+        {
+          "name": "regapemoji",
+          "url": "<ap-emoji-file-url>"
+        }
+      ],
+      "ffVisibility": "public",
+      "fields": [],
+      "followersCount": 0,
+      "followingCount": 1,
+      "hasPendingReceivedFollowRequest": false,
+      "hasUnreadAnnouncement": false,
+      "hasUnreadAntenna": false,
+      "hasUnreadChannel": false,
+      "hasUnreadMentions": false,
+      "hasUnreadMessagingMessage": false,
+      "hasUnreadNotification": true,
+      "hasUnreadSpecifiedNotes": true,
+      "hideOnlineStatus": false,
+      "host": null,
+      "id": "<bob>",
+      "injectFeaturedNote": true,
+      "integrations": {},
+      "isAdmin": false,
+      "isBot": false,
+      "isCat": false,
+      "isDeleted": false,
+      "isExplorable": true,
+      "isLocked": false,
+      "isModerator": false,
+      "isSilenced": false,
+      "isSuspended": false,
+      "lang": null,
+      "lastFetchedAt": null,
+      "location": null,
+      "mutedInstances": [],
+      "mutedWords": [],
+      "mutingNotificationTypes": [],
+      "name": null,
+      "noCrawle": false,
+      "notesCount": 2,
+      "onlineStatus": "unknown",
+      "pinnedNoteIds": [],
+      "pinnedNotes": [],
+      "pinnedPage": null,
+      "pinnedPageId": null,
+      "publicReactions": false,
+      "receiveAnnouncementEmail": true,
+      "securityKeys": false,
+      "securityKeysList": [],
+      "showTimelineReplies": false,
+      "twoFactorEnabled": false,
+      "updatedAt": "<timestamp>",
+      "uri": null,
+      "url": null,
+      "usePasswordLessLogin": false,
+      "username": "regbob"
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "activitypub profile with custom emoji": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "discoverable": true,
+      "endpoints": {
+        "sharedInbox": "<instance>/inbox"
+      },
+      "featured": "<instance>/users/<bob>/collections/featured",
+      "followers": "<instance>/users/<bob>/followers",
+      "following": "<instance>/users/<bob>/following",
+      "icon": null,
+      "id": "<instance>/users/<bob>",
+      "image": null,
+      "inbox": "<instance>/users/<bob>/inbox",
+      "isCat": false,
+      "manuallyApprovesFollowers": false,
+      "name": null,
+      "outbox": "<instance>/users/<bob>/outbox",
+      "preferredUsername": "regbob",
+      "publicKey": {
+        "id": "<instance>/users/<bob>#main-key",
+        "owner": "<instance>/users/<bob>",
+        "publicKeyPem": "<generated-secret>",
+        "type": "Key"
+      },
+      "sharedInbox": "<instance>/inbox",
+      "summary": "<p><span>custom emoji </span>​:regapemoji:​</p>",
+      "tag": [
+        {
+          "icon": {
+            "mediaType": "image/png",
+            "type": "Image",
+            "url": "<ap-emoji-file-url>"
+          },
+          "id": "<instance>/emojis/regapemoji",
+          "name": ":regapemoji:",
+          "type": "Emoji",
+          "updated": "<timestamp>"
+        }
+      ],
+      "type": "Person",
+      "url": "<instance>/@regbob"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "restore bob profile after custom emoji": {
+    "body": {
+      "alwaysMarkNsfw": false,
+      "autoAcceptFollowed": true,
+      "autoSensitive": false,
+      "avatarBlurhash": null,
+      "avatarColor": null,
+      "avatarId": null,
+      "avatarUrl": "<instance>/identicon/<bob>",
+      "bannerBlurhash": null,
+      "bannerColor": null,
+      "bannerId": null,
+      "bannerUrl": null,
+      "birthday": null,
+      "carefulBot": false,
+      "createdAt": "<timestamp>",
+      "description": null,
+      "driveCapacityOverrideMb": null,
+      "email": null,
+      "emailNotificationTypes": [
+        "follow",
+        "receiveFollowRequest",
+        "groupInvited"
+      ],
+      "emailVerified": false,
+      "emojis": [],
+      "ffVisibility": "public",
+      "fields": [],
+      "followersCount": 0,
+      "followingCount": 1,
+      "hasPendingReceivedFollowRequest": false,
+      "hasUnreadAnnouncement": false,
+      "hasUnreadAntenna": false,
+      "hasUnreadChannel": false,
+      "hasUnreadMentions": false,
+      "hasUnreadMessagingMessage": false,
+      "hasUnreadNotification": true,
+      "hasUnreadSpecifiedNotes": true,
+      "hideOnlineStatus": false,
+      "host": null,
+      "id": "<bob>",
+      "injectFeaturedNote": true,
+      "integrations": {},
+      "isAdmin": false,
+      "isBot": false,
+      "isCat": false,
+      "isDeleted": false,
+      "isExplorable": true,
+      "isLocked": false,
+      "isModerator": false,
+      "isSilenced": false,
+      "isSuspended": false,
+      "lang": null,
+      "lastFetchedAt": null,
+      "location": null,
+      "mutedInstances": [],
+      "mutedWords": [],
+      "mutingNotificationTypes": [],
+      "name": null,
+      "noCrawle": false,
+      "notesCount": 2,
+      "onlineStatus": "unknown",
+      "pinnedNoteIds": [],
+      "pinnedNotes": [],
+      "pinnedPage": null,
+      "pinnedPageId": null,
+      "publicReactions": false,
+      "receiveAnnouncementEmail": true,
+      "securityKeys": false,
+      "securityKeysList": [],
+      "showTimelineReplies": false,
+      "twoFactorEnabled": false,
+      "updatedAt": "<timestamp>",
+      "uri": null,
+      "url": null,
+      "usePasswordLessLogin": false,
+      "username": "regbob"
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "delete custom emoji for activitypub": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "delete custom emoji file": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "web twemoji badge": {
+    "body": {
+      "alphaCoverage": 0.5,
+      "height": 512,
+      "width": 512
+    },
+    "contentType": "image/png",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-security-policy",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "max-age=2592000",
+      "content-length": "<present>",
+      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "content-type": "image/png",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web twemoji badge sequence": {
+    "body": {
+      "alphaCoverage": 0.4,
+      "height": 512,
+      "width": 512
+    },
+    "contentType": "image/png",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-security-policy",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "max-age=2592000",
+      "content-length": "<present>",
+      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "content-type": "image/png",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web twemoji badge other than png refused": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 404
+  },
+  "web twemoji badge unknown emoji": {
+    "body": "Internal Server Error",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 500
+  },
+  "web twemoji missing from backend": {
+    "emoji": 1782,
+    "missing": []
+  },
+  "web delivery of note mentioning a remote user": [
+    {
+      "content": {
+        "actor": "<instance>/users/<alice>",
+        "cc": [
+          "<instance>/users/<alice>/followers",
+          "https://peer.example.invalid/users/remote"
+        ],
+        "id": "<instance>/notes/<web-remote-mention>/activity",
+        "object": {
+          "_misskey_content": "@regremote@peer.example.invalid remote mention contract",
+          "attachment": [],
+          "attributedTo": "<instance>/users/<alice>",
+          "cc": [
+            "<instance>/users/<alice>/followers",
+            "https://peer.example.invalid/users/remote"
+          ],
+          "content": "<p><a href=\"https://peer.example.invalid/users/remote\" class=\"u-url mention\">@regremote@peer.example.invalid</a><span> remote mention contract</span></p>",
+          "id": "<instance>/notes/<web-remote-mention>",
+          "inReplyTo": null,
+          "published": "<timestamp>",
+          "sensitive": false,
+          "source": {
+            "content": "@regremote@peer.example.invalid remote mention contract",
+            "mediaType": "text/x.misskeymarkdown"
+          },
+          "summary": null,
+          "tag": [
+            {
+              "href": "https://peer.example.invalid/users/remote",
+              "name": "@regremote@peer.example.invalid",
+              "type": "Mention"
+            }
+          ],
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ],
+          "type": "Note"
+        },
+        "published": "<timestamp>",
+        "to": [
+          "https://www.w3.org/ns/activitystreams#Public"
+        ],
+        "type": "Create"
+      },
+      "to": "https://peer.example.invalid/inbox"
+    }
+  ],
+  "web activitypub note mentioning a remote user": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "_misskey_content": "@regremote@peer.example.invalid remote mention contract",
+      "attachment": [],
+      "attributedTo": "<instance>/users/<alice>",
+      "cc": [
+        "<instance>/users/<alice>/followers",
+        "https://peer.example.invalid/users/remote"
+      ],
+      "content": "<p><a href=\"https://peer.example.invalid/users/remote\" class=\"u-url mention\">@regremote@peer.example.invalid</a><span> remote mention contract</span></p>",
+      "id": "<instance>/notes/<web-remote-mention>",
+      "inReplyTo": null,
+      "published": "<timestamp>",
+      "sensitive": false,
+      "source": {
+        "content": "@regremote@peer.example.invalid remote mention contract",
+        "mediaType": "text/x.misskeymarkdown"
+      },
+      "summary": null,
+      "tag": [
+        {
+          "href": "https://peer.example.invalid/users/remote",
+          "name": "@regremote@peer.example.invalid",
+          "type": "Mention"
+        }
+      ],
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ],
+      "type": "Note"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web delivery of reply to a remote note": [
+    {
+      "content": {
+        "actor": "<instance>/users/<alice>",
+        "cc": [
+          "<instance>/users/<alice>/followers",
+          "https://peer.example.invalid/users/remote"
+        ],
+        "id": "<instance>/notes/<web-remote-reply>/activity",
+        "object": {
+          "_misskey_content": "remote reply contract",
+          "attachment": [],
+          "attributedTo": "<instance>/users/<alice>",
+          "cc": [
+            "<instance>/users/<alice>/followers",
+            "https://peer.example.invalid/users/remote"
+          ],
+          "content": "<p><span>remote reply contract</span></p>",
+          "id": "<instance>/notes/<web-remote-reply>",
+          "inReplyTo": "https://peer.example.invalid/notes/web-pages",
+          "published": "<timestamp>",
+          "sensitive": false,
+          "source": {
+            "content": "remote reply contract",
+            "mediaType": "text/x.misskeymarkdown"
+          },
+          "summary": null,
+          "tag": [
+            {
+              "href": "https://peer.example.invalid/users/remote",
+              "name": "@regremote@peer.example.invalid",
+              "type": "Mention"
+            }
+          ],
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ],
+          "type": "Note"
+        },
+        "published": "<timestamp>",
+        "to": [
+          "https://www.w3.org/ns/activitystreams#Public"
+        ],
+        "type": "Create"
+      },
+      "to": "https://peer.example.invalid/inbox"
+    }
+  ],
+  "web activitypub reply to a remote note": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "_misskey_content": "remote reply contract",
+      "attachment": [],
+      "attributedTo": "<instance>/users/<alice>",
+      "cc": [
+        "<instance>/users/<alice>/followers",
+        "https://peer.example.invalid/users/remote"
+      ],
+      "content": "<p><span>remote reply contract</span></p>",
+      "id": "<instance>/notes/<web-remote-reply>",
+      "inReplyTo": "https://peer.example.invalid/notes/web-pages",
+      "published": "<timestamp>",
+      "sensitive": false,
+      "source": {
+        "content": "remote reply contract",
+        "mediaType": "text/x.misskeymarkdown"
+      },
+      "summary": null,
+      "tag": [
+        {
+          "href": "https://peer.example.invalid/users/remote",
+          "name": "@regremote@peer.example.invalid",
+          "type": "Mention"
+        }
+      ],
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ],
+      "type": "Note"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web delivery of quote of a remote note": [
+    {
+      "content": {
+        "actor": "<instance>/users/<alice>",
+        "cc": [
+          "<instance>/users/<alice>/followers"
+        ],
+        "id": "<instance>/notes/<web-remote-quote>/activity",
+        "object": {
+          "_misskey_content": "remote quote contract",
+          "_misskey_quote": "https://peer.example.invalid/notes/web-pages",
+          "attachment": [],
+          "attributedTo": "<instance>/users/<alice>",
+          "cc": [
+            "<instance>/users/<alice>/followers"
+          ],
+          "content": "<p><span>remote quote contract<br><br>RE: </span><a href=\"https://peer.example.invalid/notes/web-pages\">https://peer.example.invalid/notes/web-pages</a></p>",
+          "id": "<instance>/notes/<web-remote-quote>",
+          "inReplyTo": null,
+          "published": "<timestamp>",
+          "quoteUrl": "https://peer.example.invalid/notes/web-pages",
+          "sensitive": false,
+          "source": {
+            "content": "remote quote contract",
+            "mediaType": "text/x.misskeymarkdown"
+          },
+          "summary": null,
+          "tag": [],
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ],
+          "type": "Note"
+        },
+        "published": "<timestamp>",
+        "to": [
+          "https://www.w3.org/ns/activitystreams#Public"
+        ],
+        "type": "Create"
+      },
+      "to": "https://peer.example.invalid/inbox"
+    }
+  ],
+  "web activitypub quote of a remote note": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "_misskey_content": "remote quote contract",
+      "_misskey_quote": "https://peer.example.invalid/notes/web-pages",
+      "attachment": [],
+      "attributedTo": "<instance>/users/<alice>",
+      "cc": [
+        "<instance>/users/<alice>/followers"
+      ],
+      "content": "<p><span>remote quote contract<br><br>RE: </span><a href=\"https://peer.example.invalid/notes/web-pages\">https://peer.example.invalid/notes/web-pages</a></p>",
+      "id": "<instance>/notes/<web-remote-quote>",
+      "inReplyTo": null,
+      "published": "<timestamp>",
+      "quoteUrl": "https://peer.example.invalid/notes/web-pages",
+      "sensitive": false,
+      "source": {
+        "content": "remote quote contract",
+        "mediaType": "text/x.misskeymarkdown"
+      },
+      "summary": null,
+      "tag": [],
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ],
+      "type": "Note"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web delivery of deleting note mentioning a remote user": [
+    {
+      "content": {
+        "actor": "<instance>/users/<alice>",
+        "id": "<generated-activity-id>",
+        "object": {
+          "id": "<instance>/notes/<web-remote-mention>",
+          "type": "Tombstone"
+        },
+        "published": "<timestamp>",
+        "type": "Delete"
+      },
+      "to": "https://peer.example.invalid/inbox"
+    }
+  ],
+  "web delivery of deleting reply to a remote note": [
+    {
+      "content": {
+        "actor": "<instance>/users/<alice>",
+        "id": "<generated-activity-id>",
+        "object": {
+          "id": "<instance>/notes/<web-remote-reply>",
+          "type": "Tombstone"
+        },
+        "published": "<timestamp>",
+        "type": "Delete"
+      },
+      "to": "https://peer.example.invalid/inbox"
+    }
+  ],
+  "web delivery of deleting quote of a remote note": [
+    {
+      "content": {
+        "actor": "<instance>/users/<alice>",
+        "id": "<generated-activity-id>",
+        "object": {
+          "id": "<instance>/notes/<web-remote-quote>",
+          "type": "Tombstone"
+        },
+        "published": "<timestamp>",
+        "type": "Delete"
+      },
+      "to": "https://peer.example.invalid/inbox"
+    }
+  ]
 }
