@@ -11,6 +11,7 @@
 #
 # Steps: install harness typecheck build smoke unit frontend regression-build
 #        regression read-normal read-planner read-timezone stream write screen
+#        config-media-proxy
 # Pass step names to run a subset; the regression and matrix steps need
 # regression-build, and build must run first whenever the sources changed.
 # A failed install, build or regression-build stops the run; other failures are
@@ -19,7 +20,7 @@
 set -u
 cd /work || exit 1
 
-all='install harness typecheck build smoke unit frontend regression-build regression read-normal read-planner read-timezone stream write screen'
+all='install harness typecheck build smoke unit frontend regression-build regression read-normal read-planner read-timezone stream write screen config-media-proxy'
 steps=${*:-$all}
 logs=.maintenance-regression/gates
 mkdir -p "$logs" .config
@@ -73,6 +74,7 @@ run_step() {
 		stream) node scripts/regression/stream-matrix.mjs ;;
 		write) node scripts/regression/write-matrix.mjs ;;
 		screen) node scripts/regression/screen-matrix.mjs ;;
+		config-media-proxy) node scripts/regression/config-variants.mjs --variant media-proxy ;;
 		*) echo "unknown step: $1"; return 2 ;;
 	esac
 }

@@ -284,9 +284,59 @@ jobs:
           retention-days: 14
           path: .maintenance-regression/screen-matrix
 
+  # URLs and packs that change with configuration keys (e.g. mediaProxy), one job per variant.
+  config-variants:
+    name: config-variants (${{ matrix.variant }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [media-proxy]
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      REGRESSION_PG_PORT: '54312'
+      REGRESSION_PG_USER: postgres
+      REGRESSION_REDIS_PORT: '56312'
+    services:
+      postgres:
+        image: postgres:18-alpine
+        ports: ['54312:5432']
+        env:
+          POSTGRES_DB: test-misskey
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d test-misskey"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['56312:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/maintenance-setup
+      - run: yarn build
+      - run: node scripts/regression/build.mjs
+      - name: Compare the configuration variant with the baseline
+        env:
+          CONFIG_VARIANT: ${{ matrix.variant }}
+        run: node scripts/regression/config-variants.mjs --variant "$CONFIG_VARIANT"
+      - name: Publish config-variant evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-config-variant-${{ matrix.variant }}-${{ github.sha }}
+          include-hidden-files: true
+          retention-days: 14
+          path: .maintenance-regression/config-variant-${{ matrix.variant }}
+
   # Changed backend lines must be executed by the regression, federation, matrix or unit runs.
   patch-coverage:
-    needs: [validate, read-matrix, stream-matrix, screen-matrix, write-matrix]
+    needs: [validate, read-matrix, stream-matrix, screen-matrix, write-matrix, config-variants]
     if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -321,10 +371,14 @@ jobs:
         with:
           name: maintenance-write-matrix-${{ github.sha }}
           path: .maintenance-regression/write-matrix
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintenance-config-variant-media-proxy-${{ github.sha }}
+          path: .maintenance-regression/config-variant-media-proxy
       - name: Require coverage for changed backend behavior
         env:
           REGRESSION_BASE_REF: ${{ github.event.before }}
-          REGRESSION_PATCH_COVERAGE: .maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json:.maintenance-regression/stream-matrix/coverage/coverage-final.json:.maintenance-regression/screen-matrix/coverage/coverage-final.json:.maintenance-regression/write-matrix/coverage/coverage-final.json
+          REGRESSION_PATCH_COVERAGE: .maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json:.maintenance-regression/stream-matrix/coverage/coverage-final.json:.maintenance-regression/screen-matrix/coverage/coverage-final.json:.maintenance-regression/write-matrix/coverage/coverage-final.json:.maintenance-regression/config-variant-media-proxy/coverage/coverage-final.json
           REGRESSION_UNIT_COVERAGE: packages/backend/coverage
         run: |
           if ! git cat-file -e "$REGRESSION_BASE_REF^{commit}"; then
@@ -356,7 +410,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [regression, read-matrix, stream-matrix, screen-matrix, write-matrix]
+        suite: [regression, read-matrix, stream-matrix, screen-matrix, write-matrix, config-variants]
         run: ${{ fromJSON(needs.determinism-plan.outputs.runs) }}
     env:
       CYPRESS_INSTALL_BINARY: '0'
@@ -409,7 +463,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [regression, read-matrix, stream-matrix, screen-matrix, write-matrix]
+        suite: [regression, read-matrix, stream-matrix, screen-matrix, write-matrix, config-variants]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
