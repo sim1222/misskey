@@ -119,13 +119,12 @@ export class QueryService {
 	}
 
 	public generateMutedNoteQuery(q: SelectQueryBuilder<any>, me: { id: User['id'] }): void {
-		const mutedQuery = this.mutedNotesRepository.createQueryBuilder('muted')
-			.select('muted.noteId')
-			.where('muted.userId = :userId', { userId: me.id });
-	
-		q.andWhere(`note.id NOT IN (${ mutedQuery.getQuery() })`);
-	
-		q.setParameters(mutedQuery.getParameters());
+		// Use NOT EXISTS instead of NOT IN so PostgreSQL can plan an anti-join
+		// against muted_note's ("noteId", "userId") index instead of scanning all muted rows.
+		q.andWhere(
+			'NOT EXISTS (SELECT 1 FROM muted_note muted WHERE muted."userId" = :mutedNoteUserId AND muted."noteId" = note.id)',
+			{ mutedNoteUserId: me.id },
+		);
 	}
 
 	public generateMutedNoteThreadQuery(q: SelectQueryBuilder<any>, me: { id: User['id'] }): void {
