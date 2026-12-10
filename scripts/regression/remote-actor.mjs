@@ -23,16 +23,28 @@ export async function remoteActor(f, { id, instanceId, username, host, template,
 	await f.db.query('INSERT INTO user_publickey ("userId", "keyId", "keyPem") VALUES ($1,$2,$3)', [id, keyId, publicKey]);
 	await f.db.query('INSERT INTO instance (id,host,"caughtAt","lastCommunicatedAt","infoUpdatedAt") SELECT $1, $2::varchar, now(), now(), now() WHERE NOT EXISTS (SELECT 1 FROM instance WHERE host = $2::varchar)', [instanceId, host]);
 
-	/** Posts a signed activity; accepted ones are awaited until the inbox worker and its writes have finished. */
+	/**
+	 * Posts a signed activity; accepted ones are awaited until the inbox worker and its writes have finished.
+	 * With `wait: false` only the HTTP status is awaited (e.g. while the inbox queue is paused to capture the job).
+	 */
 	// `queue` waits on another inbox queue than the one given at registration (e.g. after that one was closed).
-	async function post(activity, { expected = 202, tamper = false, signingKey = privateKey, name = activity.type, queue = inbox } = {}) {
+	async function post(activity, { expected = 202, tamper = false, signingKey = privateKey, name = activity.type, queue = inbox, wait = true } = {}) {
+		const awaitWorker = wait && expected === 202;
 		let completed;
 		let timer;
-		const processed = expected === 202 ? new Promise((done, reject) => {
-			completed = (_id, result) => { clearTimeout(timer); done(JSON.parse(result)); };
-			queue.once('global:completed', completed);
-			timer = setTimeout(() => { queue.off('global:completed', completed); reject(new Error(`Inbox worker timeout: ${name}`)); }, 15000);
-		}) : null;
+		let processed = null;
+		if (awaitWorker) {
+			// Bull's queue.once('global:completed') starts the Redis SUBSCRIBE asynchronously and discards the promise;
+			// wait for it to finish before POSTing so a fast worker cannot publish before this client subscribes.
+			await queue.isReady();
+			await queue._registerEvent('global:completed');
+			await queue.registeredEvents?.completed;
+			processed = new Promise((done, reject) => {
+				completed = (_id, result) => { clearTimeout(timer); done(JSON.parse(result)); };
+				queue.once('global:completed', completed);
+				timer = setTimeout(() => { queue.off('global:completed', completed); reject(new Error(`Inbox worker timeout: ${name}`)); }, 15000);
+			});
+		}
 		const body = JSON.stringify(activity);
 		const headers = { host: new URL(f.base).host, date: new Date().toUTCString(), digest: `SHA-256=${createHash('sha256').update(body).digest('base64')}`, 'content-type': 'application/activity+json' };
 		const status = await new Promise((done, reject) => {
@@ -48,13 +60,13 @@ export async function remoteActor(f, { id, instanceId, username, host, template,
 		if (status !== expected) { clearTimeout(timer); if (completed) queue.off('global:completed', completed); }
 		assert.equal(status, expected, name);
 		const workerResult = processed ? await processed : null;
-		if (expected === 202) await eventually(async () => {
+		if (awaitWorker) await eventually(async () => {
 			assert.equal(await queue.getWaitingCount(), 0);
 			assert.equal(await queue.getActiveCount(), 0);
 			assert.equal(await queue.getDelayedCount(), 0, 'Inbox processing failed and scheduled a retry');
 		}, `inbox processed: ${name}`);
 		// The worker can report completion before the writes it started have finished.
-		if (expected === 202) await f.idle();
+		if (awaitWorker) await f.idle();
 		return { status, workerResult };
 	}
 	return { id, uri, keyId, privateKey, post };
