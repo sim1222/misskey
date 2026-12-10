@@ -13,6 +13,10 @@ import { root } from '../harness.mjs';
 import { fixtureQueues, remoteActor } from '../remote-actor.mjs';
 
 const remoteHost = 'remote-c.example.invalid';
+// Tags of the remote note with non-ASCII tags: halfwidth katakana, fullwidth latin,
+// a dotted capital I, a sharp s and CJK. Hashtag rows store their NFKC-lowercased names.
+const intlTags = ['\uFF90\uFF7D\uFF77\uFF70', '\uFF2D\uFF29\uFF33\uFF33\uFF2B\uFF25\uFF39\u5168\u89D2', '\u0130stanbul', 'Stra\u00DFe', '日本語タグ'];
+const intlNames = ['ミスキー', 'misskey\u5168\u89D2', 'i\u0307stanbul', 'stra\u00DFe', '日本語タグ'];
 // Admin posts filler notes in this channel order, so that lastNotedAt order
 // differs from creation order; follower posts in filler-7 last.
 const fillerPostOrder = [5, 2, 8, 1, 9, 3, 7, 4, 6];
@@ -39,6 +43,13 @@ async function seed(f, o, { users, notes, files, tools: { call, post, upload } }
 		const { rows: [row] } = await f.db.query('SELECT id FROM note WHERE uri = $1', [object.id]);
 		assert.ok(row, 'content remote note stored');
 		o.alias(row.id, 'n:content:remote/home-tagged');
+		// A second home note, so that its tags stay off the local, global and hybrid timelines.
+		const intl = { ...object, id: `https://${remoteHost}/notes/home-tagged-intl`, content: `<p>remote intl ${intlTags.map(tag => `#${tag}`).join(' ')}</p>`, published: new Date(Date.now() - 5).toISOString(), tag: intlTags.map(hashtag) };
+		await remote.post({ '@context': 'https://www.w3.org/ns/activitystreams', id: `https://${remoteHost}/activities/create-home-tagged-intl`, type: 'Create', actor: remote.uri, object: intl });
+		await f.idle();
+		const { rows: [intlRow] } = await f.db.query('SELECT id FROM note WHERE uri = $1', [intl.id]);
+		assert.ok(intlRow, 'content remote intl note stored');
+		o.alias(intlRow.id, 'n:content:remote/home-tagged-intl');
 		// Profile tags of a remote account arrive through a Person update.
 		// v12 throws after the profile update when a Person has no shared inbox, so send one as real servers do.
 		const person = { id: remote.uri, type: 'Person', inbox: `https://${remoteHost}/inbox`, endpoints: { sharedInbox: `https://${remoteHost}/inbox` }, preferredUsername: 'mxcontentremote', tag: ['mxprofile', 'mxremoteprofile'].map(hashtag) };
@@ -200,7 +211,7 @@ const hashtagListChecks = {
 	'all true': { includes: ['mxprofile'], excludes: ['mxshared', 'mxremoteprofile'] },
 };
 // Remote counters are non-zero only for this domain's remote tags, so they lead the descending sorts.
-const hashtagLeaders = { '+mentionedRemoteUsers': ['mxremote', 'mxthree'], '+attachedRemoteUsers': ['mxprofile', 'mxremoteprofile'] };
+const hashtagLeaders = { '+mentionedRemoteUsers': ['mxremote', 'mxthree', ...intlNames], '+attachedRemoteUsers': ['mxprofile', 'mxremoteprofile'] };
 const hashtagCounts = {
 	matrix: { attachedUsersCount: 0 },
 	MxProfile: { tag: 'mxprofile', attachedUsersCount: 6, attachedLocalUsersCount: 5, attachedRemoteUsersCount: 1 },
@@ -217,9 +228,28 @@ const hashtagSearches = {
 	mxt: { includes: ['mxtwo', 'mxthree'], excludes: ['mxprofile'] },
 	// LIKE wildcards in the query are not escaped.
 	m_trix: { includes: ['matrix'], excludes: ['mxtwo'] },
-	'%': { includes: ['matrix', 'mxtwo'] },
+	'%': { label: 'percent', includes: ['matrix', 'mxtwo', ...intlNames] },
 	mxnomatch: { excludes: ['mxtwo'] },
+	'ミス': { label: 'katakana prefix', includes: ['ミスキー'] },
+	// The query is lowercased only, not NFKC-normalized.
+	'\uFF90\uFF7D': { label: 'halfwidth katakana prefix', excludes: ['ミスキー'] },
+	'\u0131': { label: 'dotless i', excludes: ['i\u0307stanbul'] },
 };
+// hashtags/show normalizes the tag before an exact match: [label, tag, stored name or null for 400].
+const intlHashtagShows = [
+	['halfwidth katakana', '\uFF90\uFF7D\uFF77\uFF70', 'ミスキー'],
+	['katakana', 'ミスキー', 'ミスキー'],
+	['fullwidth latin', '\uFF2D\uFF29\uFF33\uFF33\uFF2B\uFF25\uFF39\u5168\u89D2', 'misskey\u5168\u89D2'],
+	['lowercase latin', 'misskey\u5168\u89D2', 'misskey\u5168\u89D2'],
+	['dotted capital I', '\u0130stanbul', 'i\u0307stanbul'],
+	['plain istanbul', 'istanbul', null],
+	['i with combining dot', 'i\u0307stanbul', 'i\u0307stanbul'],
+	['sharp s', 'Stra\u00DFe', 'stra\u00DFe'],
+	['uppercase SS', 'STRASSE', null],
+	['kanji and katakana', '日本語タグ', '日本語タグ'],
+];
+// notes/search-by-tag of the remote intl note, by tag and by query: [label, tag].
+const intlTagSearches = [['halfwidth katakana', '\uFF90\uFF7D\uFF77\uFF70'], ['katakana', 'ミスキー'], ['uppercase dotted I', '\u0130STANBUL']];
 
 const specs = ({ notes, files, channels, antennas, content }) => {
 	const c = name => content.channels[name].id;
@@ -333,23 +363,24 @@ const specs = ({ notes, files, channels, antennas, content }) => {
 		...hashtagSorts.map(({ sort, column }) => ({
 			endpoint: 'hashtags/list', label: `sorted ${sort}`, params: { sort, limit: 100 }, viewers: [null], fullLimit: null, paging: 'none',
 			order: { ties: row => row[column] }, ...(sort === '+mentionedUsers' ? { flags: hashtagFlags } : {}),
-			// The two leaders are the only non-zero rows, so limit=2 cuts at a key boundary.
-			...(hashtagLeaders[sort] ? { extra: [{ label: 'limit=2', params: { limit: 2 } }] } : {}),
+			// The leaders are the only non-zero rows, so a limit of their count cuts at a key boundary.
+			...(hashtagLeaders[sort] ? { extra: [{ label: `limit=${hashtagLeaders[sort].length}`, params: { limit: hashtagLeaders[sort].length } }] } : {}),
 			verify: (rows, { flags }) => {
 				const leaders = hashtagLeaders[sort];
-				const leading = leaders && JSON.stringify(rows.slice(0, 2).map(row => row.tag).sort()) !== JSON.stringify(leaders) ? [`should start with ${leaders}`] : [];
-				if (flags === 'limit=2') return [...leading, ...(rows.length === 2 ? [] : [`limit=2 returned ${rows.length} rows`])];
+				const cut = leaders?.length;
+				const leading = leaders && JSON.stringify(rows.slice(0, cut).map(row => row.tag).sort()) !== JSON.stringify([...leaders].sort()) ? [`should start with ${leaders}`] : [];
+				if (leaders && flags === `limit=${cut}`) return [...leading, ...(rows.length === cut ? [] : [`limit=${cut} returned ${rows.length} rows`])];
 				return [
 					...presence(rows.map(row => row.tag), sort === '+mentionedUsers' ? hashtagListChecks[flags] ?? {} : hashtagListChecks['flags default']),
 					...leading,
-					...(leaders && rows.length > 2 && rows[2][column] >= rows[1][column] ? ['limit=2 would cut inside a tie'] : []),
+					...(leaders && rows.length > cut && rows[cut][column] >= rows[cut - 1][column] ? [`limit=${cut} would cut inside a tie`] : []),
 				];
 			},
 		})),
 		// ORDER BY tag.count resolves to count(tag) = 1 per row, so the order is undefined
 		// and only limit=100 (or an offset past the end) is recorded row by row.
 		...Object.entries(hashtagSearches).map(([query, check]) => ({
-			endpoint: 'hashtags/search', label: `of ${query === '%' ? 'percent' : query}`, params: { query, limit: 100 }, viewers: [null], fullLimit: null, paging: 'none', order: 'unordered',
+			endpoint: 'hashtags/search', label: `of ${check.label ?? query}`, params: { query, limit: 100 }, viewers: [null], fullLimit: null, paging: 'none', order: 'unordered',
 			...(query === 'mx' ? { extra: [{ label: 'offset=100', params: { offset: 100 } }] } : {}),
 			verify: (rows, { flags }) => flags === 'flags default' ? presence(rows, check) : [],
 		})),
@@ -360,6 +391,14 @@ const specs = ({ notes, files, channels, antennas, content }) => {
 		},
 		...Object.entries(hashtagCounts).map(([tag, expected]) => ({ endpoint: 'hashtags/show', label: `of ${tag}`, params: { tag }, viewers: [null], ...single, verify: body => mismatches(body, expected, tag) })),
 		{ endpoint: 'hashtags/show', label: 'of mxfollowersonly', params: { tag: 'mxfollowersonly' }, viewers: [null], status: 400, ...single },
+		...intlHashtagShows.map(([label, tag, name]) => ({
+			endpoint: 'hashtags/show', label: `of ${label}`, params: { tag }, viewers: [null], ...single,
+			...(name === null ? { status: 400 } : { verify: body => mismatches(body, { tag: name, mentionedUsersCount: 1, mentionedRemoteUsersCount: 1 }, label) }),
+		})),
+		// Tags are normalized before matching note.tags; the remote intl note is a home note, which anonymous readers see.
+		...intlTagSearches.flatMap(([label, tag]) => [['tag', { tag }], ['query', { query: [[tag]] }]].map(([form, params]) => ({
+			endpoint: 'notes/search-by-tag', label: `of ${label} ${form}`, params, viewers: [null], order: 'unordered', ...single,
+		}))),
 		// The last hour relative to the wall clock, partly behind the query cache.
 		{ endpoint: 'hashtags/trend', viewers: [null], shape: true, ...single, verify: body => Array.isArray(body) && body.length <= 5 ? [] : ['should be an array of at most 5 tags'] },
 		// limit is sent explicitly so that the tie-safe limit=3 extra can override it.
@@ -442,6 +481,7 @@ const expectations = [
 	['gallery/featured as anonymous flags default', { includes: ['gp:content:followee/image', 'gp:content:stranger/image', 'gp:content:mutual/top-4'], excludes: ['gp:content:stranger/old', 'gp:content:viewer/image', 'gp:content:blocker/image'] }],
 	// blocker blocks viewer, and its post still shows.
 	['gallery/posts as viewer flags default', { includes: ['gp:content:blocker/image', 'gp:content:followee/sensitive', 'gp:content:viewer/image'] }],
+	...intlTagSearches.flatMap(([label]) => ['tag', 'query'].map(form => [`notes/search-by-tag of ${label} ${form} as anonymous flags default`, { includes: n(['content:remote/home-tagged-intl']) }])),
 	['hashtags/users of mxprofile as anonymous flags default', { includes: ['u:followee', 'u:mutual', 'u:stranger', 'u:blocker', 'u:lonely'], excludes: ['u:content:remote', 'u:viewer'] }],
 	['hashtags/users of mxprofile as anonymous state=alive', { includes: ['u:followee'], excludes: ['u:lonely'] }],
 	['hashtags/users of mxprofile as anonymous origin=remote', { includes: ['u:content:remote'], excludes: ['u:followee'] }],

@@ -114209,7 +114209,7 @@
       ],
       [
         "<u:content:remote>",
-        "767c4a8052a9752c"
+        "1630c516b7c574aa"
       ]
     ],
     "status": 200
@@ -131826,7 +131826,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -131936,7 +131956,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -131982,7 +132022,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132008,7 +132068,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132046,7 +132126,27 @@
     "rows": [
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132083,12 +132183,32 @@
     ],
     "status": 200
   },
-  "hashtags/list sorted +mentionedRemoteUsers as anonymous limit=2 queries": 1,
-  "hashtags/list sorted +mentionedRemoteUsers as anonymous {limit=2} default": {
+  "hashtags/list sorted +mentionedRemoteUsers as anonymous limit=7 queries": 1,
+  "hashtags/list sorted +mentionedRemoteUsers as anonymous {limit=7} default": {
     "rows": [
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132130,7 +132250,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132164,7 +132304,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132190,7 +132350,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132244,7 +132424,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132274,7 +132474,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132324,7 +132544,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132372,7 +132612,27 @@
       ],
       [
         null,
+        "b2a0f082bd9429bc"
+      ],
+      [
+        null,
+        "25c5c0d3a5659f54"
+      ],
+      [
+        null,
         "0846108ab7bf10ec"
+      ],
+      [
+        null,
+        "90492cf51982f72f"
+      ],
+      [
+        null,
+        "3df2e5b8d815395f"
+      ],
+      [
+        null,
+        "04054953c3b48e0a"
       ],
       [
         null,
@@ -132515,7 +132775,15 @@
     "rows": [
       [
         null,
+        "0d9765ac4026f92b"
+      ],
+      [
+        null,
         "93e9c75c5ce4a4f2"
+      ],
+      [
+        null,
+        "7475fdcf29e5b4ec"
       ],
       [
         null,
@@ -132548,12 +132816,44 @@
       [
         null,
         "7aef7e7cb635b429"
+      ],
+      [
+        null,
+        "4de7c535a9ca381f"
+      ],
+      [
+        null,
+        "3ddca155c86f880e"
+      ],
+      [
+        null,
+        "5924392946470e42"
       ]
     ],
     "status": 200
   },
   "hashtags/search of mxnomatch as anonymous flags default queries": 1,
   "hashtags/search of mxnomatch as anonymous default": {
+    "rows": [],
+    "status": 200
+  },
+  "hashtags/search of katakana prefix as anonymous flags default queries": 1,
+  "hashtags/search of katakana prefix as anonymous default": {
+    "rows": [
+      [
+        null,
+        "3ddca155c86f880e"
+      ]
+    ],
+    "status": 200
+  },
+  "hashtags/search of halfwidth katakana prefix as anonymous flags default queries": 1,
+  "hashtags/search of halfwidth katakana prefix as anonymous default": {
+    "rows": [],
+    "status": 200
+  },
+  "hashtags/search of dotless i as anonymous flags default queries": 1,
+  "hashtags/search of dotless i as anonymous default": {
     "rows": [],
     "status": 200
   },
@@ -132597,6 +132897,116 @@
   "hashtags/show of mxfollowersonly as anonymous default": {
     "rows": "940383ded333692d",
     "status": 400
+  },
+  "hashtags/show of halfwidth katakana as anonymous flags default queries": 1,
+  "hashtags/show of halfwidth katakana as anonymous default": {
+    "rows": "3df2e5b8d815395f",
+    "status": 200
+  },
+  "hashtags/show of katakana as anonymous flags default queries": 1,
+  "hashtags/show of katakana as anonymous default": {
+    "rows": "3df2e5b8d815395f",
+    "status": 200
+  },
+  "hashtags/show of fullwidth latin as anonymous flags default queries": 1,
+  "hashtags/show of fullwidth latin as anonymous default": {
+    "rows": "25c5c0d3a5659f54",
+    "status": 200
+  },
+  "hashtags/show of lowercase latin as anonymous flags default queries": 1,
+  "hashtags/show of lowercase latin as anonymous default": {
+    "rows": "25c5c0d3a5659f54",
+    "status": 200
+  },
+  "hashtags/show of dotted capital I as anonymous flags default queries": 1,
+  "hashtags/show of dotted capital I as anonymous default": {
+    "rows": "b2a0f082bd9429bc",
+    "status": 200
+  },
+  "hashtags/show of plain istanbul as anonymous flags default queries": 1,
+  "hashtags/show of plain istanbul as anonymous default": {
+    "rows": "940383ded333692d",
+    "status": 400
+  },
+  "hashtags/show of i with combining dot as anonymous flags default queries": 1,
+  "hashtags/show of i with combining dot as anonymous default": {
+    "rows": "b2a0f082bd9429bc",
+    "status": 200
+  },
+  "hashtags/show of sharp s as anonymous flags default queries": 1,
+  "hashtags/show of sharp s as anonymous default": {
+    "rows": "90492cf51982f72f",
+    "status": 200
+  },
+  "hashtags/show of uppercase SS as anonymous flags default queries": 1,
+  "hashtags/show of uppercase SS as anonymous default": {
+    "rows": "940383ded333692d",
+    "status": 400
+  },
+  "hashtags/show of kanji and katakana as anonymous flags default queries": 1,
+  "hashtags/show of kanji and katakana as anonymous default": {
+    "rows": "04054953c3b48e0a",
+    "status": 200
+  },
+  "notes/search-by-tag of halfwidth katakana tag as anonymous flags default queries": 2,
+  "notes/search-by-tag of halfwidth katakana tag as anonymous default": {
+    "rows": [
+      [
+        "<n:content:remote/home-tagged-intl>",
+        "b7a079c021585875"
+      ]
+    ],
+    "status": 200
+  },
+  "notes/search-by-tag of halfwidth katakana query as anonymous flags default queries": 2,
+  "notes/search-by-tag of halfwidth katakana query as anonymous default": {
+    "rows": [
+      [
+        "<n:content:remote/home-tagged-intl>",
+        "b7a079c021585875"
+      ]
+    ],
+    "status": 200
+  },
+  "notes/search-by-tag of katakana tag as anonymous flags default queries": 2,
+  "notes/search-by-tag of katakana tag as anonymous default": {
+    "rows": [
+      [
+        "<n:content:remote/home-tagged-intl>",
+        "b7a079c021585875"
+      ]
+    ],
+    "status": 200
+  },
+  "notes/search-by-tag of katakana query as anonymous flags default queries": 2,
+  "notes/search-by-tag of katakana query as anonymous default": {
+    "rows": [
+      [
+        "<n:content:remote/home-tagged-intl>",
+        "b7a079c021585875"
+      ]
+    ],
+    "status": 200
+  },
+  "notes/search-by-tag of uppercase dotted I tag as anonymous flags default queries": 2,
+  "notes/search-by-tag of uppercase dotted I tag as anonymous default": {
+    "rows": [
+      [
+        "<n:content:remote/home-tagged-intl>",
+        "b7a079c021585875"
+      ]
+    ],
+    "status": 200
+  },
+  "notes/search-by-tag of uppercase dotted I query as anonymous flags default queries": 2,
+  "notes/search-by-tag of uppercase dotted I query as anonymous default": {
+    "rows": [
+      [
+        "<n:content:remote/home-tagged-intl>",
+        "b7a079c021585875"
+      ]
+    ],
+    "status": 200
   },
   "hashtags/trend as anonymous default": {
     "shape": [
@@ -132709,7 +133119,7 @@
       ],
       [
         "<u:content:remote>",
-        "767c4a8052a9752c"
+        "1630c516b7c574aa"
       ]
     ],
     "status": 200
@@ -132755,7 +133165,7 @@
       ],
       [
         "<u:content:remote>",
-        "767c4a8052a9752c"
+        "1630c516b7c574aa"
       ],
       [
         "<u:lonely>",
@@ -132923,7 +133333,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ]
     ],
     "status": 200
@@ -132969,7 +133379,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:lonely>",
@@ -139237,7 +139647,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -139426,7 +139836,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -139679,7 +140089,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -140275,7 +140685,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -140325,7 +140735,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -140809,7 +141219,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -140998,7 +141408,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -141251,7 +141661,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -141847,7 +142257,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -141897,7 +142307,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:remote-a>",
@@ -142274,7 +142684,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:moderator>",
@@ -142392,7 +142802,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:drive:moderator>",
@@ -142714,7 +143124,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:viewer2>",
@@ -142744,7 +143154,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:viewer2>",
@@ -143054,7 +143464,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:users:dormant>",
@@ -143184,7 +143594,7 @@
       ],
       [
         "<u:content:remote>",
-        "428a88c240ad994a"
+        "1e9a601b26d120f4"
       ],
       [
         "<u:messaging:remote-a>",
@@ -147075,7 +147485,7 @@
   },
   "stats as anonymous flags default queries": 0,
   "stats as anonymous default": {
-    "rows": "dec07963b0c95207",
+    "rows": "907e3c5112aef373",
     "status": 200
   },
   "get-online-users-count as anonymous flags default queries": 1,
