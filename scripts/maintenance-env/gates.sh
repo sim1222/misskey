@@ -9,10 +9,10 @@
 #   docker compose -f scripts/maintenance-env/compose.yml exec runner sync-source
 #   docker compose -f scripts/maintenance-env/compose.yml exec runner gates [step...]
 #
-# Steps: install harness typecheck build smoke unit frontend regression-build
+# Steps: install harness typecheck build smoke roundtrip unit frontend regression-build
 #        regression read-normal read-planner read-timezone stream write screen
-#        config-media-proxy
-# Pass step names to run a subset; the regression and matrix steps need
+#        config-media-proxy cluster
+# Pass step names to run a subset; the regression, matrix and cluster steps need
 # regression-build, and build must run first whenever the sources changed.
 # A failed install, build or regression-build stops the run; other failures are
 # reported and the remaining steps still run. Exits non-zero if any step failed.
@@ -20,7 +20,7 @@
 set -u
 cd /work || exit 1
 
-all='install harness typecheck build smoke unit frontend regression-build regression read-normal read-planner read-timezone stream write screen config-media-proxy'
+all='install harness typecheck build smoke roundtrip unit frontend regression-build regression read-normal read-planner read-timezone stream write screen config-media-proxy cluster'
 steps=${*:-$all}
 logs=.maintenance-regression/gates
 mkdir -p "$logs" .config
@@ -64,6 +64,7 @@ run_step() {
 		typecheck) yarn typecheck:backend && yarn typecheck:frontend ;;
 		build) yarn build ;;
 		smoke) reset_fixture_schema && yarn migrate && yarn exec start-server-and-test start http://127.0.0.1:61812 'node scripts/maintenance-smoke.mjs' ;;
+		roundtrip) node scripts/regression/schema-roundtrip.mjs ;;
 		unit) node scripts/regression/unit-coverage.mjs ;;
 		frontend) yarn test:frontend:inputs && yarn test:frontend:ui && yarn test:frontend:libraries && yarn test:frontend:security ;;
 		regression-build) node scripts/regression/build.mjs ;;
@@ -75,6 +76,7 @@ run_step() {
 		write) node scripts/regression/write-matrix.mjs ;;
 		screen) node scripts/regression/screen-matrix.mjs ;;
 		config-media-proxy) node scripts/regression/config-variants.mjs --variant media-proxy ;;
+		cluster) node scripts/regression/cluster-smoke.mjs ;;
 		*) echo "unknown step: $1"; return 2 ;;
 	esac
 }

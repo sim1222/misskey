@@ -43,9 +43,30 @@ process.on('message', message => {
 		setInterval(() => client.query('SELECT 1'), 5);
 		server.listen(0, '127.0.0.1', () => process.send({ kind: 'http', port: server.address().port }));
 	}
+	if (message?.type === 'start:charts') {
+		// Like ChartManagementService.run(): one 20-minute interval that saves every chart.
+		import(require('node:url').pathToFileURL(require('node:path').resolve('built/core/chart/core.js')).href).then(({ default: Chart }) => {
+			const charts = message.names.map(name => new Chart(name));
+			for (let i = 0; i < message.intervals; i++) setInterval(() => { for (const chart of charts) chart.save(); }, 20 * 60 * 1000);
+			process.send({ kind: 'charts' });
+		});
+	}
+	if (message === 'charts:saved') process.send({ kind: 'chartsCompleted', count: globalThis.chartsSaved ?? 0 });
 });
 process.send('ready');
 setInterval(() => {}, 1000);
+`;
+
+// A stand-in for the application's built/core/chart/core.js: save() settles 200 ms after it is called.
+const fakeChart = `
+export default class Chart {
+	constructor(name) { this.name = name; }
+	async save() {
+		await new Promise(done => setTimeout(done, 200));
+		if (this.name === 'failing') throw new Error('failing chart save failed');
+		globalThis.chartsSaved = (globalThis.chartsSaved ?? 0) + 1;
+	}
+}
 `;
 
 async function withApplication(run) {
@@ -55,6 +76,9 @@ async function withApplication(run) {
 		await writeFile(join(directory, 'node_modules/pg/index.js'), fakePg);
 		await writeFile(join(directory, 'package.json'), '{"type":"commonjs"}');
 		await writeFile(join(directory, 'app.cjs'), application);
+		await mkdir(join(directory, 'built/core/chart'), { recursive: true });
+		await writeFile(join(directory, 'built/package.json'), '{"type":"module"}');
+		await writeFile(join(directory, 'built/core/chart/core.js'), fakeChart);
 		const child = fork(join(directory, 'app.cjs'), { cwd: directory, execArgv: ['--import', resolve(root, 'scripts/regression/probe-hooks.mjs')] });
 		try {
 			await once(child, 'message');
@@ -134,5 +158,30 @@ test('a query that arrives after its count was read is reported, not lost', asyn
 		await new Promise(done => setTimeout(done, 200));
 		const { errors } = await ask(child, 'regression:errors', 'runtimeErrors');
 		assert.deepEqual(errors.map(error => [error.kind, error.message]), [['lateQuery', 'query after the count of request late was read']]);
+	});
+});
+
+test('charts-save runs the chart interval callback and answers after every save has settled', async () => {
+	await withApplication(async child => {
+		await ask(child, { type: 'start:charts', names: ['notes', 'users'], intervals: 1 }, 'charts');
+		const started = performance.now();
+		assert.deepEqual(await ask(child, 'regression:charts-save', 'chartsSaved'), { kind: 'chartsSaved', saved: 2, errors: [], timedOut: false });
+		assert.ok(performance.now() - started >= 190, 'answered before the 200 ms saves settled');
+		assert.deepEqual(await ask(child, 'charts:saved', 'chartsCompleted'), { kind: 'chartsCompleted', count: 2 });
+		assert.deepEqual(await ask(child, 'regression:charts-save', 'chartsSaved'), { kind: 'chartsSaved', saved: 2, errors: [], timedOut: false }, 'save is wrapped once');
+		assert.deepEqual(await ask(child, 'charts:saved', 'chartsCompleted'), { kind: 'chartsCompleted', count: 4 });
+	});
+});
+
+test('charts-save reports failed saves and refuses without exactly one chart interval', async () => {
+	await withApplication(async child => {
+		assert.deepEqual(await ask(child, 'regression:charts-save', 'chartsSaved'), { kind: 'chartsSaved', error: 'expected one chart save interval, found 0' });
+		await ask(child, { type: 'start:charts', names: ['notes', 'failing'], intervals: 1 }, 'charts');
+		assert.deepEqual(await ask(child, 'regression:charts-save', 'chartsSaved'), { kind: 'chartsSaved', saved: 2, errors: ['failing chart save failed'], timedOut: false });
+		assert.deepEqual((await ask(child, 'regression:errors', 'runtimeErrors')).errors, [], 'a failed save is reported once, by charts-save');
+	});
+	await withApplication(async child => {
+		await ask(child, { type: 'start:charts', names: ['notes'], intervals: 2 }, 'charts');
+		assert.deepEqual(await ask(child, 'regression:charts-save', 'chartsSaved'), { kind: 'chartsSaved', error: 'expected one chart save interval, found 2' });
 	});
 });

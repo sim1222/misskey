@@ -60,6 +60,8 @@ jobs:
         run: yarn typecheck:frontend
       - run: yarn build
       - run: yarn migrate
+      - name: Verify new migrations revert and re-apply cleanly
+        run: node scripts/regression/schema-roundtrip.mjs
       - name: Start application and check HTTP behavior
         run: yarn exec start-server-and-test start http://127.0.0.1:61812 'node scripts/maintenance-smoke.mjs'
       - name: Unit tests and source coverage
@@ -333,6 +335,52 @@ jobs:
           include-hidden-files: true
           retention-days: 14
           path: .maintenance-regression/config-variant-${{ matrix.variant }}
+
+  # A primary with two workers and the daemons, and the chart save on shutdown.
+  # Assertions only (no baseline), so it has no determinism run.
+  cluster-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      REGRESSION_PG_PORT: '54312'
+      REGRESSION_PG_USER: postgres
+      REGRESSION_REDIS_PORT: '56312'
+    services:
+      postgres:
+        image: postgres:18-alpine
+        ports: ['54312:5432']
+        env:
+          POSTGRES_DB: test-misskey
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d test-misskey"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['56312:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/maintenance-setup
+      - run: yarn build
+      - run: node scripts/regression/build.mjs
+      - name: Start clustered with daemons and stop with SIGINT
+        run: node scripts/regression/cluster-smoke.mjs
+      - name: Publish cluster-smoke evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-cluster-smoke-${{ github.sha }}
+          include-hidden-files: true
+          retention-days: 14
+          path: |
+            .maintenance-regression/cluster-smoke
+            .maintenance-regression/cluster-smoke-shutdown
 
   # Changed backend lines must be executed by the regression, federation, matrix or unit runs.
   patch-coverage:

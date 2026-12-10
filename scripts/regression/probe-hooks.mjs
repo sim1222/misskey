@@ -37,6 +37,16 @@ globalThis.clearImmediate = function (handle) {
 	if (queued.has(handle)) { queued.delete(handle); end(); }
 	return nativeClearImmediate(handle);
 };
+// ChartManagementService writes the chart buffers on a 20-minute interval. Its
+// callback is kept so the harness can run it on demand; the interval is still
+// armed as the application asked.
+const chartSaveInterval = 20 * 60 * 1000;
+const chartSaveCallbacks = [];
+const nativeSetInterval = globalThis.setInterval;
+globalThis.setInterval = function (callback, delay, ...args) {
+	if (delay === chartSaveInterval && typeof callback === 'function') chartSaveCallbacks.push(() => callback(...args));
+	return nativeSetInterval(callback, delay, ...args);
+};
 // Requests tagged with x-regression-request count the pg queries issued in
 // their async context, including work continued after the response and timers
 // the request armed. Startup intervals and queue jobs run outside that context.
@@ -91,6 +101,51 @@ function whenIdle(quietMs = 50, timeoutMs = 8000) {
 	});
 }
 
+// Chart.prototype.save is wrapped on the first request, after the application has
+// loaded the same module instance. Only the saves the interval callback starts
+// during a request are collected, so a failing save at any other time still
+// surfaces as an unhandled rejection.
+let chartTracker;
+async function trackChartSaves() {
+	const { default: Chart } = await import(pathToFileURL(resolve(process.cwd(), 'built/core/chart/core.js')).href);
+	const tracker = { started: null };
+	const save = Chart.prototype.save;
+	Chart.prototype.save = function (...args) {
+		const result = save.apply(this, args);
+		tracker.started?.push(result);
+		return result;
+	};
+	return tracker;
+}
+async function saveCharts(timeoutMs = 15000) {
+	const failed = error => ({ kind: 'chartsSaved', error });
+	if (chartSaveCallbacks.length !== 1) return failed(`expected one chart save interval, found ${chartSaveCallbacks.length}`);
+	let tracker;
+	try {
+		tracker = await (chartTracker ??= trackChartSaves());
+	} catch (error) {
+		chartTracker = undefined;
+		return failed(`cannot track chart saves: ${error.message}`);
+	}
+	const started = [];
+	tracker.started = started;
+	try {
+		chartSaveCallbacks[0]();
+	} catch (error) {
+		return failed(`chart save interval threw: ${error.message}`);
+	} finally {
+		tracker.started = null;
+	}
+	let timer;
+	const timeout = new Promise(done => { timer = setTimeout(done, timeoutMs, null); });
+	const results = await Promise.race([Promise.allSettled(started), timeout]);
+	clearTimeout(timer);
+	if (!results) return { kind: 'chartsSaved', saved: started.length, errors: [], timedOut: true };
+	const errors = results.filter(result => result.status === 'rejected').map(({ reason }) => reason instanceof Error ? reason.message : String(reason));
+	const { timedOut } = await whenIdle();
+	return { kind: 'chartsSaved', saved: started.length, errors, timedOut };
+}
+
 // Test-process IPC only; no debug route or application code is added. Reading
 // after readiness also avoids evaluating the legacy circular module graph twice.
 process.on('message', async message => {
@@ -100,6 +155,7 @@ process.on('message', async message => {
 	}
 	if (message === 'regression:errors') process.send({ kind: 'runtimeErrors', errors });
 	if (message === 'regression:idle') process.send(await whenIdle());
+	if (message === 'regression:charts-save') process.send(await saveCharts());
 	if (message?.type === 'regression:queries') {
 		const store = queryCounts.get(message.id);
 		queryCounts.delete(message.id);

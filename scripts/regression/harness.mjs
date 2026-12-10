@@ -75,8 +75,83 @@ export function validateConfigOverrides(overrides) {
 	return overrides;
 }
 
-export async function fixture({ output: outputName = 'latest', databaseSettings = {}, config: overrides = {} } = {}) {
+/**
+ * Checks a fixture's cluster option: null (one process without daemons) or
+ * `{ workers }` with 1 to 8 workers (the primary then runs the daemons).
+ * @param {{ workers: number } | null} cluster
+ * @returns {{ workers: number } | null} the same value
+ */
+export function validateCluster(cluster) {
+	if (cluster === null) return null;
+	assert.ok(typeof cluster === 'object' && Object.getPrototypeOf(cluster) === Object.prototype && Object.keys(cluster).join() === 'workers', 'Cluster option must be null or { workers }');
+	assert.ok(Number.isInteger(cluster.workers) && cluster.workers >= 1 && cluster.workers <= 8, `Cluster workers must be an integer from 1 to 8, not ${String(cluster.workers)}`);
+	return cluster;
+}
+
+/**
+ * Starts a fixture's application once its database is ready: `prepare()`
+ * (migrations and checks), then the caller's `beforeStart(db)` for rows the
+ * application must find when it boots, then `launch()`.
+ */
+export async function startAfterPrepare({ prepare, beforeStart, db, launch }) {
+	await prepare();
+	if (beforeStart) await beforeStart(db);
+	return launch();
+}
+
+/**
+ * Tears a fixture down: `stopApplication()` first, then the caller's
+ * `beforeDrop(db)` to read what the application wrote while exiting, then
+ * `release()` (database, Redis keys, files), which also runs when a step throws.
+ * @returns {Promise<{ code: number | null, signal: string | null }>} the application's exit
+ */
+export async function teardown({ stopApplication, beforeDrop, db, release }) {
+	let exit;
+	try {
+		exit = await stopApplication();
+		if (beforeDrop) await beforeDrop(db);
+	} finally {
+		await release();
+	}
+	return exit;
+}
+
+/**
+ * Stops a child process with SIGTERM, then SIGKILL after `graceMs`, and waits up
+ * to `drainMs` for its output pipes to close (forked children such as cluster
+ * workers hold them open until they exit too).
+ * @param {import('node:child_process').ChildProcess | undefined} child
+ * @returns {Promise<{ code: number | null, signal: string | null }>} how it exited
+ */
+export async function stopProcess(child, { graceMs = 10000, drainMs = 5000 } = {}) {
+	if (!child) return { code: null, signal: null };
+	const outputs = [child.stdout, child.stderr].filter(stream => stream && !stream.destroyed);
+	const drained = Promise.all(outputs.map(stream => once(stream, 'close'))).catch(() => {});
+	if (child.exitCode === null && child.signalCode === null) {
+		const exited = once(child, 'exit');
+		child.kill('SIGTERM');
+		const timer = setTimeout(() => child.kill('SIGKILL'), graceMs);
+		try { await exited; } finally { clearTimeout(timer); }
+	}
+	await Promise.race([drained, delay(drainMs, undefined, { ref: false })]);
+	return { code: child.exitCode, signal: child.signalCode };
+}
+
+// The charts of ChartManagementService, each saved once per chartsSave().
+const chartCount = 12;
+
+/**
+ * Starts the built application on a new database. `cluster: { workers }` starts
+ * the primary with its workers and the daemons; the process hooks (idle,
+ * queries, chartsSave, runtimeErrors, endpoints) then do not reach the workers.
+ * `beforeStart(db)` runs after the migrations; `stop({ beforeDrop })` stops the
+ * application, runs `beforeDrop(db)` before the database is dropped and
+ * returns the application's exit `{ code, signal }`.
+ */
+export async function fixture({ output: outputName = 'latest', databaseSettings = {}, config: overrides = {}, cluster = null, beforeStart = null } = {}) {
 	validateConfigOverrides(overrides);
+	validateCluster(cluster);
+	assert.ok(beforeStart === null || typeof beforeStart === 'function', 'beforeStart must be a function');
 	const { Client } = requireBackend('pg');
 	const Redis = requireBackend('ioredis');
 	const adminOptions = {
@@ -104,15 +179,13 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 	let child;
 	let created = false;
 	let log;
-	const stop = async () => {
-		if (child && child.exitCode === null) {
-			const exit = once(child, 'exit');
-			child.kill('SIGTERM');
-			const timer = setTimeout(() => child.kill('SIGKILL'), 10000);
-			await exit;
-			clearTimeout(timer);
+	const release = async () => {
+		// Output that arrives after the wait in stopProcess must not be written to the ended log.
+		for (const stream of [child?.stdout, child?.stderr]) {
+			if (log) stream?.unpipe(log);
+			stream?.destroy();
 		}
-		log?.end();
+		if (log) await new Promise(done => log.end(done));
 		await db?.end();
 		if (created) {
 			await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`);
@@ -128,6 +201,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		await admin.end();
 		await rm(directory, { recursive: true, force: true });
 	};
+	const stop = ({ beforeDrop = null } = {}) => teardown({ stopApplication: () => stopProcess(child), beforeDrop, db, release });
 	try {
 		await admin.connect();
 		const { rows: [version] } = await admin.query("SELECT current_setting('server_version_num')::integer AS number, version() AS description");
@@ -162,7 +236,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		await symlink(resolve(root, 'built'), resolve(directory, 'built'), 'dir');
 		await symlink(resolve(root, 'packages/client'), resolve(directory, 'packages/client'), 'dir');
 		const config = {
-			url: base, port, id: 'aid', clusterLimit: 1,
+			url: base, port, id: 'aid', clusterLimit: cluster?.workers ?? 1,
 			// Only the loopback fixture servers are allowed as outbound targets.
 			allowedPrivateNetworks: ['127.0.0.0/8', '::1/128'],
 			db: { host: adminOptions.host, port: adminOptions.port, user: adminOptions.user, pass: adminOptions.password, db: name },
@@ -171,37 +245,50 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		};
 		await writeFile(resolve(directory, '.config/default.yml'), JSON.stringify(config));
 		const env = { ...process.env, NODE_ENV: 'production', MK_DISABLE_CLUSTERING: '1', MK_NO_DAEMONS: '1' };
+		if (cluster) {
+			delete env.MK_DISABLE_CLUSTERING;
+			delete env.MK_NO_DAEMONS;
+		}
 		delete env.MK_ONLY_SERVER;
 		delete env.MK_ONLY_QUEUE;
 		const run = (args, extra = {}, ipc = false) => spawn(process.execPath, ['--require', resolve(root, 'scripts/regression/network-guard.cjs'), ...args], { cwd: backend, env: { ...env, ...extra }, stdio: ipc ? ['ignore', 'pipe', 'pipe', 'ipc'] : ['ignore', 'pipe', 'pipe'] });
-		const migrate = run(['node_modules/typeorm/cli.js', 'migration:run', '-d', 'ormconfig.js']);
-		let migrationLog = '';
-		migrate.stdout.on('data', data => { migrationLog += data; });
-		migrate.stderr.on('data', data => { migrationLog += data; });
-		const [code] = await once(migrate, 'exit');
-		await writeFile(resolve(output, 'migrations.log'), migrationLog);
-		assert.equal(code, 0, `Fixture migrations failed; see ${output}/migrations.log`);
-		await mkdir(resolve(output, 'v8'), { recursive: true });
-		// Run the compiled crypto helper in the same fixture/build and collect its
-		// real V8 coverage alongside the server, including malformed/invalid chains.
-		const contracts = run([resolve(root, 'scripts/regression/certificate-contracts.mjs'), resolve(backend, 'built')], { NODE_V8_COVERAGE: resolve(output, 'v8') });
-		let contractLog = '';
-		contracts.stdout.on('data', data => { contractLog += data; });
-		contracts.stderr.on('data', data => { contractLog += data; });
-		const [contractCode] = await once(contracts, 'exit');
-		await writeFile(resolve(output, 'certificate-contracts.log'), contractLog);
-		assert.equal(contractCode, 0, `Certificate compatibility failed; see ${output}/certificate-contracts.log`);
-		log = createWriteStream(resolve(output, 'application.log'));
-		child = run(['--import', resolve(root, 'scripts/regression/probe-hooks.mjs'), 'built/boot/index.js'], { NODE_V8_COVERAGE: resolve(output, 'v8') }, true);
-		child.stdout.pipe(log, { end: false });
-		child.stderr.pipe(log, { end: false });
-		await eventually(async () => {
-			assert.equal(child.exitCode, null, 'Application exited');
-			const response = await fetch(`${base}/api/meta`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
-			assert.equal(response.status, 200);
-		}, 'HTTP application readiness', 60000, () => child.exitCode !== null);
-		const query = (request, kind) => new Promise((done, reject) => {
-			const timer = setTimeout(() => { child.off('message', receive); reject(new Error(`IPC timeout: ${kind}`)); }, 10000);
+		const prepare = async () => {
+			const migrate = run(['node_modules/typeorm/cli.js', 'migration:run', '-d', 'ormconfig.js']);
+			let migrationLog = '';
+			migrate.stdout.on('data', data => { migrationLog += data; });
+			migrate.stderr.on('data', data => { migrationLog += data; });
+			const [code] = await once(migrate, 'exit');
+			await writeFile(resolve(output, 'migrations.log'), migrationLog);
+			assert.equal(code, 0, `Fixture migrations failed; see ${output}/migrations.log`);
+			await mkdir(resolve(output, 'v8'), { recursive: true });
+			// Run the compiled crypto helper in the same fixture/build and collect its
+			// real V8 coverage alongside the server, including malformed/invalid chains.
+			const contracts = run([resolve(root, 'scripts/regression/certificate-contracts.mjs'), resolve(backend, 'built')], { NODE_V8_COVERAGE: resolve(output, 'v8') });
+			let contractLog = '';
+			contracts.stdout.on('data', data => { contractLog += data; });
+			contracts.stderr.on('data', data => { contractLog += data; });
+			const [contractCode] = await once(contracts, 'exit');
+			await writeFile(resolve(output, 'certificate-contracts.log'), contractLog);
+			assert.equal(contractCode, 0, `Certificate compatibility failed; see ${output}/certificate-contracts.log`);
+		};
+		const launch = async () => {
+			log = createWriteStream(resolve(output, 'application.log'));
+			child = run(['--import', resolve(root, 'scripts/regression/probe-hooks.mjs'), 'built/boot/index.js'], { NODE_V8_COVERAGE: resolve(output, 'v8') }, true);
+			child.stdout.pipe(log, { end: false });
+			child.stderr.pipe(log, { end: false });
+			await eventually(async () => {
+				assert.equal(child.exitCode, null, 'Application exited');
+				const response = await fetch(`${base}/api/meta`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+				assert.equal(response.status, 200);
+			}, 'HTTP application readiness', 60000, () => child.exitCode !== null);
+		};
+		await startAfterPrepare({ prepare, beforeStart, db, launch });
+		if (cluster) {
+			const unavailable = async () => { throw new Error('not available with cluster'); };
+			return { base, db, redis, name, output, directory, pid: child.pid, stop, idle: unavailable, queries: unavailable, chartsSave: unavailable, runtimeErrors: unavailable };
+		}
+		const query = (request, kind, timeout = 10000) => new Promise((done, reject) => {
+			const timer = setTimeout(() => { child.off('message', receive); reject(new Error(`IPC timeout: ${kind}`)); }, timeout);
 			function receive(message) {
 				if (message?.kind === kind) { clearTimeout(timer); child.off('message', receive); done(message); }
 			}
@@ -219,7 +306,17 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		// pg queries issued for the request sent with header x-regression-request: id
 		// (read once; call after idle so work continued after the response is included).
 		const queries = async id => (await query({ type: 'regression:queries', id }, 'queries')).count;
-		return { base, db, redis, name, output, directory, stop, idle, queries, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
+		// Writes the chart buffers now, as the 20-minute interval would, and resolves
+		// once every save has settled and the application is idle.
+		const chartsSave = async () => {
+			const result = await query('regression:charts-save', 'chartsSaved', 30000);
+			assert.ok(!result.error, result.error);
+			assert.deepEqual(result.errors, [], 'Chart saves failed');
+			assert.equal(result.timedOut, false, 'Chart saves or the work after them did not finish');
+			// No saves at all would mean the probe wrapped another copy of the chart module.
+			assert.equal(result.saved, chartCount, `Expected ${chartCount} chart saves, found ${result.saved}`);
+		};
+		return { base, db, redis, name, output, directory, pid: child.pid, stop, idle, queries, chartsSave, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
 	} catch (error) {
 		await stop();
 		throw error;

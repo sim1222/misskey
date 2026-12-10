@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { once } from 'node:events';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -162,6 +163,85 @@ test('fixture configuration overrides are limited to allowlisted keys and value 
 	}
 	for (const overrides of [null, [], 'mediaProxy', Object.create({ mediaProxy: 'x' })]) {
 		assert.throws(() => validateConfigOverrides(overrides), /plain object/);
+	}
+});
+
+test('fixture cluster option is null or one to eight workers, refused before any side effect', async () => {
+	const { fixture, validateCluster } = await import('../regression/harness.mjs');
+	assert.equal(validateCluster(null), null);
+	for (const workers of [1, 2, 8]) assert.deepEqual(validateCluster({ workers }), { workers });
+	for (const cluster of [undefined, 2, 'workers', [], {}, { workers: 2, limit: 4 }, Object.create({ workers: 2 }), { workers: 0 }, { workers: 9 }, { workers: -1 }, { workers: 1.5 }, { workers: '2' }, { workers: NaN }, { workers: Infinity }]) {
+		assert.throws(() => validateCluster(cluster), /Cluster/, String(JSON.stringify(cluster)));
+	}
+	// fixture() refuses before it clears its output directory or connects to a service.
+	const output = resolve(root, '.maintenance-regression/harness-fixture-options');
+	await mkdir(output, { recursive: true });
+	await writeFile(join(output, 'kept'), 'kept');
+	try {
+		await assert.rejects(fixture({ output: 'harness-fixture-options', cluster: { workers: 9 } }), /Cluster workers/);
+		await assert.rejects(fixture({ output: 'harness-fixture-options', beforeStart: 'INSERT INTO "user"' }), /beforeStart must be a function/);
+		assert.equal(await readFile(join(output, 'kept'), 'utf8'), 'kept');
+	} finally { await rm(output, { recursive: true, force: true }); }
+});
+
+test('fixture hooks run after the migrations and before the start, and after the exit and before the drop', async () => {
+	const { startAfterPrepare, teardown } = await import('../regression/harness.mjs');
+	const db = { fake: 'db' };
+	let events = [];
+	const step = (name, value) => async (...args) => { events.push(args.length ? [name, ...args] : name); return value; };
+	const fail = message => async () => { throw new Error(message); };
+	await startAfterPrepare({ db, prepare: step('prepare'), beforeStart: step('beforeStart'), launch: step('launch') });
+	assert.deepEqual(events, ['prepare', ['beforeStart', db], 'launch']);
+	events = [];
+	await startAfterPrepare({ db, prepare: step('prepare'), beforeStart: null, launch: step('launch') });
+	assert.deepEqual(events, ['prepare', 'launch']);
+	events = [];
+	await assert.rejects(startAfterPrepare({ db, prepare: step('prepare'), beforeStart: fail('seed failed'), launch: step('launch') }), /seed failed/);
+	assert.deepEqual(events, ['prepare'], 'the application does not start after a failed beforeStart');
+
+	const exit = { code: null, signal: 'SIGTERM' };
+	events = [];
+	assert.equal(await teardown({ db, stopApplication: step('stop', exit), beforeDrop: step('beforeDrop'), release: step('release') }), exit);
+	assert.deepEqual(events, ['stop', ['beforeDrop', db], 'release']);
+	events = [];
+	assert.equal(await teardown({ db, stopApplication: step('stop', exit), beforeDrop: null, release: step('release') }), exit);
+	assert.deepEqual(events, ['stop', 'release']);
+	events = [];
+	await assert.rejects(teardown({ db, stopApplication: step('stop', exit), beforeDrop: fail('read failed'), release: step('release') }), /read failed/);
+	assert.deepEqual(events, ['stop', 'release'], 'the database is released when beforeDrop throws');
+	events = [];
+	await assert.rejects(teardown({ db, stopApplication: fail('kill failed'), beforeDrop: step('beforeDrop'), release: step('release') }), /kill failed/);
+	assert.deepEqual(events, ['release'], 'beforeDrop does not run while the application may still be writing');
+});
+
+test('stopping the application reports how it exited and waits a bounded time for its output', async () => {
+	const { eventually, stopProcess } = await import('../regression/harness.mjs');
+	const start = async source => {
+		const child = spawn(process.execPath, ['-e', source], { stdio: ['ignore', 'pipe', 'pipe'] });
+		child.output = '';
+		child.stdout.on('data', data => { child.output += data; });
+		await eventually(() => assert.match(child.output, /ready/), 'child ready');
+		return child;
+	};
+	const ready = "console.log('ready'); setInterval(() => {}, 1000);";
+	assert.deepEqual(await stopProcess(await start(ready)), { code: null, signal: 'SIGTERM' });
+	const handled = await start(`process.on('SIGTERM', () => { console.log('closing'); process.exit(0); }); ${ready}`);
+	assert.deepEqual(await stopProcess(handled), { code: 0, signal: null });
+	assert.match(handled.output, /closing/, 'output written while exiting is read');
+	assert.deepEqual(await stopProcess(await start(`process.on('SIGTERM', () => {}); ${ready}`), { graceMs: 200 }), { code: null, signal: 'SIGKILL' });
+	const exited = spawn(process.execPath, ['-e', 'process.exit(3)'], { stdio: ['ignore', 'pipe', 'pipe'] });
+	await once(exited, 'exit');
+	assert.deepEqual(await stopProcess(exited), { code: 3, signal: null }, 'an exited process is not signalled');
+	assert.deepEqual(await stopProcess(undefined), { code: null, signal: null });
+	// Like a cluster worker, a forked child keeps the inherited pipes open after its parent exits.
+	const parent = await start(`const c = require('node:child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 30000)'], { stdio: ['ignore', 'inherit', 'inherit'] }); console.log('child ' + c.pid); ${ready}`);
+	const orphan = Number(/child (\d+)/.exec(parent.output)[1]);
+	try {
+		const started = Date.now();
+		assert.deepEqual(await stopProcess(parent, { drainMs: 300 }), { code: null, signal: 'SIGTERM' });
+		assert.ok(Date.now() - started < 3000, 'an inherited pipe does not hold the stop');
+	} finally {
+		try { process.kill(orphan, 'SIGKILL'); } catch {}
 	}
 });
 
