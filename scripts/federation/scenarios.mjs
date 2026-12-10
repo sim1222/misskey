@@ -9,6 +9,7 @@ const { Client } = require('pg');
 const Bull = require('bull');
 const peers = ['alpha', 'beta', 'gamma'].map(name => ({ name, base: `https://${name}.federation.test`, db: new Client({ host: 'postgres', user: 'postgres', database: `federation_${name}` }), queues: ['deliver', 'inbox'].map(queue => new Bull(queue, { prefix: `federation_${name}:queue`, redis: { host: 'redis', port: 6379 } })) }));
 const [alpha, beta, gamma] = peers;
+const betaMeta = { name: 'Federation beta 日本語', themeColor: '#abc', iconUrl: '/static-assets/icons/512.png' };
 const results = [];
 
 async function eventually(check, description, timeout = 30000) {
@@ -53,6 +54,28 @@ async function wire(peer) {
 	try { return (await readFile(`/evidence/${peer.name}-wire.jsonl`, 'utf8')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line)); }
 	catch (error) { if (error.code === 'ENOENT') return []; throw error; }
 }
+async function instanceMetadata(peer, host) {
+	const { rows } = await peer.db.query('SELECT "softwareName","softwareVersion","openRegistrations",name,description,"maintainerName","maintainerEmail","iconUrl","faviconUrl","themeColor","infoUpdatedAt" FROM instance WHERE host=$1', [host]);
+	assert.equal(rows.length, 1, `${peer.name} must register ${host}`);
+	const { infoUpdatedAt, ...metadata } = rows[0];
+	return { infoUpdatedAt, metadata };
+}
+// Beta advertises betaMeta and gamma keeps the defaults. The name is nodeinfo's nodeName, else og:title; the color
+// is nodeinfo's, normalized by tinycolor; iconUrl is the first manifest icon; faviconUrl is the resolved
+// <link rel="icon">, which renders meta.iconUrl or /favicon.ico.
+async function expectedInstanceMetadata(peer) {
+	const { version } = await api(peer, 'meta', {}, null);
+	const configured = peer === beta;
+	return {
+		softwareName: 'misskey', softwareVersion: version, openRegistrations: true,
+		name: configured ? betaMeta.name : 'Misskey', description: '✨🌎✨ A interplanetary communication platform ✨🚀✨',
+		maintainerName: null, maintainerEmail: null,
+		iconUrl: `${peer.base}/static-assets/icons/192.png`,
+		faviconUrl: `${peer.base}${configured ? betaMeta.iconUrl : '/favicon.ico'}`,
+		themeColor: configured ? '#aabbcc' : '#86b300',
+	};
+}
+const acctView = user => ({ id: user.id, username: user.username, host: user.host, uri: user.uri, url: user.url });
 
 try {
 	for (const peer of peers) {
@@ -65,6 +88,10 @@ try {
 		peer.user = await api(peer, 'signup', { username: peer.name === 'alpha' ? 'alice' : peer.name === 'beta' ? 'bob' : 'carol', password: 'federation-user-password' }, null);
 		peer.actor = `${peer.base}/users/${peer.user.id}`;
 	}
+	// Configure beta before any peer requests its nodeinfo, which beta caches for ten minutes. admin/update-meta
+	// accepts only #rrggbb, but remote servers may still advertise the short form, so that color is stored directly.
+	assert.equal((await beta.db.query('UPDATE meta SET "themeColor"=$1', [betaMeta.themeColor])).rowCount, 1);
+	await api(beta, 'admin/update-meta', { name: betaMeta.name, iconUrl: betaMeta.iconUrl }, beta.admin, 204);
 	const actors = {};
 	await observed('HTTPS discovery obtains real actors and distinct keys', async () => {
 		for (const [source, destination] of [[alpha, beta], [beta, alpha], [gamma, alpha]]) {
@@ -212,6 +239,61 @@ try {
 	await observed('Delete removes the federated note from both recipients', async () => {
 		await api(alpha, 'notes/delete', { noteId: publicNote.id }, alpha.user, 204);
 		for (const peer of [beta, gamma]) await eventually(async () => assert.equal((await peer.db.query('SELECT count(*)::integer AS n FROM note WHERE uri=$1', [uri(alpha, publicNote)])).rows[0].n, 0), 'remote deletion');
+		await quiet();
+	});
+	await observed('A forced metadata refresh stores normalized nodeinfo, HTML and manifest metadata', async () => {
+		for (const peer of [beta, gamma]) {
+			const host = `${peer.name}.federation.test`;
+			const expected = await expectedInstanceMetadata(peer);
+			await eventually(async () => assert.ok((await instanceMetadata(alpha, host)).infoUpdatedAt), `${host} first metadata fetch on alpha`);
+			// Stale values within the 24-hour guard: only the forced refresh can rewrite every field.
+			const seeded = await alpha.db.query(`UPDATE instance SET "infoUpdatedAt"=now() - interval '1 minute', "softwareName"=NULL, "softwareVersion"=NULL, "openRegistrations"=NULL, name=NULL, description=NULL, "maintainerName"='stale', "maintainerEmail"='stale@stale.invalid', "iconUrl"=NULL, "faviconUrl"=NULL, "themeColor"=NULL WHERE host=$1 RETURNING "infoUpdatedAt"`, [host]);
+			assert.equal(seeded.rowCount, 1);
+			await api(alpha, 'admin/federation/refresh-remote-instance-metadata', { host }, alpha.admin, 204);
+			const refreshed = await eventually(async () => {
+				const current = await instanceMetadata(alpha, host);
+				assert.ok(current.infoUpdatedAt > seeded.rows[0].infoUpdatedAt, 'The forced refresh must rewrite the instance row');
+				return current;
+			}, `${host} metadata refreshed on alpha`);
+			assert.deepEqual(refreshed.metadata, expected);
+			const shown = await api(alpha, 'federation/show-instance', { host });
+			assert.equal(shown.host, host);
+			assert.equal(shown.infoUpdatedAt, refreshed.infoUpdatedAt.toISOString());
+			assert.deepEqual(Object.fromEntries(Object.keys(expected).map(key => [key, shown[key]])), expected);
+		}
+	});
+	await observed('A first mention resolves an acct over HTTPS and the packed user shows the stored instance metadata', async () => {
+		const host = 'beta.federation.test';
+		// Packing a remote user caches its instance row for three hours, and alpha may have packed beta users before their
+		// metadata arrived. Gamma has never met beta, so its first pack below happens after the metadata is stored.
+		for (const table of ['"user"', 'instance']) assert.equal((await gamma.db.query(`SELECT count(*)::integer AS n FROM ${table} WHERE host=$1`, [host])).rows[0].n, 0, `gamma must not know ${host} yet`);
+		const note = await post(gamma, { text: `@bob@${host} first mention 日本語` });
+		assert.equal(note.mentions?.length, 1);
+		const bob = { id: note.mentions[0], username: 'bob', host, uri: beta.actor, url: `${beta.base}/@bob` };
+		const { rows: [stored] } = await gamma.db.query('SELECT "mentionedRemoteUsers" FROM note WHERE id=$1', [note.id]);
+		assert.deepEqual(JSON.parse(stored.mentionedRemoteUsers), [{ uri: bob.uri, url: bob.url, username: bob.username, host }]);
+		const received = await remoteNote(beta, uri(gamma, note));
+		assert.equal(received.text, note.text);
+		assert.deepEqual((await beta.db.query('SELECT mentions FROM note WHERE id=$1', [received.id])).rows[0].mentions, [beta.user.id]);
+		const expected = await expectedInstanceMetadata(beta);
+		await eventually(async () => assert.ok((await instanceMetadata(gamma, host)).infoUpdatedAt), 'gamma fetched beta metadata');
+		assert.deepEqual((await instanceMetadata(gamma, host)).metadata, expected);
+		const shown = await api(gamma, 'users/show', { username: 'bob', host });
+		assert.deepEqual(acctView(shown), bob);
+		assert.deepEqual(shown.instance, { name: expected.name, softwareName: expected.softwareName, softwareVersion: expected.softwareVersion, iconUrl: expected.iconUrl, faviconUrl: expected.faviconUrl, themeColor: expected.themeColor });
+		await quiet();
+	});
+	await observed('An acct lookup ignores case, and a stale remote user is resynced with its URI repaired', async () => {
+		const host = 'beta.federation.test';
+		const finger = await (await fetch(`${beta.base}/.well-known/webfinger?resource=acct:bob@${host}`)).json();
+		assert.equal(finger.links.find(link => link.rel === 'self')?.href, beta.actor);
+		const bob = { id: actors['alpha:beta'], username: 'bob', host, uri: beta.actor, url: `${beta.base}/@bob` };
+		assert.deepEqual(acctView(await api(alpha, 'users/show', { username: 'Bob', host: 'Beta.Federation.Test' })), bob);
+		// A wrong actor id on the same host plus an expired fetch makes the lookup run WebFinger and repair the mapping.
+		assert.equal((await alpha.db.query(`UPDATE "user" SET uri=$1, "lastFetchedAt"=now() - interval '2 days' WHERE id=$2 AND uri=$3`, [`${beta.base}/stale-actors/bob`, bob.id, bob.uri])).rowCount, 1);
+		assert.deepEqual(acctView(await api(alpha, 'users/show', { username: 'bob', host })), bob);
+		const { rows } = await alpha.db.query(`SELECT id, uri, "lastFetchedAt" > now() - interval '1 minute' AS resynced FROM "user" WHERE "usernameLower"='bob' AND host=$1`, [host]);
+		assert.deepEqual(rows.map(row => ({ ...row })), [{ id: bob.id, uri: bob.uri, resynced: true }]);
 		await quiet();
 	});
 	await observed('Every peer inbox request has an intact digest and verifiable HTTP signature', async () => {
