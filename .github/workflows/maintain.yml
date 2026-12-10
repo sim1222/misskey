@@ -550,8 +550,9 @@ jobs:
   determinism:
     name: determinism (${{ matrix.suite }})
     needs: determinism-run
-    # Compare whatever runs were recorded even when one run job failed.
-    if: ${{ !cancelled() }}
+    # Compare whatever runs were recorded even when one run job failed,
+    # while skipping cleanly on PRs where determinism-run itself is skipped.
+    if: ${{ !cancelled() && needs.determinism-run.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
