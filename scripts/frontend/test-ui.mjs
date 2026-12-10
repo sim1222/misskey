@@ -20,13 +20,14 @@ try {
   await writeFile(join(directory, `reference-${name}.vue`), source);
  }
  await writeFile(join(directory, 'store.mjs'), "import { reactive } from 'vue'; export const defaultStore = { state: reactive({ animation: false }) };\n");
- await writeFile(join(directory, 'i18n.mjs'), "export const i18n = { t: (key, params) => `${params.month}/${params.day}` };\n");
+ await writeFile(join(directory, 'i18n.mjs'), "export const i18n = { t: (key, params) => key === 'monthAndDay' ? `${params.month}/${params.day}` : JSON.stringify([key, params]), ts: { _ago: { justNow: '_ago.justNow', future: '_ago.future' } } };\n");
  await writeFile(join(directory, 'ad.mjs'), "import { h } from 'vue'; export default { props: ['prefer'], setup: props => () => h('aside', { 'data-ad': props.prefer.join(',') }, 'Advertisement') };\n");
  await writeFile(join(directory, 'fixture.mjs'), `
 import { createApp, h, ref, nextTick } from 'vue';
 import Tab from ${JSON.stringify(resolve(client, 'src/components/MkTab.vue'))};
 import Radios from ${JSON.stringify(resolve(client, 'src/components/form/radios.vue'))};
 import DateList from ${JSON.stringify(resolve(client, 'src/components/MkDateSeparatedList.vue'))};
+import Time from ${JSON.stringify(resolve(client, 'src/components/global/MkTime.vue'))};
 import ReferenceTab from './reference-tab.vue';
 import ReferenceRadios from './reference-radios.vue';
 import ReferenceDateList from './reference-date-list.vue';
@@ -56,6 +57,12 @@ window.uiFixture = {
   }
   return { model: state.value, events: [...events], dom: [...host.childNodes].map(tree).filter(value => value !== null) };
  },
+ mountTime(specs) {
+  app?.unmount(); document.body.innerHTML = '<div id="host"></div>';
+  app = createApp({ setup: () => () => specs.map(spec => h(Time, { time: spec.asDate ? new Date(spec.time) : spec.time, ...(spec.mode === undefined ? {} : { mode: spec.mode }) })) });
+  app.mount('#host');
+ },
+ readTime() { return [...document.querySelectorAll('#host > time')].map(node => ({ title: node.getAttribute('title'), text: node.textContent })); },
 };
 `);
  const output = await build({ configFile: false, root: directory, logLevel: 'error', plugins: [vue()], define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false' }, resolve: {
@@ -108,11 +115,92 @@ window.uiFixture = {
   assert.deepEqual(seen[1], seen[0], testCase.name);
   observations.push({ name: testCase.name, reference: seen[0], current: seen[1] });
  }
+ // MkTime contract: every threshold of the relative and detail texts against a fixed clock, the three modes,
+ // and dates formatted in the locale and time zone of the browser. The i18n stub renders t() calls as [key, params].
+ const timeNow = Date.UTC(2026, 0, 3, 1, 0, 0);
+ const ago = (key, n) => JSON.stringify([`_ago.${key}`, { n: String(n) }]);
+ const justNow = '_ago.justNow', future = '_ago.future';
+ // [seconds before the clock, relative text (null: the local date of the time), detail text in parentheses]
+ const timeOffsets = [
+  [-3600, future, future], [-1.001, future, future], [-1, justNow, justNow], [0, justNow, justNow], [9.999, justNow, justNow],
+  [10, ago('secondsAgo', 10), ago('secondsAgo', 10)], [59.999, ago('secondsAgo', 59), ago('secondsAgo', 59)],
+  [60, ago('minutesAgo', 1), ago('minutesAgo', 1)], [119, ago('minutesAgo', 1), ago('minutesAgo', 1)], [3599, ago('minutesAgo', 59), ago('minutesAgo', 59)],
+  [3600, ago('hoursAgo', 1), ago('hoursAgo', 1)], [5399, ago('hoursAgo', 1), ago('hoursAgo', 1)], [5400, ago('hoursAgo', 2), ago('hoursAgo', 2)], [86399, ago('hoursAgo', 24), ago('hoursAgo', 24)],
+  [86400, null, ago('daysAgo', 1)], [104400, null, ago('daysAgo', 1)], [561600, null, ago('daysAgo', 7)], [604799, null, ago('daysAgo', 7)],
+  [604800, null, ago('weeksAgo', 1)], [907200, null, ago('weeksAgo', 2)], [2591999, null, ago('weeksAgo', 4)],
+  [2592000, null, ago('monthsAgo', 1)], [3888000, null, ago('monthsAgo', 2)], [31535999, null, ago('monthsAgo', 12)],
+  [31536000, null, ago('yearsAgo', 1)], [47303999, null, ago('yearsAgo', 1)], [47304000, null, ago('yearsAgo', 2)],
+ ];
+ const timeVariants = [{}, { mode: 'relative' }, { mode: 'absolute' }, { mode: 'detail' }, { mode: 'detail', asDate: true }];
+ // now: the absolute text of the clock instant; dayBefore: the relative text 29 hours before it, whose local day depends on the zone.
+ const timeZones = [
+  { locale: 'en-US', timezoneId: 'Asia/Tokyo', now: '1/3/2026, 10:00:00 AM', dayBefore: '1/2/2026' },
+  { locale: 'ja-JP', timezoneId: 'UTC', now: '2026/1/3 1:00:00', dayBefore: '2026/1/1' },
+  { locale: 'en-US', timezoneId: 'America/New_York', now: '1/2/2026, 8:00:00 PM', dayBefore: '1/1/2026' },
+ ];
+ // ICU versions differ in the space before AM/PM (U+202F, U+00A0, or U+0020).
+ const plainSpaces = text => text.replace(/[\u202f\u00a0]/g, ' ');
+ async function openClockedFixture(view, setClock) {
+  const context = await browser.newContext({ locale: view.locale, timezoneId: view.timezoneId });
+  const clockedPage = await context.newPage();
+  clockedPage.on('pageerror', error => errors.push(error.message));
+  await clockedPage.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+  await setClock(clockedPage.clock);
+  await clockedPage.goto(base);
+  try {
+   await clockedPage.waitForFunction(() => !!window.uiFixture, undefined, { timeout: 5000 });
+  } catch (error) {
+   throw new Error(`UI fixture did not initialize (${view.locale} ${view.timezoneId}): ${errors.join('; ') || error.message}`);
+  }
+  return { context, page: clockedPage };
+ }
+ for (const view of timeZones) {
+  const name = `MkTime ${view.locale} ${view.timezoneId}`;
+  const { context, page: timePage } = await openClockedFixture(view, clock => clock.setFixedTime(timeNow));
+  const times = timeOffsets.map(([seconds]) => new Date(timeNow - Math.round(seconds * 1000)).toISOString());
+  await timePage.evaluate(specs => window.uiFixture.mountTime(specs), times.flatMap(time => timeVariants.map(variant => ({ time, ...variant }))));
+  await timePage.evaluate(() => window.uiFixture.tick());
+  const rendered = await timePage.evaluate(() => window.uiFixture.readTime());
+  const local = await timePage.evaluate(({ times, view }) => times.map(time => ({ absolute: new Date(time).toLocaleString(view.locale, { timeZone: view.timezoneId }), date: new Date(time).toLocaleDateString(view.locale, { timeZone: view.timezoneId }) })), { times, view });
+  const rows = timeOffsets.map((_, index) => rendered.slice(index * timeVariants.length, (index + 1) * timeVariants.length));
+  const expected = timeOffsets.map(([, relative, detail], index) => {
+   const { absolute, date } = local[index];
+   return [relative ?? date, relative ?? date, absolute, `${absolute} (${detail})`, `${absolute} (${detail})`].map(text => ({ title: absolute, text }));
+  });
+  assert.deepEqual(rows, expected, name);
+  const row = seconds => rows[timeOffsets.findIndex(([offset]) => offset === seconds)];
+  assert.deepEqual([row(0)[2].text, row(104400)[1].text].map(plainSpaces), [view.now, view.dayBefore], name);
+  observations.push({ name, clock: new Date(timeNow).toISOString(), variants: timeVariants, rows: rows.map((texts, index) => ({ seconds: timeOffsets[index][0], time: times[index], texts })) });
+  await context.close();
+ }
+ {
+  // A paused clock that advances only on request: the relative and detail texts are recomputed
+  // every 10 seconds, so they hold for the first 9 seconds and change after 10.
+  const name = 'MkTime texts follow the clock every 10 seconds';
+  const { context, page: timePage } = await openClockedFixture(timeZones[0], clock => clock.install({ time: timeNow - 3_600_000 }));
+  await timePage.clock.pauseAt(timeNow);
+  const time = new Date(timeNow - 50_000).toISOString();
+  await timePage.evaluate(specs => window.uiFixture.mountTime(specs), ['relative', 'detail', 'absolute'].map(mode => ({ time, mode })));
+  const texts = async () => { await timePage.evaluate(() => window.uiFixture.tick()); return (await timePage.evaluate(() => window.uiFixture.readTime())).map(item => item.text); };
+  const mounted = await texts();
+  await timePage.clock.runFor(9_000);
+  const after9s = await texts();
+  await timePage.clock.runFor(1_100);
+  const after10s = await texts();
+  const absolute = mounted[2];
+  assert.equal(plainSpaces(absolute), '1/3/2026, 9:59:10 AM', name);
+  assert.deepEqual(mounted, [ago('secondsAgo', 50), `${absolute} (${ago('secondsAgo', 50)})`, absolute], name);
+  assert.deepEqual(after9s, mounted, name);
+  assert.deepEqual(after10s, [ago('minutesAgo', 1), `${absolute} (${ago('minutesAgo', 1)})`, absolute], name);
+  observations.push({ name, clock: new Date(timeNow).toISOString(), time, mounted, after9s, after10s });
+  await context.close();
+ }
  assert.deepEqual(errors, []);
  const reportDirectory = process.env.FRONTEND_REPORT_DIR ?? resolve(root, '.maintenance-frontend/latest');
  await mkdir(reportDirectory, { recursive: true });
  await writeFile(join(reportDirectory, 'ui-compatibility.json'), JSON.stringify({ reference: 'a2bf98497eedc02a43c9fcce7d3f58eb169a26cb', observations, errors }, null, 2) + '\n');
  console.log(`Frontend UI: ${cases.length} reference comparisons passed`);
+ console.log(`Frontend UI: MkTime contract passed (${timeZones.length} zones x ${timeOffsets.length} offsets x ${timeVariants.length} variants, 10-second clock update)`);
 } finally {
  await browser?.close(); if (server) await new Promise(ok => server.close(ok)); await rm(directory, { recursive: true, force: true });
 }
