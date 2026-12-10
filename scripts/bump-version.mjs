@@ -18,7 +18,12 @@ import { fileURLToPath } from 'node:url';
 const semverPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
-export function computeNextVersion(current, args, today = new Date().toISOString().slice(0, 10)) {
+function localDate(now = new Date()) {
+	const pad = n => String(n).padStart(2, '0');
+	return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export function computeNextVersion(current, args, today = localDate()) {
 	assert.ok(typeof current === 'string' && current.length > 0, 'package.json has no version');
 	let next;
 	if (args[0] === '--date') {
