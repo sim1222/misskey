@@ -11,7 +11,10 @@ import { coverage } from './coverage.mjs';
 import { buildFingerprint } from './build-fingerprint.mjs';
 import { canonicalUniques, uniqueIndexes, verifySchemaGuard } from './schema-guard.mjs';
 import { apiTransport } from './api-transport.mjs';
+import { webPages } from './web-pages.mjs';
+import { apDiscovery } from './ap-discovery.mjs';
 
+const started = Date.now();
 const f = await fixture();
 const o = new Observations(f.base, { settle: f.idle });
 let completed = false;
@@ -35,6 +38,10 @@ try {
 	console.log('Observing MFM and HTML conversion across ActivityPub');
 	await richMfmScenarios(o, users);
 	await mastodonHtmlScenarios(f, o, users);
+	console.log('Observing web pages, static routes and Accept negotiation');
+	await webPages(f, o, users, { started });
+	console.log('Observing NodeInfo, WebFinger and ActivityPub discovery');
+	await apDiscovery(f, o, users, { started });
 	const runtime = await f.runtimeErrors();
 	o.record('unhandled runtime errors (known defects included)', runtime.errors);
 	await writeFile(resolve(f.output, 'runtime-errors.json'), JSON.stringify(runtime.errors, null, 2) + '\n');

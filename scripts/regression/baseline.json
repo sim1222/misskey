@@ -58635,5 +58635,6159 @@
         "value": "a & b"
       }
     ]
+  },
+  "web ssr root": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Misskey"
+      },
+      {
+        "attributes": {
+          "content": "✨🌎✨ A interplanetary communication platform ✨🚀✨",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "✨🌎✨ A interplanetary communication platform ✨🚀✨",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr public note": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Alice 日本語 🐈 (@regalice) | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "contract public 日本語 #regression",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regalice",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<alice>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<note-public>",
+          "name": "misskey:note-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "<instance>/notes/<note-public>",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Alice 日本語 🐈 (@regalice)",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "contract public 日本語 #regression",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/notes/<note-public>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<alice>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr home note": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Alice 日本語 🐈 (@regalice) | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "contract home 日本語 #regression",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regalice",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<alice>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<note-home>",
+          "name": "misskey:note-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "<instance>/notes/<note-home>",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Alice 日本語 🐈 (@regalice)",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "contract home 日本語 #regression",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/notes/<note-home>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<alice>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr followers note": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Misskey"
+      },
+      {
+        "attributes": {
+          "content": "✨🌎✨ A interplanetary communication platform ✨🚀✨",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "✨🌎✨ A interplanetary communication platform ✨🚀✨",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr specified note": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Misskey"
+      },
+      {
+        "attributes": {
+          "content": "✨🌎✨ A interplanetary communication platform ✨🚀✨",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "✨🌎✨ A interplanetary communication platform ✨🚀✨",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr note with attachment and cw": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Alice 日本語 🐈 (@regalice) | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "content warning (📎1)",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regalice",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<alice>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<web-cw-note>",
+          "name": "misskey:note-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "<instance>/notes/<web-cw-note>",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Alice 日本語 🐈 (@regalice)",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "content warning (📎1)",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/notes/<web-cw-note>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<alice>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr pure renote": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "@regbob | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "RN: contract public 日本語 #regression",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "noindex",
+          "name": "robots"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regbob",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<bob>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<web-pure-renote>",
+          "name": "misskey:note-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "<instance>/notes/<web-pure-renote>",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "@regbob",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "RN: contract public 日本語 #regression",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/notes/<web-pure-renote>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<bob>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr reply": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "@regbob | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "reply contract\n\nRE: contract public 日本語 #regression",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regbob",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<bob>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<web-reply>",
+          "name": "misskey:note-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "<instance>/notes/<web-reply>",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "@regbob",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "reply contract\n\nRE: contract public 日本語 #regression",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/notes/<web-reply>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<bob>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr remote note": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Alice 日本語 🐈 (@regremote) | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "Remote web page contract",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "noindex",
+          "name": "robots"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regremote",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<remote-user>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<web-remote-note>",
+          "name": "misskey:note-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "https://peer.example.invalid/notes/web-pages",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Alice 日本語 🐈 (@regremote)",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Remote web page contract",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/notes/<web-remote-note>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<remote-user>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr user": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Alice 日本語 🐈 (@regalice) | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "Hello **MFM** <script>not executed</script>",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regalice",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<alice>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "<instance>/users/<alice>",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://example.invalid/",
+          "rel": "me"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "blog",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Alice 日本語 🐈 (@regalice)",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Hello **MFM** <script>not executed</script>",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/@regalice",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<alice>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr user who asked not to be crawled": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "@regcarol | Misskey"
+      },
+      {
+        "attributes": {
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "noindex",
+          "name": "robots"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regcarol",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<carol>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "<instance>/users/<carol>",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "blog",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "@regcarol",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/@regcarol",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<carol>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr user sub page": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Alice 日本語 🐈 (@regalice) | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "Hello **MFM** <script>not executed</script>",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regalice",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<alice>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "https://example.invalid/",
+          "rel": "me"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "blog",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Alice 日本語 🐈 (@regalice)",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Hello **MFM** <script>not executed</script>",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/@regalice",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<alice>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr remote user": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Alice 日本語 🐈 (@regremote) | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "Hello **MFM** <script>not executed</script>",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "noindex",
+          "name": "robots"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regremote",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<remote-user>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "https://peer.example.invalid/users/remote",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://example.invalid/",
+          "rel": "me"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "blog",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Alice 日本語 🐈 (@regremote)",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Hello **MFM** <script>not executed</script>",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/@regremote@peer.example.invalid",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<remote-user>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr unknown user": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "Misskey"
+      },
+      {
+        "attributes": {
+          "content": "✨🌎✨ A interplanetary communication platform ✨🚀✨",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "✨🌎✨ A interplanetary communication platform ✨🚀✨",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr page": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "updated page | Misskey"
+      },
+      {
+        "attributes": {
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regalice",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<alice>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<web-page>",
+          "name": "misskey:page-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "updated page",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/@regalice/contract",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<alice>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr clip": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "updated clip | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "日本語",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regalice",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<alice>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<web-clip>",
+          "name": "misskey:clip-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "updated clip",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "日本語",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/clips/<web-clip>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/identicon/<alice>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr gallery post": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "web gallery | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "web gallery description",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "regalice",
+          "name": "misskey:user-username"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<alice>",
+          "name": "misskey:user-id"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "<instance>/gallery/<web-gallery>",
+          "rel": "alternate",
+          "type": "application/activity+json"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "web gallery",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "web gallery description",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/gallery/<web-gallery>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<uploaded-thumbnailUrl>",
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web ssr channel": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "origin",
+          "name": "referrer"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "#86b300",
+          "name": "theme-color-orig"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "summary",
+          "property": "twitter:card"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "property": "og:site_name"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "width=device-width, initial-scale=1",
+          "name": "viewport"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "href": "/favicon.ico",
+          "rel": "icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/apple-touch-icon.png",
+          "rel": "apple-touch-icon"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/manifest.json",
+          "rel": "manifest"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/info.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/not-found.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "https://xn--931a.moe/assets/error.jpg",
+          "rel": "prefetch"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/fontawesome/css/all.css",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.js>",
+          "rel": "modulepreload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:os.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "as": "style",
+          "href": "/assets/<asset:app.css>",
+          "rel": "preload"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:os.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "attributes": {
+          "href": "/assets/<asset:app.css>",
+          "rel": "stylesheet"
+        },
+        "tag": "link"
+      },
+      {
+        "tag": "title",
+        "text": "updated channel | Misskey"
+      },
+      {
+        "attributes": {
+          "content": "contract",
+          "name": "description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "article",
+          "property": "og:type"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "updated channel",
+          "property": "og:title"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "contract",
+          "property": "og:description"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "<instance>/channels/<web-channel>",
+          "property": "og:url"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "property": "og:image"
+        },
+        "tag": "meta"
+      },
+      {
+        "sha256": "b410295b0bf4bef718d9efe774b0230eaf59fe67c1e8d028d3c8f78705d1f32d",
+        "tag": "style"
+      },
+      {
+        "sha256": "48338f20f8d7ad882e5645e6b00cd5331149d74ea9e3c0af49b37a92bc8145ef",
+        "tag": "script"
+      },
+      {
+        "sha256": "7892bd0af46fe52fb8689c4269789a2a8e2cde26b2caa841f43d6d7cf2ad4b59",
+        "tag": "script"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web info card": {
+    "body": [
+      {
+        "attributes": {
+          "charset": "utf-8"
+        },
+        "tag": "meta"
+      },
+      {
+        "attributes": {
+          "content": "Misskey",
+          "name": "application-name"
+        },
+        "tag": "meta"
+      },
+      {
+        "tag": "title",
+        "text": "<instance-host>"
+      },
+      {
+        "sha256": "110f73c2fd23a835b068a114c8167a06da375dea4477d7b2c47ea6c530599777",
+        "tag": "style"
+      }
+    ],
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 200
+  },
+  "web redirect user id": {
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "location": "/@regalice",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 302
+  },
+  "web redirect avatar": {
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "location": "<instance>/identicon/<alice>"
+    },
+    "status": 302
+  },
+  "web redirect unknown avatar": {
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "location": "/static-assets/user-unknown.png"
+    },
+    "status": 302
+  },
+  "web manifest": {
+    "body": {
+      "background_color": "#313a42",
+      "display": "standalone",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/static-assets/icons/192.png",
+          "type": "image/png"
+        },
+        {
+          "sizes": "512x512",
+          "src": "/static-assets/icons/512.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Misskey",
+      "share_target": {
+        "action": "/share/",
+        "params": {
+          "text": "text",
+          "title": "title",
+          "url": "url"
+        }
+      },
+      "short_name": "Misskey",
+      "start_url": "/",
+      "theme_color": "#a7dc4e"
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "max-age=300",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web robots.txt": {
+    "body": {
+      "sha256": "a833327750ea7cca84c5f2204aeb504b475a5ac04bccd36fbbc449511c9d9f64"
+    },
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "last-modified",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "max-age=0",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "last-modified": "<present>",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web service worker": {
+    "contentType": "application/javascript; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "last-modified",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "max-age=600",
+      "content-length": "<present>",
+      "content-type": "application/javascript; charset=utf-8",
+      "last-modified": "<present>",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web favicon": {
+    "body": {
+      "sha256": "11ddf9107e7ea6edb8fcbb0126a69175ebb45ec1f56b2ab00eb3dbc9acc4c0e8"
+    },
+    "contentType": "image/x-icon",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=86400",
+      "content-length": "<present>",
+      "content-type": "image/x-icon"
+    },
+    "status": 200
+  },
+  "web apple touch icon": {
+    "body": {
+      "sha256": "517f8901f5ae6f145052ab6bf7b87cbfdb5763e882913d0b0c9d9c28f881b499"
+    },
+    "contentType": "image/png",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "last-modified",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "max-age=0",
+      "content-length": "<present>",
+      "content-type": "image/png",
+      "last-modified": "<present>",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web twemoji": {
+    "body": {
+      "sha256": "09a743ee0c32ca57c9be64b13b29c396310d1dd309cb4d7d3be722e47db95f27"
+    },
+    "contentType": "image/svg+xml",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-security-policy",
+      "content-type",
+      "last-modified",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "max-age=2592000",
+      "content-length": "<present>",
+      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "content-type": "image/svg+xml",
+      "last-modified": "<present>",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web twemoji sequence": {
+    "body": {
+      "sha256": "419f4153371e6ff385df04537f6f872a5f7963825a45c7d977438f47143857fe"
+    },
+    "contentType": "image/svg+xml",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-security-policy",
+      "content-type",
+      "last-modified",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "max-age=2592000",
+      "content-length": "<present>",
+      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "content-type": "image/svg+xml",
+      "last-modified": "<present>",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web twemoji parent path refused": {
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 404
+  },
+  "web twemoji other than svg refused": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 404
+  },
+  "web streaming without upgrade": {
+    "body": "Service Unavailable",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "private, max-age=0",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "x-frame-options": "DENY"
+    },
+    "status": 503
+  },
+  "web identicon a": {
+    "body": {
+      "grid": [
+        "01213",
+        "41115",
+        "21316",
+        "73589",
+        "3569a"
+      ],
+      "height": 128,
+      "palette": [
+        "fe6ebeff",
+        "ffffffff",
+        "fe73b7ff",
+        "fe78b1ff",
+        "fe71bbff",
+        "fe7aadff",
+        "fe7daaff",
+        "fe75b4ff",
+        "fe7caaff",
+        "fe7fa7ff",
+        "fe81a4ff"
+      ],
+      "width": 128
+    },
+    "contentType": "image/png",
+    "headerNames": [
+      "content-type"
+    ],
+    "headers": {
+      "content-type": "image/png"
+    },
+    "status": 200
+  },
+  "web identicon b": {
+    "body": {
+      "grid": [
+        "01234",
+        "12546",
+        "25768",
+        "349ab",
+        "4999c"
+      ],
+      "height": 128,
+      "palette": [
+        "b73481ff",
+        "ab337cff",
+        "9e3177ff",
+        "933073ff",
+        "872e6eff",
+        "923073ff",
+        "7b2d6aff",
+        "862e6eff",
+        "6e2b65ff",
+        "ffffffff",
+        "6f2b65ff",
+        "632a61ff",
+        "57285cff"
+      ],
+      "width": 128
+    },
+    "contentType": "image/png",
+    "headerNames": [
+      "content-type"
+    ],
+    "headers": {
+      "content-type": "image/png"
+    },
+    "status": 200
+  },
+  "web accept user page activity": {
+    "body": "activity Person",
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept user page activity or any": {
+    "body": "activity Person",
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept user page html or any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web accept user page any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web accept user page activitystreams profile": {
+    "body": "activity Person",
+    "contentType": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept user id activity": {
+    "body": "activity Person",
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept user id activity or any": {
+    "body": "activity Person",
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept user id html or any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "location": "/@regalice",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 302
+  },
+  "web accept user id any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "location": "/@regalice",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 302
+  },
+  "web accept user id activitystreams profile": {
+    "body": "activity Person",
+    "contentType": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept public note activity": {
+    "body": "activity Note",
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept public note activity or any": {
+    "body": "activity Note",
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept public note html or any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web accept public note any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web accept public note activitystreams profile": {
+    "body": "activity Note",
+    "contentType": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "web accept followers note activity": {
+    "body": "text",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 404
+  },
+  "web accept followers note activity or any": {
+    "body": "text",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 404
+  },
+  "web accept followers note html or any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web accept followers note any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web accept followers note activitystreams profile": {
+    "body": "text",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 404
+  },
+  "web accept remote note activity": {
+    "body": "text",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "location": "https://peer.example.invalid/notes/web-pages",
+      "vary": "Accept"
+    },
+    "status": 302
+  },
+  "web accept remote note activity or any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "location": "https://peer.example.invalid/notes/web-pages",
+      "vary": "Accept"
+    },
+    "status": 302
+  },
+  "web accept remote note html or any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web accept remote note any": {
+    "body": "html",
+    "contentType": "text/html; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary",
+      "x-frame-options"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=15",
+      "content-length": "<present>",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Accept",
+      "x-frame-options": "DENY"
+    },
+    "status": 200
+  },
+  "web accept remote note activitystreams profile": {
+    "body": "text",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "location": "https://peer.example.invalid/notes/web-pages",
+      "vary": "Accept"
+    },
+    "status": 302
+  },
+  "discovery nodeinfo links": {
+    "body": {
+      "links": [
+        {
+          "href": "<instance>/nodeinfo/2.0",
+          "rel": "http://nodeinfo.diaspora.software/ns/schema/2.0"
+        }
+      ]
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery nodeinfo 2.1": {
+    "body": {
+      "metadata": {
+        "disableGlobalTimeline": false,
+        "disableLocalTimeline": false,
+        "disableRegistration": false,
+        "emailRequiredForSignup": false,
+        "enableDiscordIntegration": false,
+        "enableEmail": false,
+        "enableGithubIntegration": false,
+        "enableHcaptcha": false,
+        "enableRecaptcha": false,
+        "enableServiceWorker": false,
+        "enableTwitterIntegration": false,
+        "feedbackUrl": "https://github.com/misskey-dev/misskey/issues/new",
+        "langs": [],
+        "maintainer": {
+          "email": null,
+          "name": null
+        },
+        "maxNoteTextLength": 8192,
+        "nodeDescription": null,
+        "nodeName": null,
+        "proxyAccountName": null,
+        "repositoryUrl": "https://github.com/misskey-dev/misskey",
+        "themeColor": "#86b300",
+        "tosUrl": null
+      },
+      "openRegistrations": true,
+      "protocols": [
+        "activitypub"
+      ],
+      "services": {
+        "inbound": [],
+        "outbound": [
+          "atom1.0",
+          "rss2.0"
+        ]
+      },
+      "software": {
+        "name": "misskey",
+        "repository": "https://github.com/misskey-dev/misskey",
+        "version": "<version>"
+      },
+      "usage": {
+        "localComments": "number",
+        "localPosts": "number",
+        "users": {
+          "activeHalfyear": "number",
+          "activeMonth": "number",
+          "total": "number"
+        }
+      },
+      "version": "2.1"
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=600",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery nodeinfo 2.0": {
+    "body": {
+      "metadata": {
+        "disableGlobalTimeline": false,
+        "disableLocalTimeline": false,
+        "disableRegistration": false,
+        "emailRequiredForSignup": false,
+        "enableDiscordIntegration": false,
+        "enableEmail": false,
+        "enableGithubIntegration": false,
+        "enableHcaptcha": false,
+        "enableRecaptcha": false,
+        "enableServiceWorker": false,
+        "enableTwitterIntegration": false,
+        "feedbackUrl": "https://github.com/misskey-dev/misskey/issues/new",
+        "langs": [],
+        "maintainer": {
+          "email": null,
+          "name": null
+        },
+        "maxNoteTextLength": 8192,
+        "nodeDescription": null,
+        "nodeName": null,
+        "proxyAccountName": null,
+        "repositoryUrl": "https://github.com/misskey-dev/misskey",
+        "themeColor": "#86b300",
+        "tosUrl": null
+      },
+      "openRegistrations": true,
+      "protocols": [
+        "activitypub"
+      ],
+      "services": {
+        "inbound": [],
+        "outbound": [
+          "atom1.0",
+          "rss2.0"
+        ]
+      },
+      "software": {
+        "name": "misskey",
+        "version": "<version>"
+      },
+      "usage": {
+        "localComments": "number",
+        "localPosts": "number",
+        "users": {
+          "activeHalfyear": "number",
+          "activeMonth": "number",
+          "total": "number"
+        }
+      },
+      "version": "2.0"
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=600",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery nodeinfo 2.1 after 2.0": {
+    "body": {
+      "metadata": {
+        "disableGlobalTimeline": false,
+        "disableLocalTimeline": false,
+        "disableRegistration": false,
+        "emailRequiredForSignup": false,
+        "enableDiscordIntegration": false,
+        "enableEmail": false,
+        "enableGithubIntegration": false,
+        "enableHcaptcha": false,
+        "enableRecaptcha": false,
+        "enableServiceWorker": false,
+        "enableTwitterIntegration": false,
+        "feedbackUrl": "https://github.com/misskey-dev/misskey/issues/new",
+        "langs": [],
+        "maintainer": {
+          "email": null,
+          "name": null
+        },
+        "maxNoteTextLength": 8192,
+        "nodeDescription": null,
+        "nodeName": null,
+        "proxyAccountName": null,
+        "repositoryUrl": "https://github.com/misskey-dev/misskey",
+        "themeColor": "#86b300",
+        "tosUrl": null
+      },
+      "openRegistrations": true,
+      "protocols": [
+        "activitypub"
+      ],
+      "services": {
+        "inbound": [],
+        "outbound": [
+          "atom1.0",
+          "rss2.0"
+        ]
+      },
+      "software": {
+        "name": "misskey",
+        "version": "<version>"
+      },
+      "usage": {
+        "localComments": "number",
+        "localPosts": "number",
+        "users": {
+          "activeHalfyear": "number",
+          "activeMonth": "number",
+          "total": "number"
+        }
+      },
+      "version": "2.1"
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=600",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery host-meta": {
+    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" type=\"application/xrd+xml\" template=\"<instance>/.well-known/webfinger?resource={uri}\"/></XRD>",
+    "contentType": "application/xrd+xml",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "content-length": "<present>",
+      "content-type": "application/xrd+xml"
+    },
+    "status": 200
+  },
+  "discovery host-meta json": {
+    "body": {
+      "links": [
+        {
+          "rel": "lrdd",
+          "template": "<instance>/.well-known/webfinger?resource={uri}",
+          "type": "application/jrd+json"
+        }
+      ]
+    },
+    "contentType": "application/json; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "content-length": "<present>",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery webfinger acct": {
+    "body": {
+      "links": [
+        {
+          "href": "<instance>/users/<alice>",
+          "rel": "self",
+          "type": "application/activity+json"
+        },
+        {
+          "href": "<instance>/@regalice",
+          "rel": "http://webfinger.net/rel/profile-page",
+          "type": "text/html"
+        },
+        {
+          "rel": "http://ostatus.org/schema/1.0/subscribe",
+          "template": "<instance>/authorize-follow?acct={uri}"
+        }
+      ],
+      "subject": "acct:regalice@<instance-host>"
+    },
+    "contentType": "application/jrd+json",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/jrd+json",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "discovery webfinger acct without scheme": {
+    "body": {
+      "links": [
+        {
+          "href": "<instance>/users/<alice>",
+          "rel": "self",
+          "type": "application/activity+json"
+        },
+        {
+          "href": "<instance>/@regalice",
+          "rel": "http://webfinger.net/rel/profile-page",
+          "type": "text/html"
+        },
+        {
+          "rel": "http://ostatus.org/schema/1.0/subscribe",
+          "template": "<instance>/authorize-follow?acct={uri}"
+        }
+      ],
+      "subject": "acct:regalice@<instance-host>"
+    },
+    "contentType": "application/jrd+json",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/jrd+json",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "discovery webfinger profile url": {
+    "body": {
+      "links": [
+        {
+          "href": "<instance>/users/<alice>",
+          "rel": "self",
+          "type": "application/activity+json"
+        },
+        {
+          "href": "<instance>/@regalice",
+          "rel": "http://webfinger.net/rel/profile-page",
+          "type": "text/html"
+        },
+        {
+          "rel": "http://ostatus.org/schema/1.0/subscribe",
+          "template": "<instance>/authorize-follow?acct={uri}"
+        }
+      ],
+      "subject": "acct:regalice@<instance-host>"
+    },
+    "contentType": "application/jrd+json",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/jrd+json",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "discovery webfinger actor url": {
+    "body": {
+      "links": [
+        {
+          "href": "<instance>/users/<alice>",
+          "rel": "self",
+          "type": "application/activity+json"
+        },
+        {
+          "href": "<instance>/@regalice",
+          "rel": "http://webfinger.net/rel/profile-page",
+          "type": "text/html"
+        },
+        {
+          "rel": "http://ostatus.org/schema/1.0/subscribe",
+          "template": "<instance>/authorize-follow?acct={uri}"
+        }
+      ],
+      "subject": "acct:regalice@<instance-host>"
+    },
+    "contentType": "application/jrd+json",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/jrd+json",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "discovery webfinger upper case": {
+    "body": {
+      "links": [
+        {
+          "href": "<instance>/users/<alice>",
+          "rel": "self",
+          "type": "application/activity+json"
+        },
+        {
+          "href": "<instance>/@regalice",
+          "rel": "http://webfinger.net/rel/profile-page",
+          "type": "text/html"
+        },
+        {
+          "rel": "http://ostatus.org/schema/1.0/subscribe",
+          "template": "<instance>/authorize-follow?acct={uri}"
+        }
+      ],
+      "subject": "acct:regalice@<instance-host>"
+    },
+    "contentType": "application/jrd+json",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/jrd+json",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "discovery webfinger xrd": {
+    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Subject>acct:regalice@<instance-host></Subject><Link rel=\"self\" type=\"application/activity+json\" href=\"<instance>/users/<alice>\"/><Link rel=\"http://webfinger.net/rel/profile-page\" type=\"text/html\" href=\"<instance>/@regalice\"/><Link rel=\"http://ostatus.org/schema/1.0/subscribe\" template=\"<instance>/authorize-follow?acct={uri}\"/></XRD>",
+    "contentType": "application/xrd+xml",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/xrd+xml",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "discovery webfinger foreign host": {
+    "body": "Unprocessable Entity",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 422
+  },
+  "discovery webfinger missing resource": {
+    "body": "Bad Request",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 400
+  },
+  "discovery webfinger repeated resource": {
+    "body": "Bad Request",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 400
+  },
+  "discovery webfinger unknown user": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
+  },
+  "discovery webfinger preflight": {
+    "body": "",
+    "contentType": null,
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary"
+    },
+    "status": 204
+  },
+  "discovery unknown well-known path": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
+  },
+  "discovery activitypub user by name": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "attachment": [
+        {
+          "name": "website",
+          "type": "PropertyValue",
+          "value": "<a href=\"https://example.invalid/\" rel=\"me nofollow noopener\" target=\"_blank\">https://example.invalid/</a>"
+        }
+      ],
+      "discoverable": true,
+      "endpoints": {
+        "sharedInbox": "<instance>/inbox"
+      },
+      "featured": "<instance>/users/<alice>/collections/featured",
+      "followers": "<instance>/users/<alice>/followers",
+      "following": "<instance>/users/<alice>/following",
+      "icon": null,
+      "id": "<instance>/users/<alice>",
+      "image": null,
+      "inbox": "<instance>/users/<alice>/inbox",
+      "isCat": false,
+      "manuallyApprovesFollowers": false,
+      "name": "Alice 日本語 🐈",
+      "outbox": "<instance>/users/<alice>/outbox",
+      "preferredUsername": "regalice",
+      "publicKey": {
+        "id": "<instance>/users/<alice>#main-key",
+        "owner": "<instance>/users/<alice>",
+        "publicKeyPem": "<generated-secret>",
+        "type": "Key"
+      },
+      "sharedInbox": "<instance>/inbox",
+      "summary": "<p><span>Hello </span><b><span>MFM</span></b><span> &lt;script&gt;not executed&lt;/script&gt;</span></p>",
+      "tag": [],
+      "type": "Person",
+      "url": "<instance>/@regalice"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "discovery activitypub public key": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "id": "<instance>/users/<alice>/publickey",
+      "owner": "<instance>/users/<alice>",
+      "publicKeyPem": "<generated-secret>",
+      "type": "Key"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery activitypub remote user public key": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
+  },
+  "discovery activitypub note activity": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "actor": "<instance>/users/<alice>",
+      "cc": [
+        "<instance>/users/<alice>/followers"
+      ],
+      "id": "<instance>/notes/<note-public>/activity",
+      "object": {
+        "_misskey_content": "contract public 日本語 #regression",
+        "attachment": [],
+        "attributedTo": "<instance>/users/<alice>",
+        "cc": [
+          "<instance>/users/<alice>/followers"
+        ],
+        "content": "<p><span>contract public 日本語 </span><a href=\"<instance>/tags/regression\" rel=\"tag\">#regression</a></p>",
+        "id": "<instance>/notes/<note-public>",
+        "inReplyTo": null,
+        "published": "<timestamp>",
+        "sensitive": false,
+        "source": {
+          "content": "contract public 日本語 #regression",
+          "mediaType": "text/x.misskeymarkdown"
+        },
+        "summary": null,
+        "tag": [
+          {
+            "href": "<instance>/tags/regression",
+            "name": "#regression",
+            "type": "Hashtag"
+          }
+        ],
+        "to": [
+          "https://www.w3.org/ns/activitystreams#Public"
+        ],
+        "type": "Note"
+      },
+      "published": "<timestamp>",
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ],
+      "type": "Create"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery activitypub pure renote activity": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "actor": "<instance>/users/<bob>",
+      "cc": [
+        "<instance>/users/<bob>/followers"
+      ],
+      "id": "<instance>/notes/<discovery-pure-renote>/activity",
+      "object": "<instance>/notes/<note-public>",
+      "published": "<timestamp>",
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ],
+      "type": "Announce"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery activitypub remote note redirect": {
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "location",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "location": "https://peer.example.invalid/notes/discovery",
+      "vary": "Accept"
+    },
+    "status": 302
+  },
+  "discovery activitypub remote note activity": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
+  },
+  "discovery activitypub emoji": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "icon": {
+        "mediaType": "image/png",
+        "type": "Image",
+        "url": "<discovery-emoji-file-url>"
+      },
+      "id": "<instance>/emojis/regdiscovery",
+      "name": ":regdiscovery:",
+      "type": "Emoji",
+      "updated": "<timestamp>"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery activitypub unknown emoji": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
+  },
+  "discovery activitypub like": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "_misskey_reaction": "👍",
+      "actor": "<instance>/users/<bob>",
+      "content": "👍",
+      "id": "<instance>/likes/<discovery-like>",
+      "object": "<instance>/notes/<note-public>",
+      "type": "Like"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery activitypub unknown like": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
+  },
+  "discovery activitypub follow of a remote user": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "actor": "<instance>/users/<alice>",
+      "id": "<instance>/follows/<alice>/<remote-user>",
+      "object": "https://peer.example.invalid/users/remote",
+      "type": "Follow"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "discovery activitypub follow of a local user": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
   }
 }
