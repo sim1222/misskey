@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { requireBackend, root, eventually, notified } from './harness.mjs';
 import { inboxScenarios } from './inbox.mjs';
 import { featureScenarios } from './features.mjs';
@@ -151,11 +152,12 @@ export async function scenarios(f, o) {
 	await featureScenarios(f, o, { admin, alice, bob, carol, note: notes.public, file, list, clip, page, channel });
 	await streaming(f, o, alice);
 	await federation(f, o, alice, notes);
-	await inboxScenarios(f, o, alice, notes.public.id);
+	const peer = await inboxScenarios(f, o, alice, notes.public.id);
+	await o.http('activitypub featured remote user', `/users/${peer.id}/collections/featured`, 404, { observe: { headers: true, headerNames: true } });
 	await api('notifications', 'i/notifications', {}, alice);
 	await api('delete owned note', 'notes/delete', { noteId: poll.id }, alice, 204);
 	await api('deleted note cannot be fetched', 'notes/show', { noteId: poll.id }, alice, 400, 'NO_SUCH_NOTE');
-	return { admin, alice, bob, carol, readToken };
+	return { admin, alice, bob, carol, readToken, peer };
 }
 
 async function streaming(f, o, alice) {
@@ -194,11 +196,74 @@ async function federation(f, o, alice, notes) {
 	await o.http('activitypub followers collection', `/users/${alice.id}/followers`, 200, { headers, observe });
 	await o.http('activitypub following collection', `/users/${alice.id}/following`, 200, { headers, observe });
 	await o.http('activitypub outbox', `/users/${alice.id}/outbox?page=true`, 200, { headers, observe });
+	await withTransientAliases(o, async () => {
+		const featured = `/users/${alice.id}/collections/featured`;
+		await o.http('activitypub featured collection empty', featured, 200, { headers, observe });
+		await o.api('pin public note', 'i/pin', { noteId: notes.public.id }, alice);
+		await o.http('activitypub featured collection', featured, 200, { headers, observe });
+		// v12 deletes the pin without awaiting it and packs the user in the same
+		// request, so this response may still list the pin.
+		o.racy('unpin public note', ['pinnedNoteIds', 'pinnedNotes']);
+		await o.api('unpin public note', 'i/unpin', { noteId: notes.public.id }, alice);
+		await o.http('activitypub featured collection after unpin', featured, 200, { headers, observe });
+		await o.http('activitypub featured unknown user', '/users/unknownfeatured0/collections/featured', 404, { observe });
+	});
 	await o.http('webfinger local user', `/.well-known/webfinger?resource=acct:regalice@${new URL(f.base).host}`, 200, { observe });
 	await o.http('unsigned inbox refused', '/inbox', 401, { method: 'POST', headers: { 'content-type': 'application/activity+json' }, body: JSON.stringify({ type: 'Create', actor: 'https://remote.invalid/users/alice', object: {} }), observe });
 	await o.api('hide follow graph', 'i/update', { ffVisibility: 'private' }, alice);
 	await o.http('activitypub private followers denied', `/users/${alice.id}/followers`, 403, { headers, observe });
 	await o.api('restore follow graph', 'i/update', { ffVisibility: 'public' }, alice);
+}
+
+/**
+ * Records the ActivityPub rendering of rich MFM in a note, a quote and a profile.
+ * Local MFM only: remote mentions would be resolved through WebFinger outside the fixture.
+ */
+export async function richMfmScenarios(o, { alice, bob }) {
+	await withTransientAliases(o, () => richMfm(o, { alice, bob }));
+}
+
+async function richMfm(o, { alice, bob }) {
+	const headers = { accept: 'application/activity+json' };
+	const observe = { headers: true, headerNames: true };
+	const richMfmText = [
+		'**bold** __b__ <b>b</b> <small>s</small> ~~strike~~ <s>s</s> <i>i</i> *i* **~~<i>x</i>~~**',
+		'$[x2 big] $[spin.speed=2s spin] :wm_emoji: 🍮 👨‍👩‍👧 #regmfm `<i>` \\(x^2\\)',
+		'<center>c</center>',
+		'[label](https://example.com/a?b=c&d=e) ?[silent](https://example.com/) https://example.com/ä?q=1#f <https://example.com/(paren)>',
+		'@regalice',
+		'> q1\n> q2',
+		'misskey 検索',
+		'<plain>**x** #y</plain> <script>&"\'</script>',
+		'```js\nconst a = \'<b>\';\n```',
+		'\\[x^2\\]',
+	].join('\n');
+	const rich = (await o.api('create rich MFM note', 'notes/create', { text: richMfmText, cw: '**cw** :wm_emoji:' }, alice)).createdNote;
+	o.alias(rich.id, 'note-rich');
+	await o.http('activitypub rich MFM note', `/notes/${rich.id}`, 200, { headers, observe });
+	const quote = (await o.api('create quote of rich note', 'notes/create', { text: 'quote **rich**', renoteId: rich.id }, alice)).createdNote;
+	o.alias(quote.id, 'note-rich-quote');
+	await o.http('activitypub quote note', `/notes/${quote.id}`, 200, { headers, observe });
+	// The quote goes first: deleting the quoted note would remove it by a database cascade instead.
+	await o.api('delete quote of rich note', 'notes/delete', { noteId: quote.id }, alice, 204);
+	// notes/delete allows one call per second and user.
+	await delay(1100);
+	await o.api('delete rich MFM note', 'notes/delete', { noteId: rich.id }, alice, 204);
+	const richProfileMfm = '**bold** $[x2 big] <i>i</i> #regmfm @regalice 🍮 [label](https://example.com/)\n> quoted\n<plain>**x**</plain>';
+	await o.api('profile with rich MFM', 'i/update', { description: richProfileMfm }, bob);
+	await o.http('activitypub rich MFM profile', `/users/${bob.id}`, 200, { headers, observe });
+	await o.api('restore bob profile', 'i/update', { description: null }, bob);
+}
+
+/**
+ * Runs `action`, then forgets the aliases it created. `id-N` labels are numbered by the alias
+ * count, so observations that are inserted before others must not renumber them.
+ */
+async function withTransientAliases(o, action) {
+	const known = new Set(o.aliases.keys());
+	try { return await action(); } finally {
+		for (const value of [...o.aliases.keys()]) if (!known.has(value)) o.aliases.delete(value);
+	}
 }
 
 export async function database(f, o) {

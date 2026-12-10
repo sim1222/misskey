@@ -57684,5 +57684,956 @@
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
     "status": 200
+  },
+  "activitypub featured collection empty": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "id": "<instance>/users/<alice>/collections/featured",
+      "orderedItems": [],
+      "totalItems": 0,
+      "type": "OrderedCollection"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "pin public note": {
+    "body": {
+      "alwaysMarkNsfw": false,
+      "autoAcceptFollowed": true,
+      "autoSensitive": false,
+      "avatarBlurhash": null,
+      "avatarColor": null,
+      "avatarId": null,
+      "avatarUrl": "<instance>/identicon/<alice>",
+      "bannerBlurhash": null,
+      "bannerColor": null,
+      "bannerId": null,
+      "bannerUrl": null,
+      "birthday": null,
+      "carefulBot": false,
+      "createdAt": "<timestamp>",
+      "description": "Hello **MFM** <script>not executed</script>",
+      "driveCapacityOverrideMb": null,
+      "emailNotificationTypes": [
+        "follow",
+        "receiveFollowRequest",
+        "groupInvited"
+      ],
+      "emojis": [],
+      "ffVisibility": "public",
+      "fields": [
+        {
+          "name": "website",
+          "value": "https://example.invalid/"
+        }
+      ],
+      "followersCount": 1,
+      "followingCount": 0,
+      "hasPendingReceivedFollowRequest": false,
+      "hasUnreadAnnouncement": false,
+      "hasUnreadAntenna": false,
+      "hasUnreadChannel": false,
+      "hasUnreadMentions": false,
+      "hasUnreadMessagingMessage": false,
+      "hasUnreadNotification": true,
+      "hasUnreadSpecifiedNotes": false,
+      "hideOnlineStatus": false,
+      "host": null,
+      "id": "<alice>",
+      "injectFeaturedNote": true,
+      "integrations": {},
+      "isAdmin": false,
+      "isBot": false,
+      "isCat": false,
+      "isDeleted": false,
+      "isExplorable": true,
+      "isLocked": false,
+      "isModerator": false,
+      "isSilenced": false,
+      "isSuspended": false,
+      "lang": null,
+      "lastFetchedAt": null,
+      "location": null,
+      "mutedInstances": [],
+      "mutedWords": [],
+      "mutingNotificationTypes": [],
+      "name": "Alice 日本語 🐈",
+      "noCrawle": false,
+      "notesCount": 7,
+      "onlineStatus": "online",
+      "pinnedNoteIds": [
+        "<note-public>"
+      ],
+      "pinnedNotes": [
+        {
+          "createdAt": "<timestamp>",
+          "cw": null,
+          "emojis": [],
+          "fileIds": [],
+          "files": [],
+          "id": "<note-public>",
+          "localOnly": false,
+          "reactions": {},
+          "renoteCount": 2,
+          "renoteId": null,
+          "repliesCount": 1,
+          "replyId": null,
+          "tags": [
+            "regression"
+          ],
+          "text": "contract public 日本語 #regression",
+          "user": {
+            "avatarBlurhash": null,
+            "avatarColor": null,
+            "avatarUrl": "<instance>/identicon/<alice>",
+            "driveCapacityOverrideMb": null,
+            "emojis": [],
+            "host": null,
+            "id": "<alice>",
+            "isAdmin": false,
+            "isBot": false,
+            "isCat": false,
+            "isModerator": false,
+            "name": "Alice 日本語 🐈",
+            "onlineStatus": "online",
+            "username": "regalice"
+          },
+          "userId": "<alice>",
+          "visibility": "public"
+        }
+      ],
+      "pinnedPage": null,
+      "pinnedPageId": null,
+      "publicReactions": false,
+      "receiveAnnouncementEmail": true,
+      "securityKeys": false,
+      "showTimelineReplies": false,
+      "twoFactorEnabled": false,
+      "updatedAt": "<timestamp>",
+      "uri": null,
+      "url": null,
+      "usePasswordLessLogin": false,
+      "username": "regalice"
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "activitypub featured collection": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "id": "<instance>/users/<alice>/collections/featured",
+      "orderedItems": [
+        {
+          "_misskey_content": "contract public 日本語 #regression",
+          "attachment": [],
+          "attributedTo": "<instance>/users/<alice>",
+          "cc": [
+            "<instance>/users/<alice>/followers"
+          ],
+          "content": "<p><span>contract public 日本語 </span><a href=\"<instance>/tags/regression\" rel=\"tag\">#regression</a></p>",
+          "id": "<instance>/notes/<note-public>",
+          "inReplyTo": null,
+          "published": "<timestamp>",
+          "sensitive": false,
+          "source": {
+            "content": "contract public 日本語 #regression",
+            "mediaType": "text/x.misskeymarkdown"
+          },
+          "summary": null,
+          "tag": [
+            {
+              "href": "<instance>/tags/regression",
+              "name": "#regression",
+              "type": "Hashtag"
+            }
+          ],
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ],
+          "type": "Note"
+        }
+      ],
+      "totalItems": 1,
+      "type": "OrderedCollection"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "unpin public note": {
+    "body": {
+      "alwaysMarkNsfw": false,
+      "autoAcceptFollowed": true,
+      "autoSensitive": false,
+      "avatarBlurhash": null,
+      "avatarColor": null,
+      "avatarId": null,
+      "avatarUrl": "<instance>/identicon/<alice>",
+      "bannerBlurhash": null,
+      "bannerColor": null,
+      "bannerId": null,
+      "bannerUrl": null,
+      "birthday": null,
+      "carefulBot": false,
+      "createdAt": "<timestamp>",
+      "description": "Hello **MFM** <script>not executed</script>",
+      "driveCapacityOverrideMb": null,
+      "emailNotificationTypes": [
+        "follow",
+        "receiveFollowRequest",
+        "groupInvited"
+      ],
+      "emojis": [],
+      "ffVisibility": "public",
+      "fields": [
+        {
+          "name": "website",
+          "value": "https://example.invalid/"
+        }
+      ],
+      "followersCount": 1,
+      "followingCount": 0,
+      "hasPendingReceivedFollowRequest": false,
+      "hasUnreadAnnouncement": false,
+      "hasUnreadAntenna": false,
+      "hasUnreadChannel": false,
+      "hasUnreadMentions": false,
+      "hasUnreadMessagingMessage": false,
+      "hasUnreadNotification": true,
+      "hasUnreadSpecifiedNotes": false,
+      "hideOnlineStatus": false,
+      "host": null,
+      "id": "<alice>",
+      "injectFeaturedNote": true,
+      "integrations": {},
+      "isAdmin": false,
+      "isBot": false,
+      "isCat": false,
+      "isDeleted": false,
+      "isExplorable": true,
+      "isLocked": false,
+      "isModerator": false,
+      "isSilenced": false,
+      "isSuspended": false,
+      "lang": null,
+      "lastFetchedAt": null,
+      "location": null,
+      "mutedInstances": [],
+      "mutedWords": [],
+      "mutingNotificationTypes": [],
+      "name": "Alice 日本語 🐈",
+      "noCrawle": false,
+      "notesCount": 7,
+      "onlineStatus": "online",
+      "pinnedNoteIds": "<racy-in-v12>",
+      "pinnedNotes": "<racy-in-v12>",
+      "pinnedPage": null,
+      "pinnedPageId": null,
+      "publicReactions": false,
+      "receiveAnnouncementEmail": true,
+      "securityKeys": false,
+      "showTimelineReplies": false,
+      "twoFactorEnabled": false,
+      "updatedAt": "<timestamp>",
+      "uri": null,
+      "url": null,
+      "usePasswordLessLogin": false,
+      "username": "regalice"
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "activitypub featured collection after unpin": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "id": "<instance>/users/<alice>/collections/featured",
+      "orderedItems": [],
+      "totalItems": 0,
+      "type": "OrderedCollection"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "activitypub featured unknown user": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
+  },
+  "activitypub featured remote user": {
+    "body": "Not Found",
+    "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "status": 404
+  },
+  "create rich MFM note": {
+    "body": {
+      "createdNote": {
+        "createdAt": "<timestamp>",
+        "cw": "**cw** :wm_emoji:",
+        "emojis": [],
+        "fileIds": [],
+        "files": [],
+        "id": "<id-72>",
+        "localOnly": false,
+        "mentions": [
+          "<alice>"
+        ],
+        "reactions": {},
+        "renoteCount": 0,
+        "renoteId": null,
+        "repliesCount": 0,
+        "replyId": null,
+        "tags": [
+          "regmfm"
+        ],
+        "text": "**bold** __b__ <b>b</b> <small>s</small> ~~strike~~ <s>s</s> <i>i</i> *i* **~~<i>x</i>~~**\n$[x2 big] $[spin.speed=2s spin] :wm_emoji: 🍮 👨‍👩‍👧 #regmfm `<i>` \\(x^2\\)\n<center>c</center>\n[label](https://example.com/a?b=c&d=e) ?[silent](https://example.com/) https://example.com/ä?q=1#f <https://example.com/(paren)>\n@regalice\n> q1\n> q2\nmisskey 検索\n<plain>**x** #y</plain> <script>&\"'</script>\n```js\nconst a = '<b>';\n```\n\\[x^2\\]",
+        "user": {
+          "avatarBlurhash": null,
+          "avatarColor": null,
+          "avatarUrl": "<instance>/identicon/<alice>",
+          "driveCapacityOverrideMb": null,
+          "emojis": [],
+          "host": null,
+          "id": "<alice>",
+          "isAdmin": false,
+          "isBot": false,
+          "isCat": false,
+          "isModerator": false,
+          "name": "Alice 日本語 🐈",
+          "onlineStatus": "online",
+          "username": "regalice"
+        },
+        "userId": "<alice>",
+        "visibility": "public"
+      }
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "activitypub rich MFM note": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "_misskey_content": "**bold** __b__ <b>b</b> <small>s</small> ~~strike~~ <s>s</s> <i>i</i> *i* **~~<i>x</i>~~**\n$[x2 big] $[spin.speed=2s spin] :wm_emoji: 🍮 👨‍👩‍👧 #regmfm `<i>` \\(x^2\\)\n<center>c</center>\n[label](https://example.com/a?b=c&d=e) ?[silent](https://example.com/) https://example.com/ä?q=1#f <https://example.com/(paren)>\n@regalice\n> q1\n> q2\nmisskey 検索\n<plain>**x** #y</plain> <script>&\"'</script>\n```js\nconst a = '<b>';\n```\n\\[x^2\\]",
+      "attachment": [],
+      "attributedTo": "<instance>/users/<alice>",
+      "cc": [
+        "<instance>/users/<alice>/followers"
+      ],
+      "content": "<p><b><span>bold</span></b><span> </span><b><span>b</span></b><span> </span><b><span>b</span></b><span> </span><small><span>s</span></small><span> </span><del><span>strike</span></del><span> </span><del><span>s</span></del><span> </span><i><span>i</span></i><span> </span><i><span>i</span></i><span> </span><b><del><i><span>x</span></i></del></b><span><br></span><i><span>big</span></i><span> </span><i><span>spin</span></i><span> </span>​:wm_emoji:​<span> </span>🍮<span> </span>👨‍👩‍👧<span> </span><a href=\"<instance>/tags/regmfm\" rel=\"tag\">#regmfm</a><span> </span><code>&lt;i&gt;</code><span> </span><code>x^2</code><div><span>c</span></div><a href=\"https://example.com/a?b=c&amp;d=e\"><span>label</span></a><span> </span><a href=\"https://example.com/\"><span>silent</span></a><span> </span><a href=\"https://example.com/\">https://example.com/</a><span>ä?q=1#f </span><a href=\"https://example.com/(paren)\">https://example.com/(paren)</a><span><br></span><a href=\"<instance>/@regalice\" class=\"u-url mention\">@regalice</a><blockquote><span>q1<br>q2</span></blockquote><a href=\"https://www.google.com/search?q=misskey\">misskey 検索</a><span><span>**x** #y</span></span><span> &lt;script&gt;&amp;\"'&lt;/script&gt;</span><pre><code>const a = '&lt;b&gt;';</code></pre><code>x^2</code></p>",
+      "id": "<instance>/notes/<note-rich>",
+      "inReplyTo": null,
+      "published": "<timestamp>",
+      "sensitive": true,
+      "source": {
+        "content": "**bold** __b__ <b>b</b> <small>s</small> ~~strike~~ <s>s</s> <i>i</i> *i* **~~<i>x</i>~~**\n$[x2 big] $[spin.speed=2s spin] :wm_emoji: 🍮 👨‍👩‍👧 #regmfm `<i>` \\(x^2\\)\n<center>c</center>\n[label](https://example.com/a?b=c&d=e) ?[silent](https://example.com/) https://example.com/ä?q=1#f <https://example.com/(paren)>\n@regalice\n> q1\n> q2\nmisskey 検索\n<plain>**x** #y</plain> <script>&\"'</script>\n```js\nconst a = '<b>';\n```\n\\[x^2\\]",
+        "mediaType": "text/x.misskeymarkdown"
+      },
+      "summary": "**cw** :wm_emoji:",
+      "tag": [
+        {
+          "href": "<instance>/tags/regmfm",
+          "name": "#regmfm",
+          "type": "Hashtag"
+        },
+        {
+          "href": "<instance>/users/<alice>",
+          "name": "@regalice",
+          "type": "Mention"
+        }
+      ],
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ],
+      "type": "Note"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "create quote of rich note": {
+    "body": {
+      "createdNote": {
+        "createdAt": "<timestamp>",
+        "cw": null,
+        "emojis": [],
+        "fileIds": [],
+        "files": [],
+        "id": "<id-73>",
+        "localOnly": false,
+        "reactions": {},
+        "renote": {
+          "createdAt": "<timestamp>",
+          "cw": "**cw** :wm_emoji:",
+          "emojis": [],
+          "fileIds": [],
+          "files": [],
+          "id": "<note-rich>",
+          "localOnly": false,
+          "mentions": [
+            "<alice>"
+          ],
+          "reactions": {},
+          "renoteCount": 0,
+          "renoteId": null,
+          "repliesCount": 0,
+          "replyId": null,
+          "tags": [
+            "regmfm"
+          ],
+          "text": "**bold** __b__ <b>b</b> <small>s</small> ~~strike~~ <s>s</s> <i>i</i> *i* **~~<i>x</i>~~**\n$[x2 big] $[spin.speed=2s spin] :wm_emoji: 🍮 👨‍👩‍👧 #regmfm `<i>` \\(x^2\\)\n<center>c</center>\n[label](https://example.com/a?b=c&d=e) ?[silent](https://example.com/) https://example.com/ä?q=1#f <https://example.com/(paren)>\n@regalice\n> q1\n> q2\nmisskey 検索\n<plain>**x** #y</plain> <script>&\"'</script>\n```js\nconst a = '<b>';\n```\n\\[x^2\\]",
+          "user": {
+            "avatarBlurhash": null,
+            "avatarColor": null,
+            "avatarUrl": "<instance>/identicon/<alice>",
+            "driveCapacityOverrideMb": null,
+            "emojis": [],
+            "host": null,
+            "id": "<alice>",
+            "isAdmin": false,
+            "isBot": false,
+            "isCat": false,
+            "isModerator": false,
+            "name": "Alice 日本語 🐈",
+            "onlineStatus": "online",
+            "username": "regalice"
+          },
+          "userId": "<alice>",
+          "visibility": "public"
+        },
+        "renoteCount": 0,
+        "renoteId": "<note-rich>",
+        "repliesCount": 0,
+        "replyId": null,
+        "text": "quote **rich**",
+        "user": {
+          "avatarBlurhash": null,
+          "avatarColor": null,
+          "avatarUrl": "<instance>/identicon/<alice>",
+          "driveCapacityOverrideMb": null,
+          "emojis": [],
+          "host": null,
+          "id": "<alice>",
+          "isAdmin": false,
+          "isBot": false,
+          "isCat": false,
+          "isModerator": false,
+          "name": "Alice 日本語 🐈",
+          "onlineStatus": "online",
+          "username": "regalice"
+        },
+        "userId": "<alice>",
+        "visibility": "public"
+      }
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "activitypub quote note": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "_misskey_content": "quote **rich**",
+      "_misskey_quote": "<instance>/notes/<note-rich>",
+      "attachment": [],
+      "attributedTo": "<instance>/users/<alice>",
+      "cc": [
+        "<instance>/users/<alice>/followers"
+      ],
+      "content": "<p><span>quote </span><b><span>rich</span></b><span><br><br>RE: </span><a href=\"<instance>/notes/<note-rich>\"><instance>/notes/<note-rich></a></p>",
+      "id": "<instance>/notes/<note-rich-quote>",
+      "inReplyTo": null,
+      "published": "<timestamp>",
+      "quoteUrl": "<instance>/notes/<note-rich>",
+      "sensitive": false,
+      "source": {
+        "content": "quote **rich**",
+        "mediaType": "text/x.misskeymarkdown"
+      },
+      "summary": null,
+      "tag": [],
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ],
+      "type": "Note"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "delete quote of rich note": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "delete rich MFM note": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "profile with rich MFM": {
+    "body": {
+      "alwaysMarkNsfw": false,
+      "autoAcceptFollowed": true,
+      "autoSensitive": false,
+      "avatarBlurhash": null,
+      "avatarColor": null,
+      "avatarId": null,
+      "avatarUrl": "<instance>/identicon/<bob>",
+      "bannerBlurhash": null,
+      "bannerColor": null,
+      "bannerId": null,
+      "bannerUrl": null,
+      "birthday": null,
+      "carefulBot": false,
+      "createdAt": "<timestamp>",
+      "description": "**bold** $[x2 big] <i>i</i> #regmfm @regalice 🍮 [label](https://example.com/)\n> quoted\n<plain>**x**</plain>",
+      "driveCapacityOverrideMb": null,
+      "email": null,
+      "emailNotificationTypes": [
+        "follow",
+        "receiveFollowRequest",
+        "groupInvited"
+      ],
+      "emailVerified": false,
+      "emojis": [],
+      "ffVisibility": "public",
+      "fields": [],
+      "followersCount": 0,
+      "followingCount": 1,
+      "hasPendingReceivedFollowRequest": false,
+      "hasUnreadAnnouncement": false,
+      "hasUnreadAntenna": false,
+      "hasUnreadChannel": false,
+      "hasUnreadMentions": false,
+      "hasUnreadMessagingMessage": false,
+      "hasUnreadNotification": true,
+      "hasUnreadSpecifiedNotes": true,
+      "hideOnlineStatus": false,
+      "host": null,
+      "id": "<bob>",
+      "injectFeaturedNote": true,
+      "integrations": {},
+      "isAdmin": false,
+      "isBot": false,
+      "isCat": false,
+      "isDeleted": false,
+      "isExplorable": true,
+      "isLocked": false,
+      "isModerator": false,
+      "isSilenced": false,
+      "isSuspended": false,
+      "lang": null,
+      "lastFetchedAt": null,
+      "location": null,
+      "mutedInstances": [],
+      "mutedWords": [],
+      "mutingNotificationTypes": [],
+      "name": null,
+      "noCrawle": false,
+      "notesCount": 2,
+      "onlineStatus": "unknown",
+      "pinnedNoteIds": [],
+      "pinnedNotes": [],
+      "pinnedPage": null,
+      "pinnedPageId": null,
+      "publicReactions": false,
+      "receiveAnnouncementEmail": true,
+      "securityKeys": false,
+      "securityKeysList": [],
+      "showTimelineReplies": false,
+      "twoFactorEnabled": false,
+      "updatedAt": "<timestamp>",
+      "uri": null,
+      "url": null,
+      "usePasswordLessLogin": false,
+      "username": "regbob"
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "activitypub rich MFM profile": {
+    "body": {
+      "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+          "Emoji": "toot:Emoji",
+          "Hashtag": "as:Hashtag",
+          "PropertyValue": "schema:PropertyValue",
+          "_misskey_content": "misskey:_misskey_content",
+          "_misskey_quote": "misskey:_misskey_quote",
+          "_misskey_reaction": "misskey:_misskey_reaction",
+          "_misskey_talk": "misskey:_misskey_talk",
+          "_misskey_votes": "misskey:_misskey_votes",
+          "discoverable": "toot:discoverable",
+          "featured": "toot:featured",
+          "isCat": "misskey:isCat",
+          "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+          "misskey": "https://misskey-hub.net/ns#",
+          "quoteUrl": "as:quoteUrl",
+          "schema": "http://schema.org#",
+          "sensitive": "as:sensitive",
+          "toot": "http://joinmastodon.org/ns#",
+          "value": "schema:value",
+          "vcard": "http://www.w3.org/2006/vcard/ns#"
+        }
+      ],
+      "discoverable": true,
+      "endpoints": {
+        "sharedInbox": "<instance>/inbox"
+      },
+      "featured": "<instance>/users/<bob>/collections/featured",
+      "followers": "<instance>/users/<bob>/followers",
+      "following": "<instance>/users/<bob>/following",
+      "icon": null,
+      "id": "<instance>/users/<bob>",
+      "image": null,
+      "inbox": "<instance>/users/<bob>/inbox",
+      "isCat": false,
+      "manuallyApprovesFollowers": false,
+      "name": null,
+      "outbox": "<instance>/users/<bob>/outbox",
+      "preferredUsername": "regbob",
+      "publicKey": {
+        "id": "<instance>/users/<bob>#main-key",
+        "owner": "<instance>/users/<bob>",
+        "publicKeyPem": "<generated-secret>",
+        "type": "Key"
+      },
+      "sharedInbox": "<instance>/inbox",
+      "summary": "<p><b><span>bold</span></b><span> </span><i><span>big</span></i><span> </span><i><span>i</span></i><span> </span><a href=\"<instance>/tags/regmfm\" rel=\"tag\">#regmfm</a><span> </span><a href=\"<instance>/@regalice\" class=\"u-url mention\">@regalice</a><span> </span>🍮<span> </span><a href=\"https://example.com/\"><span>label</span></a><blockquote><span>quoted</span></blockquote><span><span>**x**</span></span></p>",
+      "tag": [
+        {
+          "href": "<instance>/tags/regmfm",
+          "name": "#regmfm",
+          "type": "Hashtag"
+        }
+      ],
+      "type": "Person",
+      "url": "<instance>/@regbob"
+    },
+    "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
+    "status": 200
+  },
+  "restore bob profile": {
+    "body": {
+      "alwaysMarkNsfw": false,
+      "autoAcceptFollowed": true,
+      "autoSensitive": false,
+      "avatarBlurhash": null,
+      "avatarColor": null,
+      "avatarId": null,
+      "avatarUrl": "<instance>/identicon/<bob>",
+      "bannerBlurhash": null,
+      "bannerColor": null,
+      "bannerId": null,
+      "bannerUrl": null,
+      "birthday": null,
+      "carefulBot": false,
+      "createdAt": "<timestamp>",
+      "description": null,
+      "driveCapacityOverrideMb": null,
+      "email": null,
+      "emailNotificationTypes": [
+        "follow",
+        "receiveFollowRequest",
+        "groupInvited"
+      ],
+      "emailVerified": false,
+      "emojis": [],
+      "ffVisibility": "public",
+      "fields": [],
+      "followersCount": 0,
+      "followingCount": 1,
+      "hasPendingReceivedFollowRequest": false,
+      "hasUnreadAnnouncement": false,
+      "hasUnreadAntenna": false,
+      "hasUnreadChannel": false,
+      "hasUnreadMentions": false,
+      "hasUnreadMessagingMessage": false,
+      "hasUnreadNotification": true,
+      "hasUnreadSpecifiedNotes": true,
+      "hideOnlineStatus": false,
+      "host": null,
+      "id": "<bob>",
+      "injectFeaturedNote": true,
+      "integrations": {},
+      "isAdmin": false,
+      "isBot": false,
+      "isCat": false,
+      "isDeleted": false,
+      "isExplorable": true,
+      "isLocked": false,
+      "isModerator": false,
+      "isSilenced": false,
+      "isSuspended": false,
+      "lang": null,
+      "lastFetchedAt": null,
+      "location": null,
+      "mutedInstances": [],
+      "mutedWords": [],
+      "mutingNotificationTypes": [],
+      "name": null,
+      "noCrawle": false,
+      "notesCount": 2,
+      "onlineStatus": "unknown",
+      "pinnedNoteIds": [],
+      "pinnedNotes": [],
+      "pinnedPage": null,
+      "pinnedPageId": null,
+      "publicReactions": false,
+      "receiveAnnouncementEmail": true,
+      "securityKeys": false,
+      "securityKeysList": [],
+      "showTimelineReplies": false,
+      "twoFactorEnabled": false,
+      "updatedAt": "<timestamp>",
+      "uri": null,
+      "url": null,
+      "usePasswordLessLogin": false,
+      "username": "regbob"
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 200
+  },
+  "signed mastodon create": {
+    "status": 202,
+    "workerResult": "ok"
+  },
+  "received mastodon note row": {
+    "mentionedRemoteUsers": "[{\"uri\":\"https://peer.example.invalid/users/remote\",\"username\":\"regremote\",\"host\":\"peer.example.invalid\"}]",
+    "mentions": [
+      "<remote-user>"
+    ],
+    "tags": [
+      "regmastodon"
+    ],
+    "text": "Hi @regremote@peer.example.invalid #RegMastodon\nhttps://example.com/very/long/path & <b>\n\n2nd"
+  },
+  "signed mastodon delete": {
+    "status": 202,
+    "workerResult": "ok"
+  },
+  "signed remote profile update": {
+    "status": 202,
+    "workerResult": "ok"
+  },
+  "received profile HTML conversion": {
+    "description": "Profile @regremote@peer.example.invalid #RegMastodon\n& <b>\n\n2nd",
+    "fields": [
+      {
+        "name": "Site",
+        "value": "https://example.com"
+      },
+      {
+        "name": "Plain",
+        "value": "a & b"
+      }
+    ]
   }
 }

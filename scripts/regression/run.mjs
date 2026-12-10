@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fixture, root } from './harness.mjs';
 import { Observations, verifyBaseline } from './observations.mjs';
-import { scenarios, database } from './scenarios.mjs';
+import { scenarios, database, richMfmScenarios } from './scenarios.mjs';
+import { mastodonHtmlScenarios } from './inbox.mjs';
 import { inventory } from './inventory.mjs';
 import { browserScenarios } from './browser.mjs';
 import { coverage } from './coverage.mjs';
@@ -29,6 +30,11 @@ try {
 	await verifySchemaGuard(f.db, o.values, JSON.parse(await readFile(resolve(root, 'scripts/regression/frozen-schema.json'), 'utf8')), uniques);
 	console.log('Observing the API transport layer');
 	await apiTransport(f, o, users);
+	// Last, because v12 keeps notesCount and hashtag rows after notes are deleted: run earlier,
+	// these would change the database, browser and inventory observations above.
+	console.log('Observing MFM and HTML conversion across ActivityPub');
+	await richMfmScenarios(o, users);
+	await mastodonHtmlScenarios(f, o, users);
 	const runtime = await f.runtimeErrors();
 	o.record('unhandled runtime errors (known defects included)', runtime.errors);
 	await writeFile(resolve(f.output, 'runtime-errors.json'), JSON.stringify(runtime.errors, null, 2) + '\n');

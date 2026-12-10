@@ -75,4 +75,60 @@ export async function inboxScenarios(f, o, alice, localNoteId) {
 		await eventually(async () => assert.equal((await f.db.query('SELECT count(*)::integer AS n FROM following WHERE "followerId"=$1', [remoteId])).rows[0].n, 0), 'remote follow undone');
 		o.record('federation final effects', { following: 0, remoteNotes: 0, remoteReactions: 0, replayCreatedOneNote: true, invalidSignatureChangedNothing: true });
 	} finally { await Promise.all(queues.map(queue => queue.close())); }
+	return peer;
+}
+
+/**
+ * Records how Mastodon-style HTML in a received Note and in a received profile (summary and
+ * PropertyValue attachments) becomes MFM. `peer` is the actor returned by `inboxScenarios`.
+ */
+export async function mastodonHtmlScenarios(f, o, { alice, peer }) {
+	const [inbox] = fixtureQueues(f, ['inbox']);
+	const known = new Set(o.aliases.keys());
+	try {
+		const remote = peer.uri;
+		const send = async (name, activity) => o.record(name, await peer.post(activity, { name, queue: inbox }));
+		const activity = (type, object, suffix) => ({ '@context': 'https://www.w3.org/ns/activitystreams', id: `https://peer.example.invalid/activities/${suffix}`, type, actor: remote, object });
+		// Mastodon-style HTML (no `source`, no `_misskey_content`). The only mention is the
+		// sender itself, so resolving it stays inside the database.
+		const mastodonNote = {
+			id: 'https://peer.example.invalid/notes/mastodon', type: 'Note', attributedTo: remote, to: ['https://www.w3.org/ns/activitystreams#Public'], cc: [],
+			content: '<p>Hi <span class="h-card"><a href="https://peer.example.invalid/@regremote" class="u-url mention">@<span>regremote</span></a></span> '
+				+ '<a href="https://peer.example.invalid/tags/RegMastodon" class="mention hashtag" rel="tag">#<span>RegMastodon</span></a><br>\n'
+				+ '<a href="https://example.com/very/long/path"><span class="invisible">https://</span><span class="ellipsis">example.com/very</span><span class="invisible">/long/path</span></a> &amp; &lt;b&gt;</p><p>2nd</p>',
+			tag: [{ type: 'Hashtag', name: '#RegMastodon', href: 'https://peer.example.invalid/tags/RegMastodon' }, { type: 'Mention', href: remote, name: '@regremote@peer.example.invalid' }],
+			published: '2024-01-02T03:04:06.000Z', attachment: [],
+		};
+		await send('signed mastodon create', activity('Create', mastodonNote, 'create-mastodon'));
+		const mastodonRow = await eventually(async () => {
+			const { rows } = await f.db.query('SELECT text, tags, mentions, "mentionedRemoteUsers" FROM note WHERE uri=$1', [mastodonNote.id]);
+			assert.equal(rows.length, 1);
+			return rows[0];
+		}, 'Mastodon-style Note persisted');
+		o.record('received mastodon note row', mastodonRow);
+		await send('signed mastodon delete', activity('Delete', { type: 'Tombstone', id: mastodonNote.id, formerType: 'Note' }, 'delete-mastodon'));
+		await eventually(async () => assert.equal((await f.db.query('SELECT count(*)::integer AS n FROM note WHERE uri=$1', [mastodonNote.id])).rows[0].n, 0), 'Mastodon-style Note deleted');
+		// A second actor, so that `regremote`'s profile stays as the earlier observations recorded it.
+		const profilePeer = await remoteActor(f, { id: 'zzzzzzzz03', instanceId: 'zzzzzzzz02', username: 'regprofile', host: 'peer.example.invalid', template: alice.id, inbox });
+		o.alias(profilePeer.id, 'remote-profile-user');
+		const person = {
+			id: profilePeer.uri, type: 'Person', preferredUsername: 'regprofile', inbox: 'https://peer.example.invalid/inbox',
+			// Without a shared inbox, v12 fails after the profile update and the job is retried.
+			endpoints: { sharedInbox: 'https://peer.example.invalid/inbox' },
+			summary: '<p>Profile <span class="h-card"><a href="https://peer.example.invalid/@regremote" class="u-url mention">@<span>regremote</span></a></span> '
+				+ '<a href="https://peer.example.invalid/tags/RegMastodon" class="mention hashtag" rel="tag">#<span>RegMastodon</span></a><br>\n&amp; &lt;b&gt;</p><p>2nd</p>',
+			tag: [{ type: 'Hashtag', name: '#RegMastodon', href: 'https://peer.example.invalid/tags/RegMastodon' }],
+			attachment: [
+				{ type: 'PropertyValue', name: 'Site', value: '<a href="https://example.com" rel="me nofollow noopener noreferrer" target="_blank"><span class="invisible">https://</span><span class="">example.com</span></a>' },
+				{ type: 'PropertyValue', name: 'Plain', value: 'a &amp; b' },
+			],
+		};
+		const update = { '@context': 'https://www.w3.org/ns/activitystreams', id: 'https://peer.example.invalid/activities/update-profile-html', type: 'Update', actor: profilePeer.uri, object: person };
+		o.record('signed remote profile update', await profilePeer.post(update, { name: 'signed remote profile update' }));
+		o.record('received profile HTML conversion', (await f.db.query('SELECT description, fields FROM user_profile WHERE "userId"=$1', [profilePeer.id])).rows[0]);
+	} finally {
+		// `id-N` labels are numbered by the alias count; later observations keep their numbers.
+		for (const value of [...o.aliases.keys()]) if (!known.has(value)) o.aliases.delete(value);
+		await inbox.close();
+	}
 }
