@@ -181,6 +181,15 @@
       ]
     ],
     [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
       "followee in followed channel",
       [
         [
@@ -369,6 +378,15 @@
         [
           "note",
           "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
         ]
       ]
     ],
@@ -610,6 +628,15 @@
       ]
     ],
     [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
       "followee in followed channel",
       [
         [
@@ -825,6 +852,15 @@
         [
           "note",
           "[\"<n:stream:mutual/poll>\",\"1901ad672716a6a5\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
         ]
       ]
     ],
@@ -1237,6 +1273,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "viewer public",
       [
         [
@@ -1462,6 +1525,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "followee in followed channel",
       [
         [
@@ -1623,6 +1713,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],
@@ -1927,6 +2044,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "remote public",
       [
         [
@@ -2214,6 +2358,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],
@@ -2590,6 +2761,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "remote public",
       [
         [
@@ -2908,6 +3106,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "remote public",
       [
         [
@@ -3175,6 +3400,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "viewer public",
       [
         [
@@ -3427,6 +3679,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "followee in followed channel",
       [
         [
@@ -3588,6 +3867,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],
@@ -3875,6 +4181,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],
@@ -4170,6 +4503,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "stranger mentions viewer",
       [
         [
@@ -4439,6 +4799,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],
@@ -4802,6 +5189,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "viewer public",
       [
         [
@@ -4969,6 +5383,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],
@@ -5204,6 +5645,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],
@@ -5468,6 +5936,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "stranger mentions viewer",
       [
         [
@@ -5701,6 +6196,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],
@@ -5942,6 +6464,33 @@
       ]
     ],
     [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
+        ]
+      ]
+    ],
+    [
       "viewer public",
       [
         [
@@ -6109,6 +6658,33 @@
         [
           "note",
           "[\"<n:stream:followee/regex-muted>\",\"6bdf356bdef141eb\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-muted>\",\"d6dc36272a3cdd2f\"]"
+        ]
+      ]
+    ],
+    [
+      "followee japanese regex not muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/ja-regex-unmuted>\",\"3921c975308b42ec\"]"
+        ]
+      ]
+    ],
+    [
+      "followee fullwidth case-insensitive muted",
+      [
+        [
+          "note",
+          "[\"<n:stream:followee/fw-muted>\",\"7e9ec13f7fd09cc7\"]"
         ]
       ]
     ],

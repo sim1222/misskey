@@ -27,6 +27,9 @@ const sockets = [];
 try {
 	const seed = await seedReadFixture(f, o);
 	const { users, notes, channels, lists, antennas, remotes, tools: { call, post, upload } } = seed;
+	// Stream connections read the muted words when they connect, so these are set before connecting.
+	// The last regular expression is fullwidth lowercase with the i flag.
+	await call('i/update', { mutedWords: [['mxmuteword'], '/mxsecret\\d+/', '/ミス+キー/i', '/\uFF4D\uFF49\uFF53\uFF53\uFF4B\uFF45\uFF59/i'] }, users.viewer);
 	await delay(2500);
 	await f.idle();
 
@@ -153,6 +156,9 @@ try {
 		await run('mutual poll', () => post('stream:mutual/poll', mutual, { text: 'stream poll #matrix', poll: { choices: ['a', 'b'] } }));
 		await run('followee muted word', () => post('stream:followee/muted-word', followee, { text: 'stream mxmuteword #matrix' }));
 		await run('followee regex muted', () => post('stream:followee/regex-muted', followee, { text: 'stream mxsecret7 #matrix' }));
+		await run('followee japanese regex muted', () => post('stream:followee/ja-regex-muted', followee, { text: 'stream ミススキー #matrix' }));
+		await run('followee japanese regex not muted', () => post('stream:followee/ja-regex-unmuted', followee, { text: 'stream ミキー #matrix' }));
+		await run('followee fullwidth case-insensitive muted', () => post('stream:followee/fw-muted', followee, { text: 'stream \uFF2D\uFF29\uFF33\uFF33\uFF2B\uFF25\uFF39 #matrix' }));
 		await run('followee in followed channel', () => post('stream:followee/channel-followed', followee, { text: 'stream followed channel', channelId: channels.followed.id }));
 		await run('stranger in unfollowed channel', () => post('stream:stranger/channel-unfollowed', stranger, { text: 'stream unfollowed channel', channelId: channels.unfollowed.id }));
 		await run('remote public', remoteNote('remote'));
@@ -225,9 +231,9 @@ try {
 	const keysOf = (name, label, type) => ((immediate[name] ?? []).find(([action]) => action === label)?.[1] ?? []).filter(([t]) => t === type).map(([, key]) => key);
 	const notes_ = (deliver, skip = []) => ({ type: 'note', deliver, skip });
 	const expectations = [
-		['viewer home', notes_(['followee public', 'followee home', 'followee followers', 'followee specified to viewer', 'followee self reply', 'followee in followed channel', 'remote public', 'mutual reply to viewer', 'viewer public', 'viewer followers', 'viewer specified to mutual', 'viewer reply to stranger', 'stranger public while followed', 'mutual renotes followee public'],
-			['stranger public', 'muted public', 'blocker public', 'followee reply to stranger', 'followee renote muted', 'followee renote blocker', 'followee renote remote-b', 'followee reply to remote-b', 'followee muted word', 'followee regex muted', 'stranger in unfollowed channel', 'remote-b public', 'locked followers', 'stranger public after unfollow', 'followee posts the new muted word'])],
-		['viewer2 home', notes_(['followee reply to stranger', 'followee muted word', 'followee renote muted', 'followee renote remote-b', 'stranger public', 'locked followers', 'stranger in unfollowed channel after follow', 'followee posts the new muted word'], ['followee in followed channel', 'stranger in unfollowed channel', 'mutual renotes followee public'])],
+		['viewer home', notes_(['followee public', 'followee home', 'followee followers', 'followee specified to viewer', 'followee self reply', 'followee in followed channel', 'remote public', 'mutual reply to viewer', 'viewer public', 'viewer followers', 'viewer specified to mutual', 'viewer reply to stranger', 'stranger public while followed', 'mutual renotes followee public', 'followee japanese regex not muted'],
+			['stranger public', 'muted public', 'blocker public', 'followee reply to stranger', 'followee renote muted', 'followee renote blocker', 'followee renote remote-b', 'followee reply to remote-b', 'followee muted word', 'followee regex muted', 'followee japanese regex muted', 'followee fullwidth case-insensitive muted', 'stranger in unfollowed channel', 'remote-b public', 'locked followers', 'stranger public after unfollow', 'followee posts the new muted word'])],
+		['viewer2 home', notes_(['followee reply to stranger', 'followee muted word', 'followee japanese regex muted', 'followee fullwidth case-insensitive muted', 'followee renote muted', 'followee renote remote-b', 'stranger public', 'locked followers', 'stranger in unfollowed channel after follow', 'followee posts the new muted word'], ['followee in followed channel', 'stranger in unfollowed channel', 'mutual renotes followee public'])],
 		['lonely home', notes_(['viewer public'], ['followee public', 'stranger public'])],
 		['viewer local', notes_(['followee public', 'followee local-only', 'stranger public', 'blocked public'], ['followee home', 'followee followers', 'muted public', 'blocker public', 'remote public', 'stranger public while muted', 'stranger in unfollowed channel'])],
 		['stranger local', notes_(['muted public', 'stranger public while muted'])],
