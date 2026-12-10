@@ -55597,6 +55597,11 @@
       "tablename": "note"
     },
     {
+      "indexdef": "CREATE INDEX \"IDX_note_local_public_id\" ON public.note USING btree (id) WHERE ((\"userHost\" IS NULL) AND (visibility = 'public'::note_visibility_enum))",
+      "indexname": "IDX_note_local_public_id",
+      "tablename": "note"
+    },
+    {
       "indexdef": "CREATE UNIQUE INDEX \"PK_96d0c172a4fba276b1bbed43058\" ON public.note USING btree (id)",
       "indexname": "PK_96d0c172a4fba276b1bbed43058",
       "tablename": "note"
