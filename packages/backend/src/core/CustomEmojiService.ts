@@ -128,48 +128,95 @@ export class CustomEmojiService {
 		return emojis.filter((x): x is PopulatedEmoji => x != null);
 	}
 
-	public aggregateNoteEmojis(notes: Note[]) {
-		let emojis: { name: string | null; host: string | null; }[] = [];
-		for (const note of notes) {
-			emojis = emojis.concat(note.emojis
-				.map(e => this.parseEmojiStr(e, note.userHost)));
-			if (note.renote) {
-				emojis = emojis.concat(note.renote.emojis
-					.map(e => this.parseEmojiStr(e, note.renote!.userHost)));
-				if (note.renote.user) {
-					emojis = emojis.concat(note.renote.user.emojis
-						.map(e => this.parseEmojiStr(e, note.renote!.userHost)));
+	public aggregateNoteEmojis(notes: Note[], options?: { includeUserEmojis?: boolean }) {
+		const includeUserEmojis = options?.includeUserEmojis ?? true;
+		const emojis: { name: string; host: string | null; }[] = [];
+		const seen = new Set<string>();
+		const addEmoji = (name: string | null, host: string | null) => {
+			if (name == null) return;
+			const key = `${name} ${host}`;
+			if (seen.has(key)) return;
+			seen.add(key);
+			emojis.push({ name, host });
+		};
+		const collectFromNote = (note: Note) => {
+			for (const e of note.emojis) {
+				const parsed = this.parseEmojiStr(e, note.userHost);
+				addEmoji(parsed.name, parsed.host);
+			}
+			for (const key of Object.keys(note.reactions)) {
+				if (!key.startsWith(':')) continue;
+				const decoded = this.reactionService.decodeReaction(key);
+				if (decoded.name != null) {
+					const parsed = this.parseEmojiStr(decoded.reaction.replace(/:/g, ''), note.userHost);
+					addEmoji(parsed.name, parsed.host);
 				}
 			}
-			const customReactions = Object.keys(note.reactions).map(x => this.reactionService.decodeReaction(x)).filter(x => x.name != null) as typeof emojis;
-			emojis = emojis.concat(customReactions);
-			if (note.user) {
-				emojis = emojis.concat(note.user.emojis
-					.map(e => this.parseEmojiStr(e, note.userHost)));
+			if (includeUserEmojis && note.user) {
+				for (const e of note.user.emojis) {
+					const parsed = this.parseEmojiStr(e, note.userHost);
+					addEmoji(parsed.name, parsed.host);
+				}
+			}
+		};
+
+		for (const note of notes) {
+			collectFromNote(note);
+			if (note.renote) {
+				collectFromNote(note.renote);
+			}
+			if (note.reply) {
+				collectFromNote(note.reply);
 			}
 		}
-		return emojis.filter(x => x.name != null) as { name: string; host: string | null; }[];
+		return emojis;
 	}
 
 	/**
  * 与えられた絵文字のリストをデータベースから取得し、キャッシュに追加します
  */
 	public async prefetchEmojis(emojis: { name: string; host: string | null; }[]): Promise<void> {
-		const notCachedEmojis = emojis.filter(emoji => this.cache.get(`${emoji.name} ${emoji.host}`) == null);
-		const emojisQuery: any[] = [];
-		const hosts = new Set(notCachedEmojis.map(e => e.host));
-		for (const host of hosts) {
-			emojisQuery.push({
-				name: In(notCachedEmojis.filter(e => e.host === host).map(e => e.name)),
-				host: host ?? IsNull(),
-			});
+		const notCachedByKey = new Map<string, { name: string; host: string | null; }>();
+		for (const emoji of emojis) {
+			const key = `${emoji.name} ${emoji.host}`;
+			if (notCachedByKey.has(key)) continue;
+			if (this.cache.get(key) === undefined) {
+				notCachedByKey.set(key, emoji);
+			}
 		}
-		const _emojis = emojisQuery.length > 0 ? await this.emojisRepository.find({
+		if (notCachedByKey.size === 0) return;
+
+		const namesByHost = new Map<string | null, string[]>();
+		for (const emoji of notCachedByKey.values()) {
+			let names = namesByHost.get(emoji.host);
+			if (names == null) {
+				names = [];
+				namesByHost.set(emoji.host, names);
+			}
+			names.push(emoji.name);
+		}
+
+		const emojisQuery = Array.from(namesByHost.entries()).map(([host, names]) => ({
+			name: In(names),
+			host: host ?? IsNull(),
+		}));
+
+		const _emojis = await this.emojisRepository.find({
 			where: emojisQuery,
 			select: ['name', 'host', 'originalUrl', 'publicUrl'],
-		}) : [];
+		});
+
+		const foundKeys = new Set<string>();
 		for (const emoji of _emojis) {
-			this.cache.set(`${emoji.name} ${emoji.host}`, emoji);
+			const key = `${emoji.name} ${emoji.host}`;
+			foundKeys.add(key);
+			this.cache.set(key, emoji);
+		}
+		// Cache missing entries as null to match populateEmoji's negative-cache behavior.
+		for (const key of notCachedByKey.keys()) {
+			if (!foundKeys.has(key)) {
+				this.cache.set(key, null);
+			}
 		}
 	}
 }
