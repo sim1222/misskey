@@ -62,3 +62,83 @@ export function changedTiles(a, b, width, height, { threshold = 24, tile = 32, p
 export function maskUuids(text) {
 	return text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '<uuid>');
 }
+
+/**
+ * Roots of the client's overlays: modals and popups (MkModal), the drive's context menu
+ * (MkContextMenu) and the mobile navigation drawer with its backdrop.
+ */
+export const overlaySelector = '.qzhlnise, .nvlagfpb, .menuDrawer, .menuDrawer-back';
+
+/**
+ * Overlays opened and closed on top of a recorded screen. Every action is a synthetic event
+ * (`click`, `contextmenu` and `mousedown` are dispatched on the element, `focusKey` focuses it
+ * before pressing a key), so no pointer moves and no hover tooltip opens. A `target` must match
+ * exactly one visible element. After a step, `ready` must show, `gone` must not, and with
+ * `images` every image inside `ready` must have finished loading. `close` runs in order;
+ * `fallback` runs when the overlay is still open after `close`. `survives` names a note that
+ * must still exist afterwards.
+ */
+export function overlayCases({ notes }) {
+	const desktop = 'viewer desktop en';
+	const notePath = label => `/notes/${notes[label].id}`;
+	const footer = '.lxwezrsl > .article > .main > .footer';
+	const menu = { ready: '.rrevdjwt', gone: '.rrevdjwt .pending' };
+	const openPostForm = { do: 'click', target: '[data-cy-open-post-form]', ready: '.qzhlnise textarea[data-cy-post-form-text]' };
+	const closePostForm = { do: 'click', target: '.qzhlnise:has(.gafaadew) > .bg' };
+	const closeMenu = { do: 'click', target: '.qzhlnise:has(.rrevdjwt) > .bg' };
+	const noteMenu = { do: 'click', target: `${footer} > button.button:has(> i.fa-ellipsis-h)`, ...menu };
+	return [
+		{ view: desktop, name: 'post form', path: '/', steps: [openPostForm], close: [closePostForm] },
+		{
+			view: desktop, name: 'post form visibility', path: '/',
+			steps: [openPostForm, { do: 'click', target: '.qzhlnise .gafaadew button.visibility', ready: '.gqyayizv' }],
+			close: [{ do: 'click', target: '.qzhlnise:has(.gqyayizv) > .bg', gone: '.gqyayizv' }, closePostForm],
+		},
+		{ view: desktop, name: 'note menu', path: notePath('followee/public'), steps: [noteMenu], close: [closeMenu] },
+		{ view: desktop, name: 'own note menu', path: notePath('viewer/public'), steps: [noteMenu], close: [closeMenu] },
+		{
+			// Cancel only: confirming would delete a seed note that later screens show.
+			view: desktop, name: 'delete confirmation', path: notePath('viewer/public'),
+			steps: [noteMenu, { do: 'click', target: '.rrevdjwt > button.item:has(> i.fa-trash-alt)', ready: '.mk-dialog', gone: '.rrevdjwt' }],
+			close: [{ do: 'click', target: '.mk-dialog > .buttons > :last-child:not(.primary)' }],
+			survives: notes['viewer/public'].id,
+		},
+		{
+			view: desktop, name: 'reaction picker', path: notePath('followee/public'),
+			steps: [{ do: 'click', target: `${footer} > button.button:has(> i.fa-plus)`, ready: '.omfetrab', images: true }],
+			close: [{ do: 'click', target: '.qzhlnise:has(.omfetrab) > .bg' }],
+		},
+		{
+			view: desktop, name: 'renote menu', path: notePath('followee/public'),
+			steps: [{ do: 'click', target: `${footer} > .eddddedb.canRenote`, ...menu }],
+			close: [closeMenu],
+		},
+		{
+			// The own renote is older than the first page of the home timeline, so it is opened on its note page.
+			view: desktop, name: 'own renote menu', path: notePath('viewer/renote-followee'),
+			steps: [{ do: 'click', target: '.lxwezrsl > .renote > .info > button.time:has(> i.dropdownIcon)', ...menu }],
+			close: [closeMenu],
+		},
+		{
+			view: desktop, name: 'drive file context menu', path: '/my/drive',
+			steps: [{ do: 'contextmenu', target: '.ncvczrfv[title^="viewer.png"]', ready: '.nvlagfpb .rrevdjwt' }],
+			close: [{ do: 'mousedown', target: '.yfudmmck > nav' }],
+		},
+		{
+			view: 'viewer mobile en', name: 'navigation drawer', path: '/',
+			steps: [{ do: 'click', target: '.dkgtipfy > .buttons > button.nav', ready: '.kmwsukvl.menuDrawer' }],
+			close: [{ do: 'click', target: '.menuDrawer-back' }],
+		},
+		{
+			view: desktop, name: 'post form hotkey', path: '/',
+			steps: [{ do: 'key', key: 'p', blur: true, ready: openPostForm.ready }],
+			close: [closePostForm],
+		},
+		{
+			view: desktop, name: 'note menu hotkey', path: notePath('followee/public'),
+			steps: [{ do: 'focusKey', target: '.lxwezrsl', key: 'm', ...menu }],
+			close: [{ do: 'key', key: 'Escape' }],
+			fallback: closeMenu,
+		},
+	];
+}

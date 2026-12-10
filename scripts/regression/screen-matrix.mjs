@@ -9,7 +9,7 @@ import { Observations, verifyBaseline } from './observations.mjs';
 import { coverage } from './coverage.mjs';
 import { iconClasses } from './icon-classes.mjs';
 import { seedReadFixture } from './read-seed.mjs';
-import { chartDerivedSelector, datePattern, maskDates, maskUuids, pseudoProperties, rawSeedPaths, styleProperties } from './screen-cases.mjs';
+import { chartDerivedSelector, datePattern, maskDates, maskUuids, overlayCases, overlaySelector, pseudoProperties, rawSeedPaths, styleProperties } from './screen-cases.mjs';
 
 /**
  * Screen matrix: renders the main client screens for several viewers, locales
@@ -144,17 +144,18 @@ try {
 		await page.evaluate(() => { delete window.__screenMatrixReady; });
 	};
 	// Records one rendered screen state: its element digests as an observation, and its readable
-	// elements and a screenshot as evidence.
-	const captureState = async (page, name) => {
+	// elements and a screenshot as evidence. With `rows: 'overlay'` the observation keeps only the
+	// overlays opened since markOverlaysBefore (paths relative to each overlay root) and the focused
+	// element; the screen below is already fixed by its own key. Evidence still covers the whole page.
+	const captureState = async (page, name, { rows: mode } = {}) => {
 		await page.evaluate(selector => {
 			for (const element of document.querySelectorAll(selector)) {
 				for (const node of element.childNodes) if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) node.textContent = 'CHART';
 				element.classList.remove('isZero', 'isPlus', 'isMinus');
 			}
 		}, chartDerivedSelector);
-		const elements = await page.evaluate(({ properties, pseudoProperties }) => {
-			const rows = [];
-			const walk = (element, path) => {
+		const { page: elements, overlay, activeElement } = await page.evaluate(({ properties, pseudoProperties, overlaySelector }) => {
+			const walk = (element, path, rows) => {
 				const style = getComputedStyle(element);
 				if (style.display === 'none') return;
 				const own = [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent.trim()).filter(Boolean).join(' ');
@@ -177,26 +178,38 @@ try {
 					// Inputs size their padding from the measured width of a prefix or suffix (font dependent).
 					style: Object.fromEntries(properties.map(name => [name, name.startsWith('padding-') && element.style.getPropertyValue(name) ? '<measured>' : style.getPropertyValue(name)])),
 				});
-				[...element.children].forEach((child, index) => walk(child, `${path}.${index}`));
+				[...element.children].forEach((child, index) => walk(child, `${path}.${index}`, rows));
 			};
+			const rows = [];
 			const app = document.querySelector('#misskey_app');
-			if (app) walk(app, '0');
-			return rows;
-		}, { properties: styleProperties, pseudoProperties });
+			if (app) walk(app, '0', rows);
+			if (!overlaySelector) return { page: rows };
+			const opened = [...document.querySelectorAll(overlaySelector)].filter(element => element.getClientRects().length > 0 && !element.hasAttribute('data-overlay-before'));
+			const overlay = [];
+			opened.filter(element => !opened.some(other => other !== element && other.contains(element))).forEach((root, index) => walk(root, `o${index}`, overlay));
+			const active = document.activeElement;
+			return { page: rows, overlay, activeElement: active ? { tag: active.tagName.toLowerCase(), classes: [...active.classList].sort().join(' ') } : null };
+		}, { properties: styleProperties, pseudoProperties, overlaySelector: mode === 'overlay' ? overlaySelector : null });
 		// Style values can carry URLs with the fixture's random port; titles and values can carry dates.
 		// Sparkline gradients are referenced by ids generated per render.
 		const volatile = text => maskUuids(maskDates(text));
 		const masked = value => Object.fromEntries(Object.entries(o.normalize(value)).map(([key, item]) => [key, typeof item === 'string' ? volatile(item) : item]));
-		const normalized = elements.map(element => ({ ...element, text: maskDates(o.normalize(element.text)), attributes: masked(element.attributes), state: masked(element.state), pseudo: Object.fromEntries(Object.entries(element.pseudo).map(([name, value]) => [name, masked(value)])), style: masked(element.style) }));
-		const leaked = rawSeedPaths(normalized.flatMap(element => Object.values(element.attributes)));
+		const normalize = rows => rows.map(element => ({ ...element, text: maskDates(o.normalize(element.text)), attributes: masked(element.attributes), state: masked(element.state), pseudo: Object.fromEntries(Object.entries(element.pseudo).map(([name, value]) => [name, masked(value)])), style: masked(element.style) }));
+		const normalized = normalize(elements);
+		const recorded = overlay ? normalize(overlay) : normalized;
+		if (overlay) assert.ok(recorded.length > 0, `${name}: no overlay opened`);
+		const leaked = rawSeedPaths(recorded.flatMap(element => Object.values(element.attributes)));
 		assert.deepEqual(leaked, [], `${name}: links with ids outside the seed`);
-		o.record(`screen ${name}`, normalized.map(element => [element.path, element.tag, element.classes, digest({ text: element.text, attributes: element.attributes, state: element.state, pseudo: element.pseudo, style: element.style })]));
+		const digests = recorded.map(element => [element.path, element.tag, element.classes, digest({ text: element.text, attributes: element.attributes, state: element.state, pseudo: element.pseudo, style: element.style })]);
+		o.record(`screen ${name}`, overlay ? { activeElement, elements: digests } : digests);
 		// Screenshots compare two builds in one job. Times and plain-text dates are replaced by fixed
 		// text so they keep a stable width; identicons (keyed by user ids that differ between runs,
 		// also behind /avatar/ redirects) and the activity charts are hidden from the picture only.
 		// The page header measures its tab underline once at mount, so its width depends on whether
 		// the icon font had loaded by then (v12 behavior); it is hidden too and its box is not compared.
 		await page.addStyleTag({ content: 'canvas,img[src*="/identicon/"],img[src*="/avatar/"],.tabs>.highlight{visibility:hidden!important}' });
+		// The post form picks a random placeholder per render.
+		if (overlay) await page.addStyleTag({ content: '[data-cy-post-form-text]::placeholder{color:transparent!important}' });
 		const boxes = await page.evaluate(source => {
 			const date = new RegExp(source, 'g');
 			for (const time of document.querySelectorAll('#misskey_app time')) { time.textContent = 'TIME'; time.removeAttribute('title'); }
@@ -219,6 +232,90 @@ try {
 		// The readable elements behind the digests, with their boxes for same-machine comparisons.
 		await writeFile(resolve(elementsDirectory, `${name.replaceAll(' ', '_')}.json`), JSON.stringify(normalized.map(element => ({ ...element, rect: boxes[element.path] ?? null })), null, 1) + '\n');
 		await page.screenshot({ path: resolve(screenshots, `${name.replaceAll(' ', '_')}.png`), fullPage: true });
+	};
+	const overlays = overlayCases(seed);
+	for (const overlay of overlays) assert.ok(views.some(view => view.name === overlay.view), `${overlay.name}: unknown view ${overlay.view}`);
+	// Performs one overlay case action through synthetic events only (see overlayCases); a target
+	// must match exactly one visible element.
+	const act = async (page, step) => {
+		if (step.do === 'key') {
+			if (step.blur) await page.evaluate(() => document.activeElement?.blur());
+		} else {
+			const matched = await page.evaluate(({ action, target }) => {
+				const visible = [...document.querySelectorAll(target)].filter(element => element.getClientRects().length > 0);
+				if (visible.length !== 1) return visible.length;
+				const [element] = visible;
+				if (action === 'focusKey') {
+					element.focus();
+					return 1;
+				}
+				const rect = element.getBoundingClientRect();
+				element.dispatchEvent(new MouseEvent(action, { bubbles: true, cancelable: true, composed: true, view: window, button: action === 'contextmenu' ? 2 : 0, clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 }));
+				return 1;
+			}, { action: step.do, target: step.target });
+			assert.equal(matched, 1, `${step.target}: visible matches`);
+		}
+		if (step.key) await page.keyboard.press(step.key);
+	};
+	// Marks the overlays already visible (the reaction picker stays mounted but hidden) and counts the modals.
+	const markOverlaysBefore = page => page.evaluate(selector => {
+		for (const element of document.querySelectorAll(selector)) if (element.getClientRects().length > 0) element.setAttribute('data-overlay-before', '');
+		const modals = [...document.querySelectorAll('.qzhlnise')];
+		return { total: modals.length, visible: modals.filter(element => element.getClientRects().length > 0).length };
+	}, overlaySelector);
+	// Modals close after a leave transition, so the closed state is polled: the modal counts are back
+	// to `before` and no newly opened overlay remains visible.
+	const overlayState = (page, before) => page.evaluate(({ selector, before }) => {
+		const visible = element => element.getClientRects().length > 0;
+		const modals = [...document.querySelectorAll('.qzhlnise')];
+		const qzhlnise = { total: modals.length, visible: modals.filter(visible).length };
+		const leftovers = [...document.querySelectorAll(selector)].filter(element => visible(element) && !element.hasAttribute('data-overlay-before')).map(element => [...element.classList].sort().join(' '));
+		return { qzhlnise, leftovers, closed: qzhlnise.total === before.total && qzhlnise.visible === before.visible && leftovers.length === 0 };
+	}, { selector: overlaySelector, before });
+	const waitClosed = async (page, before, timeout) => {
+		for (const deadline = Date.now() + timeout; ; await delay(250)) {
+			const state = await overlayState(page, before);
+			if (state.closed || Date.now() > deadline) return state;
+		}
+	};
+	const runOverlay = async (page, view, overlay) => {
+		const name = `${view.name} overlay ${overlay.name}`;
+		// A fresh page per case also restarts the client's z-index counter.
+		await page.goto(f.base + overlay.path);
+		await waitStable(page);
+		await f.idle();
+		const before = await markOverlaysBefore(page);
+		for (const step of overlay.steps) {
+			await act(page, step);
+			await page.waitForFunction(({ ready, gone, images }) => {
+				const visible = element => element.getClientRects().length > 0;
+				const shown = [...document.querySelectorAll(ready)].filter(visible);
+				if (shown.length === 0) return false;
+				if (gone && [...document.querySelectorAll(gone)].some(visible)) return false;
+				return !images || shown.every(element => [...element.querySelectorAll('img')].every(image => image.complete));
+			}, { ready: step.ready, gone: step.gone ?? null, images: step.images ?? false }, { polling: 100, timeout: 15000 });
+			await waitStable(page);
+			await f.idle();
+		}
+		await captureState(page, name, { rows: 'overlay' });
+		for (const step of overlay.close) {
+			await act(page, step);
+			if (step.gone) await page.waitForFunction(gone => ![...document.querySelectorAll(gone)].some(element => element.getClientRects().length > 0), step.gone, { polling: 100, timeout: 15000 });
+		}
+		let state = await waitClosed(page, before, overlay.fallback ? 2000 : 15000);
+		let closedBy = state.closed ? 'close' : null;
+		if (!state.closed && overlay.fallback) {
+			await act(page, overlay.fallback);
+			state = await waitClosed(page, before, 15000);
+			closedBy = state.closed ? 'fallback' : null;
+		}
+		const { qzhlnise, leftovers } = state;
+		o.record(`screen ${name} closed`, { closedBy, before, qzhlnise, leftovers });
+		if (overlay.survives) {
+			await f.idle();
+			const response = await fetch(`${f.base}/api/notes/show`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ i: view.user.token, noteId: overlay.survives }) });
+			assert.equal(response.status, 200, `${name}: the note must survive a cancelled confirmation`);
+		}
 	};
 	for (const view of views) {
 		const context = await browser.newContext({ locale: view.locale, timezoneId: view.timezoneId, viewport: view.viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: view.colorScheme ?? 'light' });
@@ -258,14 +355,24 @@ try {
 		// Chart canvases raise the same error a timing-dependent number of times, so only distinct messages count.
 		o.record(`screen ${view.name} page errors`, [...new Set(errors)].sort());
 		o.record(`screen ${view.name} failed requests`, [...new Set(failures)].sort());
+		// The glyph probe runs on the last screen's document, before any overlay opens.
 		if (view.name === 'viewer desktop en') await recordIconGlyphs(page);
+		// Overlays run after the view's screens and keep their own error keys, so the keys above stay as they were.
+		const viewOverlays = overlays.filter(overlay => overlay.view === view.name);
+		if (viewOverlays.length > 0) {
+			errors.length = 0;
+			failures.length = 0;
+			for (const overlay of viewOverlays) await runOverlay(page, view, overlay);
+			o.record(`screen ${view.name} overlay page errors`, [...new Set(errors)].sort());
+			o.record(`screen ${view.name} overlay failed requests`, [...new Set(failures)].sort());
+		}
 		await context.close();
 	}
 	const runtime = await f.runtimeErrors();
 	o.record('unhandled runtime errors', runtime.errors);
 	await verifyBaseline(o.values, f.output, resolve(root, 'scripts/regression/screen-matrix-baseline.json'));
 	completed = true;
-	console.log(JSON.stringify({ screens: Object.keys(o.values).filter(key => key.startsWith('screen ') && !/ (page errors|failed requests)$|^screen icon (glyphs|fonts)$/.test(key)).length }));
+	console.log(JSON.stringify({ screens: Object.keys(o.values).filter(key => key.startsWith('screen ') && !/ (page errors|failed requests|closed)$|^screen icon (glyphs|fonts)$/.test(key)).length }));
 } finally {
 	await browser?.close();
 	await writeFile(resolve(f.output, 'observations.json'), JSON.stringify(o.values, null, 2) + '\n');
