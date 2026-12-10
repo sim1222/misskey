@@ -34,6 +34,7 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { crc32 } from 'node:zlib';
 import { eventually, root } from '../harness.mjs';
+import { appVersion } from '../observations.mjs';
 import { fixtureQueues, remoteActor } from '../remote-actor.mjs';
 
 const password = 'matrix-pass-24';
@@ -407,7 +408,7 @@ const specs = ({ users, notes, admin }) => {
 		},
 		{ endpoint: 'admin/show-moderation-logs', params: { untilId: admin.logCutoff }, viewers: [mod], paging: 'id' },
 		{ endpoint: 'admin/relays/list', viewers: [mod], ...single, order: 'unordered' },
-		{ endpoint: 'admin/meta', viewers: ['admin'], ...single, verify: fields({ enableIpLogging: false, enableActiveEmailValidation: false, blockedHosts: [hosts.d, 'mxadm-never.example.invalid'] }) },
+		{ endpoint: 'admin/meta', viewers: ['admin'], ...single, verify: fields({ enableIpLogging: false, enableActiveEmailValidation: false, blockedHosts: [hosts.d, 'mxadm-never.example.invalid'], version: appVersion }) },
 		denied('admin/meta', mod),
 		userIps('noted', id('noted'), ['192.0.2.2', '192.0.2.1']),
 		userIps('admin', users.admin.id, ['192.0.2.9']),
@@ -499,6 +500,7 @@ const specs = ({ users, notes, admin }) => {
 		{
 			endpoint: 'meta', viewers: [null], ...single, flags: { detail: true },
 			verify: body => [
+				...check(body.version === appVersion, 'meta.version matches package.json'),
 				...check(JSON.stringify(body.emojis.filter(emoji => emoji.name.startsWith('mxadm')).map(emoji => emoji.name)) === JSON.stringify(['mxadmcat_d', 'mxadmblob_a', 'mxadmblob_b', 'mxadmblob_c', 'mxadmblob_e']), 'emojis by category, then name, null categories last'),
 				...check(['square-high', 'horizontal-middle', 'horizontal-big-low', 'square-low'].every(label => body.ads.some(ad => ad.id === admin.ads[label])) && !body.ads.some(ad => ad.id === admin.ads.expired), 'only active ads'),
 			],

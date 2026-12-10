@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { localHost, root } from '../regression/harness.mjs';
-import { Observations, differences, normalizeHashedAssets, verifyBaseline } from '../regression/observations.mjs';
+import { Observations, appVersion, differences, normalizeHashedAssets, verifyBaseline } from '../regression/observations.mjs';
+import { computeNextVersion } from '../bump-version.mjs';
 import { changedLines, uncoveredChanges } from '../regression/changed-coverage.mjs';
 import { requireBackend } from '../regression/harness.mjs';
 import { unitSourceFingerprint, verifiedUnitCoverage } from '../regression/unit-coverage.mjs';
@@ -52,6 +53,20 @@ test('credentials are redacted without losing their presence or null state', () 
 	const o = new Observations('http://127.0.0.1:12345');
 	assert.deepEqual(o.normalize({ token: 'random', password: null }), { password: null, token: '<generated-secret>' });
 	assert.equal(o.normalize('http://127.0.0.1:12345/auth/random'), '<instance>/auth/<generated-secret>');
+});
+
+test('application version is normalized so version bumps do not drift baselines', () => {
+	const o = new Observations('http://127.0.0.1:12345');
+	assert.deepEqual(
+		o.normalize({ version: appVersion, locale: `/assets/locales/en-US.${appVersion}.json` }),
+		{ locale: '/assets/locales/en-US.<app-version>.json', version: '<app-version>' },
+	);
+	assert.equal(computeNextVersion('12.120.0-simkey-2023-12-03', ['--date', '2026-12-11']), '12.120.0-simkey-2026-12-11');
+	assert.equal(computeNextVersion('12.120.0-simkey-2026-12-11', ['--date', '2026-12-11']), '12.120.0-simkey-2026-12-11.1');
+	assert.equal(computeNextVersion('12.120.0-simkey-2026-12-11.1', ['--date', '2026-12-11']), '12.120.0-simkey-2026-12-11.2');
+	assert.equal(computeNextVersion('12.120.0-simkey-2023-12-03', ['12.120.1']), '12.120.1');
+	assert.throws(() => computeNextVersion('12.120.0-simkey-2023-12-03', ['not a version']));
+	assert.throws(() => computeNextVersion('12.120.0-simkey-2023-12-03', ['12.120.0-simkey-2023-12-03']));
 });
 
 test('diff detects leaked text, changed authentication, missing fields and ordering', () => {

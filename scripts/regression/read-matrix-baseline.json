@@ -140196,7 +140196,7 @@
   },
   "admin/meta as admin flags default queries": 3,
   "admin/meta as admin default": {
-    "rows": "5450f5cf69b2075b",
+    "rows": "818dce9865b842f0",
     "status": 200
   },
   "admin/meta denied as admin:moderator flags default queries": 0,
@@ -148462,12 +148462,12 @@
   },
   "meta as anonymous flags default queries": 5,
   "meta as anonymous default": {
-    "rows": "b516758a2482b2bd",
+    "rows": "7480aae029d102f0",
     "status": 200
   },
   "meta as anonymous detail=false queries": 4,
   "meta as anonymous {detail=false} default": {
-    "rows": "3157e2bb0430f6f0",
+    "rows": "a4ef8f0880461a89",
     "status": 200
   },
   "stats as anonymous flags default queries": 0,

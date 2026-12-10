@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { embeddedAids } from './aid.mjs';
+
+export const appVersion = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+assert.ok(typeof appVersion === 'string' && appVersion.length > 0, 'root package.json must declare version');
+const encodedAppVersion = encodeURIComponent(appVersion);
 
 /** Response headers whose normalized value `o.http` records with `observe.headers`. */
 const recordedHeaders = ['cache-control', 'content-type', 'content-disposition', 'content-security-policy', 'x-frame-options', 'vary', 'location', 'x-content-type-options'];
@@ -75,7 +80,12 @@ export class Observations {
 				this.alias(value, `id-${this.aliases.size}`);
 				return this.aliases.get(value);
 			}
-			let normalized = value.replaceAll(this.base, '<instance>').replaceAll(new URL(this.base).host, '<instance-host>').replaceAll(encodeURIComponent(new URL(this.base).host), '<instance-host-encoded>');
+			let normalized = value
+				.replaceAll(this.base, '<instance>')
+				.replaceAll(new URL(this.base).host, '<instance-host>')
+				.replaceAll(encodeURIComponent(new URL(this.base).host), '<instance-host-encoded>')
+				.replaceAll(appVersion, '<app-version>');
+			if (encodedAppVersion !== appVersion) normalized = normalized.replaceAll(encodedAppVersion, '<app-version-encoded>');
 			for (const [from, to] of this.aliases) normalized = normalized.replaceAll(from, to);
 			return normalized;
 		}

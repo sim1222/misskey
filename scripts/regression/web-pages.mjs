@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { root } from './harness.mjs';
 import { embeddedAids } from './aid.mjs';
+import { appVersion } from './observations.mjs';
 import { fixtureQueues } from './remote-actor.mjs';
 import { capture, remove } from './queue-tools.mjs';
 import { alphaCoverage, decodePng, sampleGrid } from './png-pixels.mjs';
@@ -126,6 +127,7 @@ export async function webPages(f, o, { alice, bob, carol, peer }, { started } = 
 
 	try {
 		const { version } = await call('meta', {});
+		assert.equal(version, appVersion, 'meta.version must match package.json');
 		/** Records the `<head>` of a server-rendered page and returns its elements and the response, unnormalized. */
 		const head = async (name, path) => {
 			let captured;

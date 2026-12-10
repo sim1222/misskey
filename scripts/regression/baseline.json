@@ -7720,7 +7720,7 @@
       "uri": "<instance>",
       "useObjectStorage": false,
       "useStarForReactionFallback": false,
-      "version": "12.120.0-simkey-2023-12-03"
+      "version": "<app-version>"
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",

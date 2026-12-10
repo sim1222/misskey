@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { root } from './harness.mjs';
 import { embeddedAids } from './aid.mjs';
+import { appVersion } from './observations.mjs';
 import { fixtureQueues } from './remote-actor.mjs';
 
 const activityJson = { accept: 'application/activity+json' };
@@ -21,6 +22,7 @@ function shapeOf(value) {
  */
 const nodeinfoBody = ({ fresh = false } = {}) => bytes => {
 	const body = JSON.parse(bytes.toString());
+	assert.equal(body.software?.version, appVersion, 'NodeInfo software.version must match package.json');
 	if (fresh) assert.ok(Object.hasOwn(body.software ?? {}, 'repository'), 'NodeInfo was served before apDiscovery; run apDiscovery before anything that requests NodeInfo');
 	return { ...body, software: { ...body.software, version: '<version>' }, usage: shapeOf(body.usage) };
 };
