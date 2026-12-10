@@ -64,11 +64,39 @@ export function changedFrozenMigrations(frozen, contents) {
 	return Object.entries(frozen).filter(([file, hash]) => createHash('sha256').update(contents[file]).digest('hex') !== hash).map(([file]) => file);
 }
 
-const parts = ['columns', 'constraints', 'types', 'enums'];
+const parts = ['columns', 'constraints', 'types', 'enums', 'uniques'];
+const uniqueFields = ['table_name', 'method', 'primary', 'keys', 'include', 'collations', 'opclasses', 'predicate', 'nulls_not_distinct'];
 
-/** Differences from the frozen v12 schema; indexes are excluded on purpose. */
+/**
+ * Canonical set of unique-index semantics: index names and redundant duplicates
+ * do not matter, every field that changes which rows may coexist does.
+ */
+export function canonicalUniques(rows) {
+	assert.ok(Array.isArray(rows), 'Unique index semantics must be an array');
+	const tuples = rows.map(row => {
+		const missing = uniqueFields.filter(field => !Object.hasOwn(row, field));
+		assert.equal(missing.length, 0, `Unique index tuple lacks ${missing.join(', ')}: ${JSON.stringify(row)}`);
+		return JSON.stringify(Object.fromEntries(uniqueFields.map(field => [field, row[field]])));
+	});
+	return [...new Set(tuples)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map(tuple => JSON.parse(tuple));
+}
+
+/** Differences from the frozen v12 schema; indexes are excluded on purpose, except for what unique indexes enforce. */
 export function schemaDrift(current, frozen) {
-	return differences(Object.fromEntries(parts.map(part => [part, frozen[part]])), Object.fromEntries(parts.map(part => [part, current[part]])));
+	assert.ok(Array.isArray(frozen.uniques), 'frozen-schema.json has no "uniques"; record them from the regression output unique-indexes.json');
+	const pick = schema => Object.fromEntries(parts.map(part => [part, part === 'uniques' ? canonicalUniques(schema[part]) : schema[part]]));
+	return differences(pick(frozen), pick(current));
+}
+
+/** Unique-index tuples present only on one side, for a readable failure message. */
+export function uniqueChanges(current, frozen) {
+	const keys = rows => new Set(canonicalUniques(rows).map(row => JSON.stringify(row)));
+	const before = keys(frozen);
+	const after = keys(current);
+	return {
+		added: [...after].filter(tuple => !before.has(tuple)),
+		removed: [...before].filter(tuple => !after.has(tuple)),
+	};
 }
 
 /** Exact column types (with length/precision) and enum labels, which the column observation omits. */
@@ -78,10 +106,41 @@ export async function preciseSchema(db) {
 	return { types: types.rows, enums: enums.rows };
 }
 
-/** Fails when the migrated fixture schema leaves the frozen schema or has an invalid index. */
-export async function verifySchemaGuard(db, observed, frozen) {
-	const drift = schemaDrift({ columns: observed['database schema columns'], constraints: observed['database schema constraints'], ...await preciseSchema(db) }, frozen);
-	assert.equal(drift.length, 0, `Schema changes other than indexes are prohibited: ${drift.slice(0, 12).map(d => d.path).join(', ')}`);
+/**
+ * What every unique index in the public schema enforces, without index names.
+ * Collations are '' for the default collation and for non-collatable key types (oid 0);
+ * opclasses are '' for the default operator class of the key type.
+ */
+export async function uniqueIndexes(db) {
+	const { rows } = await db.query(`SELECT t.relname::text AS table_name,
+		am.amname::text AS method,
+		i.indisprimary AS "primary",
+		ARRAY(SELECT pg_get_indexdef(i.indexrelid, k, true) FROM generate_series(1, i.indnkeyatts) AS k ORDER BY k) AS keys,
+		ARRAY(SELECT pg_get_indexdef(i.indexrelid, k, true) FROM generate_series(i.indnkeyatts + 1, i.indnatts) AS k ORDER BY k) AS include,
+		ARRAY(SELECT coalesce(c.collname::text, '') FROM unnest(i.indcollation) WITH ORDINALITY AS u(coll, n) LEFT JOIN pg_collation c ON c.oid = u.coll AND u.coll <> 0 AND c.collname <> 'default' ORDER BY u.n) AS collations,
+		ARRAY(SELECT CASE WHEN oc.opcdefault THEN '' ELSE oc.opcname::text END FROM unnest(i.indclass) WITH ORDINALITY AS u(cls, n) LEFT JOIN pg_opclass oc ON oc.oid = u.cls ORDER BY u.n)::text[] AS opclasses,
+		pg_get_expr(i.indpred, i.indrelid, true) AS predicate,
+		i.indnullsnotdistinct AS nulls_not_distinct
+	FROM pg_index i
+	JOIN pg_class t ON t.oid = i.indrelid
+	JOIN pg_namespace n ON n.oid = t.relnamespace
+	JOIN pg_class ic ON ic.oid = i.indexrelid
+	JOIN pg_am am ON am.oid = ic.relam
+	WHERE n.nspname = 'public' AND i.indisunique`);
+	return rows;
+}
+
+/**
+ * Fails when the migrated fixture schema leaves the frozen schema, changes unique-index semantics or has an invalid index.
+ * `uniques` may pass an already queried uniqueIndexes(db) result.
+ */
+export async function verifySchemaGuard(db, observed, frozen, uniques) {
+	const current = { columns: observed['database schema columns'], constraints: observed['database schema constraints'], ...await preciseSchema(db), uniques: uniques ?? await uniqueIndexes(db) };
+	const drift = schemaDrift(current, frozen);
+	const other = drift.filter(d => !d.path.startsWith('$.uniques'));
+	assert.equal(other.length, 0, `Schema changes other than indexes are prohibited: ${other.slice(0, 12).map(d => d.path).join(', ')}`);
+	const { added, removed } = uniqueChanges(current.uniques, frozen.uniques);
+	assert.ok(added.length + removed.length === 0, `Unique index semantics changed: ${[...added.map(t => `added ${t}`), ...removed.map(t => `removed ${t}`)].slice(0, 12).join('; ')}; an approved change updates frozen-schema.json "uniques" in the same commit`);
 	const { rows } = await db.query('SELECT indexrelid::regclass::text AS name FROM pg_index WHERE NOT indisvalid OR NOT indisready');
 	assert.deepEqual(rows, [], `Invalid or unfinished indexes: ${rows.map(row => row.name).join(', ')}`);
 }

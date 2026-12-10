@@ -1,5 +1,5 @@
 {
-	"//": "Frozen v12-mod schema (PostgreSQL 18 catalog). Migrations are pinned by SHA-256; columns/constraints are normalized like baseline.json; types/enums are exact. Only indexes may change; see scripts/regression/schema-guard.mjs.",
+	"//": "Frozen v12-mod schema (PostgreSQL 18 catalog). Migrations are pinned by SHA-256; columns/constraints are normalized like baseline.json; types/enums are exact. Only indexes may change; see scripts/regression/schema-guard.mjs. Unique index semantics are frozen in uniques; non-unique indexes and unique index renames remain allowed.",
 	"migrations": {
 		"1000000000000-Init.js": "ce604d7a0d034dc71e6bf183bb7c82c824c8bc363282f4eb0d5f2a8ddb3fc371",
 		"1556348509290-Pages.js": "fd82e08fda8e509bdd38ba80185041b45e4df7c104eef3fcb52dafc836422dad",
@@ -17707,6 +17707,3152 @@
 		{
 			"type": "user_profile_mutingnotificationtypes_enum",
 			"label": "app"
+		}
+	],
+	"uniques": [
+		{
+			"table_name": "__chart__active_users",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__active_users",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__ap_request",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__ap_request",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__drive",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__drive",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__federation",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__federation",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__hashtag",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__instance",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__instance",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__network",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__network",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__notes",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__notes",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__per_user_drive",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__per_user_following",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__per_user_notes",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__per_user_reaction",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__per_user_reaction",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": "\"group\" IS NULL",
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": "\"group\" IS NULL",
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test_grouped",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test_unique",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test_unique",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": "\"group\" IS NULL",
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__test_unique",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__users",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart__users",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__active_users",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__ap_request",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__ap_request",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__drive",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__federation",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__hashtag",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__instance",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__network",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__network",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__notes",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__per_user_drive",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__per_user_following",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__per_user_notes",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__per_user_reaction",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date",
+				"\"group\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__per_user_reaction",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__users",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"date"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "__chart_day__users",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "abuse_user_report",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "access_token",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "ad",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "announcement",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "announcement_read",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"announcementId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "announcement_read",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "antenna",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "antenna_note",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"noteId\"",
+				"\"antennaId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "antenna_note",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "app",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "attestation_challenge",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id",
+				"\"userId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "auth_session",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "blocking",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"blockerId\"",
+				"\"blockeeId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "blocking",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "channel",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "channel_following",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"followerId\"",
+				"\"followeeId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "channel_following",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "channel_note_pining",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"channelId\"",
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "channel_note_pining",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "clip",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "clip_note",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"noteId\"",
+				"\"clipId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "clip_note",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "drive_file",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"accessKey\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "drive_file",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"thumbnailAccessKey\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "drive_file",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"webpublicAccessKey\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "drive_file",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "drive_folder",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "emoji",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"name",
+				"host"
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "emoji",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "follow_request",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"followerId\"",
+				"\"followeeId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "follow_request",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "following",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"followerId\"",
+				"\"followeeId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "following",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "gallery_like",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"postId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "gallery_like",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "gallery_post",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "hashtag",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"name"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "hashtag",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "instance",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"host"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "instance",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "messaging_message",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "meta",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "migrations",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "moderation_log",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "muted_note",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"noteId\"",
+				"\"userId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "muted_note",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "muting",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"muterId\"",
+				"\"muteeId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "muting",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"uri"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_favorite",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_favorite",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_reaction",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_reaction",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_thread_muting",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"threadId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_thread_muting",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_unread",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_unread",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_watching",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "note_watching",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "notification",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "page",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"name"
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "page",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "page_like",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"pageId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "page_like",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "password_reset_request",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"token"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "password_reset_request",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "poll",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "poll",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "poll_vote",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"noteId\"",
+				"choice"
+			],
+			"include": [],
+			"collations": [
+				"",
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "poll_vote",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "promo_note",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "promo_note",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "promo_read",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "promo_read",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "registration_ticket",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"code"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "registration_ticket",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "registry_item",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "relay",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"inbox"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "relay",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "reversi_game",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "reversi_matching",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "signin",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "sw_subscription",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "used_username",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"username"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"avatarId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"bannerId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"usernameLower\"",
+				"host"
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"token"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_group",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_group_invitation",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"userGroupId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_group_invitation",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_group_invite",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"userGroupId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_group_invite",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_group_joining",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"userGroupId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_group_joining",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_ip",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"ip"
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_ip",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_keypair",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_keypair",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"\"userId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_list",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_list_joining",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"userListId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_list_joining",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_note_pining",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\"",
+				"\"noteId\""
+			],
+			"include": [],
+			"collations": [
+				"",
+				""
+			],
+			"opclasses": [
+				"",
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_note_pining",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_pending",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"code"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_pending",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_profile",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"pinnedPageId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_profile",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_profile",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"\"userId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_publickey",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"keyId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_publickey",
+			"method": "btree",
+			"primary": false,
+			"keys": [
+				"\"userId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_publickey",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"\"userId\""
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "user_security_key",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
+		},
+		{
+			"table_name": "webhook",
+			"method": "btree",
+			"primary": true,
+			"keys": [
+				"id"
+			],
+			"include": [],
+			"collations": [
+				""
+			],
+			"opclasses": [
+				""
+			],
+			"predicate": null,
+			"nulls_not_distinct": false
 		}
 	]
 }

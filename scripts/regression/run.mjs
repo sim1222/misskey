@@ -8,7 +8,7 @@ import { inventory } from './inventory.mjs';
 import { browserScenarios } from './browser.mjs';
 import { coverage } from './coverage.mjs';
 import { buildFingerprint } from './build-fingerprint.mjs';
-import { verifySchemaGuard } from './schema-guard.mjs';
+import { canonicalUniques, uniqueIndexes, verifySchemaGuard } from './schema-guard.mjs';
 
 const f = await fixture();
 const o = new Observations(f.base, { settle: f.idle });
@@ -22,7 +22,10 @@ try {
 	const counts = await inventory(f, o, users);
 	await f.idle();
 	await database(f, o);
-	await verifySchemaGuard(f.db, o.values, JSON.parse(await readFile(resolve(root, 'scripts/regression/frozen-schema.json'), 'utf8')));
+	// Candidate for frozen-schema.json "uniques", written before the guard so a failing run still produces it.
+	const uniques = await uniqueIndexes(f.db);
+	await writeFile(resolve(f.output, 'unique-indexes.json'), JSON.stringify(canonicalUniques(uniques), null, 2) + '\n');
+	await verifySchemaGuard(f.db, o.values, JSON.parse(await readFile(resolve(root, 'scripts/regression/frozen-schema.json'), 'utf8')), uniques);
 	const runtime = await f.runtimeErrors();
 	o.record('unhandled runtime errors (known defects included)', runtime.errors);
 	await writeFile(resolve(f.output, 'runtime-errors.json'), JSON.stringify(runtime.errors, null, 2) + '\n');
