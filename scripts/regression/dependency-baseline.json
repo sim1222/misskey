@@ -147,6 +147,1560 @@
       "routes": [
         true
       ]
-    }
+    },
+    "mfm": {
+      "parse": [
+        {
+          "text": "",
+          "parse": [],
+          "toString": ""
+        },
+        {
+          "text": "foo\nbar\nbaz",
+          "parse": [
+            {
+              "type": "text",
+              "props": {
+                "text": "foo\nbar\nbaz"
+              }
+            }
+          ],
+          "toString": "foo\nbar\nbaz"
+        },
+        {
+          "text": "foo\r\nbar\rbaz",
+          "parse": [
+            {
+              "type": "text",
+              "props": {
+                "text": "foo\r\nbar\rbaz"
+              }
+            }
+          ],
+          "toString": "foo\r\nbar\rbaz"
+        },
+        {
+          "text": "**b**",
+          "parse": [
+            {
+              "type": "bold",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "b"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "**b**"
+        },
+        {
+          "text": "__b__",
+          "parse": [
+            {
+              "type": "bold",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "b"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "**b**"
+        },
+        {
+          "text": "<b>b</b>",
+          "parse": [
+            {
+              "type": "bold",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "b"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "**b**"
+        },
+        {
+          "text": "<small>s</small>",
+          "parse": [
+            {
+              "type": "small",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "s"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "<small>s</small>"
+        },
+        {
+          "text": "~~s~~",
+          "parse": [
+            {
+              "type": "strike",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "s"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "~~s~~"
+        },
+        {
+          "text": "<s>s</s>",
+          "parse": [
+            {
+              "type": "strike",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "s"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "~~s~~"
+        },
+        {
+          "text": "<i>i</i>",
+          "parse": [
+            {
+              "type": "italic",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "i"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "<i>i</i>"
+        },
+        {
+          "text": "*i*",
+          "parse": [
+            {
+              "type": "italic",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "i"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "<i>i</i>"
+        },
+        {
+          "text": "$[x2 big]",
+          "parse": [
+            {
+              "type": "fn",
+              "props": {
+                "name": "x2",
+                "args": {}
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "big"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "$[x2 big]"
+        },
+        {
+          "text": "$[spin.speed=2s spin]",
+          "parse": [
+            {
+              "type": "fn",
+              "props": {
+                "name": "spin",
+                "args": {
+                  "speed": "2s"
+                }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "spin"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "$[spin.speed=2s spin]"
+        },
+        {
+          "text": "```js\nconst a = '<b>';\n```",
+          "parse": [
+            {
+              "type": "blockCode",
+              "props": {
+                "code": "const a = '<b>';",
+                "lang": "js"
+              }
+            }
+          ],
+          "toString": "```js\nconst a = '<b>';\n```"
+        },
+        {
+          "text": "<center>c</center>",
+          "parse": [
+            {
+              "type": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "c"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "<center>\nc\n</center>"
+        },
+        {
+          "text": ":wm_emoji:",
+          "parse": [
+            {
+              "type": "emojiCode",
+              "props": {
+                "name": "wm_emoji"
+              }
+            }
+          ],
+          "toString": ":wm_emoji:"
+        },
+        {
+          "text": "🍮",
+          "parse": [
+            {
+              "type": "unicodeEmoji",
+              "props": {
+                "emoji": "🍮"
+              }
+            }
+          ],
+          "toString": "🍮"
+        },
+        {
+          "text": "👨‍👩‍👧",
+          "parse": [
+            {
+              "type": "unicodeEmoji",
+              "props": {
+                "emoji": "👨‍👩‍👧"
+              }
+            }
+          ],
+          "toString": "👨‍👩‍👧"
+        },
+        {
+          "text": "#misskey",
+          "parse": [
+            {
+              "type": "hashtag",
+              "props": {
+                "hashtag": "misskey"
+              }
+            }
+          ],
+          "toString": "#misskey"
+        },
+        {
+          "text": "#ミスキー",
+          "parse": [
+            {
+              "type": "hashtag",
+              "props": {
+                "hashtag": "ミスキー"
+              }
+            }
+          ],
+          "toString": "#ミスキー"
+        },
+        {
+          "text": "`<i>`",
+          "parse": [
+            {
+              "type": "inlineCode",
+              "props": {
+                "code": "<i>"
+              }
+            }
+          ],
+          "toString": "`<i>`"
+        },
+        {
+          "text": "\\(x^2\\)",
+          "parse": [
+            {
+              "type": "mathInline",
+              "props": {
+                "formula": "x^2"
+              }
+            }
+          ],
+          "toString": "\\(x^2\\)"
+        },
+        {
+          "text": "\\[x^2\\]",
+          "parse": [
+            {
+              "type": "mathBlock",
+              "props": {
+                "formula": "x^2"
+              }
+            }
+          ],
+          "toString": "\\[\nx^2\n\\]"
+        },
+        {
+          "text": "[label](https://example.com/a?b=c&d=e)",
+          "parse": [
+            {
+              "type": "link",
+              "props": {
+                "silent": false,
+                "url": "https://example.com/a?b=c&d=e"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "label"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "[label](https://example.com/a?b=c&d=e)"
+        },
+        {
+          "text": "?[silent](https://example.com/)",
+          "parse": [
+            {
+              "type": "link",
+              "props": {
+                "silent": true,
+                "url": "https://example.com/"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "silent"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "?[silent](https://example.com/)"
+        },
+        {
+          "text": "https://example.com/ä?q=1#f",
+          "parse": [
+            {
+              "type": "url",
+              "props": {
+                "url": "https://example.com/"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "ä?q=1#f"
+              }
+            }
+          ],
+          "toString": "https://example.com/ä?q=1#f"
+        },
+        {
+          "text": "<https://example.com/(paren)>",
+          "parse": [
+            {
+              "type": "url",
+              "props": {
+                "url": "https://example.com/(paren)",
+                "brackets": true
+              }
+            }
+          ],
+          "toString": "<https://example.com/(paren)>"
+        },
+        {
+          "text": "@alice",
+          "parse": [
+            {
+              "type": "mention",
+              "props": {
+                "username": "alice",
+                "host": null,
+                "acct": "@alice"
+              }
+            }
+          ],
+          "toString": "@alice"
+        },
+        {
+          "text": "@alice@misskey.example",
+          "parse": [
+            {
+              "type": "mention",
+              "props": {
+                "username": "alice",
+                "host": "misskey.example",
+                "acct": "@alice@misskey.example"
+              }
+            }
+          ],
+          "toString": "@alice@misskey.example"
+        },
+        {
+          "text": "@bob@remote.example",
+          "parse": [
+            {
+              "type": "mention",
+              "props": {
+                "username": "bob",
+                "host": "remote.example",
+                "acct": "@bob@remote.example"
+              }
+            }
+          ],
+          "toString": "@bob@remote.example"
+        },
+        {
+          "text": "@carol@other.example",
+          "parse": [
+            {
+              "type": "mention",
+              "props": {
+                "username": "carol",
+                "host": "other.example",
+                "acct": "@carol@other.example"
+              }
+            }
+          ],
+          "toString": "@carol@other.example"
+        },
+        {
+          "text": "> q1\n> q2",
+          "parse": [
+            {
+              "type": "quote",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "q1\nq2"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "> q1\n> q2"
+        },
+        {
+          "text": "misskey 検索",
+          "parse": [
+            {
+              "type": "search",
+              "props": {
+                "query": "misskey",
+                "content": "misskey 検索"
+              }
+            }
+          ],
+          "toString": "misskey 検索"
+        },
+        {
+          "text": "misskey [Search]",
+          "parse": [
+            {
+              "type": "search",
+              "props": {
+                "query": "misskey",
+                "content": "misskey [Search]"
+              }
+            }
+          ],
+          "toString": "misskey [Search]"
+        },
+        {
+          "text": "<plain>**x** #y</plain>",
+          "parse": [
+            {
+              "type": "plain",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "**x** #y"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "<plain>\n**x** #y\n</plain>"
+        },
+        {
+          "text": "<script>&\"'</script>",
+          "parse": [
+            {
+              "type": "text",
+              "props": {
+                "text": "<script>&\"'</script>"
+              }
+            }
+          ],
+          "toString": "<script>&\"'</script>"
+        },
+        {
+          "text": "**~~<i>x</i>~~**",
+          "parse": [
+            {
+              "type": "bold",
+              "children": [
+                {
+                  "type": "strike",
+                  "children": [
+                    {
+                      "type": "italic",
+                      "children": [
+                        {
+                          "type": "text",
+                          "props": {
+                            "text": "x"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "toString": "**~~<i>x</i>~~**"
+        },
+        {
+          "text": "text\n\nRE: https://misskey.example/notes/9abc",
+          "parse": [
+            {
+              "type": "text",
+              "props": {
+                "text": "text\n\nRE: "
+              }
+            },
+            {
+              "type": "url",
+              "props": {
+                "url": "https://misskey.example/notes/9abc"
+              }
+            }
+          ],
+          "toString": "text\n\nRE: https://misskey.example/notes/9abc"
+        },
+        {
+          "text": "**b** <small>s</small> ~~s~~ <i>i</i> $[x2 big] :wm_emoji: 🍮 #misskey `c` \\(x\\) [l](https://example.com/) https://example.com/ @alice @bob@remote.example <plain>*p*</plain>",
+          "parse": [
+            {
+              "type": "bold",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "b"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "small",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "s"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "strike",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "s"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "italic",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "i"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "fn",
+              "props": {
+                "name": "x2",
+                "args": {}
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "big"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "emojiCode",
+              "props": {
+                "name": "wm_emoji"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "unicodeEmoji",
+              "props": {
+                "emoji": "🍮"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "hashtag",
+              "props": {
+                "hashtag": "misskey"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "inlineCode",
+              "props": {
+                "code": "c"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "mathInline",
+              "props": {
+                "formula": "x"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "link",
+              "props": {
+                "silent": false,
+                "url": "https://example.com/"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "l"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "url",
+              "props": {
+                "url": "https://example.com/"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "mention",
+              "props": {
+                "username": "alice",
+                "host": null,
+                "acct": "@alice"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "mention",
+              "props": {
+                "username": "bob",
+                "host": "remote.example",
+                "acct": "@bob@remote.example"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "plain",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "*p*"
+                  }
+                }
+              ]
+            }
+          ],
+          "toString": "**b** <small>s</small> ~~s~~ <i>i</i> $[x2 big] :wm_emoji: 🍮 #misskey `c` \\(x\\) [l](https://example.com/) https://example.com/ @alice @bob@remote.example <plain>\n*p*\n</plain>"
+        },
+        {
+          "text": "**************************************************x**************************************************",
+          "parse": [
+            {
+              "type": "text",
+              "props": {
+                "text": "*********************************************"
+              }
+            },
+            {
+              "type": "fn",
+              "props": {
+                "name": "tada",
+                "args": {}
+              },
+              "children": [
+                {
+                  "type": "bold",
+                  "children": [
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "x"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "*********************************************"
+              }
+            }
+          ],
+          "toString": "*********************************************$[tada **x**]*********************************************"
+        },
+        {
+          "text": "$[x2 unclosed",
+          "parse": [
+            {
+              "type": "text",
+              "props": {
+                "text": "$[x2 unclosed"
+              }
+            }
+          ],
+          "toString": "$[x2 unclosed"
+        }
+      ],
+      "parseSimple": [
+        {
+          "text": "Alice :wm_emoji: 🍮",
+          "parseSimple": [
+            {
+              "type": "text",
+              "props": {
+                "text": "Alice "
+              }
+            },
+            {
+              "type": "emojiCode",
+              "props": {
+                "name": "wm_emoji"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": " "
+              }
+            },
+            {
+              "type": "unicodeEmoji",
+              "props": {
+                "emoji": "🍮"
+              }
+            }
+          ]
+        },
+        {
+          "text": "**not bold** @mention #tag",
+          "parseSimple": [
+            {
+              "type": "text",
+              "props": {
+                "text": "**not bold** @mention #tag"
+              }
+            }
+          ]
+        },
+        {
+          "text": "",
+          "parseSimple": []
+        }
+      ]
+    },
+    "re2": {
+      "isRegExp": false,
+      "ctor": "RE2",
+      "patterns": [
+        {
+          "source": "(?=a)a",
+          "flags": "",
+          "ok": false,
+          "error": "SyntaxError",
+          "compiledFlags": null,
+          "tests": null,
+          "matches": null
+        },
+        {
+          "source": "a(?!b)",
+          "flags": "",
+          "ok": false,
+          "error": "SyntaxError",
+          "compiledFlags": null,
+          "tests": null,
+          "matches": null
+        },
+        {
+          "source": "(?<=a)b",
+          "flags": "",
+          "ok": false,
+          "error": "SyntaxError",
+          "compiledFlags": null,
+          "tests": null,
+          "matches": null
+        },
+        {
+          "source": "(a)\\1",
+          "flags": "",
+          "ok": false,
+          "error": "SyntaxError",
+          "compiledFlags": null,
+          "tests": null,
+          "matches": null
+        },
+        {
+          "source": "(?>a)",
+          "flags": "",
+          "ok": false,
+          "error": "SyntaxError",
+          "compiledFlags": null,
+          "tests": null,
+          "matches": null
+        },
+        {
+          "source": "ミス+キー",
+          "flags": "i",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "iu",
+          "tests": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "matches": [
+            "ミスキー",
+            "ミススキー",
+            null,
+            null
+          ]
+        },
+        {
+          "source": "mxsecret\\d+",
+          "flags": "",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            true,
+            false
+          ],
+          "matches": [
+            "mxsecret7",
+            null
+          ]
+        },
+        {
+          "source": "mxsecret\\d+",
+          "flags": "i",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "iu",
+          "tests": [
+            true,
+            true
+          ],
+          "matches": [
+            "mxsecret7",
+            "MXSECRET7"
+          ]
+        },
+        {
+          "source": "^a.b$",
+          "flags": "",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            false,
+            false
+          ],
+          "matches": [
+            null,
+            null
+          ]
+        },
+        {
+          "source": "^a.b$",
+          "flags": "s",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "su",
+          "tests": [
+            true,
+            false
+          ],
+          "matches": [
+            "a\nb",
+            null
+          ]
+        },
+        {
+          "source": "^a.b$",
+          "flags": "m",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "mu",
+          "tests": [
+            false,
+            false
+          ],
+          "matches": [
+            null,
+            null
+          ]
+        },
+        {
+          "source": "ｍｉｓｓｋｅｙ",
+          "flags": "i",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "iu",
+          "tests": [
+            true,
+            false
+          ],
+          "matches": [
+            "ＭＩＳＳＫＥＹ",
+            null
+          ]
+        },
+        {
+          "source": "ß",
+          "flags": "i",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "iu",
+          "tests": [
+            true,
+            false
+          ],
+          "matches": [
+            "ẞ",
+            null
+          ]
+        },
+        {
+          "source": "İ",
+          "flags": "i",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "iu",
+          "tests": [
+            false,
+            false,
+            false
+          ],
+          "matches": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "source": "\\p{Han}+",
+          "flags": "u",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            true,
+            false
+          ],
+          "matches": [
+            "漢字",
+            null
+          ]
+        },
+        {
+          "source": "\\w+",
+          "flags": "",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            false,
+            true
+          ],
+          "matches": [
+            null,
+            "abc"
+          ]
+        },
+        {
+          "source": ".",
+          "flags": "",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            true
+          ],
+          "matches": [
+            "🍮"
+          ]
+        },
+        {
+          "source": "(?P<n>a)",
+          "flags": "",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            true
+          ],
+          "matches": [
+            "a"
+          ]
+        },
+        {
+          "source": "(?<n>a)",
+          "flags": "",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            true
+          ],
+          "matches": [
+            "a"
+          ]
+        },
+        {
+          "source": "a",
+          "flags": "g",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "gu",
+          "tests": [
+            true,
+            true
+          ],
+          "matches": [
+            "a",
+            "a"
+          ]
+        },
+        {
+          "source": "a",
+          "flags": "y",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "uy",
+          "tests": [
+            true,
+            false
+          ],
+          "matches": [
+            "a",
+            null
+          ]
+        },
+        {
+          "source": "a",
+          "flags": "d",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "du",
+          "tests": [
+            true,
+            true
+          ],
+          "matches": [
+            "a",
+            "a"
+          ]
+        },
+        {
+          "source": "a",
+          "flags": "u",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            true,
+            true
+          ],
+          "matches": [
+            "a",
+            "a"
+          ]
+        },
+        {
+          "source": "a",
+          "flags": "x",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            true,
+            true
+          ],
+          "matches": [
+            "a",
+            "a"
+          ]
+        },
+        {
+          "source": "a",
+          "flags": "ii",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "iu",
+          "tests": [
+            true,
+            true
+          ],
+          "matches": [
+            "a",
+            "a"
+          ]
+        },
+        {
+          "source": "a",
+          "flags": " ",
+          "ok": true,
+          "error": null,
+          "compiledFlags": "u",
+          "tests": [
+            true,
+            true
+          ],
+          "matches": [
+            "a",
+            "a"
+          ]
+        }
+      ]
+    },
+    "nfkc": [
+      {
+        "s": "ﾐｽｷｰ",
+        "nfkc": "ミスキー",
+        "lower": "ミスキー"
+      },
+      {
+        "s": "ｶﾞｷﾞ",
+        "nfkc": "ガギ",
+        "lower": "ガギ"
+      },
+      {
+        "s": "ＭＩＳＳＫＥＹ",
+        "nfkc": "MISSKEY",
+        "lower": "misskey"
+      },
+      {
+        "s": "İstanbul",
+        "nfkc": "İstanbul",
+        "lower": "i̇stanbul"
+      },
+      {
+        "s": "ISTANBUL",
+        "nfkc": "ISTANBUL",
+        "lower": "istanbul"
+      },
+      {
+        "s": "Straße",
+        "nfkc": "Straße",
+        "lower": "straße"
+      },
+      {
+        "s": "ẞ",
+        "nfkc": "ẞ",
+        "lower": "ß"
+      },
+      {
+        "s": "ﬁ",
+        "nfkc": "fi",
+        "lower": "fi"
+      },
+      {
+        "s": "①",
+        "nfkc": "1",
+        "lower": "1"
+      },
+      {
+        "s": "㍻",
+        "nfkc": "平成",
+        "lower": "平成"
+      },
+      {
+        "s": "Å",
+        "nfkc": "Å",
+        "lower": "å"
+      },
+      {
+        "s": "ΟΔΟΣ",
+        "nfkc": "ΟΔΟΣ",
+        "lower": "οδος"
+      },
+      {
+        "s": "❤️",
+        "nfkc": "❤️",
+        "lower": "❤️"
+      },
+      {
+        "s": "é",
+        "nfkc": "é",
+        "lower": "é"
+      },
+      {
+        "s": "é",
+        "nfkc": "é",
+        "lower": "é"
+      },
+      {
+        "s": "ｍｉｓｓｋｅｙ＂＇",
+        "nfkc": "misskey\"'",
+        "lower": "misskey\"'"
+      }
+    ],
+    "mfmExtract": [
+      {
+        "text": "#ミスキー",
+        "hashtags": [
+          "ミスキー"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#ﾐｽｷｰ",
+        "hashtags": [
+          "ﾐｽｷｰ"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#tag.",
+        "hashtags": [
+          "tag"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#tag!",
+        "hashtags": [
+          "tag"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#a_b-c",
+        "hashtags": [
+          "a_b-c"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#123",
+        "hashtags": [],
+        "mentions": []
+      },
+      {
+        "text": "#(paren)",
+        "hashtags": [
+          "(paren)"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#「括弧」",
+        "hashtags": [
+          "「括弧」"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "a#notag",
+        "hashtags": [],
+        "mentions": []
+      },
+      {
+        "text": "#tag#tag2",
+        "hashtags": [
+          "tag"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#İstanbul",
+        "hashtags": [
+          "İstanbul"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#Straße",
+        "hashtags": [
+          "Straße"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#emoji🍮",
+        "hashtags": [
+          "emoji🍮"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "#[bracket]",
+        "hashtags": [
+          "[bracket]"
+        ],
+        "mentions": []
+      },
+      {
+        "text": "**#bold**",
+        "hashtags": [],
+        "mentions": []
+      },
+      {
+        "text": "`#code`",
+        "hashtags": [],
+        "mentions": []
+      },
+      {
+        "text": "@user",
+        "hashtags": [],
+        "mentions": [
+          {
+            "username": "user",
+            "host": null,
+            "acct": "@user"
+          }
+        ]
+      },
+      {
+        "text": "@user@host.example",
+        "hashtags": [],
+        "mentions": [
+          {
+            "username": "user",
+            "host": "host.example",
+            "acct": "@user@host.example"
+          }
+        ]
+      },
+      {
+        "text": "@user@ホスト.example",
+        "hashtags": [],
+        "mentions": [
+          {
+            "username": "user",
+            "host": null,
+            "acct": "@user"
+          }
+        ]
+      },
+      {
+        "text": "@user@xn--eckwd4c7c.example",
+        "hashtags": [],
+        "mentions": [
+          {
+            "username": "user",
+            "host": "xn--eckwd4c7c.example",
+            "acct": "@user@xn--eckwd4c7c.example"
+          }
+        ]
+      },
+      {
+        "text": "mail@example.com",
+        "hashtags": [],
+        "mentions": []
+      },
+      {
+        "text": "@user.",
+        "hashtags": [],
+        "mentions": [
+          {
+            "username": "user",
+            "host": null,
+            "acct": "@user"
+          }
+        ]
+      },
+      {
+        "text": "@user_name-x",
+        "hashtags": [],
+        "mentions": [
+          {
+            "username": "user_name-x",
+            "host": null,
+            "acct": "@user_name-x"
+          }
+        ]
+      },
+      {
+        "text": "@ユーザー",
+        "hashtags": [],
+        "mentions": []
+      },
+      {
+        "text": "@user @user",
+        "hashtags": [],
+        "mentions": [
+          {
+            "username": "user",
+            "host": null,
+            "acct": "@user"
+          },
+          {
+            "username": "user",
+            "host": null,
+            "acct": "@user"
+          }
+        ]
+      }
+    ]
   }
 }
