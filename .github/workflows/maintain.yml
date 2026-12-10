@@ -233,7 +233,14 @@ jobs:
       - run: yarn build
       - run: node scripts/regression/build.mjs
       - name: Ensure ffmpeg and ffprobe are available
-        run: command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            for i in 1 2 3; do
+              sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg && break
+              sleep 5
+            done
+          fi
+          ffmpeg -version && ffprobe -version
       - name: Compare write-path effects with the baseline
         run: node scripts/regression/write-matrix.mjs
       - name: Publish write-matrix evidence
@@ -499,7 +506,14 @@ jobs:
       - run: yarn build
       - name: Ensure ffmpeg and ffprobe are available
         if: matrix.suite == 'write-matrix'
-        run: command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            for i in 1 2 3; do
+              sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg && break
+              sleep 5
+            done
+          fi
+          ffmpeg -version && ffprobe -version
       - name: Record one run of the suite
         env:
           DETERMINISM_SUITE: ${{ matrix.suite }}

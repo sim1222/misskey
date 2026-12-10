@@ -254,12 +254,15 @@ try {
 		await page.addStyleTag({ content: `${canvas ? '' : 'canvas,'}img[src*="/identicon/"],img[src*="/avatar/"],.tabs>.highlight{visibility:hidden!important}` });
 		// The post form picks a random placeholder per render.
 		if (overlay) await page.addStyleTag({ content: '[data-cy-post-form-text]::placeholder{color:transparent!important}' });
-		const boxes = await page.evaluate(source => {
+		const aliasedIds = [...o.aliases.keys()].filter(key => /^[0-9a-z]{10}$/.test(key));
+		const boxes = await page.evaluate(({ source, ids }) => {
 			const date = new RegExp(source, 'g');
+			const idPattern = ids.length ? new RegExp(`\\b(?:${ids.join('|')})\\b`, 'g') : null;
 			for (const time of document.querySelectorAll('#misskey_app time')) { time.textContent = 'TIME'; time.removeAttribute('title'); }
 			const walker = document.createTreeWalker(document.querySelector('#misskey_app') ?? document.body, NodeFilter.SHOW_TEXT);
 			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-				const replaced = node.textContent.replace(date, 'DATE');
+				let replaced = node.textContent.replace(date, 'DATE');
+				if (idPattern) replaced = replaced.replace(idPattern, '0000000000');
 				if (replaced !== node.textContent) node.textContent = replaced;
 			}
 			const rows = {};
@@ -272,7 +275,7 @@ try {
 			const app = document.querySelector('#misskey_app');
 			if (app) walk(app, '0');
 			return rows;
-		}, datePattern.source);
+		}, { source: datePattern.source, ids: aliasedIds });
 		// The readable elements behind the digests, with their boxes for same-machine comparisons.
 		await writeFile(resolve(elementsDirectory, `${name.replaceAll(' ', '_')}.json`), JSON.stringify(normalized.map(element => ({ ...element, rect: boxes[element.path] ?? null })), null, 1) + '\n');
 		await page.screenshot({ path: resolve(screenshots, `${name.replaceAll(' ', '_')}.png`), fullPage: true });

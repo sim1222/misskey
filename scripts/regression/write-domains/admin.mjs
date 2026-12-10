@@ -117,8 +117,12 @@ async function remoteNote(ctx, actor, slug, attachments = []) {
 		published: new Date(Date.now() - 5).toISOString(), attachment: attachments.map(url => ({ type: 'Document', mediaType: 'image/png', url })), tag: [],
 	};
 	await actor.post({ '@context': AS, id: `https://${host}/activities/create-${slug}`, type: 'Create', actor: actor.uri, object });
-	const [row] = await ctx.sql('SELECT id FROM note WHERE uri = $1', [object.id]);
-	assert.ok(row, `remote note ${slug} was not stored`);
+	// ApInboxService.create does not await createNote, so the row may commit just after inbox completion.
+	const row = await ctx.eventually(async () => {
+		const [found] = await ctx.sql('SELECT id FROM note WHERE uri = $1', [object.id]);
+		assert.ok(found, `remote note ${slug} was not stored`);
+		return found;
+	}, `remote note ${slug} stored`);
 	return ctx.alias(row.id, `n:wm:${slug}`);
 }
 
