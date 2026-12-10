@@ -6766,6 +6766,12 @@
   "unhandled runtime errors": [
     {
       "kind": "unhandledRejection",
+      "message": "user not found",
+      "name": "AuthenticationError",
+      "origin": "server/api/AuthenticateService.js"
+    },
+    {
+      "kind": "unhandledRejection",
       "message": "Cannot read properties of undefined (reading 'id')",
       "name": "TypeError",
       "origin": "server/api/stream/channels/user-list.js"
@@ -6860,5 +6866,23 @@
       "name": "TypeError",
       "origin": "server/api/stream/channels/local-timeline.js"
     }
-  ]
+  ],
+  "stream handshake suspended token": {
+    "opened": false,
+    "status": 400,
+    "timedOut": false
+  },
+  "stream handshake invalid token": {
+    "opened": false,
+    "status": null,
+    "timedOut": true
+  },
+  "stream handshake ping pong": {
+    "pong": true
+  },
+  "stream handshake suspend active connection": {
+    "closed": true,
+    "code": 1000,
+    "reason": "Normal connection closure"
+  }
 }

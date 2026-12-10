@@ -15,7 +15,9 @@ import { delayedEvent, groupDeliveries, maskRacyCounters, periodicEvent } from '
  * Streaming delivery matrix: each viewer keeps one WebSocket with the timeline,
  * main, hashtag, channel, list and antenna channels open while a fixed list of
  * actions runs one at a time. Which events reach which subscription, and their
- * packed content, are compared with stream-matrix-baseline.json.
+ * packed content, are compared with stream-matrix-baseline.json. Afterwards,
+ * fresh users pin how the server answers the handshake (suspended and unknown
+ * tokens), the ping message and a suspension while connected.
  */
 const { WebSocket } = requireBackend('ws');
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
@@ -278,6 +280,74 @@ try {
 		if (!x.length || !y.length || JSON.stringify(x) === JSON.stringify(y)) problems.push(`${label}: ${a} and ${b} should receive differently packed notes`);
 	}
 	if (socketOf.anonymous.connected.has('home') || socketOf.anonymous.connected.has('main')) problems.push('anonymous credential channels should be refused');
+
+	// Handshakes and socket-level messages, after every delivery above. The users created here are in no
+	// follow or list of the seed, and they post nothing, so no subscription above receives anything.
+	const streamUrl = token => `${f.base.replace('http:', 'ws:')}/streaming?i=${token}`;
+	const handshakePassword = 'matrix-pass-24';
+	// How the server answers the upgrade: it opens, refuses with an HTTP status, or does not answer in time.
+	const handshake = token => new Promise(done => {
+		const socket = new WebSocket(streamUrl(token));
+		sockets.push(socket);
+		let settled = false;
+		const finish = result => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			if (socket.readyState === WebSocket.OPEN) socket.close();
+			else socket.terminate();
+			done(result);
+		};
+		const timer = setTimeout(() => finish({ opened: false, status: null, timedOut: true }), 2000);
+		// Aborting the handshake in finish() also emits an error, which is ignored once settled.
+		socket.on('error', error => finish({ opened: false, status: null, timedOut: false, error: error.code ?? error.message }));
+		socket.once('open', () => finish({ opened: true, status: null, timedOut: false }));
+		socket.once('unexpected-response', (request, response) => finish({ opened: false, status: response.statusCode, timedOut: false }));
+	});
+	o.record('stream handshake suspended token', await handshake(users.suspended.token));
+	await f.idle();
+	// An unknown token: whatever arrives within the timeout is pinned as v12 behavior.
+	o.record('stream handshake invalid token', await handshake('0000000000000000'));
+	await f.idle();
+
+	const pinger = await call('signup', { username: 'mxstreamping', password: handshakePassword });
+	const pingSocket = new WebSocket(streamUrl(pinger.token));
+	sockets.push(pingSocket);
+	await once(pingSocket, 'open');
+	const pong = new Promise(done => {
+		const timer = setTimeout(() => done(false), 10000);
+		pingSocket.on('message', data => { if (data.toString() === 'pong') { clearTimeout(timer); done(true); } });
+	});
+	pingSocket.send('ping');
+	o.record('stream handshake ping pong', { pong: await pong });
+	const pingClosed = once(pingSocket, 'close');
+	pingSocket.close();
+	await pingClosed;
+	await f.idle();
+
+	const doomed = await call('signup', { username: 'mxstreamdoomed', password: handshakePassword });
+	const doomedSocket = new WebSocket(streamUrl(doomed.token));
+	sockets.push(doomedSocket);
+	await once(doomedSocket, 'open');
+	const doomedConnected = new Promise((done, reject) => {
+		const timer = setTimeout(() => reject(new Error('mxstreamdoomed: main channel did not connect')), 10000);
+		doomedSocket.on('message', data => {
+			const message = JSON.parse(data.toString());
+			if (message.type === 'connected' && message.body.id === 'main') { clearTimeout(timer); done(); }
+		});
+	});
+	doomedSocket.send(JSON.stringify({ type: 'connect', body: { channel: 'main', id: 'main', params: {}, pong: true } }));
+	await doomedConnected;
+	await f.idle();
+	// Listening before the suspension: the close frame can arrive while the call waits for idle.
+	const doomedClosed = new Promise(done => {
+		const timer = setTimeout(() => done({ closed: false, code: null, reason: null }), 10000);
+		doomedSocket.once('close', (code, reason) => { clearTimeout(timer); done({ closed: true, code, reason: reason.toString() }); });
+	});
+	await call('admin/suspend-user', { userId: doomed.id }, users.admin);
+	o.record('stream handshake suspend active connection', await doomedClosed);
+	await f.idle();
+
 	// Errors from different channels handling the same note may be raised in either order.
 	const runtime = await f.runtimeErrors();
 	o.record('unhandled runtime errors', runtime.errors.map(error => JSON.stringify(error)).sort().map(error => JSON.parse(error)));
