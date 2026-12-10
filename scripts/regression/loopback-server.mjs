@@ -1,6 +1,7 @@
 import { createHash, verify } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
 import http from 'node:http';
+import https from 'node:https';
 
 const defaultHeaders = ['accept', 'content-type', 'user-agent', 'x-misskey-hook-secret'];
 const jsonType = /^application\/([a-z.+-]*\+)?json\b/;
@@ -27,7 +28,8 @@ const conflicts = (a, b) => a.startsWith(b) || b.startsWith(a);
 /**
  * Starts an HTTP server on 127.0.0.1 with a random port that answers from a
  * route table and logs every request. It stands in for remote file hosts,
- * ActivityPub peers and webhook receivers.
+ * ActivityPub peers and webhook receivers. With `tls` (PEM `key` and `cert`,
+ * e.g. from tls-fixture.mjs) it serves HTTPS and `origin` is `https://...`.
  *
  * `avoid` lists origins (the fixture's base URL) that must not be a string
  * prefix of this origin or the reverse, because Observations.normalize replaces
@@ -42,13 +44,13 @@ const conflicts = (a, b) => a.startsWith(b) || b.startsWith(a);
  * holds only the `headers` option's names (Date and signatures change every
  * run) and `body` is parsed JSON, text or a Buffer. The non-enumerable
  * `rawBody` and `allHeaders` keep the exact request for signature checks.
- * @param {{ avoid?: string[], headers?: string[] }} [options]
+ * @param {{ avoid?: string[], headers?: string[], tls?: { key: string | Buffer, cert: string | Buffer } }} [options]
  */
-export async function startLoopback({ avoid = [], headers: logged = defaultHeaders } = {}) {
+export async function startLoopback({ avoid = [], headers: logged = defaultHeaders, tls } = {}) {
 	const routes = [];
 	const requests = [];
 	const events = new EventEmitter();
-	const server = http.createServer(async (request, response) => {
+	const handle = async (request, response) => {
 		const chunks = [];
 		for await (const chunk of request) chunks.push(chunk);
 		const rawBody = Buffer.concat(chunks);
@@ -77,12 +79,13 @@ export async function startLoopback({ avoid = [], headers: logged = defaultHeade
 		events.emit('request', entry);
 		response.writeHead(answer.status, { 'content-length': answer.bytes.length, ...answer.headers });
 		response.end(request.method === 'HEAD' ? undefined : answer.bytes);
-	});
+	};
+	const server = tls ? https.createServer({ key: tls.key, cert: tls.cert }, handle) : http.createServer(handle);
 	let origin;
 	for (let attempt = 0; ; attempt++) {
 		server.listen(0, '127.0.0.1');
 		await once(server, 'listening');
-		origin = `http://127.0.0.1:${server.address().port}`;
+		origin = `${tls ? 'https' : 'http'}://127.0.0.1:${server.address().port}`;
 		if (!avoid.some(other => conflicts(origin, other))) break;
 		await new Promise(done => server.close(done));
 		if (attempt === 20) throw new Error('No loopback port that is not a prefix of the fixture origin');

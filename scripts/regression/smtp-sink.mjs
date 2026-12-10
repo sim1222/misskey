@@ -1,5 +1,6 @@
 import { EventEmitter, once } from 'node:events';
 import net from 'node:net';
+import { TLSSocket, createSecureContext } from 'node:tls';
 
 const crlf = Buffer.from('\r\n');
 const dataEnd = Buffer.from('\r\n.\r\n');
@@ -95,52 +96,155 @@ export function normalizeMessage({ envelope, raw }) {
 
 const address = argument => /<([^>]*)>/.exec(argument)?.[1] ?? argument.trim().split(/\s+/)[0];
 
+const authMechanisms = ['PLAIN', 'LOGIN'];
+const decodeBase64 = text => Buffer.from(text, 'base64').toString('utf8');
+
+/** A client command as the transcript keeps it: without the EHLO/HELO name and without AUTH data. */
+function transcriptCommand(verb, argument) {
+	if (verb === 'EHLO' || verb === 'HELO') return verb;
+	if (verb === 'AUTH') {
+		const [mechanism, initial] = argument.split(' ');
+		return [verb, mechanism.toUpperCase(), ...(initial === undefined ? [] : ['<response>'])].filter(Boolean).join(' ');
+	}
+	return argument ? `${verb} ${argument}` : verb;
+}
+
 /**
- * Starts a plain SMTP server on 127.0.0.1 with a random port (no STARTTLS, no
- * AUTH) that accepts every message. Each entry of `messages` is
- * `{ envelope: { from, to }, helo, raw, subject, from, to, text, html, normalized }`.
+ * Starts an SMTP server on 127.0.0.1 with a random port. Each entry of
+ * `messages` is `{ envelope: { from, to }, helo, raw, subject, from, to, text, html, normalized }`.
+ *
+ * Without options it speaks plain SMTP (no STARTTLS, no AUTH) and accepts
+ * every message. Opt-in:
+ * - `tls` (PEM `key` and `cert`, e.g. from tls-fixture.mjs) offers STARTTLS
+ *   until the connection is upgraded; the upgrade forgets the session and AUTH.
+ * - `auth` offers AUTH with `mechanisms` (PLAIN and LOGIN by default), answers
+ *   235 for `user` and `pass` and 535 for anything else, and refuses MAIL
+ *   before a successful AUTH.
+ *
+ * `transcripts` holds, per connection, the `[command, reply code]` pairs in
+ * order: EHLO/HELO without the name, AUTH with the mechanism only and each
+ * client response as `<response>`, the message data as `<message>`. A message's
+ * non-enumerable `transcript` is its connection's list up to its `<message>`.
+ * @param {{ name?: string, tls?: { key: string | Buffer, cert: string | Buffer }, auth?: { user: string, pass: string, mechanisms?: ('PLAIN' | 'LOGIN')[] } }} [options]
  */
-export async function startSmtpSink({ name = 'smtp-sink.invalid' } = {}) {
+export async function startSmtpSink({ name = 'smtp-sink.invalid', tls, auth } = {}) {
+	const secureContext = tls ? createSecureContext({ key: tls.key, cert: tls.cert }) : null;
+	const mechanisms = auth ? (auth.mechanisms ?? authMechanisms).map(mechanism => mechanism.toUpperCase()) : [];
+	const unsupported = mechanisms.filter(mechanism => !authMechanisms.includes(mechanism));
+	if (unsupported.length) throw new Error(`Unsupported AUTH mechanisms: ${unsupported.join(', ')}`);
 	const messages = [];
+	const transcripts = [];
 	const events = new EventEmitter();
 	const sockets = new Set();
-	const server = net.createServer(socket => {
+	const track = socket => {
 		sockets.add(socket);
 		socket.on('close', () => sockets.delete(socket));
 		socket.on('error', () => {});
-		const reply = line => socket.write(`${line}\r\n`);
+	};
+	const server = net.createServer(socket => {
+		track(socket);
+		let stream = socket;
+		const transcript = [];
+		transcripts.push(transcript);
+		const reply = line => stream.write(`${line}\r\n`);
 		let session = { helo: null, from: null, to: [] };
 		let buffer = Buffer.alloc(0);
 		let inData = false;
+		let secured = false;
+		let authenticated = false;
+		// While AUTH waits for a client response: (response, answer) => void.
+		let authStep = null;
+		const ehlo = () => {
+			const lines = [name, '8BITMIME', ...(secureContext && !secured ? ['STARTTLS'] : []), ...(mechanisms.length ? [`AUTH ${mechanisms.join(' ')}`] : [])];
+			return lines.map((line, i) => `250${i === lines.length - 1 ? ' ' : '-'}${line}`).join('\r\n');
+		};
+		const finishAuth = (valid, answer) => {
+			authStep = null;
+			authenticated = valid;
+			answer(valid ? '235 2.7.0 Authentication successful' : '535 5.7.8 Authentication credentials invalid');
+		};
+		const startAuth = (argument, answer) => {
+			const [mechanism, initial] = argument.split(' ');
+			const kind = mechanism.toUpperCase();
+			if (authenticated) return answer('503 5.5.1 Already authenticated');
+			if (!mechanisms.includes(kind)) return answer('504 5.5.4 Unrecognized authentication type');
+			if (kind === 'PLAIN') {
+				const check = (response, answer) => {
+					const [, user, pass, ...rest] = decodeBase64(response).split('\0');
+					finishAuth(rest.length === 0 && user === auth.user && pass === auth.pass, answer);
+				};
+				if (initial !== undefined) return check(initial, answer);
+				authStep = check;
+				return answer('334 ');
+			}
+			const askPassword = (user, answer) => {
+				authStep = (response, answer) => finishAuth(user === auth.user && decodeBase64(response) === auth.pass, answer);
+				answer('334 UGFzc3dvcmQ6');
+			};
+			if (initial !== undefined) return askPassword(decodeBase64(initial), answer);
+			authStep = (response, answer) => askPassword(decodeBase64(response), answer);
+			return answer('334 VXNlcm5hbWU6');
+		};
+		const continueAuth = line => {
+			const answer = text => { transcript.push([line === '*' ? '*' : '<response>', Number(text.slice(0, 3))]); reply(text); };
+			if (line !== '*') return authStep(line, answer);
+			authStep = null;
+			return answer('501 5.0.0 Authentication cancelled');
+		};
+		const startTls = answer => {
+			answer('220 2.0.0 Ready to start TLS');
+			// RFC 3207: anything sent before the handshake is discarded.
+			buffer = Buffer.alloc(0);
+			stream.off('data', receiveData);
+			stream = new TLSSocket(socket, { isServer: true, secureContext });
+			track(stream);
+			stream.on('data', receiveData);
+			secured = true;
+			authenticated = false;
+			session = { helo: null, from: null, to: [] };
+		};
 		const command = line => {
 			const [verb, ...rest] = line.split(' ');
 			const argument = rest.join(' ');
-			switch (verb.toUpperCase()) {
-				case 'EHLO': session = { helo: argument, from: null, to: [] }; return reply(`250-${name}\r\n250 8BITMIME`);
-				case 'HELO': session = { helo: argument, from: null, to: [] }; return reply(`250 ${name}`);
-				case 'MAIL': session.from = address(argument.replace(/^FROM:/i, '')); session.to = []; return reply('250 OK');
+			const upper = verb.toUpperCase();
+			const answer = text => { transcript.push([transcriptCommand(upper, argument), Number(text.slice(0, 3))]); reply(text); };
+			switch (upper) {
+				case 'EHLO': session = { helo: argument, from: null, to: [] }; return answer(ehlo());
+				case 'HELO': session = { helo: argument, from: null, to: [] }; return answer(`250 ${name}`);
+				case 'STARTTLS':
+					if (!secureContext) break;
+					if (secured) return answer('503 5.5.1 TLS already active');
+					return startTls(answer);
+				case 'AUTH':
+					if (!auth) break;
+					return startAuth(argument, answer);
+				case 'MAIL':
+					if (auth && !authenticated) return answer('530 5.7.0 Authentication required');
+					session.from = address(argument.replace(/^FROM:/i, '')); session.to = []; return answer('250 OK');
 				case 'RCPT':
-					if (session.from === null) return reply('503 MAIL first');
-					session.to.push(address(argument.replace(/^TO:/i, ''))); return reply('250 OK');
+					if (session.from === null) return answer('503 MAIL first');
+					session.to.push(address(argument.replace(/^TO:/i, ''))); return answer('250 OK');
 				case 'DATA':
-					if (!session.to.length) return reply('503 RCPT first');
-					inData = true; return reply('354 End data with <CR><LF>.<CR><LF>');
-				case 'RSET': session = { helo: session.helo, from: null, to: [] }; return reply('250 OK');
-				case 'NOOP': return reply('250 OK');
-				case 'QUIT': reply('221 Bye'); return socket.end();
-				default: return reply('502 Command not implemented');
+					if (!session.to.length) return answer('503 RCPT first');
+					inData = true; return answer('354 End data with <CR><LF>.<CR><LF>');
+				case 'RSET': session = { helo: session.helo, from: null, to: [] }; return answer('250 OK');
+				case 'NOOP': return answer('250 OK');
+				case 'QUIT': answer('221 Bye'); return stream.end();
 			}
+			return answer('502 Command not implemented');
 		};
 		const receive = content => {
 			const raw = content.toString('utf8').split('\r\n').map(line => line.startsWith('..') ? line.slice(1) : line).join('\r\n');
 			const message = { envelope: { from: session.from, to: [...session.to] }, helo: session.helo, raw, ...parseMessage(raw) };
 			Object.defineProperty(message, 'normalized', { enumerable: true, get: () => normalizeMessage(message) });
+			transcript.push(['<message>', 250]);
+			Object.defineProperty(message, 'transcript', { value: [...transcript] });
 			messages.push(message);
 			session = { helo: session.helo, from: null, to: [] };
 			reply('250 OK: queued');
 			events.emit('message', message);
 		};
-		socket.on('data', chunk => {
+		function receiveData(chunk) {
 			buffer = Buffer.concat([buffer, chunk]);
 			for (;;) {
 				if (inData) {
@@ -156,10 +260,12 @@ export async function startSmtpSink({ name = 'smtp-sink.invalid' } = {}) {
 					if (end === -1) return;
 					const line = buffer.subarray(0, end).toString('utf8');
 					buffer = buffer.subarray(end + 2);
-					command(line);
+					if (authStep) continueAuth(line);
+					else command(line);
 				}
 			}
-		});
+		}
+		socket.on('data', receiveData);
 		reply(`220 ${name} ESMTP`);
 	});
 	server.listen(0, '127.0.0.1');
@@ -168,6 +274,7 @@ export async function startSmtpSink({ name = 'smtp-sink.invalid' } = {}) {
 		host: '127.0.0.1',
 		port: server.address().port,
 		messages,
+		transcripts,
 		/** Resolves with all messages once at least `count` have been received. */
 		waitFor(count, timeout = 10000) {
 			if (messages.length >= count) return Promise.resolve(messages);
