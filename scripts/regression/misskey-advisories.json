@@ -1,6 +1,6 @@
 {
   "checkedDate": "2026-10-28 (UTC)",
-  "source": "Official Misskey advisory listing pages 1–5; page 6 empty; 37 previously unreviewed advisory pages re-fetched. Individual source review: advisory-impact-2026-10-28.json.",
+  "source": "Official Misskey advisory listing pages 1–5; page 6 empty; 37 previously unreviewed advisory pages re-fetched. Individual source review is recorded outside this repository.",
   "advisories": [
     {
       "id": "GHSA-2m3r-xx7x-63j6",

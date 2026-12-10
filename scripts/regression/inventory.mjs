@@ -54,11 +54,11 @@ export async function inventory(f, o, users) {
 		'| Endpoint | Invalid token | Anonymous denial | Role denial | Scope denial | Invalid param | Success | Domain error |',
 		'| --- | --- | --- | --- | --- | --- | --- | --- |',
 		...report.map(ep => `| ${ep.endpoint} | ${ep.invalidToken ? 'yes' : '—'} | ${ep.anonymousDenial ? 'yes' : '—'} | ${ep.roleDenial ? 'yes' : '—'} | ${ep.scopeDenial ? 'yes' : '—'} | ${ep.invalidParameter ? 'yes' : '—'} | ${ep.success ? 'yes' : '**uncovered**'} | ${ep.domainError ? 'yes' : '—'} |`),
-		'', 'See docs/maintenance/regression-testing.md for untested services, attack classes and manual gates.', '',
+		'', 'Authentication probes and successful calls are listed per endpoint; untested services, attack classes and manual gates are tracked outside this repository.', '',
 	].join('\n');
 	await writeFile(resolve(f.output, 'inventory.json'), JSON.stringify(report, null, 2) + '\n');
 	await writeFile(resolve(f.output, 'inventory.md'), markdown);
-	const advisories = JSON.parse(await readFile(resolve(root, 'docs/maintenance/misskey-advisories.json'), 'utf8')).advisories;
+	const advisories = JSON.parse(await readFile(resolve(root, 'scripts/regression/misskey-advisories.json'), 'utf8')).advisories;
 	const mapping = JSON.parse(await readFile(resolve(root, 'scripts/regression/advisory-tests.json'), 'utf8'));
 	const activeScripts = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).scripts;
 	const validationWorkflow = await readFile(resolve(root, '.github/workflows/maintain.yml'), 'utf8');
