@@ -121,10 +121,8 @@ export class NoteReactionEntityService implements OnModuleInit {
 		const noteInputs = Array.from(noteInputsById.values());
 
 		const [packedUsers, packedNotes] = await Promise.all([
-			userInputs.length > 0
-				? this.userEntityService.packMany(userInputs, me, { detail: false })
-				: Promise.resolve([] as Packed<'UserLite'>[]),
-			opts.withNote && noteInputs.length > 0
+			this.userEntityService.packMany(userInputs, me, { detail: false }),
+			opts.withNote
 				? this.noteEntityService.packMany(noteInputs, me)
 				: Promise.resolve([] as Packed<'Note'>[]),
 		]);
