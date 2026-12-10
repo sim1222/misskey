@@ -6,6 +6,9 @@
  * another domain changes its rows. Base users are used where the base graph
  * already holds the shape (the viewer's mutes and blocks, remote users).
  *
+ * The ActivityPub collections (followers, following, outbox, featured) are read over HTTP after every
+ * API case, once eleven more users (mxusapf*) follow pop: the API lists and counts above never see them.
+ *
  * Excluded: none of the designed endpoints. users/recommendation is shape-only
  * because every signed-in call fails in SQL (generateBlockedUserQuery refers to
  * the note alias on a user query) and the 500 body carries a stack trace.
@@ -487,4 +490,61 @@ const expectations = [
 	[caseName('pinned-users', undefined, null), { includes: [u('pop'), u('hidden'), 'u:remote', u('mod'), 'u:suspended'], excludes: ['u:remote-b'] }],
 ];
 
-export default { name: 'users', seed, specs, expectations, expectedShort, expectedInert };
+// Followers and following pages hold 10 users, so pop (6 + 11 followers) and apf00 (11 followees) take two.
+const apfCount = 11;
+const apf = n => `apf${String(n).padStart(2, '0')}`;
+
+async function httpSeed(f, o, base) {
+	const { call } = base.tools;
+	const pop = base.users[as('pop')];
+	const apUsers = {};
+	for (let n = 0; n < apfCount; n++) {
+		apUsers[apf(n)] = await call('signup', { username: `mxus${apf(n)}`, password });
+		o.alias(apUsers[apf(n)].id, u(apf(n)));
+	}
+	const [first, ...rest] = Object.values(apUsers);
+	// Follows are made one at a time (call waits until idle), so following ids, and thus page order, follow creation order.
+	for (const follower of [first, ...rest]) await call('following/create', { userId: pop.id }, follower);
+	for (const followee of rest) await call('following/create', { userId: followee.id }, first);
+	// A page links the next one with its last following row id as the cursor.
+	const names = new Map([[pop.id, 'pop'], ...Object.entries(apUsers).map(([name, user]) => [user.id, name])]);
+	const { rows } = await f.db.query('SELECT id, "followerId", "followeeId" FROM following WHERE "followeeId" = $1 OR "followerId" = $2', [pop.id, first.id]);
+	for (const row of rows) {
+		if (o.aliases.has(row.id)) continue;
+		assert.ok(names.has(row.followerId) && names.has(row.followeeId), `users http seed: unnamed following ${row.id}`);
+		o.alias(row.id, `users:fw:${names.get(row.followerId)}->${names.get(row.followeeId)}`);
+	}
+	return { apUsers };
+}
+
+const activityJson = { accept: 'application/activity+json' };
+const nextPage = body => body.next ?? null;
+
+const httpSpecs = ({ users, notes, apUsers }) => {
+	const id = name => users[as(name)].id;
+	const collection = (list, owner, userId) => [
+		{ name: `ap ${list} of ${owner}`, path: `/users/${userId}/${list}`, headers: activityJson },
+		{ name: `ap ${list} of ${owner} paged`, path: `/users/${userId}/${list}?page=true`, headers: activityJson, follow: nextPage },
+	];
+	const outbox = `/users/${users.followee.id}/outbox`;
+	return [
+		...collection('followers', 'pop', id('pop')),
+		...collection('following', 'apf00', apUsers.apf00.id),
+		// ffVisibility private (hidden) and followers (ffl) close both lists to everyone.
+		...['hidden', 'ffl'].flatMap(owner => ['followers', 'following'].map(list => ({ name: `ap ${list} of ${owner}`, path: `/users/${id(owner)}/${list}`, headers: activityJson, expected: 403 }))),
+		// followee has more than 20 public and home notes; the next links end on an empty page.
+		{ name: 'ap outbox of followee', path: outbox, headers: activityJson },
+		{ name: 'ap outbox of followee paged', path: `${outbox}?page=true`, headers: activityJson, follow: nextPage },
+		// The index's last link: since_id pages start from the oldest notes and link newer ones by prev.
+		{ name: 'ap outbox of followee from last', path: `${outbox}?page=true&since_id=000000000000000000000000`, headers: activityJson, follow: body => body.prev ?? null },
+		{ name: 'ap outbox of followee since_id and until_id', path: `${outbox}?page=true&since_id=${notes['followee/public'].id}&until_id=${notes['followee/image'].id}`, headers: activityJson, expected: 400 },
+		{ name: 'ap outbox of followee until_id twice', path: `${outbox}?page=true&until_id=a&until_id=b`, headers: activityJson, expected: 400 },
+		// fan's pure renote of pop's home note is an Announce.
+		{ name: 'ap outbox of fan paged', path: `/users/${id('fan')}/outbox?page=true`, headers: activityJson },
+		// pop pinned two notes; fan none.
+		...['pop', 'fan'].map(owner => ({ name: `ap featured of ${owner}`, path: `/users/${id(owner)}/collections/featured`, headers: activityJson })),
+		...['followers', 'outbox'].map(list => ({ name: `ap ${list} of nonexistent`, path: `/users/${nonexistent}/${list}`, headers: activityJson, expected: 404 })),
+	];
+};
+
+export default { name: 'users', seed, specs, expectations, expectedShort, expectedInert, httpSeed, httpSpecs };

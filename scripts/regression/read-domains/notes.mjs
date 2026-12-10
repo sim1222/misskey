@@ -16,10 +16,21 @@
  * Known gap: featured's three-day createdAt window never excludes anything,
  * because every seed note is minutes old and backdating one would move it in
  * other domains' date-paged lists.
+ *
+ * Legacy reaction keys: reactions stored as words (like, pudding, ...) before
+ * reactions became emoji are written to note_reaction and note.reactions
+ * directly, as an old server left them. v12 reads them back as emoji in
+ * reactions (like and 👍 add up, a key at 0 is dropped), myReaction and the
+ * reaction type, while the reaction type filter compares the stored key.
+ * These rows are seeded at read time by the first read of them, a settle read,
+ * so every non-settle read has run before: stats and admin/show-users count
+ * every user, note and reaction. The settle and HTTP reads that follow (pages,
+ * messaging, the i domain, ActivityPub collections, feeds) never meet them.
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { eventually, root } from '../harness.mjs';
 import { fixtureQueues, remoteActor } from '../remote-actor.mjs';
 
@@ -61,6 +72,11 @@ const L = {
 	expiringPoll: 'notes:followee/poll-expiring',
 	expiredPoll: 'notes:followee/poll-expired',
 	channelPoll: 'notes:stranger/poll-channel',
+	// Home notes of legacyAuthor that carry legacy reaction keys.
+	legacyKeys: 'notes:legacy/keys',
+	legacyLike: 'notes:legacy/like',
+	legacyStar: 'notes:legacy/star',
+	legacyLove: 'notes:legacy/love',
 };
 const n = label => `n:${label}`;
 const short = label => label.replace(/^notes:/, '');
@@ -84,6 +100,56 @@ const featured = {
 	cut: [L.strangerReply, L.blockedReply, 'followee/quote-file-only', 'followee/quote-poll-only'],
 };
 
+// Legacy reactions (seedLegacyReactions): the author of their notes, and a reactor with public reactions.
+const password = 'matrix-pass-24';
+const legacyAuthor = 'notes:legacy';
+const legacyFan = 'notes:legacy-fan';
+// [reactor, note, stored key] in id order. Every legacy key reaches legacyKeys from its own reactor.
+const legacyReactions = [
+	['viewer', L.legacyKeys, 'like'], ['viewer2', L.legacyKeys, 'love'], ['follower', L.legacyKeys, 'laugh'],
+	['followee', L.legacyKeys, 'hmm'], ['mutual', L.legacyKeys, 'surprise'], ['stranger', L.legacyKeys, 'congrats'],
+	['muted', L.legacyKeys, 'angry'], ['blocker', L.legacyKeys, 'confused'], ['blocked', L.legacyKeys, 'rip'],
+	[legacyFan, L.legacyKeys, 'pudding'], ['lonely', L.legacyKeys, 'star'], ['locked', L.legacyKeys, '👍'],
+	[legacyFan, L.legacyLike, 'like'], [legacyFan, L.legacyStar, 'star'], [legacyFan, L.legacyLove, 'love'],
+];
+// legacyKeys as v12 packs it: like and 👍 add up, and the key an undone reaction left at 0 is dropped.
+const legacyPacked = { '👍': 2, '❤': 1, '😆': 1, '🤔': 1, '😮': 1, '🎉': 1, '💢': 1, '😥': 1, '😇': 1, '🍮': 1, '⭐': 1 };
+const legacyReaction = (reactor, label) => `r:notes:${short(reactor)}/${short(label)}`;
+// Fixture ids (AIDs): milliseconds since 2000-01-01 in 8 base36 characters, then 2 noise characters.
+const aid = (time, noise) => (time - Date.UTC(2000, 0, 1)).toString(36).padStart(8, '0') + noise;
+
+// Filled by seed(): seeds the legacy reactions once, when the first read of them runs.
+const late = {};
+
+async function seedLegacyReactions(f, o, { users, notes, tools: { call, post } }) {
+	for (const [key, username] of [[legacyAuthor, 'mxntlegacy'], [legacyFan, 'mxntlegacyfan']]) {
+		users[key] = await call('signup', { username, password });
+		o.alias(users[key].id, `u:${key}`);
+	}
+	await call('i/update', { publicReactions: true }, users[legacyFan]);
+	for (const label of [L.legacyKeys, L.legacyLike, L.legacyStar, L.legacyLove]) {
+		await post(label, users[legacyAuthor], { text: `mxlegacy ${short(label)}`, visibility: 'home' });
+	}
+	// Written directly: the API converts legacy keys before storing them. Fixed past times keep ids and dates stable.
+	// An undone reaction leaves its key at 0.
+	const stored = { [L.legacyKeys]: { '🙏': 0 } };
+	for (const [index, [reactor, label, key]] of legacyReactions.entries()) {
+		const time = Date.UTC(2019, 3, 1) + index * 60000;
+		const id = aid(time, String(index).padStart(2, '0'));
+		await f.db.query('INSERT INTO note_reaction (id, "createdAt", "userId", "noteId", reaction) VALUES ($1, $2, $3, $4, $5)', [id, new Date(time).toISOString(), users[reactor].id, notes[label].id, key]);
+		o.alias(id, legacyReaction(reactor, label));
+		stored[label] ??= {};
+		stored[label][key] = (stored[label][key] ?? 0) + 1;
+	}
+	for (const [label, reactions] of Object.entries(stored)) {
+		const { rowCount } = await f.db.query('UPDATE note SET reactions = $1::jsonb WHERE id = $2', [JSON.stringify(reactions), notes[label].id]);
+		assert.equal(rowCount, 1, `reactions of ${label} stored`);
+	}
+	// The same 2-second timers as after the domain seeds.
+	await delay(2500);
+	await f.idle();
+}
+
 /**
  * New entities: one remote-b actor (u:notes:remote-b) with a reply, an
  * Announce, a poll and a Like; a custom emoji; a thread under followee with replies,
@@ -92,7 +158,10 @@ const featured = {
  * Texts avoid 'matrix', 'image', '#', 'local only', 'muted thread' and the mute
  * words so that the base seed's searches, antennas and word mutes keep their shapes.
  */
-async function seed(f, o, { users, notes, channels, tools: { call, post, upload } }) {
+async function seed(f, o, base) {
+	const { users, notes, channels, tools: { call, post, upload } } = base;
+	let seeded;
+	late.legacy = () => seeded ??= seedLegacyReactions(f, o, base);
 	const p = (label, author, params) => post(label, users[author], params);
 	const id = label => notes[label].id;
 	const aliasReaction = async (userId, noteId, label) => {
@@ -252,6 +321,12 @@ const specs = ({ users, notes, channels }) => {
 	});
 	const search = (label, params, viewers, extra = {}) => ({ endpoint: 'notes/search', label: `of ${label}`, params, viewers, paging: 'id', ...extra });
 	const translated = body => check(body === 204, `expected the body 204, got ${JSON.stringify(body)}`);
+	// Reads of the legacy reactions, which the first of them seeds; ids resolve on read.
+	const legacy = (endpoint, label, viewers, params, extra) => ({
+		endpoint, label: `of ${short(label)}`, viewers, settle: true, prepare: () => late.legacy(),
+		get params() { return params(); }, ...extra,
+	});
+	const legacyNote = () => ({ noteId: id(L.legacyKeys) });
 
 	return [
 		{
@@ -368,6 +443,26 @@ const specs = ({ users, notes, channels }) => {
 		...[['followee/public', ['viewer', null]], ['followee/followers', ['stranger']], ['followee/specified', ['viewer2']], ['followee/renote-stranger', ['viewer']]]
 			.map(([label, viewers]) => single('notes/translate', label, viewers, translated, { params: { noteId: id(label), targetLang: 'en' } })),
 		deleted('notes/translate', 400, ['viewer'], { params: { noteId: id('stranger/deleted'), targetLang: 'en' } }),
+
+		legacy('notes/show', L.legacyKeys, ['viewer', legacyFan, null], legacyNote, {
+			fullLimit: null,
+			verify: (body, { viewer }) => [
+				...check(JSON.stringify(Object.entries(body.reactions).sort()) === JSON.stringify(Object.entries(legacyPacked).sort()), `unexpected reactions ${JSON.stringify(body.reactions)}`),
+				...check(body.myReaction === { viewer: '👍', [legacyFan]: '🍮' }[as(viewer)], `unexpected myReaction ${JSON.stringify(body.myReaction)}`),
+			],
+		}),
+		legacy('notes/reactions', L.legacyKeys, [null], legacyNote, {
+			paging: 'offset',
+			extra: ['like', '👍', 'pudding', '🍮'].map(type => ({ label: `type=${type}`, params: { type } })),
+			verify: body => body.flatMap(row => check(!/^[a-z]+$/.test(row.type), `stored key ${row.type} read back as is`)),
+		}),
+		// Newest first: love, star, like, pudding. The reactor's own read also shows each one as myReaction.
+		legacy('users/reactions', legacyFan, [legacyFan, 'viewer'], () => ({ userId: users[legacyFan].id }), {
+			verify: (body, { viewer }) => [
+				...check(JSON.stringify(body.map(row => row.type)) === JSON.stringify(['❤', '⭐', '👍', '🍮']), `unexpected types ${JSON.stringify(body.map(row => row.type))}`),
+				...(viewer === legacyFan ? body.flatMap(row => check(row.note.myReaction === row.type, `myReaction of ${row.note.id} should be ${row.type}`)) : []),
+			],
+		}),
 	];
 };
 
@@ -464,6 +559,11 @@ const expectations = [
 	[of('notes/reactions', L.thread, null, `type=:${emoji}:`), { includes: ['r:notes:mutual/thread'], excludes: ['r:notes:viewer/thread'] }],
 	[of('notes/reactions', 'followee/followers', null), { includes: ['r:notes:viewer/followee-followers'] }],
 	[of('notes/reactions', 'remote/public', null), { includes: ['r:notes:remote-b/remote-public'] }],
+	// Legacy keys: the type filter compares the stored key, so 👍 does not find like and 🍮 finds nothing.
+	[of('notes/reactions', L.legacyKeys, null, 'type=like'), { includes: [legacyReaction('viewer', L.legacyKeys)], excludes: [legacyReaction('locked', L.legacyKeys)] }],
+	[of('notes/reactions', L.legacyKeys, null, 'type=👍'), { includes: [legacyReaction('locked', L.legacyKeys)], excludes: [legacyReaction('viewer', L.legacyKeys)] }],
+	[of('notes/reactions', L.legacyKeys, null, 'type=pudding'), { includes: [legacyReaction(legacyFan, L.legacyKeys)] }],
+	[of('notes/reactions', L.legacyKeys, null, 'type=🍮'), { excludes: [legacyReaction(legacyFan, L.legacyKeys)] }],
 
 	// Only public clips are listed, even to their owner.
 	[of('notes/clips', L.thread, null), { includes: ['k:notes:viewer/public', 'k:notes:viewer2/public'], excludes: ['k:notes:viewer/private'] }],
@@ -505,6 +605,8 @@ const expectedShort = [
 	// Type filters keep one or two reactions; other notes have a single reaction or none.
 	...[null, 'viewer'].flatMap(viewer => ['type=👍', `type=:${emoji}@.:`, `type=:${emoji}:`, 'type=🤯'].map(flags => of('notes/reactions', L.thread, viewer, flags))),
 	...['followee/followers', 'remote/public', 'stranger/deleted'].map(label => of('notes/reactions', label, null)),
+	// Each type filter keeps one stored key of the legacy note, or none.
+	...['type=like', 'type=👍', 'type=pudding', 'type=🍮'].map(flags => of('notes/reactions', L.legacyKeys, null, flags)),
 	// Narrow searches.
 	'notes/search of mxthread by followee in followed channel as anonymous flags default',
 	'notes/search of mxsecret__ as viewer flags default',

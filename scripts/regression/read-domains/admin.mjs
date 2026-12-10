@@ -24,6 +24,8 @@
  * order and this domain's counts are verified), ping,
  * fetch-rss and the current charts. Charts are also read at a pinned past
  * cursor, where every value is zero and the full body is compared.
+ * User feeds (RSS, Atom, JSON Feed) are read over HTTP after every API case,
+ * whole, with their dates reduced to the format.
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -657,4 +659,72 @@ const expectations = [
 	[instancesAs('host=nomatch'), { excludes: i(['a']) }],
 ];
 
-export default { name: 'admin', seed, specs, expectations, expectedShort, expectedInert };
+// Feed dates are note times: RFC 822 in RSS (toUTCString), ISO 8601 in Atom and JSON Feed.
+const feedDateFields = ['pubDate', 'lastBuildDate', 'updated', 'published', 'date_published', 'date_modified'];
+const feedDateFormats = [[/^[A-Z][a-z]{2}, \d\d [A-Z][a-z]{2} \d{4} \d\d:\d\d:\d\d GMT$/, '<date rfc822>'], [/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/, '<date iso>']];
+const feedDate = value => {
+	const known = feedDateFormats.find(([format]) => format.test(value));
+	assert.ok(known, `feed: date in an unknown format: ${value}`);
+	return known[1];
+};
+// v12 names the generator without a version; a version would change with every release.
+const feedGenerator = text => text.replace(/\d+(?:\.\d+)+\S*$/, '<version>');
+const xmlEntities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' };
+const unescapeXml = text => text.replace(/&(amp|lt|gt|quot|apos);/g, (_, entity) => xmlEntities[entity]);
+// Declaration, CDATA, closing tag, opening or empty tag, text; any other markup is unexpected.
+const xmlTokens = /<\?[^>]*\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<\/([^\s>]+)>|<([^\s/>!?]+)((?:\s+[^\s=]+="[^"]*")*)\s*(\/?)>|([^<]+)|(<)/g;
+
+/**
+ * The elements of an RSS or Atom feed in document order as { path, attributes?, text? }, so that each
+ * URL is a whole string the recorded aliases replace (a file URL alias only matches a whole string).
+ */
+function xmlFeed(bytes) {
+	const elements = [];
+	const open = [];
+	for (const [, cdata, close, tag, attributes, empty, text, stray] of new TextDecoder().decode(bytes).matchAll(xmlTokens)) {
+		assert.equal(stray, undefined, 'feed: markup that is not an element');
+		if (close) {
+			assert.equal(open.pop()?.tag, close, `feed: unbalanced </${close}>`);
+		} else if (tag) {
+			const element = { path: [...open.map(parent => parent.tag), tag].join('/') };
+			if (attributes) element.attributes = Object.fromEntries([...attributes.matchAll(/([^\s=]+)="([^"]*)"/g)].map(([, name, value]) => [name, unescapeXml(value)]));
+			elements.push(element);
+			if (!empty) open.push({ tag, element });
+		} else if (cdata !== undefined || text?.trim()) {
+			assert.ok(open.length, 'feed: text outside the root element');
+			const { element } = open.at(-1);
+			element.text = (element.text ?? '') + (cdata ?? unescapeXml(text));
+		}
+	}
+	assert.equal(open.length, 0, 'feed: unclosed elements');
+	for (const element of elements) {
+		const field = element.path.split('/').at(-1);
+		if (element.text && feedDateFields.includes(field)) element.text = feedDate(element.text);
+		if (element.text && field === 'generator') element.text = feedGenerator(element.text);
+		// The enclosure type is taken from the URL's extension. A local file URL has none, so v12 sends
+		// `image/` and the whole path, whose storage key is random.
+		const { url, type } = element.attributes ?? {};
+		if (url && type) element.attributes.type = type.replace(new URL(url).pathname, '<url path>');
+	}
+	return elements;
+}
+
+function jsonFeed(bytes) {
+	const feed = JSON.parse(new TextDecoder().decode(bytes));
+	const dated = object => Object.fromEntries(Object.entries(object).map(([key, value]) => [key, typeof value === 'string' && feedDateFields.includes(key) ? feedDate(value) : value]));
+	return { ...dated(feed), items: feed.items.map(dated) };
+}
+
+const feeds = { rss: xmlFeed, atom: xmlFeed, json: jsonFeed };
+const httpSpecs = () => [
+	// The 20 newest public and home notes that are not pure renotes, with a CW as the summary and an image as the enclosure.
+	...Object.entries(feeds).map(([format, body]) => ({ name: `feed ${format} of @mxfollowee`, path: `/@mxfollowee.${format}`, body })),
+	...Object.keys(feeds).flatMap(format => [
+		// The users seed asserts that pend never posts; v12 answers 500 for a feed without notes.
+		{ name: `feed ${format} of @mxuspend without notes`, path: `/@mxuspend.${format}`, expected: 500 },
+		{ name: `feed ${format} of suspended @mxsuspended`, path: `/@mxsuspended.${format}`, expected: 404 },
+		{ name: `feed ${format} of unknown @mxadmnobody`, path: `/@mxadmnobody.${format}`, expected: 404 },
+	]),
+];
+
+export default { name: 'admin', seed, specs, expectations, expectedShort, expectedInert, httpSpecs };

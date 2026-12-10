@@ -1,7 +1,77 @@
 /**
  * Timelines and the other note lists the base seed was built for: home,
  * hybrid, list, local, global, user, channel, tag, antenna and mention reads.
+ *
+ * Date cursors: one user (mxtldates) gets home notes whose createdAt is rewritten after posting, so
+ * id order and createdAt order differ: three notes share one createdAt, two sit 1 ms either side of it,
+ * and one predates 2000-01-01, the earliest time an id can encode. v12 pages sinceDate and untilDate
+ * by createdAt with exclusive bounds. makePaginationQuery adds no tiebreaker, but take() with joins
+ * makes TypeORM pick the page in a DISTINCT query ordered by createdAt and then id ascending, so a
+ * limit inside a run keeps the lowest ids in either direction; the order inside a run is undefined,
+ * so tied rows are compared in alias order.
+ * These rows are seeded at read time by the first read of them, a settle read, so every non-settle
+ * read has run before: stats and admin/show-users count every user and note. The settle and HTTP
+ * reads that follow (pages, messaging, the i domain, ActivityPub collections, feeds) never meet them.
  */
+import assert from 'node:assert/strict';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const password = 'matrix-pass-24';
+const datesUser = 'timelines:dates';
+const shared = '2024-06-15T12:00:00.000Z';
+const before2000 = '1999-06-15T12:00:00.000Z';
+// In posting (id) order, which differs from createdAt order and keeps the shared notes apart.
+const datedNotes = [
+	['shared-1', shared], ['before-2000', before2000], ['shared-2', shared],
+	['after-shared', '2024-06-15T12:00:00.001Z'], ['before-shared', '2024-06-15T11:59:59.999Z'], ['shared-3', shared],
+];
+const sharedNotes = ['shared-1', 'shared-2', 'shared-3'];
+const at = Date.parse(shared);
+// Date windows and the notes inside them.
+const dateWindows = [
+	['sinceDate=shared', { sinceDate: at }, ['after-shared']],
+	['sinceDate=shared-1ms', { sinceDate: at - 1 }, [...sharedNotes, 'after-shared']],
+	['untilDate=shared', { untilDate: at }, ['before-shared', 'before-2000']],
+	['untilDate=shared+1ms', { untilDate: at + 1 }, [...sharedNotes, 'before-shared', 'before-2000']],
+	['sinceDate=shared-1ms untilDate=shared+1ms', { sinceDate: at - 1, untilDate: at + 1 }, sharedNotes],
+	['sinceDate=shared-1ms limit=3', { sinceDate: at - 1, limit: 3 }, sharedNotes],
+	['untilDate=shared+1ms limit=3', { untilDate: at + 1, limit: 3 }, sharedNotes],
+	// A limit inside the run: TypeORM picks the page in a separate DISTINCT query ordered by createdAt and
+	// then id ascending, so the lowest ids are kept in either direction; their order in the response is undefined.
+	['sinceDate=shared-1ms limit=2', { sinceDate: at - 1, limit: 2 }, ['shared-1', 'shared-2']],
+	['untilDate=shared+1ms limit=2', { untilDate: at + 1, limit: 2 }, ['shared-1', 'shared-2']],
+	['sinceDate=shared-1ms untilDate=shared+1ms limit=2', { sinceDate: at - 1, untilDate: at + 1, limit: 2 }, ['shared-1', 'shared-2']],
+	['untilDate=2000-01-01', { untilDate: Date.UTC(2000, 0, 1) }, ['before-2000']],
+	['sinceDate=before-2000 untilDate=shared', { sinceDate: Date.parse(before2000), untilDate: at }, ['before-shared']],
+	// sinceDate=0 counts as no cursor.
+	['sinceDate=1', { sinceDate: 1 }, datedNotes.map(([name]) => name)],
+];
+
+// Filled by seed(): seeds the dated notes once, when the first read of them runs.
+const late = {};
+
+async function seed(f, o, base) {
+	let seeded;
+	late.dates = () => seeded ??= seedDates(f, o, base);
+	return {};
+}
+
+async function seedDates(f, o, { users, tools: { call, post } }) {
+	const author = await call('signup', { username: 'mxtldates', password });
+	o.alias(author.id, `u:${datesUser}`);
+	users[datesUser] = author;
+	for (const [name, createdAt] of datedNotes) {
+		const note = await post(`${datesUser}/${name}`, author, { text: `mxdates ${name}`, visibility: 'home' });
+		const { rowCount } = await f.db.query('UPDATE note SET "createdAt" = $1 WHERE id = $2', [createdAt, note.id]);
+		assert.equal(rowCount, 1, `createdAt of ${name} rewritten`);
+		// post() aliased the posting time as t:<label>.
+		if (!o.aliases.has(createdAt)) o.alias(createdAt, `t:${datesUser}/createdAt:${sharedNotes.includes(name) ? 'shared' : name}`);
+	}
+	// The same 2-second timers as after the domain seeds.
+	await delay(2500);
+	await f.idle();
+}
+
 const timelineFlags = { includeMyRenotes: true, includeRenotedMyNotes: true, includeLocalRenotes: true, withFiles: false };
 const fileTypes = [
 	{ label: 'fileType=image/png', params: { fileType: ['image/png'] } },
@@ -12,7 +82,29 @@ const fileTypes = [
 // reply, renote and poll default to null (no filter), so both values are extras.
 const tagFilters = ['reply', 'renote', 'poll'].flatMap(flag => [true, false].map(value => ({ label: `${flag}=${value}`, params: { [flag]: value } })));
 
-const specs = ({ users, channels, lists, antennas }) => [
+// Reads of the dated notes, which the first of them seeds; the user id resolves on read.
+const datedSpecs = ({ users, notes }) => {
+	const dated = (label, viewers, window, extra) => ({
+		endpoint: 'users/notes', label: `of dates${label}`, viewers, settle: true, prepare: () => late.dates(),
+		get params() { return { userId: users[datesUser].id, ...window }; },
+		order: { ties: row => row.createdAt }, ...extra,
+	});
+	const rowsAre = (body, names, sorted) => {
+		const got = body.map(row => row.id);
+		const want = names.map(name => notes[`${datesUser}/${name}`].id);
+		return JSON.stringify(sorted ? got.sort() : got) === JSON.stringify(sorted ? want.sort() : want) ? [] : [`rows should be ${names.join(', ')}`];
+	};
+	return [
+		// Without a date the list is in id order, newest posted first; the generated date cursors come from its rows.
+		dated('', ['viewer', null], {}, { verify: body => rowsAre(body, datedNotes.map(([name]) => name).reverse(), false) }),
+		// Each window is read whole: paging cursors inside a run of shared notes would be plan-dependent.
+		...dateWindows.map(([label, window, names]) => dated(` ${label}`, [null], window, {
+			paging: 'none', ...(window.limit && { fullLimit: null }), verify: body => rowsAre(body, names, true),
+		})),
+	];
+};
+
+const specs = ({ users, notes, channels, lists, antennas }) => [
 	{ endpoint: 'notes/timeline', viewers: ['viewer', 'viewer2', 'stranger', 'lonely'], flags: timelineFlags },
 	{ endpoint: 'notes/hybrid-timeline', viewers: ['viewer', 'viewer2', 'stranger', 'lonely'], flags: timelineFlags },
 	...Object.entries(lists).map(([owner, list]) => ({ endpoint: 'notes/user-list-timeline', label: `of ${owner} list`, params: { listId: list.id }, viewers: [owner], flags: timelineFlags })),
@@ -26,6 +118,8 @@ const specs = ({ users, channels, lists, antennas }) => [
 	// recorded: marking re-checks antennas through AntennaService's 5-minute block cache, which expires by the clock.
 	...Object.entries(antennas).map(([name, antenna]) => ({ endpoint: 'antennas/notes', label: `of ${name} antenna`, params: { antennaId: antenna.id }, viewers: [name === 'viewer2' ? 'viewer2' : 'viewer'], settle: true, countQueries: false })),
 	{ endpoint: 'notes/mentions', viewers: ['viewer'], dates: false, flags: { following: false }, extra: ['specified', 'followers'].map(visibility => ({ label: `visibility=${visibility}`, params: { visibility } })), settle: true, countQueries: false },
+	// After the antenna and mention reads.
+	...datedSpecs({ users, notes }),
 ];
 
 // Lists that are expected to be too short for cursor cases. Anything else
@@ -109,4 +203,4 @@ const expectations = [
 	['notes/search-by-tag of matrix as viewer reply=false', { includes: ['n:followee/public'], excludes: ['n:stranger/tagged-reply'] }],
 ];
 
-export default { name: 'timelines', specs, expectedShort, expectedInert, expectations };
+export default { name: 'timelines', seed, specs, expectedShort, expectedInert, expectations };
