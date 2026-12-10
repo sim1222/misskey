@@ -184,6 +184,174 @@ test('fixture cluster option is null or one to eight workers, refused before any
 	} finally { await rm(output, { recursive: true, force: true }); }
 });
 
+test('fixture process options (time zone, Redis prefix, temporary directory) are refused before any side effect', async () => {
+	const { fixture, validateTimeZone, validateTmpDir } = await import('../regression/harness.mjs');
+	assert.equal(validateTimeZone(null), null);
+	for (const tz of ['America/St_Johns', 'Pacific/Kiritimati', 'UTC', 'Etc/GMT+3', 'America/Argentina/Buenos_Aires', 'America/Port-au-Prince', 'Asia/Tokyo', 'US/Eastern']) assert.equal(validateTimeZone(tz), tz);
+	for (const tz of [undefined, '', 'utc', ':America/St_Johns', '+05:30', 'America/St_Johns extra', "UTC'; --", 'America//St_Johns', 'America/', 'Asia/tokyo', 1, true, {}, []]) {
+		assert.throws(() => validateTimeZone(tz), /Unsupported time zone/, String(JSON.stringify(tz)));
+	}
+	// Node would silently run an unknown zone as UTC.
+	assert.throws(() => validateTimeZone('Mars/Olympus_Mons'), /Unknown time zone Mars\/Olympus_Mons/);
+	// Intl accepts these spellings, but a process started with them as TZ runs as UTC.
+	for (const tz of ['America/ST_JOHNS', 'Utc', 'Asia/TOKYO', 'US/EASTERN']) {
+		assert.throws(() => validateTimeZone(tz), new RegExp(`Time zone ${tz} is not the exact name TZ needs`), tz);
+	}
+	for (const tmpDir of [null, true, '/tmp/misskey-upload', resolve(tmpdir(), 'misskey-upload')]) assert.equal(validateTmpDir(tmpDir), tmpDir);
+	for (const tmpDir of [undefined, false, '', 'tmp', './tmp', '../tmp', 1, {}, []]) {
+		assert.throws(() => validateTmpDir(tmpDir), /tmpDir must be null, true or an absolute path/, String(JSON.stringify(tmpDir)));
+	}
+	const output = resolve(root, '.maintenance-regression/harness-fixture-process-options');
+	await mkdir(output, { recursive: true });
+	await writeFile(join(output, 'kept'), 'kept');
+	try {
+		await assert.rejects(fixture({ output: 'harness-fixture-process-options', tz: 'Mars/Olympus_Mons' }), /Unknown time zone/);
+		await assert.rejects(fixture({ output: 'harness-fixture-process-options', tz: '' }), /Unsupported time zone/);
+		await assert.rejects(fixture({ output: 'harness-fixture-process-options', tz: 'America/ST_JOHNS' }), /not the exact name TZ needs/);
+		for (const omitRedisPrefix of ['true', 1, null]) {
+			await assert.rejects(fixture({ output: 'harness-fixture-process-options', omitRedisPrefix }), /omitRedisPrefix must be a boolean/);
+		}
+		const fixedPort = process.env.REGRESSION_APP_PORT;
+		process.env.REGRESSION_APP_PORT = '41234';
+		try {
+			await assert.rejects(fixture({ output: 'harness-fixture-process-options', omitRedisPrefix: true }), /omitRedisPrefix cannot be used with REGRESSION_APP_PORT=41234/);
+		} finally {
+			if (fixedPort === undefined) delete process.env.REGRESSION_APP_PORT;
+			else process.env.REGRESSION_APP_PORT = fixedPort;
+		}
+		await assert.rejects(fixture({ output: 'harness-fixture-process-options', tmpDir: 'relative/tmp' }), /tmpDir must be/);
+		assert.equal(await readFile(join(output, 'kept'), 'utf8'), 'kept');
+	} finally { await rm(output, { recursive: true, force: true }); }
+});
+
+test('an omitted Redis prefix is refused with a fixed application port', async () => {
+	const { validateOmitRedisPrefix } = await import('../regression/harness.mjs');
+	for (const fixedPort of [undefined, '', '41234']) assert.equal(validateOmitRedisPrefix(false, fixedPort), false, String(fixedPort));
+	for (const fixedPort of [undefined, '']) assert.equal(validateOmitRedisPrefix(true, fixedPort), true, String(fixedPort));
+	for (const fixedPort of ['41234', '0']) {
+		assert.throws(() => validateOmitRedisPrefix(true, fixedPort), new RegExp(`cannot be used with REGRESSION_APP_PORT=${fixedPort}`), fixedPort);
+	}
+	for (const omitRedisPrefix of ['true', 1, null, undefined]) assert.throws(() => validateOmitRedisPrefix(omitRedisPrefix, undefined), /omitRedisPrefix must be a boolean/);
+});
+
+test('a derived Redis prefix is claimed only when a full SCAN finds no key, and keys found are never deleted', async () => {
+	const { claimUnusedRedisPrefix } = await import('../regression/harness.mjs');
+	const fakeRedis = pages => {
+		const calls = [];
+		return {
+			calls,
+			scan: async (cursor, ...args) => { calls.push(['scan', cursor, ...args]); return pages[cursor]; },
+			del: async (...keys) => { calls.push(['del', ...keys]); return keys.length; },
+		};
+	};
+	// An empty page with a cursor other than 0 does not end the scan.
+	const empty = fakeRedis({ 0: ['7', []], 7: ['3', []], 3: ['0', []] });
+	assert.equal(await claimUnusedRedisPrefix(empty, '127.0.0.1:41234'), '127.0.0.1:41234');
+	assert.deepEqual(empty.calls, [
+		['scan', '0', 'MATCH', '127.0.0.1:41234:*', 'COUNT', 100],
+		['scan', '7', 'MATCH', '127.0.0.1:41234:*', 'COUNT', 100],
+		['scan', '3', 'MATCH', '127.0.0.1:41234:*', 'COUNT', 100],
+	]);
+	const leftover = fakeRedis({ 0: ['7', []], 7: ['3', ['127.0.0.1:41234:queue:system:repeat', '127.0.0.1:41234:query:meta_emojis']], 3: ['0', []] });
+	await assert.rejects(claimUnusedRedisPrefix(leftover, '127.0.0.1:41234'), error => {
+		assert.match(error.message, /Redis already holds keys under 127\.0\.0\.1:41234: \(127\.0\.0\.1:41234:queue:system:repeat, 127\.0\.0\.1:41234:query:meta_emojis\)/);
+		assert.match(error.message, /they are kept/);
+		return true;
+	});
+	assert.deepEqual(leftover.calls.map(call => call[0]), ['scan', 'scan'], 'the scan stops at the first keys found and deletes nothing');
+	const many = fakeRedis({ 0: ['0', Array.from({ length: 7 }, (_, index) => `127.0.0.1:41234:limit:k${index}`)] });
+	await assert.rejects(claimUnusedRedisPrefix(many, '127.0.0.1:41234'), /limit:k4, \.\.\.\)/);
+	const missing = fakeRedis({});
+	for (const prefix of ['', null, undefined]) await assert.rejects(claimUnusedRedisPrefix(missing, prefix), /prefix is required/);
+	assert.deepEqual(missing.calls, [], 'a missing prefix never scans the whole server');
+	// fixture() arms stop()'s cleanup with the claimed prefix only, before the application starts.
+	const harnessSource = await readFile(resolve(root, 'scripts/regression/harness.mjs'), 'utf8');
+	assert.match(harnessSource, /redisPrefix = omitRedisPrefix \? await claimUnusedRedisPrefix\(redis, applicationRedisPrefix\(config\)\) : applicationRedisPrefix\(config\);/);
+	assert.ok(harnessSource.indexOf('await claimUnusedRedisPrefix(') < harnessSource.indexOf('await startAfterPrepare('), 'the claim comes before the application starts');
+});
+
+test('the application gets TZ and TMPDIR only when they are given, without changing this process', async () => {
+	const { applicationEnvironment } = await import('../regression/harness.mjs');
+	const before = { ...process.env };
+	assert.deepEqual(applicationEnvironment(), {});
+	assert.deepEqual(applicationEnvironment({ tz: null, tmpDir: null }), {}, 'the application otherwise inherits TZ and TMPDIR');
+	assert.deepEqual(applicationEnvironment({ tz: 'America/St_Johns' }), { TZ: 'America/St_Johns' });
+	assert.deepEqual(applicationEnvironment({ tmpDir: '/tmp/regression_1_ab-tmp-x' }), { TMPDIR: '/tmp/regression_1_ab-tmp-x' });
+	assert.deepEqual(applicationEnvironment({ tz: 'Pacific/Kiritimati', tmpDir: '/tmp/x' }), { TZ: 'Pacific/Kiritimati', TMPDIR: '/tmp/x' });
+	assert.deepEqual({ ...process.env }, before);
+});
+
+test('fixture configuration names the Redis prefix unless omitted, and the application derives it from the URL host', async () => {
+	const { applicationRedisPrefix, fixtureConfig } = await import('../regression/harness.mjs');
+	const database = { host: '127.0.0.1', port: 54318, user: 'postgres', password: '', database: 'postgres' };
+	const redis = { host: '127.0.0.1', port: 56318 };
+	const options = { name: 'regression_1_ab', base: 'http://127.0.0.1:41234', port: 41234, database, redis };
+	const named = fixtureConfig(options);
+	assert.deepEqual(named, {
+		url: 'http://127.0.0.1:41234', port: 41234, id: 'aid', clusterLimit: 1,
+		allowedPrivateNetworks: ['127.0.0.0/8', '::1/128'],
+		db: { host: '127.0.0.1', port: 54318, user: 'postgres', pass: '', db: 'regression_1_ab' },
+		redis: { host: '127.0.0.1', port: 56318, prefix: 'regression_1_ab' },
+	});
+	assert.deepEqual(Object.keys(named), ['url', 'port', 'id', 'clusterLimit', 'allowedPrivateNetworks', 'db', 'redis'], 'the written configuration keeps its key order');
+	assert.equal(applicationRedisPrefix(named), 'regression_1_ab');
+	const omitted = fixtureConfig({ ...options, omitRedisPrefix: true });
+	assert.deepEqual(omitted, { ...named, redis: { host: '127.0.0.1', port: 56318 } });
+	assert.doesNotMatch(JSON.stringify(omitted), /prefix/, 'the key is left out, not written empty');
+	assert.equal(applicationRedisPrefix(omitted), '127.0.0.1:41234', 'the host keeps its port');
+	assert.equal(applicationRedisPrefix({ url: 'http://127.0.0.1:41234', redis: { prefix: '' } }), '127.0.0.1:41234', 'an empty prefix counts as unset');
+	assert.deepEqual(redis, { host: '127.0.0.1', port: 56318 }, 'the Redis options are copied');
+	const clustered = fixtureConfig({ ...options, cluster: { workers: 3 }, overrides: { maxFileSize: 1024 } });
+	assert.equal(clustered.clusterLimit, 3);
+	assert.equal(clustered.maxFileSize, 1024);
+	assert.equal(Object.keys(clustered).at(-1), 'maxFileSize', 'overrides come last');
+	// The derivation mirrors the application's own: loadConfig() falls back to the URL
+	// host, and the queues append :queue.
+	const configSource = await readFile(resolve(root, 'packages/backend/src/config.ts'), 'utf8');
+	assert.match(configSource, /mixin\.host = url\.host;/);
+	assert.match(configSource, /if \(!config\.redis\.prefix\) config\.redis\.prefix = mixin\.host;/);
+	const queueSource = await readFile(resolve(root, 'packages/backend/src/core/queue/QueueModule.ts'), 'utf8');
+	assert.match(queueSource, /prefix: config\.redis\.prefix \? `\$\{config\.redis\.prefix\}:queue`/);
+});
+
+test('fixture Redis cleanup deletes every key under its prefix with SCAN, page by page', async () => {
+	const { deleteKeysWithPrefix } = await import('../regression/harness.mjs');
+	const pages = {
+		0: ['7', ['127.0.0.1:41234:queue:inbox:id', '127.0.0.1:41234:query:abc']],
+		7: ['3', []],
+		3: ['0', ['127.0.0.1:41234:limit:x']],
+	};
+	const calls = [];
+	const redis = {
+		scan: async (cursor, ...args) => { calls.push(['scan', cursor, ...args]); return pages[cursor]; },
+		del: async (...keys) => { calls.push(['del', ...keys]); return keys.length; },
+	};
+	await deleteKeysWithPrefix(redis, '127.0.0.1:41234');
+	assert.deepEqual(calls, [
+		['scan', '0', 'MATCH', '127.0.0.1:41234:*', 'COUNT', 100],
+		['del', '127.0.0.1:41234:queue:inbox:id', '127.0.0.1:41234:query:abc'],
+		['scan', '7', 'MATCH', '127.0.0.1:41234:*', 'COUNT', 100],
+		['scan', '3', 'MATCH', '127.0.0.1:41234:*', 'COUNT', 100],
+		['del', '127.0.0.1:41234:limit:x'],
+	]);
+	calls.length = 0;
+	await deleteKeysWithPrefix(redis, 'regression_1_ab');
+	assert.equal(calls[0][3], 'regression_1_ab:*');
+	calls.length = 0;
+	for (const prefix of ['', null, undefined]) await assert.rejects(deleteKeysWithPrefix(redis, prefix), /prefix is required/);
+	assert.deepEqual(calls, [], 'a missing prefix never scans the whole server');
+});
+
+test('fixture queues use the application Redis prefix unless another prefix is given', async () => {
+	const { fixtureQueuePrefix } = await import('../regression/remote-actor.mjs');
+	assert.equal(fixtureQueuePrefix({ name: 'regression_1_ab', redisPrefix: 'regression_1_ab' }), 'regression_1_ab:queue');
+	assert.equal(fixtureQueuePrefix({ name: 'regression_1_ab', redisPrefix: '127.0.0.1:41234' }), '127.0.0.1:41234:queue');
+	assert.equal(fixtureQueuePrefix({ name: 'regression_1_ab' }), 'regression_1_ab:queue', 'a fixture without redisPrefix keeps its name');
+	assert.equal(fixtureQueuePrefix({ name: 'regression_1_ab', redisPrefix: 'regression_1_ab' }, {}), 'regression_1_ab:queue');
+	assert.equal(fixtureQueuePrefix({ name: 'regression_1_ab', redisPrefix: 'regression_1_ab' }, { prefix: '127.0.0.1:41234:queue' }), '127.0.0.1:41234:queue');
+	for (const prefix of ['', null, 1]) assert.throws(() => fixtureQueuePrefix({ name: 'regression_1_ab' }, { prefix }), /queue prefix/);
+});
+
 test('fixture hooks run after the migrations and before the start, and after the exit and before the drop', async () => {
 	const { startAfterPrepare, teardown } = await import('../regression/harness.mjs');
 	const db = { fake: 'db' };
@@ -316,7 +484,7 @@ test('racy response fields keep their presence but not their value', () => {
 
 test('determinism runs every suite by default or only the named ones', async () => {
 	const { selectSuites } = await import('../regression/determinism.mjs');
-	assert.deepEqual(selectSuites([]).map(suite => suite.name), ['regression', 'read-matrix', 'stream-matrix', 'screen-matrix', 'write-matrix', 'config-variants']);
+	assert.deepEqual(selectSuites([]).map(suite => suite.name), ['regression', 'read-matrix', 'stream-matrix', 'screen-matrix', 'write-matrix', 'config-variants', 'config-object-storage', 'config-redis-default-prefix']);
 	assert.deepEqual(selectSuites(['read-matrix']).map(suite => suite.name), ['read-matrix']);
 	assert.throws(() => selectSuites(['regresion']), /Unknown determinism suite regresion/);
 });

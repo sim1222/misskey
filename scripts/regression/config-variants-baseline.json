@@ -758,5 +758,2512 @@
     "contentType": "application/json; charset=utf-8",
     "status": 200
   },
-  "media-proxy unhandled runtime errors": []
+  "media-proxy unhandled runtime errors": [],
+  "object-storage drive/files/create png": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"with-alpha.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:png:accessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:png:thumbnailAccessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": "y74rh%bFpxp{k?U]Z#krbGj?fRfRaxaeHXVYkqo~i_V?emkCjFbva{a}a#ofL#krZzVDi^k?kreTa}aykCf5jvbHVYo~Z#VXadpIkq",
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:png>",
+        "isSensitive": false,
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "name": "with-alpha.png",
+        "properties": {
+          "height": 256,
+          "width": 256
+        },
+        "size": 3772,
+        "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:png:thumbnailAccessKey>",
+        "type": "image/png",
+        "url": "https://<s3-host>/regression-bucket/<f:os:png:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:png:accessKey>",
+      "id": "<f:os:png>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.png",
+        "thumbnail": "files/thumbnail-<uuid>.webp",
+        "webpublic": null
+      },
+      "md5": "f73535c3e1e27508885b69b10cf6e991",
+      "name": "with-alpha.png",
+      "size": 3772,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": "<f:os:png:thumbnailAccessKey>",
+      "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:png:thumbnailAccessKey>",
+      "type": "image/png",
+      "url": "https://<s3-host>/regression-bucket/<f:os:png:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create apng": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"anime.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "08189c607bea3b952704676bb3c979e0",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": "y8S~*J-;=~~Xs;%fj[?bWVs;xbR%NFay^ms;I-InI-xbs;-;ofjuI-s;-WxbI-WUayxb$,NFR*~Wa{R%xbayNFI.oMj[oMNFWB$,WU",
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:apng>",
+        "isSensitive": false,
+        "md5": "08189c607bea3b952704676bb3c979e0",
+        "name": "anime.png",
+        "properties": {
+          "height": 256,
+          "width": 256
+        },
+        "size": 1868,
+        "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:apng:accessKey>",
+        "type": "image/apng",
+        "url": "https://<s3-host>/regression-bucket/<f:os:apng:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:apng:accessKey>",
+      "id": "<f:os:apng>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.png",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "08189c607bea3b952704676bb3c979e0",
+      "name": "anime.png",
+      "size": 1868,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "image/apng",
+      "url": "https://<s3-host>/regression-bucket/<f:os:apng:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create jpeg with Exif (original, webpublic and thumbnail)": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"rotate.jpg\"",
+          "content-length": "<present>",
+          "content-type": "image/jpeg"
+        },
+        "md5": "68d5b2d8d1d1acbbce99203e3ec3857e",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:jpeg:accessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": false,
+            "chunks": [
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 280,
+            "icc": false,
+            "width": 140,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:jpeg:thumbnailAccessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": false,
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "jpeg",
+            "height": 512,
+            "icc": false,
+            "segments": [
+              "DQT",
+              "DQT",
+              "SOF2",
+              "DHT",
+              "DHT",
+              "SOS"
+            ],
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"rotate.jpg\"",
+          "content-length": "<present>",
+          "content-type": "image/jpeg"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:jpeg:webpublicAccessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": "yES?Jj%MR*x[=#-;s;.7WUWUoMs;oMof$,WBoMoMR%oLWV~XWUj[WUNFxbWU$+s;WUayI-R%oL?bxbayj[j[I.oMWUayoMs;s:R%j[",
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:jpeg>",
+        "isSensitive": false,
+        "md5": "68d5b2d8d1d1acbbce99203e3ec3857e",
+        "name": "rotate.jpg",
+        "properties": {
+          "height": 256,
+          "orientation": 8,
+          "width": 512
+        },
+        "size": 12624,
+        "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:jpeg:thumbnailAccessKey>",
+        "type": "image/jpeg",
+        "url": "https://<s3-host>/regression-bucket/<f:os:jpeg:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:jpeg:accessKey>",
+      "id": "<f:os:jpeg>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.jpg",
+        "thumbnail": "files/thumbnail-<uuid>.webp",
+        "webpublic": "files/webpublic-<uuid>.jpg"
+      },
+      "md5": "68d5b2d8d1d1acbbce99203e3ec3857e",
+      "name": "rotate.jpg",
+      "size": 12624,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": "<f:os:jpeg:thumbnailAccessKey>",
+      "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:jpeg:thumbnailAccessKey>",
+      "type": "image/jpeg",
+      "url": "https://<s3-host>/regression-bucket/<f:os:jpeg:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": "<f:os:jpeg:webpublicAccessKey>",
+      "webpublicType": "image/jpeg",
+      "webpublicUrl": "https://<s3-host>/regression-bucket/<f:os:jpeg:webpublicAccessKey>"
+    }
+  },
+  "object-storage drive/files/create png without an extension": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"with-alpha\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:extensionless:accessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:extensionless:thumbnailAccessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": "y74rh%bFpxp{k?U]Z#krbGj?fRfRaxaeHXVYkqo~i_V?emkCjFbva{a}a#ofL#krZzVDi^k?kreTa}aykCf5jvbHVYo~Z#VXadpIkq",
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:extensionless>",
+        "isSensitive": false,
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "name": "with-alpha",
+        "properties": {
+          "height": 256,
+          "width": 256
+        },
+        "size": 3772,
+        "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:extensionless:thumbnailAccessKey>",
+        "type": "image/png",
+        "url": "https://<s3-host>/regression-bucket/<f:os:extensionless:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:extensionless:accessKey>",
+      "id": "<f:os:extensionless>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.png",
+        "thumbnail": "files/thumbnail-<uuid>.webp",
+        "webpublic": null
+      },
+      "md5": "f73535c3e1e27508885b69b10cf6e991",
+      "name": "with-alpha",
+      "size": 3772,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": "<f:os:extensionless:thumbnailAccessKey>",
+      "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:extensionless:thumbnailAccessKey>",
+      "type": "image/png",
+      "url": "https://<s3-host>/regression-bucket/<f:os:extensionless:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create text/plain": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"notes.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "9d2a9329127dc73b9cfa956707fb05b5",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:text:accessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:text>",
+        "isSensitive": false,
+        "md5": "9d2a9329127dc73b9cfa956707fb05b5",
+        "name": "notes.txt",
+        "properties": {},
+        "size": 25,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:text:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:text:accessKey>",
+      "id": "<f:os:text>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "9d2a9329127dc73b9cfa956707fb05b5",
+      "name": "notes.txt",
+      "size": 25,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:text:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create png with a non-ASCII name": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"_____.png\"; filename*=UTF-8''%E3%83%86%E3%82%B9%E3%83%88%E7%94%BB%E5%83%8F.png",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:non-ascii:accessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:non-ascii:thumbnailAccessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": "y74rh%bFpxp{k?U]Z#krbGj?fRfRaxaeHXVYkqo~i_V?emkCjFbva{a}a#ofL#krZzVDi^k?kreTa}aykCf5jvbHVYo~Z#VXadpIkq",
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:non-ascii>",
+        "isSensitive": false,
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "name": "テスト画像.png",
+        "properties": {
+          "height": 256,
+          "width": 256
+        },
+        "size": 3772,
+        "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:non-ascii:thumbnailAccessKey>",
+        "type": "image/png",
+        "url": "https://<s3-host>/regression-bucket/<f:os:non-ascii:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:non-ascii:accessKey>",
+      "id": "<f:os:non-ascii>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.png",
+        "thumbnail": "files/thumbnail-<uuid>.webp",
+        "webpublic": null
+      },
+      "md5": "f73535c3e1e27508885b69b10cf6e991",
+      "name": "テスト画像.png",
+      "size": 3772,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": "<f:os:non-ascii:thumbnailAccessKey>",
+      "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:non-ascii:thumbnailAccessKey>",
+      "type": "image/png",
+      "url": "https://<s3-host>/regression-bucket/<f:os:non-ascii:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create over 8 MiB (multipart)": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"large.bin\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "POST",
+        "operation": "CreateMultipartUpload",
+        "path": "/regression-bucket/<f:os:multipart:accessKey>?uploads",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "expect",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream",
+          "expect": "100-continue"
+        },
+        "method": "PUT",
+        "operation": "UploadPart",
+        "path": "/regression-bucket/<f:os:multipart:accessKey>?partNumber=1&uploadId=<upload-id>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "PUT",
+        "operation": "UploadPart",
+        "path": "/regression-bucket/<f:os:multipart:accessKey>?partNumber=2&uploadId=<upload-id>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "8063a2d0b38b52ec6255c32593058c71",
+        "method": "POST",
+        "multipartParts": [
+          {
+            "partNumber": 1,
+            "size": 8388608
+          },
+          {
+            "partNumber": 2,
+            "size": 65536
+          }
+        ],
+        "operation": "CompleteMultipartUpload",
+        "path": "/regression-bucket/<f:os:multipart:accessKey>?uploadId=<upload-id>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:multipart>",
+        "isSensitive": false,
+        "md5": "8063a2d0b38b52ec6255c32593058c71",
+        "name": "large.bin",
+        "properties": {},
+        "size": 8454144,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:multipart:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:multipart:accessKey>",
+      "id": "<f:os:multipart>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "8063a2d0b38b52ec6255c32593058c71",
+      "name": "large.bin",
+      "size": 8454144,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:multipart:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/upload-from-url": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "object-storage drive file uploaded from a URL": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"remote.jpg\"",
+          "content-length": "<present>",
+          "content-type": "image/jpeg"
+        },
+        "md5": "091b3f259662aa31e2ffef4519951168",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:from-url:accessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": false,
+            "chunks": [
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 280,
+            "icc": false,
+            "width": 280,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:from-url:thumbnailAccessKey>",
+        "status": 200
+      }
+    ],
+    "row": {
+      "accessKey": "<f:os:from-url:accessKey>",
+      "id": "<f:os:from-url>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.jpg",
+        "thumbnail": "files/thumbnail-<uuid>.webp",
+        "webpublic": null
+      },
+      "md5": "091b3f259662aa31e2ffef4519951168",
+      "name": "remote.jpg",
+      "size": 25360,
+      "src": "<loopback>/os/remote.jpg",
+      "storedInternal": false,
+      "thumbnailAccessKey": "<f:os:from-url:thumbnailAccessKey>",
+      "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:from-url:thumbnailAccessKey>",
+      "type": "image/jpeg",
+      "url": "https://<s3-host>/regression-bucket/<f:os:from-url:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage i/export-notes": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "object-storage exported notes file": {
+    "job": {
+      "name": "exportNotes",
+      "status": "completed"
+    },
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"<exported-notes-file-name>\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "d751713988987e9331980363e24189ce",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:export-notes:accessKey>",
+        "status": 200
+      }
+    ],
+    "row": {
+      "accessKey": "<f:os:export-notes:accessKey>",
+      "id": "<f:os:export-notes>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "d751713988987e9331980363e24189ce",
+      "name": "<exported-notes-file-name>",
+      "size": 2,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:export-notes:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage admin/emoji/copy": {
+    "emoji": {
+      "host": null,
+      "name": "cvos_remote",
+      "originalUrl": "https://<s3-host>/regression-bucket/<f:os:emoji:accessKey>",
+      "publicUrl": "https://<s3-host>/regression-bucket/<f:os:emoji:accessKey>",
+      "type": "image/png"
+    },
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"emoji.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:emoji:accessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:emoji:thumbnailAccessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "id": "<emoji:cvos:copy>"
+    },
+    "row": {
+      "accessKey": "<f:os:emoji:accessKey>",
+      "id": "<f:os:emoji>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.png",
+        "thumbnail": "files/thumbnail-<uuid>.webp",
+        "webpublic": null
+      },
+      "md5": "f73535c3e1e27508885b69b10cf6e991",
+      "name": "emoji.png",
+      "size": 3772,
+      "src": "<loopback>/os/emoji.png",
+      "storedInternal": false,
+      "thumbnailAccessKey": "<f:os:emoji:thumbnailAccessKey>",
+      "thumbnailUrl": "https://<s3-host>/regression-bucket/<f:os:emoji:thumbnailAccessKey>",
+      "type": "image/png",
+      "url": "https://<s3-host>/regression-bucket/<f:os:emoji:accessKey>",
+      "userId": null,
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage GET /files/<accessKey> of an object storage file": {
+    "body": "ENOENT: no such file or directory, stat '<root>/packages/backend/server/file/assets/dummy.png'",
+    "contentType": "text/plain; charset=utf-8",
+    "headers": {
+      "access-control-allow-origin": "*",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Origin"
+    },
+    "status": 404
+  },
+  "object-storage GET /files/<accessKey with / as %2F> of an object storage file": {
+    "body": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "contentType": null,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "max-age=86400",
+      "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "object-storage GET /files/<thumbnailAccessKey with / as %2F> of an object storage file": {
+    "body": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "contentType": null,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "cache-control": "max-age=86400",
+      "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+      "vary": "Origin"
+    },
+    "status": 204
+  },
+  "object-storage drive/files/delete jpeg": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "object-storage deleteFile jobs of jpeg": {
+    "jobs": [
+      {
+        "key": "<f:os:jpeg:accessKey>",
+        "name": "deleteFile",
+        "result": "Success",
+        "status": "completed"
+      },
+      {
+        "key": "<f:os:jpeg:thumbnailAccessKey>",
+        "name": "deleteFile",
+        "result": "Success",
+        "status": "completed"
+      },
+      {
+        "key": "<f:os:jpeg:webpublicAccessKey>",
+        "name": "deleteFile",
+        "result": "Success",
+        "status": "completed"
+      }
+    ],
+    "objectsLeft": 0,
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "DELETE",
+        "operation": "DeleteObject",
+        "path": "/regression-bucket/<f:os:jpeg:accessKey>",
+        "status": 204
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "DELETE",
+        "operation": "DeleteObject",
+        "path": "/regression-bucket/<f:os:jpeg:thumbnailAccessKey>",
+        "status": 204
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "DELETE",
+        "operation": "DeleteObject",
+        "path": "/regression-bucket/<f:os:jpeg:webpublicAccessKey>",
+        "status": 204
+      }
+    ],
+    "rowsLeft": 0
+  },
+  "object-storage drive/files/create with objectStorageBaseUrl": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"base-url.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:base-url:accessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:base-url:thumbnailAccessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": "y74rh%bFpxp{k?U]Z#krbGj?fRfRaxaeHXVYkqo~i_V?emkCjFbva{a}a#ofL#krZzVDi^k?kreTa}aykCf5jvbHVYo~Z#VXadpIkq",
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:base-url>",
+        "isSensitive": false,
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "name": "base-url.png",
+        "properties": {
+          "height": 256,
+          "width": 256
+        },
+        "size": 3772,
+        "thumbnailUrl": "https://cdn.example.invalid/media/<f:os:base-url:thumbnailAccessKey>",
+        "type": "image/png",
+        "url": "https://cdn.example.invalid/media/<f:os:base-url:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:base-url:accessKey>",
+      "id": "<f:os:base-url>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.png",
+        "thumbnail": "files/thumbnail-<uuid>.webp",
+        "webpublic": null
+      },
+      "md5": "f73535c3e1e27508885b69b10cf6e991",
+      "name": "base-url.png",
+      "size": 3772,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": "<f:os:base-url:thumbnailAccessKey>",
+      "thumbnailUrl": "https://cdn.example.invalid/media/<f:os:base-url:thumbnailAccessKey>",
+      "type": "image/png",
+      "url": "https://cdn.example.invalid/media/<f:os:base-url:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create with objectStoragePort and no objectStorageBaseUrl": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"port.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:port:accessKey>",
+        "status": 200
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:port:thumbnailAccessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": "y74rh%bFpxp{k?U]Z#krbGj?fRfRaxaeHXVYkqo~i_V?emkCjFbva{a}a#ofL#krZzVDi^k?kreTa}aykCf5jvbHVYo~Z#VXadpIkq",
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:port>",
+        "isSensitive": false,
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "name": "port.png",
+        "properties": {
+          "height": 256,
+          "width": 256
+        },
+        "size": 3772,
+        "thumbnailUrl": "https://<s3-host>:8443/regression-bucket/<f:os:port:thumbnailAccessKey>",
+        "type": "image/png",
+        "url": "https://<s3-host>:8443/regression-bucket/<f:os:port:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:port:accessKey>",
+      "id": "<f:os:port>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>.png",
+        "thumbnail": "files/thumbnail-<uuid>.webp",
+        "webpublic": null
+      },
+      "md5": "f73535c3e1e27508885b69b10cf6e991",
+      "name": "port.png",
+      "size": 3772,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": "<f:os:port:thumbnailAccessKey>",
+      "thumbnailUrl": "https://<s3-host>:8443/regression-bucket/<f:os:port:thumbnailAccessKey>",
+      "type": "image/png",
+      "url": "https://<s3-host>:8443/regression-bucket/<f:os:port:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create while the storage answers 500": {
+    "filesAdded": 0,
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"failing.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/files/<uuid>.png",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"failing.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/files/<uuid>.png",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"failing.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/files/<uuid>.png",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"failing.png\"",
+          "content-length": "<present>",
+          "content-type": "image/png"
+        },
+        "md5": "f73535c3e1e27508885b69b10cf6e991",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/files/<uuid>.png",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/files/thumbnail-<uuid>.webp",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/files/thumbnail-<uuid>.webp",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/files/thumbnail-<uuid>.webp",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "content": {
+          "image": {
+            "alpha": true,
+            "chunks": [
+              "VP8X",
+              "ALPH",
+              "VP8 "
+            ],
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "icc": false,
+            "width": 256,
+            "xmp": false
+          },
+          "nonEmpty": true
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-type": "image/webp"
+        },
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/files/thumbnail-<uuid>.webp",
+        "status": 500
+      }
+    ],
+    "response": {
+      "body": {
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+          "kind": "server",
+          "message": "Internal error occurred. Please contact us if the error persists."
+        }
+      },
+      "status": 500
+    }
+  },
+  "object-storage drive/files/delete apng while the storage answers 500": {
+    "body": "",
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": null,
+    "status": 204
+  },
+  "object-storage deleteFile jobs of apng while the storage answers 500": {
+    "jobs": [
+      {
+        "key": "<f:os:apng:accessKey>",
+        "name": "deleteFile",
+        "reason": "We encountered an internal error. Please try again.",
+        "status": "failed"
+      }
+    ],
+    "objectsLeft": 1,
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "DELETE",
+        "operation": "DeleteObject",
+        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "DELETE",
+        "operation": "DeleteObject",
+        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "DELETE",
+        "operation": "DeleteObject",
+        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "status": 500
+      },
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "authorization",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "method": "DELETE",
+        "operation": "DeleteObject",
+        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "status": 500
+      }
+    ],
+    "rowsLeft": 0
+  },
+  "object-storage unhandled runtime errors": [],
+  "redis-default-prefix signin of an unknown user": {
+    "body": {
+      "error": {
+        "id": "6cc579cc-885d-43d8-95c2-b8c7fc963280"
+      }
+    },
+    "contentType": "application/json; charset=utf-8",
+    "status": 404
+  },
+  "redis-default-prefix db job of i/export-notes": {
+    "name": "exportNotes",
+    "status": "completed"
+  },
+  "redis-default-prefix system queue repeatable jobs": [
+    {
+      "cron": "*/5 * * * *",
+      "name": "checkExpiredMutings"
+    },
+    {
+      "cron": "0 0 * * *",
+      "name": "clean"
+    },
+    {
+      "cron": "0 0 * * *",
+      "name": "cleanCharts"
+    },
+    {
+      "cron": "0 0 * * *",
+      "name": "resyncCharts"
+    },
+    {
+      "cron": "55 * * * *",
+      "name": "tickCharts"
+    }
+  ],
+  "redis-default-prefix redis key shapes": {
+    "keyShapes": [
+      "<host>:limit:<id>:<key>",
+      "<host>:limit:ip-<hash>:<key>",
+      "<host>:query:meta_emojis",
+      "<host>:queue:db:id",
+      "<host>:queue:system:delayed",
+      "<host>:queue:system:id",
+      "<host>:queue:system:repeat",
+      "<host>:queue:system:repeat:<id>:<n>"
+    ],
+    "systemRepeatMemberShapes": [
+      "checkExpiredMutings::::*/5 * * * *",
+      "clean::::0 0 * * *",
+      "cleanCharts::::0 0 * * *",
+      "resyncCharts::::0 0 * * *",
+      "tickCharts::::55 * * * *"
+    ]
+  },
+  "redis-default-prefix unhandled runtime errors": []
 }

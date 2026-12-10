@@ -31,7 +31,9 @@ const suites = [
 	{ name: 'stream-matrix', args: ['scripts/regression/stream-matrix.mjs', '--record'], observations: '.maintenance-regression/stream-matrix/observations.json', baseline: 'scripts/regression/stream-matrix-baseline.json' },
 	{ name: 'screen-matrix', args: ['scripts/regression/screen-matrix.mjs', '--record'], observations: '.maintenance-regression/screen-matrix/observations.json', baseline: 'scripts/regression/screen-matrix-baseline.json' },
 	{ name: 'write-matrix', args: ['scripts/regression/write-matrix.mjs', '--record'], observations: '.maintenance-regression/write-matrix/observations.json', baseline: 'scripts/regression/write-matrix-baseline.json' },
-	{ name: 'config-variants', args: ['scripts/regression/config-variants.mjs', '--variant', 'media-proxy', '--record'], observations: '.maintenance-regression/config-variant-media-proxy/observations.json', baseline: 'scripts/regression/config-variants-baseline.json' },
+	{ name: 'config-variants', args: ['scripts/regression/config-variants.mjs', '--variant', 'media-proxy', '--record'], observations: '.maintenance-regression/config-variant-media-proxy/observations.json', baseline: 'scripts/regression/config-variants-baseline.json', baselinePrefix: 'media-proxy ' },
+	{ name: 'config-object-storage', args: ['scripts/regression/config-variants.mjs', '--variant', 'object-storage', '--record'], observations: '.maintenance-regression/config-variant-object-storage/observations.json', baseline: 'scripts/regression/config-variants-baseline.json', baselinePrefix: 'object-storage ' },
+	{ name: 'config-redis-default-prefix', args: ['scripts/regression/config-variants.mjs', '--variant', 'redis-default-prefix', '--record'], observations: '.maintenance-regression/config-variant-redis-default-prefix/observations.json', baseline: 'scripts/regression/config-variants-baseline.json', baselinePrefix: 'redis-default-prefix ' },
 ];
 
 /** The named suites, or every suite when none is named. CI runs each suite as its own job. */
@@ -60,7 +62,11 @@ async function record(suite, index) {
 async function compare(suite) {
 	const files = runFiles(await readdir(output), suite.name);
 	const runs = await Promise.all(files.map(async name => JSON.parse(await readFile(resolve(output, name), 'utf8'))));
-	const report = determinismReport(JSON.parse(await readFile(resolve(root, suite.baseline), 'utf8')), runs);
+	const rawBaseline = JSON.parse(await readFile(resolve(root, suite.baseline), 'utf8'));
+	const baseline = suite.baselinePrefix
+		? Object.fromEntries(Object.entries(rawBaseline).filter(([key]) => key.startsWith(suite.baselinePrefix)))
+		: rawBaseline;
+	const report = determinismReport(baseline, runs);
 	await writeFile(resolve(output, `${suite.name}-report.json`), JSON.stringify(report, null, 2) + '\n');
 	console.log(JSON.stringify({ suite: suite.name, runs: runs.length, stable: report.stable, matchesBaseline: report.matchesBaseline, unstablePaths: report.unstablePaths.slice(0, 20), baselineDrift: report.baselineDrift.slice(0, 20), baselineDifferences: report.runs.map(run => run.vsBaseline.length) }));
 	if (!report.stable) return `${suite.name} runs differ at ${report.unstablePaths.slice(0, 12).join(', ')}`;

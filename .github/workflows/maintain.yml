@@ -107,7 +107,7 @@ jobs:
             .maintenance-frontend/latest
             packages/backend/coverage
 
-  # The read-path matrix under the normal and the index-forcing planner, and in a far time zone, in parallel.
+  # The read-path matrix under the normal and the index-forcing planner, in a far DB time zone, and with split app/DB time zones, in parallel.
   read-matrix:
     name: read-matrix (${{ matrix.variant }})
     runs-on: ubuntu-latest
@@ -115,7 +115,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [normal, planner, timezone]
+        variant: [normal, planner, timezone, app-timezone]
     env:
       CYPRESS_INSTALL_BINARY: '0'
       REGRESSION_PG_PORT: '54312'
@@ -232,6 +232,8 @@ jobs:
       - uses: ./.github/actions/maintenance-setup
       - run: yarn build
       - run: node scripts/regression/build.mjs
+      - name: Ensure ffmpeg and ffprobe are available
+        run: command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
       - name: Compare write-path effects with the baseline
         run: node scripts/regression/write-matrix.mjs
       - name: Publish write-matrix evidence
@@ -294,7 +296,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [media-proxy]
+        variant: [media-proxy, object-storage, redis-default-prefix]
     env:
       CYPRESS_INSTALL_BINARY: '0'
       REGRESSION_PG_PORT: '54312'
@@ -423,10 +425,18 @@ jobs:
         with:
           name: maintenance-config-variant-media-proxy-${{ github.sha }}
           path: .maintenance-regression/config-variant-media-proxy
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintenance-config-variant-object-storage-${{ github.sha }}
+          path: .maintenance-regression/config-variant-object-storage
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintenance-config-variant-redis-default-prefix-${{ github.sha }}
+          path: .maintenance-regression/config-variant-redis-default-prefix
       - name: Require coverage for changed backend behavior
         env:
           REGRESSION_BASE_REF: ${{ github.event.before }}
-          REGRESSION_PATCH_COVERAGE: .maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json:.maintenance-regression/stream-matrix/coverage/coverage-final.json:.maintenance-regression/screen-matrix/coverage/coverage-final.json:.maintenance-regression/write-matrix/coverage/coverage-final.json:.maintenance-regression/config-variant-media-proxy/coverage/coverage-final.json
+          REGRESSION_PATCH_COVERAGE: .maintenance-federation/latest/combined-coverage.json:.maintenance-regression/read-matrix-normal/coverage/coverage-final.json:.maintenance-regression/read-matrix-planner/coverage/coverage-final.json:.maintenance-regression/stream-matrix/coverage/coverage-final.json:.maintenance-regression/screen-matrix/coverage/coverage-final.json:.maintenance-regression/write-matrix/coverage/coverage-final.json:.maintenance-regression/config-variant-media-proxy/coverage/coverage-final.json:.maintenance-regression/config-variant-object-storage/coverage/coverage-final.json:.maintenance-regression/config-variant-redis-default-prefix/coverage/coverage-final.json
           REGRESSION_UNIT_COVERAGE: packages/backend/coverage
         run: |
           if ! git cat-file -e "$REGRESSION_BASE_REF^{commit}"; then
@@ -458,7 +468,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [regression, read-matrix, stream-matrix, screen-matrix, write-matrix, config-variants]
+        suite: [regression, read-matrix, stream-matrix, screen-matrix, write-matrix, config-variants, config-object-storage, config-redis-default-prefix]
         run: ${{ fromJSON(needs.determinism-plan.outputs.runs) }}
     env:
       CYPRESS_INSTALL_BINARY: '0'
@@ -487,6 +497,9 @@ jobs:
           submodules: true
       - uses: ./.github/actions/maintenance-setup
       - run: yarn build
+      - name: Ensure ffmpeg and ffprobe are available
+        if: matrix.suite == 'write-matrix'
+        run: command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
       - name: Record one run of the suite
         env:
           DETERMINISM_SUITE: ${{ matrix.suite }}
@@ -511,7 +524,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [regression, read-matrix, stream-matrix, screen-matrix, write-matrix, config-variants]
+        suite: [regression, read-matrix, stream-matrix, screen-matrix, write-matrix, config-variants, config-object-storage, config-redis-default-prefix]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

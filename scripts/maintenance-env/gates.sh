@@ -10,8 +10,8 @@
 #   docker compose -f scripts/maintenance-env/compose.yml exec runner gates [step...]
 #
 # Steps: install harness typecheck build smoke roundtrip unit frontend regression-build
-#        regression read-normal read-planner read-timezone stream write screen
-#        config-media-proxy cluster
+#        regression read-normal read-planner read-timezone read-app-timezone stream write screen
+#        config-media-proxy config-object-storage config-redis-default-prefix cluster
 # Pass step names to run a subset; the regression, matrix and cluster steps need
 # regression-build, and build must run first whenever the sources changed.
 # A failed install, build or regression-build stops the run; other failures are
@@ -20,7 +20,7 @@
 set -u
 cd /work || exit 1
 
-all='install harness typecheck build smoke roundtrip unit frontend regression-build regression read-normal read-planner read-timezone stream write screen config-media-proxy cluster'
+all='install harness typecheck build smoke roundtrip unit frontend regression-build regression read-normal read-planner read-timezone read-app-timezone stream write screen config-media-proxy config-object-storage config-redis-default-prefix cluster'
 steps=${*:-$all}
 logs=.maintenance-regression/gates
 mkdir -p "$logs" .config
@@ -72,10 +72,13 @@ run_step() {
 		read-normal) node scripts/regression/read-matrix.mjs --variant normal ;;
 		read-planner) node scripts/regression/read-matrix.mjs --variant planner ;;
 		read-timezone) node scripts/regression/read-matrix.mjs --variant timezone ;;
+		read-app-timezone) node scripts/regression/read-matrix.mjs --variant app-timezone ;;
 		stream) node scripts/regression/stream-matrix.mjs ;;
 		write) node scripts/regression/write-matrix.mjs ;;
 		screen) node scripts/regression/screen-matrix.mjs ;;
 		config-media-proxy) node scripts/regression/config-variants.mjs --variant media-proxy ;;
+		config-object-storage) node scripts/regression/config-variants.mjs --variant object-storage ;;
+		config-redis-default-prefix) node scripts/regression/config-variants.mjs --variant redis-default-prefix ;;
 		cluster) node scripts/regression/cluster-smoke.mjs ;;
 		*) echo "unknown step: $1"; return 2 ;;
 	esac
