@@ -299,10 +299,10 @@ export class UserEntityService implements OnModuleInit {
 		return relations;
 	}
 
-	public async getHasUnreadMessagingMessage(userId: User['id']): Promise<boolean> {
-		const mute = await this.mutingsRepository.findBy({
+	public async getHasUnreadMessagingMessage(userId: User['id'], prefetchedMutedUserIds?: Promise<User['id'][]>): Promise<boolean> {
+		const mutedUserIds = await (prefetchedMutedUserIds ?? this.mutingsRepository.findBy({
 			muterId: userId,
-		});
+		}).then(mute => mute.map(x => x.muteeId)));
 
 		const joinings = await this.userGroupJoiningsRepository.findBy({ userId: userId });
 
@@ -318,7 +318,7 @@ export class UserEntityService implements OnModuleInit {
 				where: {
 					recipientId: userId,
 					isRead: false,
-					...(mute.length > 0 ? { userId: Not(In(mute.map(x => x.muteeId))) } : {}),
+					...(mutedUserIds.length > 0 ? { userId: Not(In(mutedUserIds)) } : {}),
 				},
 				take: 1,
 			}).then(count => count > 0),
@@ -347,21 +347,28 @@ export class UserEntityService implements OnModuleInit {
 	}
 
 	public async getHasUnreadChannel(userId: User['id']): Promise<boolean> {
-		const channels = await this.channelFollowingsRepository.findBy({ followerId: userId });
+		const channels = await this.channelFollowingsRepository.find({
+			where: { followerId: userId },
+			select: { followeeId: true },
+		});
 
-		const unread = channels.length > 0 ? await this.noteUnreadsRepository.findOneBy({
-			userId: userId,
-			noteChannelId: In(channels.map(x => x.followeeId)),
+		// The order makes the planner walk the partial composite index instead of scanning all unread rows.
+		const unread = channels.length > 0 ? await this.noteUnreadsRepository.findOne({
+			where: {
+				userId: userId,
+				noteChannelId: In(channels.map(x => x.followeeId)),
+			},
+			order: { noteChannelId: 'ASC', id: 'ASC' },
+			select: { id: true },
 		}) : null;
 
 		return unread != null;
 	}
 
-	public async getHasUnreadNotification(userId: User['id']): Promise<boolean> {
-		const mute = await this.mutingsRepository.findBy({
+	public async getHasUnreadNotification(userId: User['id'], prefetchedMutedUserIds?: Promise<User['id'][]>): Promise<boolean> {
+		const mutedUserIds = await (prefetchedMutedUserIds ?? this.mutingsRepository.findBy({
 			muterId: userId,
-		});
-		const mutedUserIds = mute.map(m => m.muteeId);
+		}).then(mute => mute.map(m => m.muteeId)));
 
 		// The order makes the planner walk the partial unread index instead of counting every unread row.
 		const unread = await this.notificationsRepository.findOne({
@@ -378,11 +385,12 @@ export class UserEntityService implements OnModuleInit {
 	}
 
 	public async getHasPendingReceivedFollowRequest(userId: User['id']): Promise<boolean> {
-		const count = await this.followRequestsRepository.countBy({
-			followeeId: userId,
+		const request = await this.followRequestsRepository.findOne({
+			where: { followeeId: userId },
+			select: { id: true },
 		});
 
-		return count > 0;
+		return request != null;
 	}
 
 	public getOnlineStatus(user: User): 'unknown' | 'online' | 'active' | 'offline' {
@@ -500,6 +508,21 @@ export class UserEntityService implements OnModuleInit {
 			themeColor: instance.themeColor,
 		} : undefined;
 
+		const mutedUserIdsPromise = opts.detail && isMe
+			? this.mutingsRepository.find({
+				where: { muterId: user.id },
+				select: { muteeId: true },
+			}).then(mute => mute.map(m => m.muteeId))
+			: undefined;
+
+		const hintedSecurityKeysList = hint?.securityKeysList?.get(user.id);
+		const securityKeysListPromise = opts.detail && opts.includeSecrets && profile!.twoFactorEnabled && hintedSecurityKeysList === undefined
+			? this.userSecurityKeysRepository.find({
+				where: { userId: user.id },
+				select: { id: true, name: true, lastUsed: true },
+			})
+			: null;
+
 		const packed = {
 			id: user.id,
 			name: user.name,
@@ -559,9 +582,11 @@ export class UserEntityService implements OnModuleInit {
 				securityKeys: profile!.twoFactorEnabled
 					? (hint?.hasSecurityKeys?.has(user.id)
 						? hint.hasSecurityKeys.get(user.id)!
-						: this.userSecurityKeysRepository.countBy({
-							userId: user.id,
-						}).then(result => result >= 1))
+						: securityKeysListPromise
+							? securityKeysListPromise.then(list => list.length >= 1)
+							: this.userSecurityKeysRepository.countBy({
+								userId: user.id,
+							}).then(result => result >= 1))
 					: false,
 			} : {}),
 
@@ -578,19 +603,21 @@ export class UserEntityService implements OnModuleInit {
 				isExplorable: user.isExplorable,
 				isDeleted: user.isDeleted,
 				hideOnlineStatus: user.hideOnlineStatus,
-				hasUnreadSpecifiedNotes: this.noteUnreadsRepository.count({
+				hasUnreadSpecifiedNotes: this.noteUnreadsRepository.findOne({
 					where: { userId: user.id, isSpecified: true },
-					take: 1,
-				}).then(count => count > 0),
-				hasUnreadMentions: this.noteUnreadsRepository.count({
+					order: { id: 'DESC' },
+					select: { id: true },
+				}).then(unread => unread != null),
+				hasUnreadMentions: this.noteUnreadsRepository.findOne({
 					where: { userId: user.id, isMentioned: true },
-					take: 1,
-				}).then(count => count > 0),
+					order: { id: 'DESC' },
+					select: { id: true },
+				}).then(unread => unread != null),
 				hasUnreadAnnouncement: this.getHasUnreadAnnouncement(user.id),
 				hasUnreadAntenna: this.getHasUnreadAntenna(user.id),
 				hasUnreadChannel: this.getHasUnreadChannel(user.id),
-				hasUnreadMessagingMessage: this.getHasUnreadMessagingMessage(user.id),
-				hasUnreadNotification: this.getHasUnreadNotification(user.id),
+				hasUnreadMessagingMessage: this.getHasUnreadMessagingMessage(user.id, mutedUserIdsPromise),
+				hasUnreadNotification: this.getHasUnreadNotification(user.id, mutedUserIdsPromise),
 				hasPendingReceivedFollowRequest: this.getHasPendingReceivedFollowRequest(user.id),
 				integrations: profile!.integrations,
 				mutedWords: profile!.mutedWords,
@@ -604,18 +631,9 @@ export class UserEntityService implements OnModuleInit {
 				email: profile!.email,
 				emailVerified: profile!.emailVerified,
 				securityKeysList: profile!.twoFactorEnabled
-					? (hint?.securityKeysList?.has(user.id)
-						? [...hint.securityKeysList.get(user.id)!]
-						: this.userSecurityKeysRepository.find({
-							where: {
-								userId: user.id,
-							},
-							select: {
-								id: true,
-								name: true,
-								lastUsed: true,
-							},
-						}))
+					? (hintedSecurityKeysList !== undefined
+						? [...hintedSecurityKeysList]
+						: securityKeysListPromise!)
 					: [],
 			} : {}),
 

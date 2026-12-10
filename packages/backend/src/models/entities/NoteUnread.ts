@@ -6,6 +6,9 @@ import type { Channel } from './Channel.js';
 
 @Entity()
 @Index(['userId', 'noteId'], { unique: true })
+@Index('IDX_note_unread_userId_id_specified', ['userId', 'id'], { where: '"isSpecified" = true' })
+@Index('IDX_note_unread_userId_id_mentioned', ['userId', 'id'], { where: '"isMentioned" = true' })
+@Index('IDX_note_unread_userId_channelId_id', ['userId', 'noteChannelId', 'id'], { where: '"noteChannelId" IS NOT NULL' })
 export class NoteUnread {
 	@PrimaryColumn(id())
 	public id: string;
