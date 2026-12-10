@@ -1,9 +1,15 @@
 // These inputs deliberately use the APIs exercised by Misskey, rather than
 // snapshotting dependency internals. The expected results came from 5d53b9aa7.
 import { createHash } from 'node:crypto';
+import dns from 'node:dns';
 import { once } from 'node:events';
+import { readdir, readFile } from 'node:fs/promises';
 import http from 'node:http';
+import { createRequire } from 'node:module';
 import net from 'node:net';
+import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
+import { cbor as encodeCbor, coseKey } from './webauthn.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -67,7 +73,113 @@ export async function dependencyContracts(require) {
 		const nodes = mfm.parse(text);
 		return { text, hashtags: mfm.extract(nodes, node => node.type === 'hashtag').map(node => node.props.hashtag), mentions: mfm.extract(nodes, node => node.type === 'mention').map(node => node.props) };
 	}));
+	results.cbor = json(await cborContract(require('cbor')));
+	results.deepEmailValidator = await emailValidatorContract(require('deep-email-validator'));
+	results.twemoji = await twemojiContract(require);
 	return results;
+}
+
+/** A JSON description of a decoded CBOR value that keeps its JavaScript types (Buffer, Map, plain object...). */
+function cborShape(value) {
+	if (Buffer.isBuffer(value)) return { Buffer: value.toString('hex') };
+	if (ArrayBuffer.isView(value)) return { [value.constructor.name]: Buffer.from(value.buffer, value.byteOffset, value.byteLength).toString('hex') };
+	if (value instanceof Map) return { Map: [...value].map(([key, item]) => [cborShape(key), cborShape(item)]) };
+	if (Array.isArray(value)) return { Array: value.map(cborShape) };
+	if (value === null || value === undefined) return { [String(value)]: true };
+	if (typeof value === 'object') {
+		if (Object.getPrototypeOf(value) === Object.prototype) return { Object: Object.entries(value).map(([key, item]) => [key, cborShape(item)]) };
+		return { [value.constructor?.name ?? 'Object']: String(value) };
+	}
+	if (typeof value === 'symbol') return { Symbol: value.description ?? '' };
+	return { [typeof value]: typeof value === 'bigint' ? String(value) : value };
+}
+
+// i/2fa/key-done decodes the hex attestationObject, then the COSE key that follows the credential id in
+// authData, with promisify(cbor.decodeFirst). The attestation formats call Buffer methods (equals, toString)
+// on the byte strings and read the COSE key with Map#get, so the decoded types are part of the contract.
+async function cborContract(cbor) {
+	const decodeFirst = promisify(cbor.decodeFirst);
+	const key = coseKey({ x: Buffer.alloc(32, 0x11), y: Buffer.alloc(32, 0x22) });
+	const credentialId = Buffer.alloc(16, 0x33);
+	const idLength = Buffer.alloc(2);
+	idLength.writeUInt16BE(credentialId.length);
+	// rpIdHash, flags (user present, attested credential data), counter, AAGUID, credential id length and id, COSE key.
+	const authData = Buffer.concat([createHash('sha256').update('example.test').digest(), Buffer.from([0x41, 0, 0, 0, 0]), Buffer.alloc(16), idLength, credentialId, key]);
+	const attestation = (fmt, attStmt) => encodeCbor({ fmt, attStmt, authData }).toString('hex');
+	const inputs = [
+		['none attestation', attestation('none', {})],
+		['packed attestation', attestation('packed', { alg: -7, sig: Buffer.alloc(8, 0x44), x5c: [Buffer.alloc(8, 0x55)] })],
+		['android-safetynet attestation', attestation('android-safetynet', { ver: '1', response: Buffer.from('header.payload.signature') })],
+		['COSE key after the credential id', authData.subarray(55 + credentialId.length)],
+		['COSE key followed by extensions', Buffer.concat([key, encodeCbor({ credProtect: 1 })])],
+		['truncated COSE key', key.subarray(0, -1)],
+		['indefinite-length byte string', '5f42010243030405ff'],
+		['empty input', ''],
+	];
+	const outcomes = [];
+	for (const [name, input] of inputs) {
+		const outcome = await decodeFirst(input).then(value => ({ decoded: cborShape(value), error: null }), error => ({ decoded: null, error: error?.constructor?.name ?? null }));
+		outcomes.push({ name, input: typeof input === 'string' ? 'hex' : 'Buffer', ...outcome });
+	}
+	return outcomes;
+}
+
+// EmailService.validateEmailForAccount passes these options, except that it also looks up MX records, and reads
+// only `valid` and `reason`. With MX lookups off the validator must make no DNS query; resolveMx calls are counted.
+async function emailValidatorContract({ validate }) {
+	const emails = [
+		'alice@example.com', 'alice+tag@mail.example.co.jp', 'ユーザー@例え.テスト', ' alice@example.com ',
+		'', '   ', 'alice', 'alice@localhost', 'alice@', '@example.com', 'alice@@example.com', 'a@b@example.com',
+		'alice@mailinator.com', 'alice@yopmail.com', 'alice@MAILINATOR.COM', 'alice@sub.mailinator.com', 'alice@mailinator.com ',
+		'a@b@mailinator.com', 'a@mailinator.com@example.com',
+	];
+	let mxLookups = 0;
+	const owners = [dns, dns.promises];
+	const originals = owners.map(owner => owner.resolveMx);
+	for (const owner of owners) owner.resolveMx = () => { mxLookups++; throw new Error('Dependency contracts make no DNS queries'); };
+	try {
+		const results = [];
+		for (const email of emails) {
+			const result = await validate({ email, validateRegex: true, validateMx: false, validateTypo: false, validateDisposable: true, validateSMTP: false });
+			results.push({ email, valid: result.valid, reason: result.reason ?? null });
+		}
+		return { results, mxLookups };
+	} finally {
+		owners.forEach((owner, index) => { owner.resolveMx = originals[index]; });
+	}
+}
+
+/** Count, other entries and a digest of the SVG files (sorted names, each with its content digest); null when absent. */
+async function svgDirectory(directory) {
+	let entries;
+	try {
+		entries = await readdir(directory, { withFileTypes: true });
+	} catch (error) {
+		if (error.code === 'ENOENT') return null;
+		throw error;
+	}
+	const isSvg = entry => entry.isFile() && entry.name.endsWith('.svg');
+	const names = entries.filter(isSvg).map(entry => entry.name).sort();
+	const hash = createHash('sha256');
+	for (const name of names) hash.update(`${name}\0${digest(await readFile(join(directory, name)))}\n`);
+	return { files: names.length, other: entries.filter(entry => !isSvg(entry)).map(entry => entry.name).sort(), sha256: hash.digest('hex') };
+}
+
+// The backend serves /twemoji/<name>.svg and renders /twemoji-badge from its own @discordapp/twemoji/dist/svg;
+// the client declares another version of the same package.
+async function twemojiContract(require) {
+	const sides = { backend: require, client: createRequire(new URL('../../packages/client/package.json', import.meta.url)) };
+	const result = {};
+	for (const [side, requireFrom] of Object.entries(sides)) {
+		const workspace = requireFrom('./package.json');
+		const manifest = requireFrom.resolve('@discordapp/twemoji/package.json');
+		result[side] = {
+			declared: { ...workspace.devDependencies, ...workspace.dependencies }['@discordapp/twemoji'] ?? null,
+			installed: JSON.parse(await readFile(manifest, 'utf8')).version,
+			svg: await svgDirectory(join(dirname(manifest), 'dist/svg')),
+		};
+	}
+	return result;
 }
 
 // mfm-js parses note text, CWs, poll choices and profile descriptions with `parse`, display names with

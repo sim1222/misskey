@@ -1,6 +1,6 @@
 {
   "reference": "5d53b9aa77b29c275c5fa570746099121a94a672",
-  "description": "Generated with the frozen pre-update backend dependencies, Node 24.22.1, TZ=UTC",
+  "description": "Generated with the frozen pre-update backend and client dependencies, Node 24.22.1, TZ=UTC",
   "observations": {
     "qr": [
       {
@@ -1701,6 +1701,322 @@
           }
         ]
       }
-    ]
+    ],
+    "cbor": [
+      {
+        "name": "none attestation",
+        "input": "hex",
+        "decoded": {
+          "Object": [
+            [
+              "fmt",
+              {
+                "string": "none"
+              }
+            ],
+            [
+              "attStmt",
+              {
+                "Object": []
+              }
+            ],
+            [
+              "authData",
+              {
+                "Buffer": "9b263fbcb589853137b33ddcafa5bcc5403464ead4da766d0f819348bf8d472c410000000000000000000000000000000000000000001033333333333333333333333333333333a501020326200121582011111111111111111111111111111111111111111111111111111111111111112258202222222222222222222222222222222222222222222222222222222222222222"
+              }
+            ]
+          ]
+        },
+        "error": null
+      },
+      {
+        "name": "packed attestation",
+        "input": "hex",
+        "decoded": {
+          "Object": [
+            [
+              "fmt",
+              {
+                "string": "packed"
+              }
+            ],
+            [
+              "attStmt",
+              {
+                "Object": [
+                  [
+                    "alg",
+                    {
+                      "number": -7
+                    }
+                  ],
+                  [
+                    "sig",
+                    {
+                      "Buffer": "4444444444444444"
+                    }
+                  ],
+                  [
+                    "x5c",
+                    {
+                      "Array": [
+                        {
+                          "Buffer": "5555555555555555"
+                        }
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            [
+              "authData",
+              {
+                "Buffer": "9b263fbcb589853137b33ddcafa5bcc5403464ead4da766d0f819348bf8d472c410000000000000000000000000000000000000000001033333333333333333333333333333333a501020326200121582011111111111111111111111111111111111111111111111111111111111111112258202222222222222222222222222222222222222222222222222222222222222222"
+              }
+            ]
+          ]
+        },
+        "error": null
+      },
+      {
+        "name": "android-safetynet attestation",
+        "input": "hex",
+        "decoded": {
+          "Object": [
+            [
+              "fmt",
+              {
+                "string": "android-safetynet"
+              }
+            ],
+            [
+              "attStmt",
+              {
+                "Object": [
+                  [
+                    "ver",
+                    {
+                      "string": "1"
+                    }
+                  ],
+                  [
+                    "response",
+                    {
+                      "Buffer": "6865616465722e7061796c6f61642e7369676e6174757265"
+                    }
+                  ]
+                ]
+              }
+            ],
+            [
+              "authData",
+              {
+                "Buffer": "9b263fbcb589853137b33ddcafa5bcc5403464ead4da766d0f819348bf8d472c410000000000000000000000000000000000000000001033333333333333333333333333333333a501020326200121582011111111111111111111111111111111111111111111111111111111111111112258202222222222222222222222222222222222222222222222222222222222222222"
+              }
+            ]
+          ]
+        },
+        "error": null
+      },
+      {
+        "name": "COSE key after the credential id",
+        "input": "Buffer",
+        "decoded": {
+          "Map": [
+            [
+              {
+                "number": 1
+              },
+              {
+                "number": 2
+              }
+            ],
+            [
+              {
+                "number": 3
+              },
+              {
+                "number": -7
+              }
+            ],
+            [
+              {
+                "number": -1
+              },
+              {
+                "number": 1
+              }
+            ],
+            [
+              {
+                "number": -2
+              },
+              {
+                "Buffer": "1111111111111111111111111111111111111111111111111111111111111111"
+              }
+            ],
+            [
+              {
+                "number": -3
+              },
+              {
+                "Buffer": "2222222222222222222222222222222222222222222222222222222222222222"
+              }
+            ]
+          ]
+        },
+        "error": null
+      },
+      {
+        "name": "COSE key followed by extensions",
+        "input": "Buffer",
+        "decoded": null,
+        "error": "UnexpectedDataError"
+      },
+      {
+        "name": "truncated COSE key",
+        "input": "Buffer",
+        "decoded": null,
+        "error": "Error"
+      },
+      {
+        "name": "indefinite-length byte string",
+        "input": "hex",
+        "decoded": {
+          "Buffer": "0102030405"
+        },
+        "error": null
+      },
+      {
+        "name": "empty input",
+        "input": "hex",
+        "decoded": {
+          "Symbol": "not found"
+        },
+        "error": null
+      }
+    ],
+    "deepEmailValidator": {
+      "results": [
+        {
+          "email": "alice@example.com",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "alice+tag@mail.example.co.jp",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "ユーザー@例え.テスト",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": " alice@example.com ",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "",
+          "valid": false,
+          "reason": "regex"
+        },
+        {
+          "email": "   ",
+          "valid": false,
+          "reason": "regex"
+        },
+        {
+          "email": "alice",
+          "valid": false,
+          "reason": "regex"
+        },
+        {
+          "email": "alice@localhost",
+          "valid": false,
+          "reason": "regex"
+        },
+        {
+          "email": "alice@",
+          "valid": false,
+          "reason": "regex"
+        },
+        {
+          "email": "@example.com",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "alice@@example.com",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "a@b@example.com",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "alice@mailinator.com",
+          "valid": false,
+          "reason": "disposable"
+        },
+        {
+          "email": "alice@yopmail.com",
+          "valid": false,
+          "reason": "disposable"
+        },
+        {
+          "email": "alice@MAILINATOR.COM",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "alice@sub.mailinator.com",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "alice@mailinator.com ",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "a@b@mailinator.com",
+          "valid": true,
+          "reason": null
+        },
+        {
+          "email": "a@mailinator.com@example.com",
+          "valid": false,
+          "reason": "disposable"
+        }
+      ],
+      "mxLookups": 0
+    },
+    "twemoji": {
+      "backend": {
+        "declared": "14.0.2",
+        "installed": "14.0.2",
+        "svg": {
+          "files": 3689,
+          "other": [],
+          "sha256": "01a14d28f7c2a46bdf76680cb70c42ab63228622620e1907782b4d6c2305952e"
+        }
+      },
+      "client": {
+        "declared": "15.1.0",
+        "installed": "15.1.0",
+        "svg": {
+          "files": 3838,
+          "other": [],
+          "sha256": "3b06149444a7f43a8478e1018afdb5ac18811ddc327780708af327dcbea972a9"
+        }
+      }
+    }
   }
 }
