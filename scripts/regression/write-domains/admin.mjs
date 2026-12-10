@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { access } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { imageFacts } from '../image-facts.mjs';
 import { remoteActor } from '../remote-actor.mjs';
 import { verifyHttpSignature } from '../loopback-server.mjs';
 import { zip } from '../zip-writer.mjs';
@@ -11,9 +12,9 @@ import { zip } from '../zip-writer.mjs';
  * or dead code reach. Every user, remote actor, host, loopback path and name
  * is prefixed with "adm" so it cannot meet another domain's fixtures.
  *
- * Not covered: admin/server-info (host machine values), the HTTPS success
- * paths of relays/add|remove and refresh-remote-instance-metadata (the app
- * would need a trusted test CA before it starts), the objectStorage deleteFile
+ * Not covered: admin/server-info (host machine values), the delivery of the
+ * relay Follow and Undo to an https inbox and refresh-remote-instance-metadata
+ * (the app would need a trusted test CA before it starts), the objectStorage deleteFile
  * processor (needs a fake S3) and the chart processors (race the cron jobs).
  */
 const AS = 'https://www.w3.org/ns/activitystreams';
@@ -22,6 +23,7 @@ const missing = 'aaaaaaaaaa';
 const hour = 60 * 60 * 1000;
 
 const md5 = bytes => createHash('md5').update(bytes).digest('hex');
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const onDisk = path => access(path).then(() => true, () => false);
 const inOrder = (rows, ids, key = 'id') => [...rows].sort((a, b) => ids.indexOf(a[key]) - ids.indexOf(b[key]));
 const count = async (ctx, text, params) => (await ctx.sql(`SELECT count(*)::int AS n FROM ${text}`, params))[0].n;
@@ -53,6 +55,30 @@ const diskState = objects => Promise.all(objects.map(async ({ fileId, role, path
 const removedFromDisk = (ctx, objects, what) => ctx.eventually(async () => {
 	for (const { path } of objects) assert.equal(await onDisk(path), false, path);
 }, what).then(() => true, () => false);
+
+/** Response headers that only describe the connection; left out of `headerNames`. */
+const transportHeaders = ['date', 'connection', 'keep-alive', 'transfer-encoding'];
+/** Container facts that do not depend on the encoder, or that the bytes are not a readable image. */
+function derivativeFacts(bytes) {
+	try {
+		const { format, width, height, alpha, exif } = imageFacts(bytes);
+		return { format, width, height, alpha, exif };
+	} catch {
+		return { parseError: true, length: bytes.length };
+	}
+}
+/** GET /files/<key>: status, headers and `describe(bytes)` of a 2xx body, or the text of an error body. */
+async function servedFile(ctx, key, describe) {
+	const response = await fetch(`${ctx.f.base}/files/${key}`, { signal: AbortSignal.timeout(30000) });
+	const bytes = Buffer.from(await response.arrayBuffer());
+	await ctx.f.idle();
+	return {
+		status: response.status,
+		headers: ctx.o.responseHeaders(response.headers),
+		headerNames: [...new Set(response.headers.keys())].filter(header => !transportHeaders.includes(header)).sort(),
+		body: response.ok ? describe(bytes) : bytes.toString('utf8'),
+	};
+}
 
 function aliasFile(ctx, row, label) {
 	ctx.alias(row.id, `f:${label}`);
@@ -521,6 +547,63 @@ export default {
 					};
 				},
 			},
+			{
+				// The relay inbox must be https, so its Follow and Undo deliveries are captured and
+				// removed. No note is created while a relay is accepted: deliverToRelays caches the
+				// accepted relays, and a cached one would receive later scenarios' notes.
+				name: 'admin/relays add, Accept, Reject and remove transitions',
+				run: async () => {
+					const { deliver } = ctx.queues;
+					const peers = { accept: await remote(ctx, 'relaya'), reject: await remote(ctx, 'relayb') };
+					const inboxes = Object.fromEntries(Object.entries(peers).map(([key, peer]) => [key, `https://${new URL(peer.uri).host}/inbox`]));
+					/** Runs `action` and captures, then drops, the one `type` delivery it queues to `inbox`. */
+					const captured = async (inbox, type, action) => {
+						let response;
+						const jobs = await ctx.jobs.capture(deliver, async () => { response = await action(); }, { match: job => job.data.to === inbox && job.data.content?.type === type });
+						await ctx.jobs.remove(jobs);
+						await ctx.jobs.release(deliver, []);
+						return { response: outcome(response), jobs };
+					};
+					const listed = async () => {
+						const { status, body } = await ctx.call('admin/relays/list', {}, admin);
+						return { status, relays: Object.values(inboxes).map(inbox => (body ?? []).find(relay => relay.inbox === inbox) ?? null) };
+					};
+					/** The relay's signed answer to the Follow it received, which it embeds. */
+					const answer = async (key, type, follow) => {
+						const peer = peers[key];
+						const { workerResult } = await peer.post({ '@context': AS, id: `https://${new URL(peer.uri).host}/activities/${type.toLowerCase()}-follow`, type, actor: peer.uri, object: follow }, { name: `${type} relay ${key}` });
+						return workerResult;
+					};
+					try {
+						const added = {};
+						const follows = {};
+						for (const [key, inbox] of Object.entries(inboxes)) {
+							const { response, jobs } = await captured(inbox, 'Follow', () => ctx.call('admin/relays/add', { inbox }, admin));
+							assert.equal(jobs.length, 1, `relay ${key} Follow deliveries`);
+							ctx.alias(response.body?.id, `relay:wm:adm-${key}`);
+							const { '@context': _context, ...follow } = jobs[0].data.content;
+							follows[key] = follow;
+							added[key] = { response, jobs: jobs.map(delivery) };
+						}
+						const afterAdd = await listed();
+						const accept = await answer('accept', 'Accept', follows.accept);
+						const afterAccept = await listed();
+						const reject = await answer('reject', 'Reject', follows.reject);
+						const afterReject = await listed();
+						const removed = {};
+						for (const [key, inbox] of Object.entries(inboxes)) {
+							const { response, jobs } = await captured(inbox, 'Undo', () => ctx.call('admin/relays/remove', { inbox }, admin));
+							removed[key] = { response, jobs: jobs.map(delivery) };
+						}
+						const afterRemove = await listed();
+						const relaysLeft = await count(ctx, 'relay');
+						assert.equal(relaysLeft, 0, 'relays left after the transitions');
+						return { added, afterAdd, accept, afterAccept, reject, afterReject, removed, afterRemove, relaysLeft };
+					} finally {
+						await ctx.sql('DELETE FROM relay WHERE inbox = ANY($1)', [Object.values(inboxes)]);
+					}
+				},
+			},
 
 			// --- users and reports ---
 			{
@@ -905,6 +988,69 @@ export default {
 						cachedRemoteFilesLeft: await count(ctx, 'drive_file WHERE "userHost" IS NOT NULL AND NOT "isLink"'),
 						disk: await diskState(objects),
 					};
+				},
+			},
+			{
+				// The kept file is a link again (previous scenario): /files downloads its uri on every
+				// request and converts the derivatives on the fly. A last-phase scenario creates no
+				// notes, so the SVG link is a synthetic copy of that row.
+				name: 'expired remote links are served through /files',
+				phase: 'last',
+				run: async () => {
+					const [file] = await ctx.sql('SELECT id, uri, "isLink", "storedInternal", "accessKey", "thumbnailAccessKey", "webpublicAccessKey" FROM drive_file WHERE id = $1', [state.fedKeep[0]]);
+					assert.ok(file?.isLink && !file.storedInternal, 'the kept remote file is a link');
+					const upstreamPath = new URL(file.uri).pathname;
+					const upstream = ctx.loopback.requests.length;
+					const upstreamGets = () => ctx.loopback.requests.slice(upstream).filter(entry => entry.method === 'GET' && new URL(entry.path, 'http://loopback.invalid').pathname === upstreamPath).length;
+					const upstreamBytes = ctx.uniquePng('wm adm keep');
+					const original = await servedFile(ctx, file.accessKey, bytes => ({ sha256: sha256(bytes), sameAsUpstream: bytes.equals(upstreamBytes) }));
+					const derivative = bytes => ({ ...derivativeFacts(bytes), sameAsUpstream: bytes.equals(upstreamBytes) });
+					const served = {
+						original,
+						thumbnail: await servedFile(ctx, file.thumbnailAccessKey, derivative),
+						webpublic: await servedFile(ctx, file.webpublicAccessKey, derivative),
+					};
+					// Upstream downloads made by the three requests above.
+					const upstreamRequests = upstreamGets();
+
+					// A later route wins; removing it restores the original upstream.
+					const failing = {};
+					for (const status of [404, 500]) {
+						const restore = ctx.loopback.route('GET', upstreamPath, { status, type: 'text/plain', body: `wm adm upstream ${status}` });
+						try {
+							failing[status] = await servedFile(ctx, file.accessKey, bytes => ({ sha256: sha256(bytes) }));
+						} finally {
+							restore();
+						}
+					}
+					const restored = await servedFile(ctx, file.accessKey, bytes => ({ sameAsUpstream: bytes.equals(upstreamBytes) }));
+
+					// Synthetic link row: a copy of the kept file with an SVG upstream and fixed keys.
+					// It has no stored object and is deleted below.
+					const svgPath = '/wm-adm/link.svg';
+					const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48"><rect width="32" height="48" fill="#f00"/><rect x="32" width="32" height="48" fill="#00f"/></svg>';
+					const removeSvgRoute = ctx.loopback.route('GET', svgPath, { status: 200, type: 'image/svg+xml', body: svg });
+					const key = '00000000-0000-4000-8000-00000000ad51';
+					const svgFile = {
+						id: ctx.alias('wmadmsvglink', 'f:wm:adm:svg-link'), uri: `${ctx.loopback.origin}${svgPath}`, url: `${ctx.loopback.origin}${svgPath}`,
+						type: 'image/svg+xml', name: 'link.svg', accessKey: key, thumbnailAccessKey: `thumbnail-${key}`, webpublicAccessKey: `webpublic-${key}`,
+					};
+					let svgLink;
+					try {
+						await ctx.sql(`INSERT INTO drive_file SELECT * FROM jsonb_populate_record(NULL::drive_file,
+							(SELECT to_jsonb(d) FROM drive_file d WHERE id = $1) || $2::jsonb)`, [file.id, JSON.stringify(svgFile)]);
+						svgLink = {
+							original: await servedFile(ctx, svgFile.accessKey, bytes => ({ sha256: sha256(bytes), sameAsUpstream: bytes.equals(Buffer.from(svg)) })),
+							thumbnail: await servedFile(ctx, svgFile.thumbnailAccessKey, derivativeFacts),
+							webpublic: await servedFile(ctx, svgFile.webpublicAccessKey, derivativeFacts),
+						};
+					} finally {
+						removeSvgRoute();
+						await ctx.sql('DELETE FROM drive_file WHERE id = $1', [svgFile.id]);
+					}
+					const syntheticRowsLeft = await count(ctx, 'drive_file WHERE id = $1', [svgFile.id]);
+					assert.equal(syntheticRowsLeft, 0, 'synthetic SVG link row left');
+					return { served, upstreamRequests, failing, restored, svgLink, syntheticRowsLeft };
 				},
 			},
 			{

@@ -8595,5 +8595,1377 @@
       }
     },
     "runtimeErrors": []
+  },
+  "write social notes/reactions/create keeps one reaction per user and note": {
+    "observation": {
+      "byBlockedUser": {
+        "authorNotifications": 2,
+        "body": {
+          "error": {
+            "code": "YOU_HAVE_BEEN_BLOCKED",
+            "id": "20ef5475-9f38-4e4c-bd33-de6d979498ec",
+            "kind": "client",
+            "message": "You cannot react this note because you have been blocked by this user."
+          }
+        },
+        "rows": [],
+        "status": 400
+      },
+      "steps": [
+        {
+          "authorNotifications": 1,
+          "body": null,
+          "name": "first reaction",
+          "note": {
+            "reactions": {
+              "👍": 1
+            },
+            "score": 1
+          },
+          "rows": [
+            "👍"
+          ],
+          "status": 204
+        },
+        {
+          "authorNotifications": 1,
+          "body": {
+            "error": {
+              "code": "ALREADY_REACTED",
+              "id": "71efcf98-86d6-4e2b-b2ad-9d032369366b",
+              "kind": "client",
+              "message": "You are already reacting to that note."
+            }
+          },
+          "name": "same reaction again",
+          "note": {
+            "reactions": {
+              "👍": 1
+            },
+            "score": 1
+          },
+          "rows": [
+            "👍"
+          ],
+          "status": 400
+        },
+        {
+          "authorNotifications": 2,
+          "body": null,
+          "name": "another reaction replaces it",
+          "note": {
+            "reactions": {
+              "🎉": 1,
+              "👍": 0
+            },
+            "score": 1
+          },
+          "rows": [
+            "🎉"
+          ],
+          "status": 204
+        },
+        {
+          "authorNotifications": 2,
+          "body": null,
+          "name": "delete",
+          "note": {
+            "reactions": {
+              "🎉": 0,
+              "👍": 0
+            },
+            "score": 0
+          },
+          "rows": [],
+          "status": 204
+        },
+        {
+          "authorNotifications": 2,
+          "body": {
+            "error": {
+              "code": "NOT_REACTED",
+              "id": "92f4426d-4196-4125-aa5b-02943e2ec8fc",
+              "kind": "client",
+              "message": "You are not reacting to that note."
+            }
+          },
+          "name": "delete again",
+          "note": {
+            "reactions": {
+              "🎉": 0,
+              "👍": 0
+            },
+            "score": 0
+          },
+          "rows": [],
+          "status": 400
+        }
+      ]
+    },
+    "runtimeErrors": []
+  },
+  "write social notes/reactions/create normalizes reaction input": {
+    "observation": [
+      {
+        "body": null,
+        "input": "❤",
+        "inputCodePoints": "2764",
+        "name": "heart",
+        "noteReactions": {
+          "❤": 1
+        },
+        "status": 204,
+        "stored": "❤",
+        "storedCodePoints": "2764"
+      },
+      {
+        "body": null,
+        "input": "❤️",
+        "inputCodePoints": "2764 FE0F",
+        "name": "heart with VS16",
+        "noteReactions": {
+          "❤": 1
+        },
+        "status": 204,
+        "stored": "❤",
+        "storedCodePoints": "2764"
+      },
+      {
+        "body": null,
+        "input": "👍🏽",
+        "inputCodePoints": "1F44D 1F3FD",
+        "name": "skin tone modifier",
+        "noteReactions": {
+          "👍🏽": 1
+        },
+        "status": 204,
+        "stored": "👍🏽",
+        "storedCodePoints": "1F44D 1F3FD"
+      },
+      {
+        "body": null,
+        "input": "👨‍👩‍👧",
+        "inputCodePoints": "1F468 200D 1F469 200D 1F467",
+        "name": "ZWJ family",
+        "noteReactions": {
+          "👨‍👩‍👧": 1
+        },
+        "status": 204,
+        "stored": "👨‍👩‍👧",
+        "storedCodePoints": "1F468 200D 1F469 200D 1F467"
+      },
+      {
+        "body": null,
+        "input": "❤️‍🔥",
+        "inputCodePoints": "2764 FE0F 200D 1F525",
+        "name": "ZWJ sequence with VS16",
+        "noteReactions": {
+          "❤️‍🔥": 1
+        },
+        "status": 204,
+        "stored": "❤️‍🔥",
+        "storedCodePoints": "2764 FE0F 200D 1F525"
+      },
+      {
+        "body": null,
+        "input": "🇯🇵",
+        "inputCodePoints": "1F1EF 1F1F5",
+        "name": "flag",
+        "noteReactions": {
+          "🇯🇵": 1
+        },
+        "status": 204,
+        "stored": "🇯🇵",
+        "storedCodePoints": "1F1EF 1F1F5"
+      },
+      {
+        "body": null,
+        "input": "1️⃣",
+        "inputCodePoints": "0031 FE0F 20E3",
+        "name": "keycap",
+        "noteReactions": {
+          "1⃣": 1
+        },
+        "status": 204,
+        "stored": "1⃣",
+        "storedCodePoints": "0031 20E3"
+      },
+      {
+        "body": null,
+        "input": "🫠",
+        "inputCodePoints": "1FAE0",
+        "name": "Unicode 14 emoji",
+        "noteReactions": {
+          "🫠": 1
+        },
+        "status": 204,
+        "stored": "🫠",
+        "storedCodePoints": "1FAE0"
+      },
+      {
+        "body": null,
+        "input": "🫨",
+        "inputCodePoints": "1FAE8",
+        "name": "Unicode 15 emoji",
+        "noteReactions": {
+          "👍": 1
+        },
+        "status": 204,
+        "stored": "👍",
+        "storedCodePoints": "1F44D"
+      },
+      {
+        "body": null,
+        "input": "a👍",
+        "inputCodePoints": "0061 1F44D",
+        "name": "emoji after text",
+        "noteReactions": {
+          "👍": 1
+        },
+        "status": 204,
+        "stored": "👍",
+        "storedCodePoints": "1F44D"
+      },
+      {
+        "body": null,
+        "input": "👍👎",
+        "inputCodePoints": "1F44D 1F44E",
+        "name": "two emojis",
+        "noteReactions": {
+          "👍": 1
+        },
+        "status": 204,
+        "stored": "👍",
+        "storedCodePoints": "1F44D"
+      },
+      {
+        "body": null,
+        "input": "like",
+        "inputCodePoints": "006C 0069 006B 0065",
+        "name": "legacy like",
+        "noteReactions": {
+          "👍": 1
+        },
+        "status": 204,
+        "stored": "👍",
+        "storedCodePoints": "1F44D"
+      },
+      {
+        "body": null,
+        "input": "love",
+        "inputCodePoints": "006C 006F 0076 0065",
+        "name": "legacy love",
+        "noteReactions": {
+          "❤": 1
+        },
+        "status": 204,
+        "stored": "❤",
+        "storedCodePoints": "2764"
+      },
+      {
+        "body": null,
+        "input": "pudding",
+        "inputCodePoints": "0070 0075 0064 0064 0069 006E 0067",
+        "name": "legacy pudding",
+        "noteReactions": {
+          "🍮": 1
+        },
+        "status": 204,
+        "stored": "🍮",
+        "storedCodePoints": "1F36E"
+      },
+      {
+        "body": null,
+        "input": ":wmreact:",
+        "inputCodePoints": "003A 0077 006D 0072 0065 0061 0063 0074 003A",
+        "name": "local custom emoji",
+        "noteReactions": {
+          ":wmreact:": 1
+        },
+        "status": 204,
+        "stored": ":wmreact:",
+        "storedCodePoints": "003A 0077 006D 0072 0065 0061 0063 0074 003A"
+      },
+      {
+        "body": null,
+        "input": ":wmreact@.:",
+        "inputCodePoints": "003A 0077 006D 0072 0065 0061 0063 0074 0040 002E 003A",
+        "name": "local custom emoji with @.",
+        "noteReactions": {
+          ":wmreact:": 1
+        },
+        "status": 204,
+        "stored": ":wmreact:",
+        "storedCodePoints": "003A 0077 006D 0072 0065 0061 0063 0074 003A"
+      },
+      {
+        "body": null,
+        "input": ":wmunknown:",
+        "inputCodePoints": "003A 0077 006D 0075 006E 006B 006E 006F 0077 006E 003A",
+        "name": "unknown custom emoji",
+        "noteReactions": {
+          "👍": 1
+        },
+        "status": 204,
+        "stored": "👍",
+        "storedCodePoints": "1F44D"
+      },
+      {
+        "body": null,
+        "input": ":wmunknown@.:",
+        "inputCodePoints": "003A 0077 006D 0075 006E 006B 006E 006F 0077 006E 0040 002E 003A",
+        "name": "unknown custom emoji with @.",
+        "noteReactions": {
+          "👍": 1
+        },
+        "status": 204,
+        "stored": "👍",
+        "storedCodePoints": "1F44D"
+      },
+      {
+        "body": null,
+        "input": "plain text",
+        "inputCodePoints": "0070 006C 0061 0069 006E 0020 0074 0065 0078 0074",
+        "name": "plain text",
+        "noteReactions": {
+          "👍": 1
+        },
+        "status": 204,
+        "stored": "👍",
+        "storedCodePoints": "1F44D"
+      },
+      {
+        "body": null,
+        "input": "",
+        "inputCodePoints": "",
+        "name": "empty string",
+        "noteReactions": {
+          "👍": 1
+        },
+        "status": 204,
+        "stored": "👍",
+        "storedCodePoints": "1F44D"
+      },
+      {
+        "body": {
+          "error": {
+            "code": "INVALID_PARAM",
+            "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+            "info": {
+              "param": "#/required",
+              "reason": "must have required property 'reaction'"
+            },
+            "kind": "client",
+            "message": "Invalid param."
+          }
+        },
+        "input": null,
+        "inputCodePoints": null,
+        "name": "reaction omitted",
+        "noteReactions": {},
+        "status": 400,
+        "stored": null,
+        "storedCodePoints": null
+      },
+      {
+        "body": null,
+        "input": ":wmunknown:",
+        "inputCodePoints": "003A 0077 006D 0075 006E 006B 006E 006F 0077 006E 003A",
+        "name": "unknown custom emoji, star fallback",
+        "noteReactions": {
+          "⭐": 1
+        },
+        "status": 204,
+        "stored": "⭐",
+        "storedCodePoints": "2B50"
+      },
+      {
+        "body": null,
+        "input": "plain text",
+        "inputCodePoints": "0070 006C 0061 0069 006E 0020 0074 0065 0078 0074",
+        "name": "plain text, star fallback",
+        "noteReactions": {
+          "⭐": 1
+        },
+        "status": 204,
+        "stored": "⭐",
+        "storedCodePoints": "2B50"
+      }
+    ],
+    "runtimeErrors": []
+  },
+  "write social inbox replays of Like and Follow keep one row": {
+    "observation": {
+      "emojiImageRequests": 0,
+      "follows": [
+        {
+          "counts": [
+            {
+              "followersCount": 1,
+              "followingCount": 0,
+              "id": "<u:wm:soreplayee>"
+            },
+            {
+              "followersCount": 0,
+              "followingCount": 1,
+              "id": "<u:wm/remote-replay>"
+            }
+          ],
+          "followNotifications": 1,
+          "followingRows": 1,
+          "jobs": [
+            {
+              "content": {
+                "actor": "<instance>/users/<u:wm:soreplayee>",
+                "id": "<generated-activity-id>",
+                "object": {
+                  "actor": "https://remote-so5.example.invalid/users/soremotereplay",
+                  "id": "https://remote-so5.example.invalid/follows/1",
+                  "object": "<instance>/users/<u:wm:soreplayee>",
+                  "type": "Follow"
+                },
+                "type": "Accept"
+              },
+              "status": "completed",
+              "to": "<loopback>/social/inbox/replay"
+            }
+          ],
+          "name": "follow",
+          "received": [
+            {
+              "body": {
+                "actor": "<instance>/users/<u:wm:soreplayee>",
+                "id": "<generated-activity-id>",
+                "object": {
+                  "actor": "https://remote-so5.example.invalid/users/soremotereplay",
+                  "id": "https://remote-so5.example.invalid/follows/1",
+                  "object": "<instance>/users/<u:wm:soreplayee>",
+                  "type": "Follow"
+                },
+                "type": "Accept"
+              },
+              "contentType": "application/activity+json",
+              "method": "POST",
+              "signature": {
+                "digestValid": true,
+                "headers": [
+                  "(request-target)",
+                  "date",
+                  "host",
+                  "digest"
+                ],
+                "keyId": "<instance>/users/<u:wm:soreplayee>#main-key",
+                "valid": true
+              }
+            }
+          ],
+          "workerResult": "ok"
+        },
+        {
+          "counts": [
+            {
+              "followersCount": 1,
+              "followingCount": 0,
+              "id": "<u:wm:soreplayee>"
+            },
+            {
+              "followersCount": 0,
+              "followingCount": 1,
+              "id": "<u:wm/remote-replay>"
+            }
+          ],
+          "followNotifications": 1,
+          "followingRows": 1,
+          "jobs": [
+            {
+              "content": {
+                "actor": "<instance>/users/<u:wm:soreplayee>",
+                "id": "<generated-activity-id>",
+                "object": {
+                  "actor": "https://remote-so5.example.invalid/users/soremotereplay",
+                  "id": "https://remote-so5.example.invalid/follows/1",
+                  "object": "<instance>/users/<u:wm:soreplayee>",
+                  "type": "Follow"
+                },
+                "type": "Accept"
+              },
+              "status": "completed",
+              "to": "<loopback>/social/inbox/replay"
+            }
+          ],
+          "name": "same follow replayed",
+          "received": [
+            {
+              "body": {
+                "actor": "<instance>/users/<u:wm:soreplayee>",
+                "id": "<generated-activity-id>",
+                "object": {
+                  "actor": "https://remote-so5.example.invalid/users/soremotereplay",
+                  "id": "https://remote-so5.example.invalid/follows/1",
+                  "object": "<instance>/users/<u:wm:soreplayee>",
+                  "type": "Follow"
+                },
+                "type": "Accept"
+              },
+              "contentType": "application/activity+json",
+              "method": "POST",
+              "signature": {
+                "digestValid": true,
+                "headers": [
+                  "(request-target)",
+                  "date",
+                  "host",
+                  "digest"
+                ],
+                "keyId": "<instance>/users/<u:wm:soreplayee>#main-key",
+                "valid": true
+              }
+            }
+          ],
+          "workerResult": "ok"
+        }
+      ],
+      "likes": [
+        {
+          "name": "like",
+          "noteReactions": {
+            "👍": 1
+          },
+          "reactionNotifications": 1,
+          "rows": [
+            "👍"
+          ],
+          "storedCodePoints": [
+            "1F44D"
+          ],
+          "workerResult": "ok"
+        },
+        {
+          "name": "same like replayed",
+          "noteReactions": {
+            "👍": 1
+          },
+          "reactionNotifications": 1,
+          "rows": [
+            "👍"
+          ],
+          "storedCodePoints": [
+            "1F44D"
+          ],
+          "workerResult": "ok"
+        },
+        {
+          "name": "like with another id",
+          "noteReactions": {
+            "👍": 1
+          },
+          "reactionNotifications": 1,
+          "rows": [
+            "👍"
+          ],
+          "storedCodePoints": [
+            "1F44D"
+          ],
+          "workerResult": "ok"
+        },
+        {
+          "name": "like with another reaction",
+          "noteReactions": {
+            "🎉": 1,
+            "👍": 0
+          },
+          "reactionNotifications": 2,
+          "rows": [
+            "🎉"
+          ],
+          "storedCodePoints": [
+            "1F389"
+          ],
+          "workerResult": "ok"
+        },
+        {
+          "name": "undo",
+          "noteReactions": {
+            "🎉": 0,
+            "👍": 0
+          },
+          "reactionNotifications": 2,
+          "rows": [],
+          "storedCodePoints": [],
+          "workerResult": "ok"
+        },
+        {
+          "name": "same undo replayed",
+          "noteReactions": {
+            "🎉": 0,
+            "👍": 0
+          },
+          "reactionNotifications": 2,
+          "rows": [],
+          "storedCodePoints": [],
+          "workerResult": "ok"
+        },
+        {
+          "name": "favourite",
+          "noteReactions": {
+            "🎉": 0,
+            "👍": 1
+          },
+          "reactionNotifications": 3,
+          "rows": [
+            "👍"
+          ],
+          "storedCodePoints": [
+            "1F44D"
+          ],
+          "workerResult": "ok"
+        },
+        {
+          "name": "undo favourite",
+          "noteReactions": {
+            "🎉": 0,
+            "👍": 0
+          },
+          "reactionNotifications": 3,
+          "rows": [],
+          "storedCodePoints": [],
+          "workerResult": "ok"
+        },
+        {
+          "name": "favourite, star fallback",
+          "noteReactions": {
+            "⭐": 1,
+            "🎉": 0,
+            "👍": 0
+          },
+          "reactionNotifications": 4,
+          "rows": [
+            "⭐"
+          ],
+          "storedCodePoints": [
+            "2B50"
+          ],
+          "workerResult": "ok"
+        },
+        {
+          "name": "undo favourite, star fallback",
+          "noteReactions": {
+            "⭐": 0,
+            "🎉": 0,
+            "👍": 0
+          },
+          "reactionNotifications": 4,
+          "rows": [],
+          "storedCodePoints": [],
+          "workerResult": "ok"
+        },
+        {
+          "name": "custom emoji",
+          "noteReactions": {
+            ":wmremote@remote-so5.example.invalid:": 1,
+            "⭐": 0,
+            "🎉": 0,
+            "👍": 0
+          },
+          "reactionNotifications": 5,
+          "rows": [
+            ":wmremote@remote-so5.example.invalid:"
+          ],
+          "storedCodePoints": [
+            "003A 0077 006D 0072 0065 006D 006F 0074 0065 0040 0072 0065 006D 006F 0074 0065 002D 0073 006F 0035 002E 0065 0078 0061 006D 0070 006C 0065 002E 0069 006E 0076 0061 006C 0069 0064 003A"
+          ],
+          "workerResult": "ok"
+        },
+        {
+          "name": "undo custom emoji",
+          "noteReactions": {
+            ":wmremote@remote-so5.example.invalid:": 0,
+            "⭐": 0,
+            "🎉": 0,
+            "👍": 0
+          },
+          "reactionNotifications": 5,
+          "rows": [],
+          "storedCodePoints": [],
+          "workerResult": "ok"
+        },
+        {
+          "name": "custom emoji named with its host",
+          "noteReactions": {
+            ":wmremote@remote-so5.example.invalid:": 0,
+            "⭐": 0,
+            "🎉": 0,
+            "👍": 1
+          },
+          "reactionNotifications": 6,
+          "rows": [
+            "👍"
+          ],
+          "storedCodePoints": [
+            "1F44D"
+          ],
+          "workerResult": "ok"
+        }
+      ],
+      "remoteEmojis": [
+        {
+          "aliases": [],
+          "host": "remote-so5.example.invalid",
+          "name": "wmremote",
+          "originalUrl": "<loopback>/social/emoji/wmremote.png",
+          "publicUrl": "<loopback>/social/emoji/wmremote.png",
+          "uri": "https://remote-so5.example.invalid/emojis/wmremote"
+        }
+      ],
+      "undoFollow": {
+        "counts": [
+          {
+            "followersCount": 0,
+            "followingCount": 0,
+            "id": "<u:wm:soreplayee>"
+          },
+          {
+            "followersCount": 0,
+            "followingCount": 0,
+            "id": "<u:wm/remote-replay>"
+          }
+        ],
+        "followNotifications": 1,
+        "followingRows": 0,
+        "jobs": [
+          {
+            "content": {
+              "actor": "<instance>/users/<u:wm:soreplayee>",
+              "id": "<generated-activity-id>",
+              "object": {
+                "actor": "https://remote-so5.example.invalid/users/soremotereplay",
+                "id": "<instance>/follows/<u:wm/remote-replay>/<u:wm:soreplayee>",
+                "object": "<instance>/users/<u:wm:soreplayee>",
+                "type": "Follow"
+              },
+              "type": "Reject"
+            },
+            "status": "completed",
+            "to": "<loopback>/social/inbox/replay"
+          }
+        ],
+        "workerResult": "ok"
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write social ap/show falls back to the stored actor for an alias URL": {
+    "observation": {
+      "keys": [
+        {
+          "keyId": "<loopback>/social/users/wmalias#main-key",
+          "userId": "<u:wm/alias>"
+        }
+      ],
+      "note": {
+        "id": "<n:wm/alias1>",
+        "uri": "<loopback>/social/notes/wmalias1",
+        "userId": "<u:wm/alias>"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/social/users/wmalias",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/social/users/wmalias",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/social/notes/wmalias1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/social/notes/wmalias1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/social/@wmalias",
+          "status": 200
+        }
+      ],
+      "responses": {
+        "canonical": {
+          "object": {
+            "host": "127.0.0.1",
+            "id": "<u:wm/alias>",
+            "name": "wm alias",
+            "username": "wmalias"
+          },
+          "status": 200,
+          "type": "User"
+        },
+        "noteByAlias": {
+          "object": {
+            "id": "<n:wm/alias1>",
+            "text": "wm alias note",
+            "uri": "<loopback>/social/notes/wmalias1",
+            "userId": "<u:wm/alias>",
+            "visibility": "public"
+          },
+          "status": 200,
+          "type": "Note"
+        }
+      },
+      "users": [
+        {
+          "host": "127.0.0.1",
+          "id": "<u:wm/alias>",
+          "uri": "<loopback>/social/users/wmalias",
+          "username": "wmalias"
+        }
+      ]
+    },
+    "runtimeErrors": []
+  },
+  "write social ap/show leaves no partial rows when an insert fails": {
+    "observation": {
+      "fittingChoice": {
+        "added": {
+          "note": 1,
+          "poll": 1
+        },
+        "poll": [
+          {
+            "choiceLengths": [
+              128,
+              8
+            ],
+            "expiresAt": null,
+            "multiple": false,
+            "votes": [
+              0,
+              0
+            ]
+          }
+        ],
+        "response": {
+          "id": "<n:wm/choice128>",
+          "status": 200,
+          "type": "Note"
+        }
+      },
+      "keyReuse": {
+        "added": {
+          "user": 0,
+          "userProfile": 0,
+          "userPublickey": 0
+        },
+        "ownerKey": [
+          {
+            "keyId": "<loopback>/social/users/wmkeyowner#main-key",
+            "userId": "<u:wm/keyowner>"
+          }
+        ],
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "Error",
+                  "message": "already registered"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        },
+        "rows": {
+          "user": 0,
+          "userProfile": 0,
+          "userPublickey": 0
+        }
+      },
+      "longAddress": {
+        "added": {
+          "user": 0,
+          "userProfile": 0,
+          "userPublickey": 0
+        },
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "QueryFailedError",
+                  "message": "value too long for type character varying(128)"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        },
+        "rows": {
+          "user": 0,
+          "userProfile": 0,
+          "userPublickey": 0
+        }
+      },
+      "longChoice": {
+        "added": {
+          "note": 0,
+          "poll": 0
+        },
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "QueryFailedError",
+                  "message": "value too long for type character varying(128)"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        },
+        "rows": {
+          "note": 0
+        }
+      },
+      "owner": {
+        "added": {
+          "user": 1,
+          "userProfile": 1,
+          "userPublickey": 1
+        },
+        "response": {
+          "id": "<u:wm/keyowner>",
+          "status": 200,
+          "type": "User"
+        },
+        "rows": {
+          "user": 1,
+          "userProfile": 1,
+          "userPublickey": 1
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write admin admin/relays add, Accept, Reject and remove transitions": {
+    "observation": {
+      "accept": "ok",
+      "added": {
+        "accept": {
+          "jobs": [
+            {
+              "content": {
+                "actor": "<instance>/users/<u:relay.actor>",
+                "hasContext": true,
+                "id": "<instance>/activities/follow-relay/<relay:wm:adm-accept>",
+                "object": "https://www.w3.org/ns/activitystreams#Public",
+                "type": "Follow"
+              },
+              "to": "https://wm-adm-relaya.example.invalid/inbox",
+              "userId": "<u:relay.actor>"
+            }
+          ],
+          "response": {
+            "body": {
+              "id": "<relay:wm:adm-accept>",
+              "inbox": "https://wm-adm-relaya.example.invalid/inbox",
+              "status": "requesting"
+            },
+            "status": 200
+          }
+        },
+        "reject": {
+          "jobs": [
+            {
+              "content": {
+                "actor": "<instance>/users/<u:relay.actor>",
+                "hasContext": true,
+                "id": "<instance>/activities/follow-relay/<relay:wm:adm-reject>",
+                "object": "https://www.w3.org/ns/activitystreams#Public",
+                "type": "Follow"
+              },
+              "to": "https://wm-adm-relayb.example.invalid/inbox",
+              "userId": "<u:relay.actor>"
+            }
+          ],
+          "response": {
+            "body": {
+              "id": "<relay:wm:adm-reject>",
+              "inbox": "https://wm-adm-relayb.example.invalid/inbox",
+              "status": "requesting"
+            },
+            "status": 200
+          }
+        }
+      },
+      "afterAccept": {
+        "relays": [
+          {
+            "id": "<relay:wm:adm-accept>",
+            "inbox": "https://wm-adm-relaya.example.invalid/inbox",
+            "status": "accepted"
+          },
+          {
+            "id": "<relay:wm:adm-reject>",
+            "inbox": "https://wm-adm-relayb.example.invalid/inbox",
+            "status": "requesting"
+          }
+        ],
+        "status": 200
+      },
+      "afterAdd": {
+        "relays": [
+          {
+            "id": "<relay:wm:adm-accept>",
+            "inbox": "https://wm-adm-relaya.example.invalid/inbox",
+            "status": "requesting"
+          },
+          {
+            "id": "<relay:wm:adm-reject>",
+            "inbox": "https://wm-adm-relayb.example.invalid/inbox",
+            "status": "requesting"
+          }
+        ],
+        "status": 200
+      },
+      "afterReject": {
+        "relays": [
+          {
+            "id": "<relay:wm:adm-accept>",
+            "inbox": "https://wm-adm-relaya.example.invalid/inbox",
+            "status": "accepted"
+          },
+          {
+            "id": "<relay:wm:adm-reject>",
+            "inbox": "https://wm-adm-relayb.example.invalid/inbox",
+            "status": "rejected"
+          }
+        ],
+        "status": 200
+      },
+      "afterRemove": {
+        "relays": [
+          null,
+          null
+        ],
+        "status": 200
+      },
+      "reject": "ok",
+      "relaysLeft": 0,
+      "removed": {
+        "accept": {
+          "jobs": [
+            {
+              "content": {
+                "actor": "<instance>/users/<u:relay.actor>",
+                "hasContext": true,
+                "id": "<instance>/activities/follow-relay/<relay:wm:adm-accept>/undo",
+                "object": {
+                  "actor": "<instance>/users/<u:relay.actor>",
+                  "id": "<instance>/activities/follow-relay/<relay:wm:adm-accept>",
+                  "object": "https://www.w3.org/ns/activitystreams#Public",
+                  "type": "Follow"
+                },
+                "published": "<timestamp>",
+                "type": "Undo"
+              },
+              "to": "https://wm-adm-relaya.example.invalid/inbox",
+              "userId": "<u:relay.actor>"
+            }
+          ],
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        },
+        "reject": {
+          "jobs": [
+            {
+              "content": {
+                "actor": "<instance>/users/<u:relay.actor>",
+                "hasContext": true,
+                "id": "<instance>/activities/follow-relay/<relay:wm:adm-reject>/undo",
+                "object": {
+                  "actor": "<instance>/users/<u:relay.actor>",
+                  "id": "<instance>/activities/follow-relay/<relay:wm:adm-reject>",
+                  "object": "https://www.w3.org/ns/activitystreams#Public",
+                  "type": "Follow"
+                },
+                "published": "<timestamp>",
+                "type": "Undo"
+              },
+              "to": "https://wm-adm-relayb.example.invalid/inbox",
+              "userId": "<u:relay.actor>"
+            }
+          ],
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write admin expired remote links are served through /files": {
+    "observation": {
+      "failing": {
+        "404": {
+          "body": "Not Found",
+          "headerNames": [
+            "access-control-allow-origin",
+            "cache-control",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "vary"
+          ],
+          "headers": {
+            "access-control-allow-origin": "*",
+            "cache-control": "max-age=86400",
+            "content-length": "<present>",
+            "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+            "content-type": "text/plain; charset=utf-8",
+            "vary": "Origin"
+          },
+          "status": 404
+        },
+        "500": {
+          "body": "Internal Server Error",
+          "headerNames": [
+            "access-control-allow-origin",
+            "cache-control",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "vary"
+          ],
+          "headers": {
+            "access-control-allow-origin": "*",
+            "cache-control": "max-age=300",
+            "content-length": "<present>",
+            "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+            "content-type": "text/plain; charset=utf-8",
+            "vary": "Origin"
+          },
+          "status": 500
+        }
+      },
+      "restored": {
+        "body": {
+          "sameAsUpstream": true
+        },
+        "headerNames": [
+          "access-control-allow-origin",
+          "cache-control",
+          "content-length",
+          "content-security-policy",
+          "content-type",
+          "vary"
+        ],
+        "headers": {
+          "access-control-allow-origin": "*",
+          "cache-control": "max-age=31536000, immutable",
+          "content-length": "<present>",
+          "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+          "content-type": "image/png",
+          "vary": "Origin"
+        },
+        "status": 200
+      },
+      "served": {
+        "original": {
+          "body": {
+            "sameAsUpstream": true,
+            "sha256": "05d6732602935875c3030a15ef4104f1f2d11deb474ea58fc5df99d21ddd7d1b"
+          },
+          "headerNames": [
+            "access-control-allow-origin",
+            "cache-control",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "vary"
+          ],
+          "headers": {
+            "access-control-allow-origin": "*",
+            "cache-control": "max-age=31536000, immutable",
+            "content-length": "<present>",
+            "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+            "content-type": "image/png",
+            "vary": "Origin"
+          },
+          "status": 200
+        },
+        "thumbnail": {
+          "body": {
+            "alpha": true,
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 256,
+            "sameAsUpstream": false,
+            "width": 256
+          },
+          "headerNames": [
+            "access-control-allow-origin",
+            "cache-control",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "vary"
+          ],
+          "headers": {
+            "access-control-allow-origin": "*",
+            "cache-control": "max-age=31536000, immutable",
+            "content-length": "<present>",
+            "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+            "content-type": "image/webp",
+            "vary": "Origin"
+          },
+          "status": 200
+        },
+        "webpublic": {
+          "body": {
+            "alpha": true,
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "png",
+            "height": 256,
+            "sameAsUpstream": true,
+            "width": 256
+          },
+          "headerNames": [
+            "access-control-allow-origin",
+            "cache-control",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "vary"
+          ],
+          "headers": {
+            "access-control-allow-origin": "*",
+            "cache-control": "max-age=31536000, immutable",
+            "content-length": "<present>",
+            "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+            "content-type": "image/png",
+            "vary": "Origin"
+          },
+          "status": 200
+        }
+      },
+      "svgLink": {
+        "original": {
+          "body": {
+            "sameAsUpstream": true,
+            "sha256": "fe41ea9e38a6f5d824f5fcebb0acb82619b38c68d226d60e180351030ac07b42"
+          },
+          "headerNames": [
+            "access-control-allow-origin",
+            "cache-control",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "vary"
+          ],
+          "headers": {
+            "access-control-allow-origin": "*",
+            "cache-control": "max-age=31536000, immutable",
+            "content-length": "<present>",
+            "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+            "content-type": "application/octet-stream",
+            "vary": "Origin"
+          },
+          "status": 200
+        },
+        "thumbnail": {
+          "body": {
+            "alpha": false,
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "webp",
+            "height": 48,
+            "width": 64
+          },
+          "headerNames": [
+            "access-control-allow-origin",
+            "cache-control",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "vary"
+          ],
+          "headers": {
+            "access-control-allow-origin": "*",
+            "cache-control": "max-age=31536000, immutable",
+            "content-length": "<present>",
+            "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+            "content-type": "image/webp",
+            "vary": "Origin"
+          },
+          "status": 200
+        },
+        "webpublic": {
+          "body": {
+            "alpha": true,
+            "exif": {
+              "gps": false,
+              "orientation": null,
+              "present": false
+            },
+            "format": "png",
+            "height": 48,
+            "width": 64
+          },
+          "headerNames": [
+            "access-control-allow-origin",
+            "cache-control",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "vary"
+          ],
+          "headers": {
+            "access-control-allow-origin": "*",
+            "cache-control": "max-age=31536000, immutable",
+            "content-length": "<present>",
+            "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+            "content-type": "image/png",
+            "vary": "Origin"
+          },
+          "status": 200
+        }
+      },
+      "syntheticRowsLeft": 0,
+      "upstreamRequests": 3
+    },
+    "runtimeErrors": []
   }
 }

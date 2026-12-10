@@ -3,6 +3,7 @@ import { createHash, createPublicKey, generateKeyPairSync } from 'node:crypto';
 import { once } from 'node:events';
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { notified, requireBackend } from '../harness.mjs';
 import { verifyHttpSignature } from '../loopback-server.mjs';
 import { remoteActor } from '../remote-actor.mjs';
@@ -10,8 +11,10 @@ import { remoteActor } from '../remote-actor.mjs';
 /**
  * Social and miscellaneous writes: groups, lists, abuse reports, drive files and
  * folders, notifications, follow invalidation and requests, service-worker
- * subscriptions, ap/show, clips, remote user refresh, messaging reads, unrenote,
- * pages, promo reads and the parameter echo. Every actor is a scenario-owned
+ * subscriptions, ap/show (including the alias fallback and rolled-back inserts),
+ * clips, remote user refresh, messaging reads, reactions (duplicates and input
+ * normalization), inbox replays of Like and Follow, unrenote, pages, promo
+ * reads and the parameter echo. Every actor is a scenario-owned
  * user; base-seed users and notes are only read or targeted without change.
  *
  * Not covered: server-info (host-machine values), reset-db (its success path
@@ -31,6 +34,8 @@ const withoutContext = ({ '@context': _context, ...activity }) => activity;
 const maskVersion = agent => agent?.replace(/^Misskey\/\S+/, 'Misskey/<version>') ?? null;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const exists = path => access(path).then(() => true, () => false);
+// Variation selectors and joiners are invisible in the recorded JSON.
+const codePoints = text => typeof text === 'string' ? [...text].map(char => char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ') : null;
 
 /** Operations shared by the scenarios, bound to the run's ctx. */
 function socialKit(ctx) {
@@ -806,6 +811,101 @@ async function messagingRead(ctx, kit) {
 	return { steps, hasUnreadMessagingMessage: { b: await kit.unread(b, 'hasUnreadMessagingMessage'), c: await kit.unread(c, 'hasUnreadMessagingMessage') } };
 }
 
+async function reactionDuplicates(ctx, kit) {
+	const author = await ctx.signup('soreactauthor');
+	const reactor = await ctx.signup('soreactor');
+	const blocked = await ctx.signup('soreactblocked');
+	const noteId = await kit.post(author, { text: 'wm reaction target' }, 'n:wm/react');
+	const reactionsOf = async user => (await ctx.sql('SELECT reaction FROM note_reaction WHERE "noteId"=$1 AND "userId"=$2', [noteId, user.id])).map(row => row.reaction);
+	const state = async () => ({
+		rows: await reactionsOf(reactor),
+		note: (await ctx.sql('SELECT reactions, score FROM note WHERE id=$1', [noteId]))[0],
+		authorNotifications: await kit.notificationCount(author.id),
+	});
+	const react = (reaction, user = reactor) => ctx.call('notes/reactions/create', { noteId, reaction }, user).then(kit.outcome);
+	const unreact = () => ctx.call('notes/reactions/delete', { noteId }, reactor).then(kit.outcome);
+	// The reaction notification is not awaited by the endpoint.
+	const notifying = async action => {
+		const before = await kit.notificationCount(author.id);
+		const response = await action();
+		await kit.until(() => kit.notificationCount(author.id), count => count > before);
+		return response;
+	};
+	const steps = [];
+	const step = async (name, action) => { steps.push({ name, ...await action(), ...await state() }); };
+	await step('first reaction', () => notifying(() => react('\u{1F44D}')));
+	await step('same reaction again', () => react('\u{1F44D}'));
+	await step('another reaction replaces it', () => notifying(() => react('\u{1F389}')));
+	await step('delete', unreact);
+	// notes/reactions/delete allows one call per user every 3 seconds.
+	await delay(3100);
+	await step('delete again', unreact);
+
+	await kit.must('blocking/create', { userId: blocked.id }, author);
+	return {
+		steps,
+		byBlockedUser: { ...await react('\u{1F44D}', blocked), rows: await reactionsOf(blocked), authorNotifications: await kit.notificationCount(author.id) },
+	};
+}
+
+async function reactionNormalization(ctx, kit) {
+	const author = await ctx.signup('sonormauthor');
+	const reactor = await ctx.signup('sonormreactor');
+	const { admin } = ctx.seed.users;
+	// admin/emoji/add names the emoji after the file name.
+	const file = await kit.upload(author, ctx.uniquePng('social reaction emoji'), 'wmreact.png', 'image/png');
+	ctx.alias(file.id, 'f:wm/react-emoji');
+	const emoji = await kit.must('admin/emoji/add', { fileId: file.id }, admin);
+	ctx.alias(emoji.id, 'emoji:wm/react');
+	let index = 0;
+	// Every row reacts to a new note, so no row is answered with ALREADY_REACTED.
+	const row = async (name, params) => {
+		index++;
+		const noteId = await kit.post(author, { text: `wm normalize ${index}` }, `n:wm/norm-${index}`);
+		const response = kit.outcome(await ctx.call('notes/reactions/create', { noteId, ...params }, reactor));
+		const [stored] = await ctx.sql('SELECT reaction FROM note_reaction WHERE "noteId"=$1 AND "userId"=$2', [noteId, reactor.id]);
+		const [{ reactions }] = await ctx.sql('SELECT reactions FROM note WHERE id=$1', [noteId]);
+		const input = Object.hasOwn(params, 'reaction') ? params.reaction : null;
+		return { name, input, inputCodePoints: codePoints(input), ...response, stored: stored?.reaction ?? null, storedCodePoints: codePoints(stored?.reaction), noteReactions: reactions };
+	};
+	const rows = [];
+	try {
+		for (const [name, reaction] of [
+			['heart', '\u2764'],
+			['heart with VS16', '\u2764\uFE0F'],
+			['skin tone modifier', '\u{1F44D}\u{1F3FD}'],
+			['ZWJ family', '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'],
+			['ZWJ sequence with VS16', '\u2764\uFE0F\u200D\u{1F525}'],
+			['flag', '\u{1F1EF}\u{1F1F5}'],
+			['keycap', '1\uFE0F\u20E3'],
+			['Unicode 14 emoji', '\u{1FAE0}'],
+			['Unicode 15 emoji', '\u{1FAE8}'],
+			['emoji after text', 'a\u{1F44D}'],
+			['two emojis', '\u{1F44D}\u{1F44E}'],
+			['legacy like', 'like'],
+			['legacy love', 'love'],
+			['legacy pudding', 'pudding'],
+			['local custom emoji', ':wmreact:'],
+			['local custom emoji with @.', ':wmreact@.:'],
+			['unknown custom emoji', ':wmunknown:'],
+			['unknown custom emoji with @.', ':wmunknown@.:'],
+			['plain text', 'plain text'],
+			['empty string', ''],
+		]) rows.push(await row(name, { reaction }));
+		rows.push(await row('reaction omitted', {}));
+		await ctx.withMeta({ useStarForReactionFallback: true }, async () => {
+			rows.push(await row('unknown custom emoji, star fallback', { reaction: ':wmunknown:' }));
+			rows.push(await row('plain text, star fallback', { reaction: 'plain text' }));
+		});
+	} finally {
+		// Emojis are instance-wide; later scenarios must not see this one.
+		await kit.must('admin/emoji/delete', { id: emoji.id }, admin);
+	}
+	const remaining = (await ctx.sql('SELECT count(*)::integer AS n FROM emoji WHERE name=$1 AND host IS NULL', ['wmreact']))[0].n;
+	assert.equal(remaining, 0, 'the local wmreact emoji is removed');
+	return rows;
+}
+
 async function unrenote(ctx, kit) {
 	// notes/unrenote allows one call per user per second, so every call has its own user.
 	const author = await ctx.signup('sornauthor');
@@ -1166,6 +1266,219 @@ async function pinDeliveries(ctx, kit) {
 	};
 }
 
+async function remoteReplays(ctx, kit) {
+	const followee = await ctx.signup('soreplayee');
+	const origin = ctx.loopback.origin;
+	const host = 'remote-so5.example.invalid';
+	ctx.loopback.route('POST', '/social/inbox/replay', { status: 202, type: 'text/plain', body: '' });
+	const remote = await remoteActor(ctx.f, { id: 'soremote13', instanceId: 'soremote14', username: 'soremotereplay', host, template: ctx.seed.users.stranger.id, inbox: ctx.queues.inbox, inboxUrl: `${origin}/social/inbox/replay` });
+	ctx.alias(remote.id, 'u:wm/remote-replay');
+	ctx.alias('soremote14', 'instance:wm/remote-replay');
+	const noteId = await kit.post(followee, { text: 'wm replay target' }, 'n:wm/replay');
+	const count = async (from, params) => (await ctx.sql(`SELECT count(*)::integer AS n FROM ${from}`, params))[0].n;
+	const notifications = type => count('notification WHERE "notifieeId"=$1 AND "notifierId"=$2 AND type=$3', [followee.id, remote.id, type]);
+
+	// Like: the job result is the same whether or not the reaction was stored, so the rows are recorded.
+	const like = (key, fields = {}) => ({ id: `https://${host}/likes/${key}`, type: 'Like', actor: remote.uri, object: `${ctx.f.base}/notes/${noteId}`, ...fields });
+	const undo = (key, object) => ({ id: `https://${host}/likes/${key}/undo`, type: 'Undo', actor: remote.uri, object });
+	const likes = [];
+	const send = async (name, activity) => {
+		const { workerResult } = await remote.post({ '@context': AS, ...activity }, { name });
+		const stored = (await ctx.sql('SELECT reaction FROM note_reaction WHERE "noteId"=$1 AND "userId"=$2', [noteId, remote.id])).map(row => row.reaction);
+		likes.push({
+			name, workerResult, rows: stored, storedCodePoints: stored.map(codePoints),
+			noteReactions: (await ctx.sql('SELECT reactions FROM note WHERE id=$1', [noteId]))[0].reactions,
+			reactionNotifications: await notifications('reaction'),
+		});
+	};
+	const thumbsUp = like('1', { content: '\u{1F44D}' });
+	await send('like', thumbsUp);
+	await send('same like replayed', thumbsUp);
+	await send('like with another id', like('2', { content: '\u{1F44D}' }));
+	const party = like('3', { content: '\u{1F389}' });
+	await send('like with another reaction', party);
+	await send('undo', undo('3', party));
+	await send('same undo replayed', undo('3', party));
+	// A Mastodon favourite has no content, _misskey_reaction or name.
+	const favourite = like('4');
+	await send('favourite', favourite);
+	await send('undo favourite', undo('4', favourite));
+	const starred = like('5');
+	await ctx.withMeta({ useStarForReactionFallback: true }, () => send('favourite, star fallback', starred));
+	await send('undo favourite, star fallback', undo('5', starred));
+	const emojiTag = { type: 'Emoji', id: `https://${host}/emojis/wmremote`, name: ':wmremote:', icon: { type: 'Image', mediaType: 'image/png', url: `${origin}/social/emoji/wmremote.png` } };
+	const custom = like('6', { content: ':wmremote:', _misskey_reaction: ':wmremote:', tag: [emojiTag] });
+	await send('custom emoji', custom);
+	await send('undo custom emoji', undo('6', custom));
+	await send('custom emoji named with its host', like('7', { content: `:wmremote@${host}:`, _misskey_reaction: `:wmremote@${host}:`, tag: [emojiTag] }));
+	const remoteEmojis = await ctx.sql('SELECT name, host, uri, "originalUrl", "publicUrl", aliases FROM emoji WHERE host=$1 ORDER BY name', [host]);
+
+	// Follow: a replayed Follow hits the unique following index.
+	const follow = { id: `https://${host}/follows/1`, type: 'Follow', actor: remote.uri, object: `${ctx.f.base}/users/${followee.id}` };
+	const [{ publicKey }] = await ctx.sql('SELECT "publicKey" FROM user_keypair WHERE "userId"=$1', [followee.id]);
+	const followState = async () => ({
+		followingRows: await count('following WHERE "followerId"=$1 AND "followeeId"=$2', [remote.id, followee.id]),
+		counts: kit.sortRows(await ctx.sql('SELECT id, "followersCount", "followingCount" FROM "user" WHERE id = ANY($1)', [[followee.id, remote.id]]), 'id'),
+		followNotifications: await notifications('follow'),
+	});
+	const deliveryJobs = jobs => jobs?.map(job => ({ to: job.to, content: job.content, status: job.status })) ?? null;
+	const follows = [];
+	for (const name of ['follow', 'same follow replayed']) {
+		const mark = ctx.loopback.requests.length;
+		const { response, jobs } = await kit.deliveries(followee.id, 1, () => remote.post({ '@context': AS, ...follow }, { name }), { deliver: true });
+		const received = ctx.loopback.requests.slice(mark).filter(entry => entry.path === '/social/inbox/replay')
+			.map(entry => ({ method: entry.method, contentType: entry.headers['content-type'] ?? null, signature: verifyHttpSignature(entry, publicKey), body: withoutContext(entry.body) }));
+		follows.push({ name, workerResult: response?.workerResult ?? null, jobs: deliveryJobs(jobs), received, ...await followState() });
+	}
+
+	// Leaving the follow would add this inbox to every later shared-inbox delivery (account deletion).
+	const undoFollow = await kit.deliveries(followee.id, 1, () => remote.post({ '@context': AS, id: `https://${host}/follows/1/undo`, type: 'Undo', actor: remote.uri, object: follow }, { name: 'Undo Follow' }), { deliver: true });
+	const remaining = await kit.until(() => count('following WHERE "followerId"=$1 OR "followeeId"=$1', [remote.id]), n => n === 0);
+	assert.equal(remaining, 0, 'the remote follower of soreplayee is removed');
+	return {
+		likes,
+		remoteEmojis,
+		emojiImageRequests: ctx.loopback.requests.filter(entry => entry.path === '/social/emoji/wmremote.png').length,
+		follows,
+		undoFollow: { workerResult: undoFollow.response?.workerResult ?? null, jobs: deliveryJobs(undoFollow.jobs), ...await followState() },
+	};
+}
+
+async function actorAliasFallback(ctx, kit) {
+	// ap/show allows 30 calls per hour per user.
+	const caller = await ctx.signup('soaliascaller');
+	const origin = ctx.loopback.origin;
+	const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+	const personId = `${origin}/social/users/wmalias`;
+	const aliasUri = `${origin}/social/@wmalias`;
+	const noteUri = `${origin}/social/notes/wmalias1`;
+	const person = {
+		'@context': [AS, 'https://w3id.org/security/v1'], id: personId, type: 'Person', preferredUsername: 'wmalias', name: 'wm alias',
+		inbox: `${origin}/social/inbox/alias`, endpoints: { sharedInbox: `${origin}/social/inbox/alias` },
+		publicKey: { id: `${personId}#main-key`, owner: personId, publicKeyPem: publicKey },
+	};
+	const paths = ['/social/users/wmalias', '/social/@wmalias', '/social/notes/wmalias1'];
+	for (const path of paths.slice(0, 2)) ctx.loopback.route('GET', path, { type: 'application/activity+json', body: person });
+	// The note names its author by the alias URL, which is no stored user's uri: resolving it creates the
+	// actor again, the insert hits the unique (usernameLower, host) index and the stored actor is used.
+	ctx.loopback.route('GET', '/social/notes/wmalias1', {
+		type: 'application/activity+json',
+		body: { '@context': AS, id: noteUri, type: 'Note', attributedTo: aliasUri, to: [PUBLIC], cc: [], content: '<p>wm alias note</p>', published: '2024-01-03T00:00:00.000Z', attachment: [], tag: [] },
+	});
+	const mark = ctx.loopback.requests.length;
+	const show = uri => ctx.call('ap/show', { uri }, caller);
+	const summary = response => response.status !== 200 ? kit.outcome(response) : {
+		status: response.status,
+		type: response.body.type,
+		object: pick(response.body.object, response.body.type === 'User' ? ['id', 'username', 'host', 'name'] : ['id', 'userId', 'text', 'uri', 'visibility']),
+	};
+	const canonical = await show(personId);
+	const [stored] = await ctx.sql('SELECT id FROM "user" WHERE uri=$1', [personId]);
+	ctx.alias(stored?.id, 'u:wm/alias');
+	const viaAlias = await show(noteUri);
+	const [note] = await ctx.sql('SELECT id, "userId", uri FROM note WHERE uri=$1', [noteUri]);
+	ctx.alias(note?.id, 'n:wm/alias1');
+	const users = await ctx.sql('SELECT id, username, host, uri FROM "user" WHERE "usernameLower"=$1 ORDER BY id', ['wmalias']);
+	// A second row would mean the fallback no longer applies; it still needs an alias to be recorded.
+	users.forEach((user, index) => ctx.alias(user.id, `u:wm/alias-extra-${index + 1}`));
+	return {
+		responses: { canonical: summary(canonical), noteByAlias: summary(viaAlias) },
+		users,
+		note: note ?? null,
+		keys: kit.sortRows(await ctx.sql('SELECT "userId", "keyId" FROM user_publickey WHERE "userId" = ANY($1)', [users.map(user => user.id)]), 'userId'),
+		requests: ctx.loopback.requests.slice(mark).filter(entry => paths.includes(entry.path)).map(entry => ({ method: entry.method, path: entry.path, status: entry.status })),
+	};
+}
+
+async function apRollbacks(ctx, kit) {
+	// ap/show allows 30 calls per hour per user. It is synchronous: an inbox job would be retried instead.
+	const caller = await ctx.signup('sorollback');
+	const origin = ctx.loopback.origin;
+	const json = { type: 'application/activity+json' };
+	const actorUri = username => `${origin}/social/users/${username}`;
+	const serveActor = (username, { keyId, address } = {}) => {
+		const id = actorUri(username);
+		const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+		ctx.loopback.route('GET', `/social/users/${username}`, {
+			...json,
+			body: {
+				'@context': [AS, 'https://w3id.org/security/v1'], id, type: 'Person', preferredUsername: username, name: `wm ${username}`,
+				inbox: `${origin}/social/inbox/${username}`, endpoints: { sharedInbox: `${origin}/social/inbox/rollback` },
+				publicKey: { id: keyId ?? `${id}#main-key`, owner: id, publicKeyPem: publicKey },
+				...(address ? { 'vcard:Address': address } : {}),
+			},
+		});
+		return id;
+	};
+	const serveQuestion = (key, choice, attributedTo) => {
+		const id = `${origin}/social/notes/${key}`;
+		ctx.loopback.route('GET', `/social/notes/${key}`, {
+			...json,
+			body: {
+				'@context': AS, id, type: 'Question', attributedTo, to: [PUBLIC], cc: [], content: `<p>wm ${key}</p>`, published: '2024-01-04T00:00:00.000Z', attachment: [], tag: [],
+				oneOf: [choice, 'wm other'].map(name => ({ type: 'Note', name, replies: { type: 'Collection', totalItems: 0 } })),
+			},
+		});
+		return id;
+	};
+	const show = uri => ctx.call('ap/show', { uri }, caller);
+	const shown = response => response.status === 200 ? { status: response.status, type: response.body.type, id: response.body.object?.id ?? null } : kit.outcome(response);
+	const count = async (from, params) => (await ctx.sql(`SELECT count(*)::integer AS n FROM ${from}`, params))[0].n;
+	/** Runs the action and returns its response with how many rows each measured table gained. */
+	const changes = async (measure, action) => {
+		const before = await measure();
+		const response = await action();
+		const after = await measure();
+		return { response, added: Object.fromEntries(Object.entries(after).map(([table, n]) => [table, n - before[table]])) };
+	};
+	const byUri = async uri => ({
+		user: await count('"user" WHERE uri=$1', [uri]),
+		userProfile: await count('user_profile p JOIN "user" u ON u.id = p."userId" WHERE u.uri=$1', [uri]),
+		userPublickey: await count('user_publickey k JOIN "user" u ON u.id = k."userId" WHERE u.uri=$1', [uri]),
+	});
+
+	// Positive control: the key owner is created with all three rows.
+	const ownerUri = serveActor('wmkeyowner');
+	const ownerKeyId = `${ownerUri}#main-key`;
+	const loopbackRows = async () => ({
+		user: await count('"user" WHERE uri LIKE $1', [`${origin}/social/users/%`]),
+		userProfile: await count('user_profile p JOIN "user" u ON u.id = p."userId" WHERE u.uri LIKE $1', [`${origin}/social/users/%`]),
+		userPublickey: await count('user_publickey WHERE "keyId" LIKE $1', [`${origin}/social/users/%`]),
+	});
+	const owner = await changes(loopbackRows, () => show(ownerUri).then(shown));
+	const [ownerRow] = await ctx.sql('SELECT id FROM "user" WHERE uri=$1', [ownerUri]);
+	assert.ok(ownerRow, `ap/show did not create the key owner: ${JSON.stringify(owner.response)}`);
+	ctx.alias(ownerRow.id, 'u:wm/keyowner');
+	owner.rows = await byUri(ownerUri);
+
+	// The user_publickey insert hits the unique keyId index; no stored user has the actor's uri.
+	const reuseUri = serveActor('wmkeyreuse', { keyId: ownerKeyId });
+	const keyReuse = await changes(loopbackRows, () => show(reuseUri).then(shown));
+	keyReuse.rows = await byUri(reuseUri);
+	keyReuse.ownerKey = await ctx.sql('SELECT "userId", "keyId" FROM user_publickey WHERE "keyId"=$1', [ownerKeyId]);
+
+	// user_profile.location is varchar(128): not a duplicate, so the error is rethrown.
+	const longAddressUri = serveActor('wmlongaddr', { address: 'x'.repeat(129) });
+	const longAddress = await changes(loopbackRows, () => show(longAddressUri).then(shown));
+	longAddress.rows = await byUri(longAddressUri);
+
+	// poll.choices is varchar(128)[]; the note and poll inserts share a transaction.
+	const ownerNotes = async () => ({
+		note: await count('note WHERE "userId"=$1', [ownerRow.id]),
+		poll: await count('poll WHERE "userId"=$1', [ownerRow.id]),
+	});
+	const fitUri = serveQuestion('wmchoice128', 'y'.repeat(128), ownerUri);
+	const fittingChoice = await changes(ownerNotes, () => show(fitUri).then(shown));
+	const [fitNote] = await ctx.sql('SELECT id FROM note WHERE uri=$1', [fitUri]);
+	ctx.alias(fitNote?.id, 'n:wm/choice128');
+	fittingChoice.poll = fitNote ? await ctx.sql('SELECT (SELECT array_agg(length(choice)) FROM unnest(choices) AS choice) AS "choiceLengths", votes, multiple, "expiresAt" FROM poll WHERE "noteId"=$1', [fitNote.id]) : [];
+	const longUri = serveQuestion('wmchoice129', 'y'.repeat(129), ownerUri);
+	const longChoice = await changes(ownerNotes, () => show(longUri).then(shown));
+	longChoice.rows = { note: await count('note WHERE uri=$1', [longUri]) };
+
+	return { owner, keyReuse, longAddress, fittingChoice, longChoice };
+}
+
 export default {
 	name: 'social',
 	scenarios(ctx) {
@@ -1192,6 +1505,8 @@ export default {
 			scenario('federation/update-remote-user refetches a loopback actor', updateRemoteUser),
 			scenario('antennas/notes marks antenna notes read and clears the unread flags', antennaRead),
 			scenario('messaging/messages/read marks direct and group messages', messagingRead),
+			scenario('notes/reactions/create keeps one reaction per user and note', reactionDuplicates),
+			scenario('notes/reactions/create normalizes reaction input', reactionNormalization),
 			scenario('notes/unrenote deletes the caller\'s renotes and quotes', unrenote),
 			scenario('page-push publishes a page event to the owner', pagePush),
 			scenario('pages/delete removes likes and the pinned page', pageDelete),
@@ -1200,6 +1515,9 @@ export default {
 			scenario('users/recommendation fails for signed-in users', async () => kit.outcome(await ctx.call('users/recommendation', {}, await ctx.signup('sorecommend')))),
 			scenario('remote featured collections pin at most five notes', remoteFeatured),
 			scenario('i/pin and i/unpin deliver Add and Remove activities', pinDeliveries),
+			scenario('inbox replays of Like and Follow keep one row', remoteReplays),
+			scenario('ap/show falls back to the stored actor for an alias URL', actorAliasFallback),
+			scenario('ap/show leaves no partial rows when an insert fails', apRollbacks),
 			// Last in the module: the cascaded group antenna breaks every later note until it is forgotten.
 			scenario('users/groups/pull removes a member and strands the group antenna', groupPull, 'last'),
 		];
