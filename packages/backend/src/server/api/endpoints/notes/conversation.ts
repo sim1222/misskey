@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { In } from 'typeorm';
 import type { Note } from '@/models/entities/Note.js';
 import type { NotesRepository } from '@/models/index.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
@@ -57,30 +58,45 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 				throw err;
 			});
 
-			const conversation: Note[] = [];
-			let i = 0;
-
-			const get = async (id: any) => {
-				i++;
-				const p = await this.notesRepository.findOneBy({ id });
-				if (p == null) return;
-
-				if (i > ps.offset!) {
-					conversation.push(p);
-				}
-
-				if (conversation.length === ps.limit) {
-					return;
-				}
-
-				if (p.replyId) {
-					await get(p.replyId);
-				}
-			};
-
-			if (note.replyId) {
-				await get(note.replyId);
+			if (note.replyId == null) {
+				return [];
 			}
+
+			// paramDef.offset has no minimum; the original loop treated negative offsets as 0.
+			const offset = Math.max(0, ps.offset);
+			const maxDepth = offset + ps.limit;
+
+			const rows: { id: Note['id'] }[] = await this.notesRepository.query(
+				`WITH RECURSIVE chain(id, "replyId", depth) AS (
+					SELECT n.id, n."replyId", 1::bigint
+					FROM note n
+					WHERE n.id = $1
+					UNION ALL
+					SELECT parent.id, parent."replyId", c.depth + 1
+					FROM note parent
+					JOIN chain c ON parent.id = c."replyId"
+					WHERE c.depth < $2::bigint
+				)
+				SELECT id
+				FROM chain
+				ORDER BY depth ASC
+				OFFSET $3::bigint
+				LIMIT $4`,
+				[note.replyId, maxDepth, offset, ps.limit],
+			);
+
+			const ids = rows.map(r => r.id);
+			if (ids.length === 0) {
+				return [];
+			}
+
+			const notes = await this.notesRepository.findBy({
+				id: In(ids),
+			});
+			const noteById = new Map(notes.map(n => [n.id, n] as const));
+			const conversation = ids
+				.map(id => noteById.get(id))
+				.filter((n): n is Note => n != null);
 
 			return await this.noteEntityService.packMany(conversation, me);
 		});

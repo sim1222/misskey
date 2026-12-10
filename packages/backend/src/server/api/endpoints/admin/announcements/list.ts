@@ -82,13 +82,20 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 
 			const announcements = await query.take(ps.limit).getMany();
 
-			const reads = new Map<Announcement, number>();
-
-			for (const announcement of announcements) {
-				reads.set(announcement, await this.announcementReadsRepository.countBy({
-					announcementId: announcement.id,
-				}));
+			if (announcements.length === 0) {
+				return [];
 			}
+
+			const readCounts = await this.announcementReadsRepository.createQueryBuilder('read')
+				.select('read.announcementId', 'announcementId')
+				.addSelect('COUNT(*)::int', 'reads')
+				.where('read.announcementId IN (:...ids)', { ids: announcements.map(x => x.id) })
+				.groupBy('read.announcementId')
+				.getRawMany<{ announcementId: Announcement['id']; reads: number }>();
+
+			const readsById = new Map<Announcement['id'], number>(
+				readCounts.map(row => [row.announcementId, row.reads] as const),
+			);
 
 			return announcements.map(announcement => ({
 				id: announcement.id,
@@ -97,7 +104,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 				title: announcement.title,
 				text: announcement.text,
 				imageUrl: announcement.imageUrl,
-				reads: reads.get(announcement)!,
+				reads: readsById.get(announcement.id) ?? 0,
 			}));
 		});
 	}
