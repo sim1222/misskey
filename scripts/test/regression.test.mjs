@@ -148,6 +148,23 @@ test('fixture planner settings are validated before they reach SQL', async () =>
 	for (const timezone of ["UTC'; DROP DATABASE x; --", 'Asia/Tokyo extra', '']) assert.throws(() => databaseSettingStatements('regression_1_ab', { timezone }), /planner setting/);
 });
 
+test('fixture configuration overrides are limited to allowlisted keys and value types', async () => {
+	const { validateConfigOverrides } = await import('../regression/harness.mjs');
+	const allowed = { mediaProxy: 'https://media-proxy.example.invalid/proxy', proxyRemoteFiles: true, maxFileSize: 1024 };
+	assert.equal(validateConfigOverrides(allowed), allowed);
+	assert.deepEqual(validateConfigOverrides({}), {});
+	assert.deepEqual(validateConfigOverrides({ proxyRemoteFiles: false }), { proxyRemoteFiles: false });
+	for (const key of ['url', 'port', 'db', 'redis', 'allowedPrivateNetworks', 'id', 'unknownKey', 'constructor', '__proto__', 'toString']) {
+		assert.throws(() => validateConfigOverrides(JSON.parse(`{${JSON.stringify(key)}: "x"}`)), /Unsupported configuration override/, key);
+	}
+	for (const overrides of [{ mediaProxy: 1 }, { mediaProxy: null }, { proxyRemoteFiles: 'true' }, { maxFileSize: 0 }, { maxFileSize: 1.5 }, { maxFileSize: '1024' }]) {
+		assert.throws(() => validateConfigOverrides(overrides), /Unsupported configuration override/);
+	}
+	for (const overrides of [null, [], 'mediaProxy', Object.create({ mediaProxy: 'x' })]) {
+		assert.throws(() => validateConfigOverrides(overrides), /plain object/);
+	}
+});
+
 test('patch coverage merges every listed runtime coverage report', async () => {
 	const { mergedCoverage } = await import('../regression/changed-coverage.mjs');
 	const directory = await mkdtemp(join(tmpdir(), 'misskey-merge-coverage-'));

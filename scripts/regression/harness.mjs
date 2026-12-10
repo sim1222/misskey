@@ -54,7 +54,29 @@ export function databaseSettingStatements(database, settings) {
 	});
 }
 
-export async function fixture({ output: outputName = 'latest', databaseSettings = {} } = {}) {
+const configOverrideChecks = new Map([
+	['mediaProxy', value => typeof value === 'string'],
+	['proxyRemoteFiles', value => typeof value === 'boolean'],
+	['maxFileSize', value => Number.isSafeInteger(value) && value > 0],
+]);
+
+/**
+ * Checks the configuration keys a fixture may override. Keys that point the
+ * application elsewhere (url, db, redis, allowedPrivateNetworks) are never allowed.
+ * @param {Record<string, unknown>} overrides
+ * @returns {Record<string, unknown>} the same overrides
+ */
+export function validateConfigOverrides(overrides) {
+	assert.ok(overrides !== null && typeof overrides === 'object' && Object.getPrototypeOf(overrides) === Object.prototype, 'Configuration overrides must be a plain object');
+	for (const [key, value] of Object.entries(overrides)) {
+		assert.ok(configOverrideChecks.has(key), `Unsupported configuration override ${key}`);
+		assert.ok(configOverrideChecks.get(key)(value), `Unsupported configuration override ${key}=${JSON.stringify(value)}`);
+	}
+	return overrides;
+}
+
+export async function fixture({ output: outputName = 'latest', databaseSettings = {}, config: overrides = {} } = {}) {
+	validateConfigOverrides(overrides);
 	const { Client } = requireBackend('pg');
 	const Redis = requireBackend('ioredis');
 	const adminOptions = {
@@ -115,6 +137,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 		created = true;
 		for (const statement of databaseSettingStatements(name, databaseSettings)) await admin.query(statement);
 		await writeFile(resolve(output, 'database-settings.json'), JSON.stringify(databaseSettings, null, 2) + '\n');
+		await writeFile(resolve(output, 'config-overrides.json'), JSON.stringify(overrides, null, 2) + '\n');
 		db = new Client({ ...adminOptions, database: name });
 		await db.connect();
 		const listener = createServer();
@@ -144,6 +167,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 			allowedPrivateNetworks: ['127.0.0.0/8', '::1/128'],
 			db: { host: adminOptions.host, port: adminOptions.port, user: adminOptions.user, pass: adminOptions.password, db: name },
 			redis: { ...redisOptions, prefix: name },
+			...overrides,
 		};
 		await writeFile(resolve(directory, '.config/default.yml'), JSON.stringify(config));
 		const env = { ...process.env, NODE_ENV: 'production', MK_DISABLE_CLUSTERING: '1', MK_NO_DAEMONS: '1' };
