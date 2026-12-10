@@ -646,6 +646,38 @@ export default {
 				};
 			},
 		}, {
+			name: 'i/update validates muted-word regular expressions',
+			run: async () => {
+				const user = await ctx.signup('acmute');
+				const stored = async () => (await ctx.sql('SELECT "mutedWords", "enableWordMute" FROM user_profile WHERE "userId" = $1', [user.id]))[0];
+				const update = async mutedWords => {
+					const { status, body } = await ctx.call('i/update', { mutedWords }, user);
+					return { status, code: body?.error?.code ?? null, stored: await stored() };
+				};
+				// Katakana entries are escaped; i/update checks only the string (regular expression) entries, with RE2.
+				const entries = [
+					['\u30DF\u30B9\u30AD\u30FC'], [],
+					'/\u30DF\u30B9+\u30AD\u30FC/i', '/mxsecret\\d+/',
+					'/(?=a)a/', '/a(?!b)/', '/(?<=a)b/', '/(a)\\1/', '/(?>a)/',
+					'/a/g', '/a/gimsuy', '/a/x', '/a/ii', '/a/ ',
+					'/\\p{Han}/u', '/(?P<n>a)/',
+					'notaregex', '/unclosed', '//', '/[/',
+				];
+				const initial = await stored();
+				const single = [];
+				for (const entry of entries) single.push({ entry, ...await update([entry]) });
+				// One invalid entry rejects the whole list and keeps the stored one.
+				const kept = await update([['acmutekeep']]);
+				const mixed = await update([['ok'], '/(?=a)/']);
+				return {
+					initial,
+					single,
+					kept,
+					mixed: { ...mixed, storedUnchanged: JSON.stringify(mixed.stored) === JSON.stringify(kept.stored) },
+					reset: await update([]),
+				};
+			},
+		}, {
 			name: 'i/delete-account sends Delete everywhere and removes the account',
 			phase: 'last',
 			run: async () => ctx.withMeta(ctx.smtpMeta, async () => {

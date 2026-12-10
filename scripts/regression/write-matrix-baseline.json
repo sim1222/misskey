@@ -2894,6 +2894,654 @@
     },
     "runtimeErrors": []
   },
+  "write social remote featured collections pin at most five notes": {
+    "observation": {
+      "addRemoveRequests": [
+        {
+          "accept": "application/activity+json, application/ld+json",
+          "method": "GET",
+          "path": "/social/notes/featu-6"
+        },
+        {
+          "accept": "application/activity+json, application/ld+json",
+          "method": "GET",
+          "path": "/social/notes/featu-7"
+        }
+      ],
+      "createPath": {
+        "pinnedNoteIds": [
+          "<n:wm/featc-1>",
+          "<n:wm/featc-2>",
+          "<n:wm/featc-3>",
+          "<n:wm/featc-4>",
+          "<n:wm/featc-5>"
+        ],
+        "pins": [
+          "<n:wm/featc-5>",
+          "<n:wm/featc-4>",
+          "<n:wm/featc-3>",
+          "<n:wm/featc-2>",
+          "<n:wm/featc-1>"
+        ],
+        "requests": [
+          {
+            "accept": "application/activity+json, application/ld+json",
+            "method": "GET",
+            "path": "/social/notes/featc-1"
+          },
+          {
+            "accept": "application/activity+json, application/ld+json",
+            "method": "GET",
+            "path": "/social/notes/featc-2"
+          },
+          {
+            "accept": "application/activity+json, application/ld+json",
+            "method": "GET",
+            "path": "/social/notes/featc-3"
+          },
+          {
+            "accept": "application/activity+json, application/ld+json",
+            "method": "GET",
+            "path": "/social/notes/featc-4"
+          },
+          {
+            "accept": "application/activity+json, application/ld+json",
+            "method": "GET",
+            "path": "/social/notes/featc-5"
+          },
+          {
+            "accept": "application/activity+json, application/ld+json",
+            "method": "GET",
+            "path": "/social/users/wmfeatc"
+          },
+          {
+            "accept": "application/activity+json, application/ld+json",
+            "method": "GET",
+            "path": "/social/users/wmfeatc"
+          },
+          {
+            "accept": "application/activity+json, application/ld+json",
+            "method": "GET",
+            "path": "/social/users/wmfeatc/featured"
+          }
+        ],
+        "response": {
+          "object": {
+            "host": "127.0.0.1",
+            "id": "<u:wm/featc>",
+            "username": "wmfeatc"
+          },
+          "status": 200,
+          "type": "User"
+        },
+        "runtimeErrors": []
+      },
+      "featuredColumn": "<loopback>/social/users/wmfeatu/featured",
+      "leftovers": {
+        "files": 0,
+        "followings": 0
+      },
+      "pinnedNoteIdsAfter": [
+        "<n:wm/featu-4>",
+        "<n:wm/featu-3>",
+        "<n:wm/featu-2>",
+        "<n:wm/featu-1>"
+      ],
+      "steps": {
+        "addDuplicate": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "addNew": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "addOtherActor": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "addOverLimit": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>",
+            "<n:wm/featu-3>",
+            "<n:wm/featu-4>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "addTargetObject": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>"
+          ],
+          "status": 400,
+          "workerResult": null
+        },
+        "addToLimit3": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>",
+            "<n:wm/featu-3>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "addToLimit4": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>",
+            "<n:wm/featu-3>",
+            "<n:wm/featu-4>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "addTypedTargetObject": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "addWrongTarget": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-7>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "removeNotPinned": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-3>",
+            "<n:wm/featu-4>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "removeOtherActor": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-3>",
+            "<n:wm/featu-4>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "removePinned": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-3>",
+            "<n:wm/featu-4>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        },
+        "removeWrongTarget": {
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-3>",
+            "<n:wm/featu-4>"
+          ],
+          "status": 202,
+          "workerResult": "ok"
+        }
+      },
+      "updatePath": {
+        "v1": {
+          "pinnedNoteIds": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-3>",
+            "<n:wm/featu-4>",
+            "<n:wm/featu-5>"
+          ],
+          "pins": [
+            "<n:wm/featu-5>",
+            "<n:wm/featu-4>",
+            "<n:wm/featu-3>",
+            "<n:wm/featu-2>",
+            "<n:wm/featu-1>"
+          ],
+          "requests": [
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/notes/featu-1"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/notes/featu-2"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/notes/featu-3"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/notes/featu-4"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/notes/featu-5"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/users/wmfeatu"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/users/wmfeatu/featured"
+            }
+          ],
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        },
+        "v2": {
+          "pinnedNoteIds": [
+            "<n:wm/featu-2>",
+            "<n:wm/featu-1>"
+          ],
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>"
+          ],
+          "requests": [
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/users/wmfeatu"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/users/wmfeatu/featured"
+            }
+          ],
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        },
+        "v3BareUris": {
+          "pinnedNoteIds": [
+            "<n:wm/featu-2>",
+            "<n:wm/featu-1>"
+          ],
+          "pins": [
+            "<n:wm/featu-1>",
+            "<n:wm/featu-2>"
+          ],
+          "requests": [
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/notes/featu-8"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/notes/featu-9"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/users/wmfeatu"
+            },
+            {
+              "accept": "application/activity+json, application/ld+json",
+              "method": "GET",
+              "path": "/social/users/wmfeatu/featured"
+            }
+          ],
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write social i/pin and i/unpin deliver Add and Remove activities": {
+    "observation": {
+      "errors": {
+        "alreadyPinned": {
+          "body": {
+            "error": {
+              "code": "ALREADY_PINNED",
+              "id": "8b18c2b7-68fe-4edb-9892-c0cbaeb6c913",
+              "kind": "client",
+              "message": "That note has already been pinned."
+            }
+          },
+          "status": 400
+        },
+        "otherNote": {
+          "body": {
+            "error": {
+              "code": "NO_SUCH_NOTE",
+              "id": "56734f8b-3928-431e-bf80-6ff87df40cb3",
+              "kind": "client",
+              "message": "No such note."
+            }
+          },
+          "status": 400
+        },
+        "unknownNote": {
+          "body": {
+            "error": {
+              "code": "NO_SUCH_NOTE",
+              "id": "56734f8b-3928-431e-bf80-6ff87df40cb3",
+              "kind": "client",
+              "message": "No such note."
+            }
+          },
+          "status": 400
+        }
+      },
+      "follow": {
+        "jobs": [
+          {
+            "status": "completed",
+            "to": "<loopback>/social/inbox/pin",
+            "type": "Accept"
+          }
+        ]
+      },
+      "overLimit": {
+        "pins": [
+          "<n:wm/pin-1>",
+          "<n:wm/pin-2>",
+          "<n:wm/pin-3>",
+          "<n:wm/pin-4>",
+          "<n:wm/pin-5>"
+        ],
+        "response": {
+          "body": {
+            "error": {
+              "code": "PIN_LIMIT_EXCEEDED",
+              "id": "72dab508-c64d-498f-8740-a8eec1ba385a",
+              "kind": "client",
+              "message": "You can not pin notes any more."
+            }
+          },
+          "status": 400
+        }
+      },
+      "pin1": {
+        "jobs": [
+          {
+            "content": {
+              "actor": "<instance>/users/<u:wm:sopinner>",
+              "id": "<generated-activity-id>",
+              "object": "<instance>/notes/<n:wm/pin-1>",
+              "target": "<instance>/users/<u:wm:sopinner>/collections/featured",
+              "type": "Add"
+            },
+            "result": "Success",
+            "status": "completed",
+            "to": "<loopback>/social/inbox/pin",
+            "user": {
+              "id": "<u:wm:sopinner>"
+            }
+          }
+        ],
+        "pins": [
+          "<n:wm/pin-1>"
+        ],
+        "received": {
+          "body": {
+            "actor": "<instance>/users/<u:wm:sopinner>",
+            "id": "<generated-activity-id>",
+            "object": "<instance>/notes/<n:wm/pin-1>",
+            "target": "<instance>/users/<u:wm:sopinner>/collections/featured",
+            "type": "Add"
+          },
+          "contentType": "application/activity+json",
+          "method": "POST",
+          "signature": {
+            "digestValid": true,
+            "headers": [
+              "(request-target)",
+              "date",
+              "host",
+              "digest"
+            ],
+            "keyId": "<instance>/users/<u:wm:sopinner>#main-key",
+            "valid": true
+          }
+        },
+        "response": {
+          "pinnedNoteIds": [
+            "<n:wm/pin-1>"
+          ],
+          "status": 200
+        }
+      },
+      "pinnedNoteIds": [
+        "<n:wm/pin-5>",
+        "<n:wm/pin-4>",
+        "<n:wm/pin-3>",
+        "<n:wm/pin-2>"
+      ],
+      "toLimit": [
+        {
+          "jobs": [
+            {
+              "object": "<instance>/notes/<n:wm/pin-2>",
+              "status": "completed",
+              "to": "<loopback>/social/inbox/pin",
+              "type": "Add"
+            }
+          ],
+          "pins": [
+            "<n:wm/pin-1>",
+            "<n:wm/pin-2>"
+          ],
+          "status": 200
+        },
+        {
+          "jobs": [
+            {
+              "object": "<instance>/notes/<n:wm/pin-3>",
+              "status": "completed",
+              "to": "<loopback>/social/inbox/pin",
+              "type": "Add"
+            }
+          ],
+          "pins": [
+            "<n:wm/pin-1>",
+            "<n:wm/pin-2>",
+            "<n:wm/pin-3>"
+          ],
+          "status": 200
+        },
+        {
+          "jobs": [
+            {
+              "object": "<instance>/notes/<n:wm/pin-4>",
+              "status": "completed",
+              "to": "<loopback>/social/inbox/pin",
+              "type": "Add"
+            }
+          ],
+          "pins": [
+            "<n:wm/pin-1>",
+            "<n:wm/pin-2>",
+            "<n:wm/pin-3>",
+            "<n:wm/pin-4>"
+          ],
+          "status": 200
+        },
+        {
+          "jobs": [
+            {
+              "object": "<instance>/notes/<n:wm/pin-5>",
+              "status": "completed",
+              "to": "<loopback>/social/inbox/pin",
+              "type": "Add"
+            }
+          ],
+          "pins": [
+            "<n:wm/pin-1>",
+            "<n:wm/pin-2>",
+            "<n:wm/pin-3>",
+            "<n:wm/pin-4>",
+            "<n:wm/pin-5>"
+          ],
+          "status": 200
+        }
+      ],
+      "undoFollow": {
+        "followers": [],
+        "jobs": [
+          {
+            "status": "completed",
+            "to": "<loopback>/social/inbox/pin",
+            "type": "Reject"
+          }
+        ]
+      },
+      "unpin1": {
+        "jobs": [
+          {
+            "content": {
+              "actor": "<instance>/users/<u:wm:sopinner>",
+              "id": "<generated-activity-id>",
+              "object": "<instance>/notes/<n:wm/pin-1>",
+              "target": "<instance>/users/<u:wm:sopinner>/collections/featured",
+              "type": "Remove"
+            },
+            "result": "Success",
+            "status": "completed",
+            "to": "<loopback>/social/inbox/pin",
+            "user": {
+              "id": "<u:wm:sopinner>"
+            }
+          }
+        ],
+        "pins": [
+          "<n:wm/pin-2>",
+          "<n:wm/pin-3>",
+          "<n:wm/pin-4>",
+          "<n:wm/pin-5>"
+        ],
+        "received": {
+          "body": {
+            "actor": "<instance>/users/<u:wm:sopinner>",
+            "id": "<generated-activity-id>",
+            "object": "<instance>/notes/<n:wm/pin-1>",
+            "target": "<instance>/users/<u:wm:sopinner>/collections/featured",
+            "type": "Remove"
+          },
+          "contentType": "application/activity+json",
+          "method": "POST",
+          "signature": {
+            "digestValid": true,
+            "headers": [
+              "(request-target)",
+              "date",
+              "host",
+              "digest"
+            ],
+            "keyId": "<instance>/users/<u:wm:sopinner>#main-key",
+            "valid": true
+          }
+        },
+        "response": {
+          "status": 200
+        }
+      },
+      "unpinNotPinned": {
+        "jobs": [
+          {
+            "content": {
+              "actor": "<instance>/users/<u:wm:sopinner>",
+              "id": "<generated-activity-id>",
+              "object": "<instance>/notes/<n:wm/pin-6>",
+              "target": "<instance>/users/<u:wm:sopinner>/collections/featured",
+              "type": "Remove"
+            },
+            "result": "Success",
+            "status": "completed",
+            "to": "<loopback>/social/inbox/pin",
+            "user": {
+              "id": "<u:wm:sopinner>"
+            }
+          }
+        ],
+        "pins": [
+          "<n:wm/pin-2>",
+          "<n:wm/pin-3>",
+          "<n:wm/pin-4>",
+          "<n:wm/pin-5>"
+        ],
+        "received": {
+          "body": {
+            "actor": "<instance>/users/<u:wm:sopinner>",
+            "id": "<generated-activity-id>",
+            "object": "<instance>/notes/<n:wm/pin-6>",
+            "target": "<instance>/users/<u:wm:sopinner>/collections/featured",
+            "type": "Remove"
+          },
+          "contentType": "application/activity+json",
+          "method": "POST",
+          "signature": {
+            "digestValid": true,
+            "headers": [
+              "(request-target)",
+              "date",
+              "host",
+              "digest"
+            ],
+            "keyId": "<instance>/users/<u:wm:sopinner>#main-key",
+            "valid": true
+          }
+        },
+        "response": {
+          "status": 200
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write account i/2fa/register-key stores a hashed registration challenge": {
     "observation": {
       "challenges": [
@@ -4581,6 +5229,274 @@
         },
         "status": 500
       }
+    },
+    "runtimeErrors": []
+  },
+  "write account i/update validates muted-word regular expressions": {
+    "observation": {
+      "initial": {
+        "enableWordMute": false,
+        "mutedWords": []
+      },
+      "kept": {
+        "code": null,
+        "status": 200,
+        "stored": {
+          "enableWordMute": true,
+          "mutedWords": [
+            [
+              "acmutekeep"
+            ]
+          ]
+        }
+      },
+      "mixed": {
+        "code": "INVALID_REGEXP",
+        "status": 400,
+        "stored": {
+          "enableWordMute": true,
+          "mutedWords": [
+            [
+              "acmutekeep"
+            ]
+          ]
+        },
+        "storedUnchanged": true
+      },
+      "reset": {
+        "code": null,
+        "status": 200,
+        "stored": {
+          "enableWordMute": false,
+          "mutedWords": []
+        }
+      },
+      "single": [
+        {
+          "code": null,
+          "entry": [
+            "ミスキー"
+          ],
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              [
+                "ミスキー"
+              ]
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": [],
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              []
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/ミス+キー/i",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/ミス+キー/i"
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/mxsecret\\d+/",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/mxsecret\\d+/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "/(?=a)a/",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/mxsecret\\d+/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "/a(?!b)/",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/mxsecret\\d+/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "/(?<=a)b/",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/mxsecret\\d+/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "/(a)\\1/",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/mxsecret\\d+/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "/(?>a)/",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/mxsecret\\d+/"
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/a/g",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/a/g"
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/a/gimsuy",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/a/gimsuy"
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/a/x",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/a/x"
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/a/ii",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/a/ii"
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/a/ ",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/a/ "
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/\\p{Han}/u",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/\\p{Han}/u"
+            ]
+          }
+        },
+        {
+          "code": null,
+          "entry": "/(?P<n>a)/",
+          "status": 200,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/(?P<n>a)/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "notaregex",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/(?P<n>a)/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "/unclosed",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/(?P<n>a)/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "//",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/(?P<n>a)/"
+            ]
+          }
+        },
+        {
+          "code": "INVALID_REGEXP",
+          "entry": "/[/",
+          "status": 400,
+          "stored": {
+            "enableWordMute": true,
+            "mutedWords": [
+              "/(?P<n>a)/"
+            ]
+          }
+        }
+      ]
     },
     "runtimeErrors": []
   },

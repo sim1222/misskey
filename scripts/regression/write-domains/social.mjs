@@ -934,6 +934,238 @@ async function echo(ctx, kit) {
 	return results;
 }
 
+/**
+ * Serves a loopback actor's notes and its featured collection. The collection
+ * route answers with `items`, which the scenario replaces between fetches;
+ * an item is a note key, `{ uri: key }` for a bare URI, or `{ article: key }`.
+ */
+function featuredPeer(ctx, { username, prefix, publicKeyPem }) {
+	const origin = ctx.loopback.origin;
+	const uri = `${origin}/social/users/${username}`;
+	const featured = `${uri}/featured`;
+	const noteUri = key => `${origin}/social/notes/${prefix}-${key}`;
+	const notes = new Map();
+	const noteDocument = (key, type = 'Note') => {
+		if (!notes.has(key)) {
+			const document = {
+				'@context': AS, id: noteUri(key), type, attributedTo: uri, to: [PUBLIC], cc: [],
+				content: `<p>wm ${prefix} ${key}</p>`, published: `2024-03-01T00:00:${String(notes.size).padStart(2, '0')}.000Z`, attachment: [], tag: [],
+				...(type === 'Article' ? { name: `wm ${prefix} ${key}` } : {}),
+			};
+			notes.set(key, document);
+			ctx.loopback.route('GET', `/social/notes/${prefix}-${key}`, { type: 'application/activity+json', body: document });
+		}
+		return notes.get(key);
+	};
+	const state = { items: [] };
+	ctx.loopback.route('GET', `/social/users/${username}/featured`, () => ({
+		type: 'application/activity+json',
+		body: {
+			'@context': AS, id: featured, type: 'OrderedCollection', totalItems: state.items.length,
+			orderedItems: state.items.map(item => {
+				if (typeof item === 'string') return withoutContext(noteDocument(item));
+				if (item.article) return withoutContext(noteDocument(item.article, 'Article'));
+				noteDocument(item.uri);
+				return noteUri(item.uri);
+			}),
+		},
+	}));
+	ctx.loopback.route('GET', `/social/users/${username}`, {
+		type: 'application/activity+json',
+		body: {
+			'@context': [AS, 'https://w3id.org/security/v1'],
+			id: uri, type: 'Person', preferredUsername: username, name: `wm ${username}`,
+			// Without a shared inbox, updatePerson's following update has no values and fails before updateFeatured (v12).
+			inbox: `${origin}/social/inbox/${prefix}`, endpoints: { sharedInbox: `${origin}/social/inbox/${prefix}` }, featured,
+			publicKey: { id: `${uri}#main-key`, owner: uri, publicKeyPem },
+		},
+	});
+	const requestPaths = [`/social/users/${username}`, `/social/notes/${prefix}-`];
+	return {
+		uri,
+		featured,
+		noteUri: key => { noteDocument(key); return noteUri(key); },
+		setItems: items => { state.items = items; },
+		/** Logged loopback requests for this peer from `from` on, sorted (items are fetched in parallel). */
+		requests: (from = 0) => ctx.loopback.requests.slice(from)
+			.filter(entry => requestPaths.some(path => entry.path.startsWith(path)))
+			.map(entry => ({ method: entry.method, path: entry.path, accept: entry.headers.accept ?? null }))
+			.sort((a, b) => a.path.localeCompare(b.path)),
+	};
+}
+
+async function remoteFeatured(ctx, kit) {
+	const caller = await ctx.signup('sofeatured');
+	const pinsOf = userId => async () => (await ctx.sql('SELECT "noteId" FROM user_note_pining WHERE "userId"=$1 ORDER BY id', [userId])).map(row => row.noteId);
+	const aliasNotes = async (userId, prefix) => {
+		for (const { id, uri } of await ctx.sql('SELECT id, uri FROM note WHERE "userId"=$1 ORDER BY uri', [userId])) ctx.alias(id, `n:wm/${prefix}-${uri.split(`/${prefix}-`).pop()}`);
+	};
+	const pinnedNoteIds = async userId => (await ctx.call('users/show', { userId }, caller)).body?.pinnedNoteIds ?? null;
+
+	// createPerson (ap/show of an unknown actor) ends with updateFeatured. The items are embedded
+	// objects as Mastodon and Misskey serve them; only the first five Notes are pinned.
+	const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+	const created = featuredPeer(ctx, { username: 'wmfeatc', prefix: 'featc', publicKeyPem: publicKey });
+	created.setItems(['1', { article: 'a' }, '2', '3', '4', '5', '6']);
+	const createMark = await ctx.runtimeErrors.snapshot();
+	const shown = await ctx.call('ap/show', { uri: created.uri }, caller);
+	const [createdUser] = await ctx.sql('SELECT id FROM "user" WHERE uri=$1', [created.uri]);
+	assert.ok(createdUser, `ap/show did not create the featured actor: ${shown.status}`);
+	ctx.alias(createdUser.id, 'u:wm/featc');
+	const createdPins = await kit.until(pinsOf(createdUser.id), rows => rows.length >= 5);
+	await aliasNotes(createdUser.id, 'featc');
+	const createPath = {
+		response: shown.status === 200 ? { status: shown.status, type: shown.body.type, object: pick(shown.body.object, ['id', 'username', 'host']) } : kit.outcome(shown),
+		pins: createdPins.map(kit.label),
+		pinnedNoteIds: await pinnedNoteIds(createdUser.id),
+		requests: created.requests(),
+		runtimeErrors: (await ctx.runtimeErrors.since(createMark)).map(error => pick(error, ['kind', 'name', 'message'])),
+	};
+
+	// updatePerson (federation/update-remote-user) of a known actor also ends with updateFeatured.
+	const remote = await remoteActor(ctx.f, { id: 'soremote09', instanceId: 'soremote10', username: 'wmfeatu', host: '127.0.0.1', template: ctx.seed.users.stranger.id, inbox: ctx.queues.inbox, uri: `${ctx.loopback.origin}/social/users/wmfeatu`, inboxUrl: `${ctx.loopback.origin}/social/inbox/featu` });
+	ctx.alias(remote.id, 'u:wm/featu');
+	const updated = featuredPeer(ctx, { username: 'wmfeatu', prefix: 'featu', publicKeyPem: createPublicKey(remote.privateKey).export({ type: 'spki', format: 'pem' }) });
+	const pins = pinsOf(remote.id);
+	const update = async (items, done) => {
+		updated.setItems(items);
+		const from = ctx.loopback.requests.length;
+		const response = kit.outcome(await ctx.call('federation/update-remote-user', { userId: remote.id }, caller));
+		const rows = done ? await kit.until(pins, done) : await pins();
+		await aliasNotes(remote.id, 'featu');
+		return { response, pins: rows.map(kit.label), pinnedNoteIds: await pinnedNoteIds(remote.id), requests: updated.requests(from) };
+	};
+	const updatePath = {
+		v1: await update(['1', { article: 'a' }, '2', '3', '4', '5', '6'], rows => rows.length >= 5),
+		v2: await update(['2', '1'], rows => rows.length === 2),
+	};
+	// Bare URIs of notes not stored yet: updateFeatured resolves every item with one resolver, then
+	// resolveNote fetches each unknown Note's URI again with the same resolver; the recorded pins show
+	// what that leaves. Two items, so promiseLimit(2) starts both and nothing runs on afterwards.
+	updatePath.v3BareUris = await update([{ uri: '8' }, { uri: '9' }]);
+	const featuredColumn = (await ctx.sql('SELECT featured FROM "user" WHERE id=$1', [remote.id]))[0].featured;
+
+	// Add and Remove reach the inbox only after the update stored `featured`, which the cached actor must carry.
+	const steps = {};
+	// `done(after, before)` is the expected change; a step that should change nothing reads the rows once.
+	// `expected` is the inbox's HTTP status; a refused activity is never queued, so its workerResult is null.
+	const step = async (name, type, object, { target = updated.featured, done = () => true, expected = 202 } = {}) => {
+		const before = await pins();
+		const { status, workerResult } = await remote.post({ '@context': AS, id: `${remote.uri}/activities/${name}`, type, actor: remote.uri, target, object }, { name: `${type} ${name}`, expected });
+		const rows = await kit.until(pins, after => done(after, before));
+		await aliasNotes(remote.id, 'featu');
+		steps[name] = { status, workerResult, pins: rows.map(kit.label) };
+		return { before, rows };
+	};
+	const grew = (after, before) => after.length > before.length;
+	const otherActorNote = created.noteUri('1');
+	const otherTarget = `${remote.uri}/collections/other`;
+	// Positive controls: without them an unchanged row set could mean the activity never reached add() or remove().
+	// The negative cases run below the limit, so the limit alone would not explain an unchanged set.
+	const added = await step('addNew', 'Add', updated.noteUri('7'), { done: grew });
+	assert.equal(added.rows.length, added.before.length + 1, 'Add of a new note pins it');
+	await step('addDuplicate', 'Add', updated.noteUri('7'));
+	await step('addOtherActor', 'Add', otherActorNote);
+	await step('addWrongTarget', 'Add', updated.noteUri('3'), { target: otherTarget });
+	// The inbox's activity schema requires `type` on an object target, so this one is refused before queueing.
+	await step('addTargetObject', 'Add', updated.noteUri('3'), { target: { id: updated.featured }, expected: 400 });
+	// A typed object target reaches add(), which compares the target with the featured URL as a string.
+	await step('addTypedTargetObject', 'Add', updated.noteUri('3'), { target: { id: updated.featured, type: 'OrderedCollection' } });
+	await step('addToLimit3', 'Add', updated.noteUri('3'), { done: grew });
+	await step('addToLimit4', 'Add', updated.noteUri('4'), { done: grew });
+	await step('addOverLimit', 'Add', updated.noteUri('5'));
+	// removePinned does not await its delete.
+	const removed = await step('removePinned', 'Remove', updated.noteUri('7'), { done: (after, before) => after.length < before.length });
+	assert.equal(removed.rows.length, removed.before.length - 1, 'Remove of a pinned note unpins it');
+	await step('removeNotPinned', 'Remove', updated.noteUri('6'));
+	await step('removeOtherActor', 'Remove', otherActorNote);
+	await step('removeWrongTarget', 'Remove', updated.noteUri('2'), { target: otherTarget });
+	const leftovers = {
+		followings: (await ctx.sql('SELECT count(*)::integer AS n FROM following WHERE "followerId" = ANY($1) OR "followeeId" = ANY($1)', [[createdUser.id, remote.id]]))[0].n,
+		files: (await ctx.sql('SELECT count(*)::integer AS n FROM drive_file WHERE "userId" = ANY($1)', [[createdUser.id, remote.id]]))[0].n,
+	};
+	// Neither actor follows anyone nor serves attachments; leftovers would change later scenarios.
+	assert.deepEqual(leftovers, { followings: 0, files: 0 }, 'the featured actors leave no following rows or remote files');
+	return {
+		createPath,
+		updatePath,
+		featuredColumn,
+		steps,
+		pinnedNoteIdsAfter: await pinnedNoteIds(remote.id),
+		addRemoveRequests: updated.requests().filter(entry => ['/social/notes/featu-6', '/social/notes/featu-7'].includes(entry.path)),
+		leftovers,
+	};
+}
+
+async function pinDeliveries(ctx, kit) {
+	const pinner = await ctx.signup('sopinner');
+	const other = await ctx.signup('sopinother');
+	const origin = ctx.loopback.origin;
+	// The notes are posted before the remote follow, so they deliver nothing.
+	const notes = [];
+	for (let n = 1; n <= 6; n++) notes.push(await kit.post(pinner, { text: `wm pin ${n}` }, `n:wm/pin-${n}`));
+	const otherNote = await kit.post(other, { text: 'wm pin other' }, 'n:wm/pin-other');
+	ctx.loopback.route('POST', '/social/inbox/pin', { status: 202, type: 'text/plain', body: '' });
+	const remote = await remoteActor(ctx.f, { id: 'soremote11', instanceId: 'soremote12', username: 'sopinfollower', host: 'remote-so4.example.invalid', template: ctx.seed.users.stranger.id, inbox: ctx.queues.inbox, inboxUrl: `${origin}/social/inbox/pin` });
+	ctx.alias(remote.id, 'u:wm/pin-follower');
+	ctx.alias('soremote12', 'instance:wm/pin-follower');
+	const follow = { id: 'https://remote-so4.example.invalid/follows/1', type: 'Follow', actor: remote.uri, object: `${ctx.f.base}/users/${pinner.id}` };
+	const accept = await kit.deliveries(pinner.id, 1, () => remote.post({ '@context': AS, ...follow }), { deliver: true });
+	assert.deepEqual(accept.jobs?.map(job => [job.content.type, job.status]), [['Accept', 'completed']], 'the remote follow is accepted');
+	const followers = async () => (await ctx.sql('SELECT "followerId", "followerSharedInbox" FROM following WHERE "followeeId"=$1', [pinner.id]));
+
+	const [{ publicKey }] = await ctx.sql('SELECT "publicKey" FROM user_keypair WHERE "userId"=$1', [pinner.id]);
+	const received = (type, object) => {
+		const entry = ctx.loopback.requests.find(request => request.path === '/social/inbox/pin' && request.body?.type === type && request.body?.object === object);
+		return entry ? { method: entry.method, contentType: entry.headers['content-type'] ?? null, signature: verifyHttpSignature(entry, publicKey), body: withoutContext(entry.body) } : null;
+	};
+	const noteUrl = noteId => `${ctx.f.base}/notes/${noteId}`;
+	const pins = async () => (await ctx.sql('SELECT "noteId" FROM user_note_pining WHERE "userId"=$1 ORDER BY id', [pinner.id])).map(row => row.noteId);
+	const me = response => response.status === 200 ? { status: response.status, pinnedNoteIds: response.body.pinnedNoteIds } : kit.outcome(response);
+	const call = (endpoint, noteId) => ctx.call(endpoint, { noteId }, pinner);
+	// Every Add and Remove is captured, so none of them is delivered while a later step waits for its own.
+	// i/unpin packs its response before its un-awaited delete settles, so only the status of an unpin is recorded.
+	const delivered = async (endpoint, noteId, done) => {
+		const { response, jobs } = await kit.deliveries(pinner.id, 1, () => call(endpoint, noteId), { deliver: true });
+		return { response: endpoint === 'i/unpin' ? { status: response.status } : me(response), jobs, pins: await kit.until(pins, done) };
+	};
+
+	const pin1 = await delivered('i/pin', notes[0], rows => rows.includes(notes[0]));
+	pin1.received = received('Add', noteUrl(notes[0]));
+	const errors = {
+		alreadyPinned: me(await call('i/pin', notes[0])),
+		otherNote: me(await call('i/pin', otherNote)),
+		unknownNote: me(await call('i/pin', unknownId)),
+	};
+	const toLimit = [];
+	for (const noteId of notes.slice(1, 5)) {
+		const { response, jobs, pins: rows } = await delivered('i/pin', noteId, list => list.includes(noteId));
+		toLimit.push({ status: response.status, jobs: jobs?.map(job => ({ to: job.to, type: job.content.type, object: job.content.object, status: job.status })) ?? null, pins: rows });
+	}
+	const overLimit = { response: me(await call('i/pin', notes[5])), pins: await pins() };
+	const unpin1 = await delivered('i/unpin', notes[0], rows => !rows.includes(notes[0]));
+	unpin1.received = received('Remove', noteUrl(notes[0]));
+	// v12 delivers Remove even when the note was not pinned.
+	const unpinNotPinned = await delivered('i/unpin', notes[5], () => true);
+	unpinNotPinned.received = received('Remove', noteUrl(notes[5]));
+
+	// Leaving the follow would add this inbox to every later shared-inbox delivery (account deletion).
+	const undo = await kit.deliveries(pinner.id, 1, () => remote.post({ '@context': AS, id: 'https://remote-so4.example.invalid/follows/1/undo', type: 'Undo', actor: remote.uri, object: follow }), { deliver: true });
+	const followersAfterUndo = await kit.until(followers, rows => rows.length === 0);
+	assert.deepEqual(followersAfterUndo, [], 'the remote follower of sopinner is removed');
+	return {
+		follow: { jobs: accept.jobs?.map(job => ({ to: job.to, type: job.content.type, status: job.status })) ?? null },
+		pin1,
+		errors,
+		toLimit,
+		overLimit,
+		unpin1,
+		unpinNotPinned,
+		undoFollow: { jobs: undo.jobs?.map(job => ({ to: job.to, type: job.content.type, status: job.status })) ?? null, followers: followersAfterUndo },
+		pinnedNoteIds: (await ctx.call('users/show', { userId: pinner.id }, other)).body?.pinnedNoteIds ?? null,
+	};
+}
+
 export default {
 	name: 'social',
 	scenarios(ctx) {
@@ -966,6 +1198,8 @@ export default {
 			scenario('promo/read records reads of any note', promoRead),
 			scenario('test echoes validated parameters', echo),
 			scenario('users/recommendation fails for signed-in users', async () => kit.outcome(await ctx.call('users/recommendation', {}, await ctx.signup('sorecommend')))),
+			scenario('remote featured collections pin at most five notes', remoteFeatured),
+			scenario('i/pin and i/unpin deliver Add and Remove activities', pinDeliveries),
 			// Last in the module: the cascaded group antenna breaks every later note until it is forgotten.
 			scenario('users/groups/pull removes a member and strands the group antenna', groupPull, 'last'),
 		];
