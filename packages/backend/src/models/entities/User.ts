@@ -8,6 +8,9 @@ import { DriveFile } from './DriveFile.js';
 @Index('IDX_user_suspended_id', ['id'], { where: '"isSuspended" = true' })
 // GIN on tags; TypeORM cannot declare the method, so the migration creates it.
 @Index('IDX_user_tags_gin', { synchronize: false })
+// Prefix LIKE indexes (varchar_pattern_ops); TypeORM cannot declare opclasses, so the migration creates them.
+@Index('IDX_user_usernameLower_pattern', { synchronize: false })
+@Index('IDX_user_host_pattern', { synchronize: false })
 export class User {
 	@PrimaryColumn(id())
 	public id: string;

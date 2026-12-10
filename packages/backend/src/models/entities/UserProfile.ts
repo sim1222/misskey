@@ -7,6 +7,8 @@ import { Page } from './Page.js';
 // TODO: このテーブルで管理している情報すべてレジストリで管理するようにしても良いかも
 //       ただ、「emailVerified が true なユーザーを find する」のようなクエリは書けなくなるからウーン
 @Entity()
+// Serves email-address/available and update-email uniqueness checks.
+@Index('IDX_user_profile_email_verified', ['email'], { where: '"emailVerified" = true' })
 export class UserProfile {
 	@PrimaryColumn(id())
 	public userId: User['id'];
