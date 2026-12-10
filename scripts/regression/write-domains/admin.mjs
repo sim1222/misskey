@@ -14,8 +14,9 @@ import { zip } from '../zip-writer.mjs';
  *
  * Not covered: admin/server-info (host machine values), the delivery of the
  * relay Follow and Undo to an https inbox and refresh-remote-instance-metadata
- * (the app would need a trusted test CA before it starts), the objectStorage deleteFile
- * processor (needs a fake S3) and the chart processors (race the cron jobs).
+ * (the app would need a trusted test CA before it starts). The objectStorage
+ * deleteFile processor is covered by config-variants (object-storage) and the
+ * chart processors are covered by the charts domain.
  */
 const AS = 'https://www.w3.org/ns/activitystreams';
 const PUBLIC = `${AS}#Public`;

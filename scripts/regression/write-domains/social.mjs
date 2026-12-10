@@ -4,13 +4,15 @@ import { once } from 'node:events';
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { notified, requireBackend } from '../harness.mjs';
+import { notified, requireBackend, root } from '../harness.mjs';
+import { imageFacts } from '../image-facts.mjs';
 import { verifyHttpSignature } from '../loopback-server.mjs';
 import { remoteActor } from '../remote-actor.mjs';
 
 /**
- * Social and miscellaneous writes: groups, lists, abuse reports, drive files and
- * folders, notifications, follow invalidation and requests, service-worker
+ * Social and miscellaneous writes: groups, lists, abuse reports, drive files
+ * (including how /files serves them and their derivatives) and folders,
+ * notifications, follow invalidation and requests, service-worker
  * subscriptions, ap/show (including the alias fallback and rolled-back inserts),
  * clips, remote user refresh, messaging reads, reactions (duplicates and input
  * normalization), inbox replays of Like and Follow, unrenote, pages, promo
@@ -34,6 +36,8 @@ const withoutContext = ({ '@context': _context, ...activity }) => activity;
 const maskVersion = agent => agent?.replace(/^Misskey\/\S+/, 'Misskey/<version>') ?? null;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const exists = path => access(path).then(() => true, () => false);
+// Connection-level headers, left out of header names as o.http leaves them out.
+const transportHeaders = ['date', 'connection', 'keep-alive', 'transfer-encoding'];
 // Variation selectors and joiners are invisible in the recorded JSON.
 const codePoints = text => typeof text === 'string' ? [...text].map(char => char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ') : null;
 
@@ -421,6 +425,77 @@ async function uploadFromUrl(ctx, kit) {
 		steps,
 		files,
 		requests: ctx.loopback.requests.filter(entry => entry.path.startsWith('/social/files/')).map(entry => ({ method: entry.method, path: entry.path, status: entry.status, userAgent: maskVersion(entry.headers['user-agent']) })),
+	};
+}
+
+async function fileServing(ctx, kit) {
+	const user = await ctx.signup('soserve');
+	const resource = name => readFile(resolve(root, 'packages/backend/test/resources', name));
+	const fixture = name => readFile(resolve(root, 'scripts/regression/fixtures/images', name));
+	const uploads = [
+		['jp-png', ctx.uniquePng('serve-jp'), '\u753B\u50CF.png', 'image/png'],
+		['svg', await resource('image.svg'), 'image.svg', 'image/svg+xml'],
+		['rotate-jpg', await resource('rotate.jpg'), 'rotate.jpg', 'image/jpeg'],
+		['gif', await resource('anime.gif'), 'anime.gif', 'image/gif'],
+		['pdf', Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n', 'latin1'), 'wm-serve.pdf', 'application/pdf'],
+		['html-xml', Buffer.from('<?xml version="1.0"?><html><body>x</body></html>'), 'wm-serve.xml', 'application/xml'],
+		['text', Buffer.from('wm serve text\n'), 'wm-serve.txt', 'text/plain'],
+		['orient6-gps-jpg', await fixture('quadrants-orient6-gps.jpg'), 'quadrants-orient6-gps.jpg', 'image/jpeg'],
+		['exif-chunk-png', await fixture('exif-chunk.png'), 'exif-chunk.png', 'image/png'],
+		['wide-2049-png', await fixture('wide-2049.png'), 'wide-2049.png', 'image/png'],
+		['static-webp', await fixture('static.webp'), 'static.webp', 'image/webp'],
+	];
+	const get = async (url, read, headers = {}) => {
+		const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+		const bytes = Buffer.from(await response.arrayBuffer());
+		return {
+			status: response.status,
+			headers: ctx.o.responseHeaders(response.headers),
+			headerNames: [...new Set(response.headers.keys())].filter(name => !transportHeaders.includes(name)).sort(),
+			...read(bytes, response),
+		};
+	};
+	const original = bytes => ({ sha256: sha256(bytes) });
+	// Derivative bytes and encoder chunks/segments change with the image library; pin the stable container facts only.
+	const derivative = bytes => {
+		try {
+			const { format, width, height, alpha, exif, icc, xmp } = imageFacts(bytes);
+			return { facts: { format, width, height, alpha, exif, icc, xmp } };
+		} catch (error) {
+			return { facts: null, unreadable: error.message };
+		}
+	};
+	// The fixture directory differs between runs.
+	const fallback = (bytes, response) => /^text\//.test(response.headers.get('content-type') ?? '')
+		? { text: bytes.toString('utf8').replaceAll(ctx.f.directory, '<root>') }
+		: { sha256: sha256(bytes) };
+
+	const rows = {};
+	const files = {};
+	for (const [name, bytes, fileName, type] of uploads) {
+		const file = await kit.upload(user, bytes, fileName, type);
+		ctx.alias(file.id, `file:wm:serve/${name}`);
+		const [row] = await ctx.sql('SELECT name, type, "webpublicType", properties, url, "thumbnailUrl", "webpublicUrl", "accessKey", "thumbnailAccessKey", "webpublicAccessKey" FROM drive_file WHERE id=$1', [file.id]);
+		for (const key of ['url', 'thumbnailUrl', 'webpublicUrl']) ctx.alias(row[key], `file:wm:serve/${name}:${key}`);
+		for (const key of ['accessKey', 'thumbnailAccessKey', 'webpublicAccessKey']) ctx.alias(row[key], `key:wm:serve/${name}:${key}`);
+		rows[name] = row;
+		files[name] = {
+			type: row.type,
+			webpublicType: row.webpublicType,
+			properties: row.properties,
+			original: await get(row.url, original),
+			thumbnail: row.thumbnailUrl && await get(row.thumbnailUrl, derivative),
+			webpublic: row.webpublicUrl && await get(row.webpublicUrl, derivative),
+		};
+	}
+	const jp = rows['jp-png'];
+	return {
+		storedJapaneseName: codePoints(jp.name),
+		files,
+		alternateRoute: await get(`${ctx.f.base}/files/${jp.accessKey}/custom-name.bin`, original),
+		range: await get(jp.url, original, { range: 'bytes=0-9' }),
+		crossOrigin: await get(jp.url, original, { origin: 'https://origin.example.invalid' }),
+		unknownKey: await get(`${ctx.f.base}/files/sounknownkey`, fallback),
 	};
 }
 
@@ -1518,6 +1593,8 @@ export default {
 			scenario('inbox replays of Like and Follow keep one row', remoteReplays),
 			scenario('ap/show falls back to the stored actor for an alias URL', actorAliasFallback),
 			scenario('ap/show leaves no partial rows when an insert fails', apRollbacks),
+			// After every other normal scenario of this module, so that none of them sees its user or files.
+			scenario('drive files are served with their headers and derivatives', fileServing),
 			// Last in the module: the cascaded group antenna breaks every later note until it is forgotten.
 			scenario('users/groups/pull removes a member and strands the group antenna', groupPull, 'last'),
 		];

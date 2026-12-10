@@ -27,6 +27,60 @@ const baseline = resolve(root, 'scripts/regression/write-matrix-baseline.json');
 
 const sortedErrors = errors => errors.map(error => JSON.stringify(error)).sort().map(error => JSON.parse(error));
 
+// Queue keys whose existence depends on the moment of the scan: the lists of
+// jobs in flight, and the keys Bull's timers set with a short expiry.
+const transientQueueKeys = new Set(['active', 'wait', 'stalled', 'stalled-check', 'limiter']);
+const maskSegment = segment => /^\d+$/.test(segment) ? '<n>'
+	: /^([0-9a-z]{10}|[0-9a-f]{16,}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.test(segment) ? '<id>'
+	: segment;
+
+/**
+ * The structure of a Redis key (without the fixture prefix), with job ids,
+ * counters and AIDs replaced by placeholders; null for a key that exists only
+ * for a moment.
+ */
+function keyShape(key) {
+	const [head, ...rest] = key.split(':');
+	if (head === 'queue') {
+		const [name, ...parts] = rest;
+		if (transientQueueKeys.has(parts.join(':')) || parts.at(-1) === 'lock') return null;
+		return ['queue', name, ...parts.map(maskSegment)].join(':');
+	}
+	// ratelimiter: limit:<actor>:<limit key>[:min]. Each key expires with its own
+	// window after the last call (seconds for :min), so the limit key is folded.
+	if (head === 'limit') {
+		if (rest.at(-1) === 'min') return null;
+		const actor = rest[0]?.startsWith('ip-') ? 'ip-<hash>' : maskSegment(rest[0] ?? '');
+		return ['limit', actor, ...(rest.length > 1 ? ['<key>'] : [])].join(':');
+	}
+	// TypeORM's query result cache: a named cache id is kept; an unlabelled query
+	// cached by its SQL text embeds parameters (dates, ids) and expires on its own TTL.
+	if (head === 'query') return key.includes(' -- PARAMETERS: ') ? null : key;
+	// redis-lock keys exist only while a lock is held.
+	if (head.startsWith('lock.')) return null;
+	return key.replace(/https?:\/\/\S*/g, '<url>').split(':').map(maskSegment).join(':');
+}
+
+/** A member of a Bull repeat zset (name:jobId:endDate:tz:cron) with timestamps and hashes masked. */
+const repeatMemberShape = member => member.split(':')
+	.map(segment => /^\d{10,}$/.test(segment) ? '<n>' : /^[0-9a-f]{16,}$/.test(segment) ? '<id>' : segment)
+	.join(':');
+
+/** The shapes of the fixture's Redis keys and of the system queue's repeat entries, sorted and unique; no counts or TTLs. */
+async function redisShapes(f) {
+	const prefix = f.redisPrefix ?? f.name;
+	const keys = new Set();
+	let cursor = '0';
+	do {
+		const [next, found] = await f.redis.scan(cursor, 'MATCH', `${prefix}:*`, 'COUNT', 100);
+		cursor = next;
+		for (const key of found) keys.add(key.slice(prefix.length + 1));
+	} while (cursor !== '0');
+	const members = await f.redis.zrange(`${prefix}:queue:system:repeat`, 0, -1);
+	const shapes = values => [...new Set(values.filter(value => value !== null))].sort();
+	return { keyShapes: shapes([...keys].map(keyShape)), systemRepeatMemberShapes: shapes(members.map(repeatMemberShape)) };
+}
+
 async function main() {
 	const started = Date.now();
 	const f = await fixture({ output: 'write-matrix' });
@@ -160,6 +214,9 @@ async function main() {
 				scenarios++;
 			}
 		}
+		// After every phase, so that no domain has to be the last one to run.
+		o.record('write redis key shapes', await redisShapes(f));
+		problems.push(...embedded('write redis key shapes'));
 		await writeFile(resolve(f.output, 'summary.json'), JSON.stringify({
 			domains: domains.map(domain => domain.name),
 			scenarios,

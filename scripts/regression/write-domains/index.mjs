@@ -2,6 +2,37 @@ import example from './example.mjs';
 import social from './social.mjs';
 import account from './account.mjs';
 import admin from './admin.mjs';
+import queue from './queue.mjs';
+import media from './media.mjs';
+import queueBoard from './queue-board.mjs';
+import remoteResolution from './remote-resolution.mjs';
+import signup from './signup.mjs';
+import signin from './signin.mjs';
+import legacyState from './legacy-state.mjs';
+import uploadEnvelope from './upload-envelope.mjs';
+import enforcement from './enforcement.mjs';
+import deliveryOutcomes from './delivery-outcomes.mjs';
+import federationIn from './federation-in.mjs';
+import federationOut from './federation-out.mjs';
+import charts from './charts.mjs';
 
 // Domains set up and run in this order (within each phase: normal, late, last).
-export default [example, social, account, admin];
+export default [
+	example,
+	social,
+	account,
+	admin,
+	queue,
+	media,
+	queueBoard,
+	remoteResolution,
+	signup,
+	signin,
+	legacyState,
+	uploadEnvelope,
+	enforcement,
+	deliveryOutcomes,
+	federationIn,
+	federationOut,
+	charts,
+];
