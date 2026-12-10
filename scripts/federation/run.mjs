@@ -50,7 +50,7 @@ try {
 	const allowedPrivateNetworks = isolatedNetwork.IPAM.Config.map(entry => entry.Subnet).filter(subnet => subnet && !subnet.includes(':'));
 	assert.equal(allowedPrivateNetworks.length, 1, 'Expected a dedicated IPv4 fixture subnet');
 	const pg = await run('postgres', ['--tmpfs', '/var/lib/postgresql', '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', 'postgres:18-alpine']);
-	const redis = await run('redis', ['redis:7-alpine', 'redis-server', '--save', '', '--appendonly', 'no']);
+	const redis = await run('redis', ['redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe', 'redis-server', '--save', '', '--appendonly', 'no']);
 	// The image's initialization server listens only on the Unix socket and then restarts; TCP readiness
 	// means the final server is up.
 	await wait(() => docker('exec', pg, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres'), 'PostgreSQL 18');
