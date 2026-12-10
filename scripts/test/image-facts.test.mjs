@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { crc32 } from '../regression/crc32.mjs';
@@ -6,6 +7,7 @@ import { imageFacts } from '../regression/image-facts.mjs';
 import { withChunk, withTextChunk } from '../regression/png-text.mjs';
 
 const resource = name => readFile(new URL(`../../packages/backend/test/resources/${name}`, import.meta.url));
+const fixture = name => readFile(new URL(`../regression/fixtures/images/${name}`, import.meta.url));
 const noExif = { present: false, orientation: null, gps: false };
 
 function pngChunk(type, data = Buffer.alloc(0)) {
@@ -224,4 +226,39 @@ test('a Uint8Array view is read like a Buffer', async () => {
 	const padded = new Uint8Array(bytes.length + 4);
 	padded.set(bytes, 4);
 	assert.deepEqual(imageFacts(padded.subarray(4)), imageFacts(bytes));
+});
+
+test('committed image fixtures keep their bytes and container facts', async () => {
+	const expected = {
+		'quadrants.png': ['726666efe438651949f80bdf1d5050865880fcff53b9a5073c835b37a8ce37cf', {
+			format: 'png', width: 64, height: 64, alpha: false, chunks: ['IHDR', 'pHYs', 'IEND'], exif: noExif, icc: false, xmp: false,
+		}],
+		'quadrants-orient6-gps.jpg': ['9a692ae85815facc28d1635bd4c888b2a359bc71663f9711677e01f93a9cc570', {
+			format: 'jpeg', width: 64, height: 64, alpha: false,
+			segments: ['APP1', 'DQT', 'DQT', 'SOF0', 'DHT', 'DHT', 'DHT', 'DHT', 'SOS'],
+			exif: { present: true, orientation: 6, gps: true }, icc: false, xmp: false,
+		}],
+		'exif-chunk.png': ['0820551dd8e47b1819ef068561c7e025740b532a134335e2dc9994e53da9c858', {
+			format: 'png', width: 64, height: 64, alpha: false, chunks: ['IHDR', 'pHYs', 'eXIf', 'IEND'],
+			exif: { present: true, orientation: 1, gps: false }, icc: false, xmp: false,
+		}],
+		'wide-2049.png': ['8f1e174d9f75934a96bb1e756c3d156eee980d2a3d8ea0ffa5f5ac2e89b85ea9', {
+			format: 'png', width: 2049, height: 32, alpha: false, chunks: ['IHDR', 'pHYs', 'IEND'], exif: noExif, icc: false, xmp: false,
+		}],
+		'static.webp': ['1950026e2118da6a0a7aeb6be1e76ea704b08fccd910600fe6523efeddff2810', {
+			format: 'webp', width: 64, height: 64, alpha: false, chunks: ['VP8L'], exif: noExif, icc: false, xmp: false,
+		}],
+	};
+	for (const [name, [digest, facts]] of Object.entries(expected)) {
+		const bytes = await fixture(name);
+		assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, name);
+		assert.deepEqual(imageFacts(bytes), facts, name);
+	}
+});
+
+test('exif-chunk.png is quadrants.png with a little-endian eXIf chunk before IDAT holding only Orientation 1', async () => {
+	const base = await fixture('quadrants.png');
+	const idat = base.indexOf(Buffer.from('IDAT', 'latin1')) - 4;
+	const expected = Buffer.concat([base.subarray(0, idat), pngChunk('eXIf', tiff({ little: true, orientation: 1 })), base.subarray(idat)]);
+	assert.deepEqual(await fixture('exif-chunk.png'), expected);
 });

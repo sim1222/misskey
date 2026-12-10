@@ -5,3 +5,7 @@
 *.glb -diff -text
 *.blend -diff -text
 *.afdesign -diff -text
+# Regression inputs read byte for byte: never convert line endings.
+scripts/regression/media-corpus/* binary
+scripts/regression/fixtures/images/* binary
+scripts/regression/fixtures/images/*.md text diff
