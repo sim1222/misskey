@@ -10283,6 +10283,18 @@
       "url": "<instance>/@regalice"
     },
     "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
     "status": 200
   },
   "activitypub public note": {
@@ -10341,6 +10353,18 @@
       "type": "Note"
     },
     "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
     "status": 200
   },
   "activitypub home note": {
@@ -10399,16 +10423,48 @@
       "type": "Note"
     },
     "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8",
+      "vary": "Accept"
+    },
     "status": 200
   },
   "activitypub hides followers": {
     "body": "Not Found",
     "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Accept"
+    },
     "status": 404
   },
   "activitypub hides specified": {
     "body": "Not Found",
     "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8",
+      "vary": "Accept"
+    },
     "status": 404
   },
   "activitypub followers collection": {
@@ -10444,6 +10500,16 @@
       "type": "OrderedCollection"
     },
     "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
     "status": 200
   },
   "activitypub following collection": {
@@ -10479,6 +10545,16 @@
       "type": "OrderedCollection"
     },
     "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
     "status": 200
   },
   "activitypub outbox": {
@@ -10696,6 +10772,14 @@
       "type": "OrderedCollectionPage"
     },
     "contentType": "application/activity+json; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "application/activity+json; charset=utf-8"
+    },
     "status": 200
   },
   "webfinger local user": {
@@ -10719,11 +10803,39 @@
       "subject": "acct:regalice@<instance-host>"
     },
     "contentType": "application/jrd+json",
+    "headerNames": [
+      "access-control-allow-headers",
+      "access-control-allow-methods",
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "cache-control",
+      "content-length",
+      "content-type",
+      "vary"
+    ],
+    "headers": {
+      "access-control-allow-headers": "Accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "Vary",
+      "cache-control": "public, max-age=180",
+      "content-length": "<present>",
+      "content-type": "application/jrd+json",
+      "vary": "Accept"
+    },
     "status": 200
   },
   "unsigned inbox refused": {
     "body": "Unauthorized",
     "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
     "status": 401
   },
   "hide follow graph": {
@@ -10816,6 +10928,16 @@
   "activitypub private followers denied": {
     "body": "Forbidden",
     "contentType": "text/plain; charset=utf-8",
+    "headerNames": [
+      "cache-control",
+      "content-length",
+      "content-type"
+    ],
+    "headers": {
+      "cache-control": "public, max-age=30",
+      "content-length": "<present>",
+      "content-type": "text/plain; charset=utf-8"
+    },
     "status": 403
   },
   "restore follow graph": {

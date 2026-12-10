@@ -182,21 +182,22 @@ async function streaming(f, o, alice) {
 
 async function federation(f, o, alice, notes) {
 	const headers = { accept: 'application/activity+json' };
-	const actor = await o.http('activitypub actor', `/users/${alice.id}`, 200, { headers });
+	const observe = { headers: true, headerNames: true };
+	const actor = await o.http('activitypub actor', `/users/${alice.id}`, 200, { headers, observe });
 	assert.equal(actor.type, 'Person');
 	assert.equal(actor.inbox, `${f.base}/users/${alice.id}/inbox`);
 	for (const visibility of ['public', 'home']) {
-		const note = await o.http(`activitypub ${visibility} note`, `/notes/${notes[visibility].id}`, 200, { headers });
+		const note = await o.http(`activitypub ${visibility} note`, `/notes/${notes[visibility].id}`, 200, { headers, observe });
 		assert.equal(note.type, 'Note');
 	}
-	for (const visibility of ['followers', 'specified']) await o.http(`activitypub hides ${visibility}`, `/notes/${notes[visibility].id}`, 404, { headers });
-	await o.http('activitypub followers collection', `/users/${alice.id}/followers`, 200, { headers });
-	await o.http('activitypub following collection', `/users/${alice.id}/following`, 200, { headers });
-	await o.http('activitypub outbox', `/users/${alice.id}/outbox?page=true`, 200, { headers });
-	await o.http('webfinger local user', `/.well-known/webfinger?resource=acct:regalice@${new URL(f.base).host}`);
-	await o.http('unsigned inbox refused', '/inbox', 401, { method: 'POST', headers: { 'content-type': 'application/activity+json' }, body: JSON.stringify({ type: 'Create', actor: 'https://remote.invalid/users/alice', object: {} }) });
+	for (const visibility of ['followers', 'specified']) await o.http(`activitypub hides ${visibility}`, `/notes/${notes[visibility].id}`, 404, { headers, observe });
+	await o.http('activitypub followers collection', `/users/${alice.id}/followers`, 200, { headers, observe });
+	await o.http('activitypub following collection', `/users/${alice.id}/following`, 200, { headers, observe });
+	await o.http('activitypub outbox', `/users/${alice.id}/outbox?page=true`, 200, { headers, observe });
+	await o.http('webfinger local user', `/.well-known/webfinger?resource=acct:regalice@${new URL(f.base).host}`, 200, { observe });
+	await o.http('unsigned inbox refused', '/inbox', 401, { method: 'POST', headers: { 'content-type': 'application/activity+json' }, body: JSON.stringify({ type: 'Create', actor: 'https://remote.invalid/users/alice', object: {} }), observe });
 	await o.api('hide follow graph', 'i/update', { ffVisibility: 'private' }, alice);
-	await o.http('activitypub private followers denied', `/users/${alice.id}/followers`, 403, { headers });
+	await o.http('activitypub private followers denied', `/users/${alice.id}/followers`, 403, { headers, observe });
 	await o.api('restore follow graph', 'i/update', { ffVisibility: 'public' }, alice);
 }
 

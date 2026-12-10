@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { localHost, root } from '../regression/harness.mjs';
-import { Observations, differences, verifyBaseline } from '../regression/observations.mjs';
+import { Observations, differences, normalizeHashedAssets, verifyBaseline } from '../regression/observations.mjs';
 import { changedLines, uncoveredChanges } from '../regression/changed-coverage.mjs';
 import { requireBackend } from '../regression/harness.mjs';
-import { createHash } from 'node:crypto';
 import { unitSourceFingerprint, verifiedUnitCoverage } from '../regression/unit-coverage.mjs';
 
 test('fixture refuses non-local service hosts before database creation', () => {
@@ -228,4 +228,157 @@ test('determinism compares the recorded runs of one suite in run order', async (
 	const { runFiles } = await import('../regression/determinism.mjs');
 	assert.deepEqual(runFiles(['read-matrix-run-10.json', 'read-matrix-run-2.json', 'regression-run-1.json', 'read-matrix-report.json', 'read-matrix-run-1.json'], 'read-matrix'),
 		['read-matrix-run-1.json', 'read-matrix-run-2.json', 'read-matrix-run-10.json']);
+});
+
+test('http records the same fields as before unless more of the response is observed', async () => {
+	const { createServer } = await import('node:http');
+	const server = createServer((request, response) => {
+		response.setHeader('content-type', 'application/json');
+		response.setHeader('cache-control', 'max-age=180');
+		response.end(JSON.stringify({ path: request.url }));
+	});
+	await new Promise(listening => server.listen(0, '127.0.0.1', listening));
+	try {
+		const o = new Observations(`http://127.0.0.1:${server.address().port}`);
+		assert.deepEqual(await o.http('plain', '/plain', 200, { headers: { accept: 'application/json' } }), { path: '/plain' });
+		assert.deepEqual(o.values.plain, { body: { path: '/plain' }, contentType: 'application/json', status: 200 });
+	} finally { server.close(); }
+});
+
+test('http observes allowlisted headers, header presence and header names with normalized values', async () => {
+	const { createServer } = await import('node:http');
+	let base;
+	let generated;
+	const server = createServer((request, response) => {
+		if (request.url === '/chunked') {
+			response.setHeader('content-type', 'text/plain');
+			response.write('chunk');
+			response.end();
+			return;
+		}
+		response.setHeader('content-type', 'application/activity+json; charset=utf-8');
+		response.setHeader('cache-control', 'public, max-age=180');
+		response.setHeader('content-disposition', 'inline; filename="a.png"');
+		response.setHeader('content-security-policy', "default-src 'none'");
+		response.setHeader('x-frame-options', 'DENY');
+		response.setHeader('x-content-type-options', 'nosniff');
+		response.setHeader('vary', 'Accept, Accept-Encoding');
+		response.setHeader('location', `${base}/notes/abcdefghij01?from=${generated}`);
+		response.setHeader('access-control-allow-origin', base);
+		response.setHeader('access-control-expose-headers', 'Link');
+		response.setHeader('etag', `W/"${Date.now()}"`);
+		response.setHeader('last-modified', new Date().toUTCString());
+		response.setHeader('x-request-id', String(Math.random()));
+		response.setHeader('set-cookie', 'session=random');
+		response.end('{}');
+	});
+	await new Promise(listening => server.listen(0, '127.0.0.1', listening));
+	try {
+		base = `http://127.0.0.1:${server.address().port}`;
+		const o = new Observations(base);
+		o.alias('abcdefghij01', 'note');
+		generated = (Date.now() - Date.UTC(2000, 0, 1)).toString(36).padStart(8, '0') + 'x1';
+		const aliases = o.aliases.size;
+		await o.http('headers', '/headers', 200, { observe: { headers: true, headerNames: true } });
+		assert.deepEqual(o.values.headers.headers, {
+			'access-control-allow-origin': '<instance>',
+			'access-control-expose-headers': 'Link',
+			'cache-control': 'public, max-age=180',
+			'content-disposition': 'inline; filename="a.png"',
+			'content-length': '<present>',
+			'content-security-policy': "default-src 'none'",
+			'content-type': 'application/activity+json; charset=utf-8',
+			etag: '<present>',
+			'last-modified': '<present>',
+			location: '<instance>/notes/<note>?from=<generated-id>',
+			vary: 'Accept, Accept-Encoding',
+			'x-content-type-options': 'nosniff',
+			'x-frame-options': 'DENY',
+		});
+		assert.equal(o.aliases.size, aliases, 'header values create no aliases');
+		assert.deepEqual(o.values.headers.headerNames, ['access-control-allow-origin', 'access-control-expose-headers', 'cache-control', 'content-disposition', 'content-length', 'content-security-policy', 'content-type', 'etag', 'last-modified', 'location', 'set-cookie', 'vary', 'x-content-type-options', 'x-frame-options', 'x-request-id']);
+		const raw = await fetch(`${base}/chunked`);
+		await raw.text();
+		for (const header of ['date', 'connection', 'keep-alive', 'transfer-encoding']) assert.ok(raw.headers.has(header), `the server sends ${header}`);
+		await o.http('chunked', '/chunked', 200, { observe: { headers: true, headerNames: true } });
+		assert.deepEqual(o.values.chunked.headers, { 'content-type': 'text/plain' }, 'absent headers stay absent');
+		assert.deepEqual(o.values.chunked.headerNames, ['content-type'], 'transport headers are left out');
+		assert.deepEqual(o.values.chunked.body, 'chunk');
+	} finally { server.close(); }
+});
+
+test('http keeps a redirect response when asked to', async () => {
+	const { createServer } = await import('node:http');
+	let base;
+	const server = createServer((request, response) => {
+		if (request.url === '/target') return response.end('target');
+		response.statusCode = 302;
+		response.setHeader('location', `${base}/target`);
+		response.end();
+	});
+	await new Promise(listening => server.listen(0, '127.0.0.1', listening));
+	try {
+		base = `http://127.0.0.1:${server.address().port}`;
+		const o = new Observations(base);
+		await o.http('manual', '/redirect', 302, { redirect: 'manual', observe: { headers: true, body: 'none' } });
+		assert.deepEqual(o.values.manual, { contentType: null, headers: { 'content-length': '<present>', location: '<instance>/target' }, status: 302 });
+		assert.equal(await o.http('followed', '/redirect'), 'target');
+		assert.equal(o.values.followed.status, 200);
+	} finally { server.close(); }
+});
+
+test('http records the body as parsed, as a digest, not at all or through a function', async () => {
+	const { createServer } = await import('node:http');
+	const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0xff, 0x00, 0x7b]);
+	const server = createServer((request, response) => response.end(request.url === '/binary' ? bytes : `{"url":"http://127.0.0.1:${server.address().port}/x"}`));
+	await new Promise(listening => server.listen(0, '127.0.0.1', listening));
+	try {
+		const base = `http://127.0.0.1:${server.address().port}`;
+		const o = new Observations(base);
+		await o.http('digest', '/binary', 200, { observe: { body: 'sha256' } });
+		assert.deepEqual(o.values.digest.body, { sha256: createHash('sha256').update(bytes).digest('hex') });
+		assert.deepEqual(await o.http('none', '/json', 200, { observe: { body: 'none' } }), { url: `${base}/x` }, 'the parsed body is still returned');
+		assert.ok(!Object.hasOwn(o.values.none, 'body'));
+		await o.http('function', '/json', 200, { observe: { body: (raw, response) => ({ length: raw.length, url: JSON.parse(raw).url, status: response.status }) } });
+		assert.deepEqual(o.values.function.body, { length: Buffer.byteLength(`{"url":"${base}/x"}`), status: 200, url: '<instance>/x' });
+		await assert.rejects(o.http('unknown mode', '/json', 200, { observe: { body: 'md5' } }), /unknown body mode md5/);
+		await assert.rejects(o.http('wrong status', '/binary', 404, { observe: { body: 'none' } }), /wrong status: /, 'a wrong status is reported in every body mode');
+		assert.ok(!Object.hasOwn(o.values, 'wrong status'));
+	} finally { server.close(); }
+});
+
+test('hashed client asset names are normalized to their name and extension', () => {
+	assert.equal(normalizeHashedAssets('http://127.0.0.1:12345/assets/app-CHywW0Bd.js'), 'http://127.0.0.1:12345/assets/<asset:app.js>');
+	assert.equal(normalizeHashedAssets('/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff'), '/assets/<asset:KaTeX_Caligraphic-Regular.woff>');
+	assert.equal(normalizeHashedAssets('/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2'), '/assets/<asset:KaTeX_Caligraphic-Bold.woff2>');
+	assert.equal(normalizeHashedAssets('<link href="/assets/app-CHywW0Bd.css"><script src="/assets/vue-Ab_d-123.js.map">'), '<link href="/assets/<asset:app.css>"><script src="/assets/<asset:vue.js.map>">');
+	assert.equal(normalizeHashedAssets('See /assets/app-CHywW0Bd.js.'), 'See /assets/<asset:app.js>.', 'a trailing period is not part of the extension');
+	for (const unchanged of ['/assets/ai.png', '/assets/emoji-picker.png', '/static-assets/app-CHywW0Bd.js', 'app-CHywW0Bd.js']) assert.equal(normalizeHashedAssets(unchanged), unchanged);
+	const date = new Date(0);
+	assert.deepEqual(normalizeHashedAssets({ list: ['/assets/app-CHywW0Bd.js', 1, null], nested: { src: '/assets/misskey-AbCdEf12.svg' }, date }), { list: ['/assets/<asset:app.js>', 1, null], nested: { src: '/assets/<asset:misskey.svg>' }, date });
+});
+
+test('only observations that opt in normalize hashed client asset names', async () => {
+	const o = new Observations('http://127.0.0.1:12345');
+	assert.equal(o.normalize('/assets/misskey-AbCdEf12.svg'), '/assets/misskey-AbCdEf12.svg', 'other suites record asset paths as they are');
+	o.record('direct', { src: '/assets/misskey-AbCdEf12.svg' });
+	assert.equal(o.values.direct.src, '/assets/misskey-AbCdEf12.svg');
+	const { createServer } = await import('node:http');
+	const server = createServer((request, response) => {
+		response.setHeader('content-type', 'text/html');
+		response.setHeader('location', '/assets/app-CHywW0Bd.js');
+		response.end('<script src="/assets/app-CHywW0Bd.js"></script>');
+	});
+	await new Promise(listening => server.listen(0, '127.0.0.1', listening));
+	try {
+		const http = new Observations(`http://127.0.0.1:${server.address().port}`);
+		const html = await http.http('plain', '/');
+		assert.equal(http.values.plain.body, '<script src="/assets/app-CHywW0Bd.js"></script>', 'without observe the record is unchanged');
+		assert.equal(html, '<script src="/assets/app-CHywW0Bd.js"></script>', 'the returned body is never normalized');
+		await http.http('observed', '/', 200, { observe: {} });
+		assert.equal(http.values.observed.body, '<script src="/assets/<asset:app.js>"></script>');
+		await http.http('observed headers', '/', 200, { observe: { headers: true, body: (raw) => ({ text: raw.toString() }) } });
+		assert.equal(http.values['observed headers'].headers.location, '/assets/<asset:app.js>');
+		assert.equal(http.values['observed headers'].body.text, '<script src="/assets/<asset:app.js>"></script>');
+	} finally { server.close(); }
 });

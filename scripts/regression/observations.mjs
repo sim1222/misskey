@@ -1,6 +1,30 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { embeddedAids } from './aid.mjs';
+
+/** Response headers whose normalized value `o.http` records with `observe.headers`. */
+const recordedHeaders = ['cache-control', 'content-type', 'content-disposition', 'content-security-policy', 'x-frame-options', 'vary', 'location', 'x-content-type-options'];
+/** Response headers whose value differs between runs or builds; only their presence is recorded. */
+const presenceHeaders = ['etag', 'last-modified', 'content-length'];
+/** Connection-level headers left out of `observe.headerNames`. */
+const transportHeaders = ['date', 'connection', 'keep-alive', 'transfer-encoding'];
+// Vite names built client files `<name>-<8 characters of hash>.<ext>`; the hash may itself contain `-` or `_`.
+const hashedAsset = /\/assets\/([\w.-]+?)-[\w-]{8}\.(\w+(?:\.\w+)*)(?![\w-])/g;
+
+/**
+ * `value` with every built client file path `/assets/<name>-<hash>.<ext>`
+ * inside its strings replaced by `/assets/<asset:<name>.<ext>>`, so that
+ * observations survive a rebuild that changes the hashes. Recurses into
+ * arrays and plain objects; other values are returned as they are.
+ */
+export function normalizeHashedAssets(value) {
+	if (typeof value === 'string') return value.replace(hashedAsset, '/assets/<asset:$1.$2>');
+	if (Array.isArray(value)) return value.map(normalizeHashedAssets);
+	if (value && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value))) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeHashedAssets(item)]));
+	return value;
+}
 
 export class Observations {
 	/**
@@ -16,6 +40,7 @@ export class Observations {
 		this.aliases = new Map();
 		this.values = {};
 		this.calls = new Map();
+		this.started = Date.now();
 	}
 	alias(value, label) {
 		assert.equal(typeof value, 'string');
@@ -93,16 +118,57 @@ export class Observations {
 		if (unsettled) throw unsettled;
 		return body;
 	}
-	async http(name, path, expected = 200, options = {}) {
-		const response = await fetch(`${this.base}${path}`, { ...options, signal: AbortSignal.timeout(15000) });
-		const body = await response.text();
+	/**
+	 * Requests `path` and records its status, content type and body. `init` is
+	 * passed to fetch (e.g. `headers`, `body`, `redirect: 'manual'`), except
+	 * `observe`, which opts in to more of the response. Passing `observe`
+	 * (even `{}`) also normalizes hashed client asset names in everything
+	 * recorded (`normalizeHashedAssets`).
+	 * - `headers`: the normalized values of `recordedHeaders` and of every
+	 *   `access-control-*` header, and `<present>` for `presenceHeaders`;
+	 * - `headerNames`: the sorted names of all headers but `transportHeaders`;
+	 * - `body`: `'sha256'` records the digest of the body bytes as fetch
+	 *   returns them (after any content-encoding is decoded), `'none'` omits
+	 *   the body, and a function records `fn(bytes, response)`. By default the
+	 *   body is recorded as JSON, or as text when it is not JSON.
+	 * Returns the body parsed as JSON, or as text, whatever is recorded.
+	 */
+	async http(name, path, expected = 200, { observe, ...init } = {}) {
+		const response = await fetch(`${this.base}${path}`, { ...init, signal: AbortSignal.timeout(15000) });
+		const bytes = Buffer.from(await response.arrayBuffer());
+		const text = new TextDecoder().decode(bytes);
 		const unsettled = await this.settle().then(() => null, error => error);
-		assert.equal(response.status, expected, `${name}: ${body.slice(0, 500)}`);
+		assert.equal(response.status, expected, `${name}: ${text.slice(0, 500)}`);
 		let parsed;
-		try { parsed = JSON.parse(body); } catch { parsed = body; }
-		this.record(name, { status: response.status, contentType: response.headers.get('content-type'), body: parsed });
+		try { parsed = JSON.parse(text); } catch { parsed = text; }
+		const observed = { status: response.status, contentType: response.headers.get('content-type') };
+		const opted = observe ?? {};
+		if (opted.body === 'sha256') observed.body = { sha256: createHash('sha256').update(bytes).digest('hex') };
+		else if (typeof opted.body === 'function') observed.body = await opted.body(bytes, response);
+		else if (opted.body === undefined) observed.body = parsed;
+		else assert.equal(opted.body, 'none', `${name}: unknown body mode ${opted.body}`);
+		if (opted.headers) observed.headers = this.responseHeaders(response.headers);
+		if (opted.headerNames) observed.headerNames = [...new Set(response.headers.keys())].filter(header => !transportHeaders.includes(header)).sort();
+		this.record(name, observe ? normalizeHashedAssets(observed) : observed);
 		if (unsettled) throw unsettled;
 		return parsed;
+	}
+	/**
+	 * Header values normalized like recorded strings. Ids generated since this
+	 * object was created that have no alias become `<generated-id>` without
+	 * creating one, so recording headers does not renumber later aliases.
+	 */
+	responseHeaders(headers) {
+		const recorded = {};
+		for (const [header, value] of headers) {
+			if (presenceHeaders.includes(header)) recorded[header] = '<present>';
+			else if (recordedHeaders.includes(header) || header.startsWith('access-control-')) {
+				let normalized = this.normalize(value, header);
+				for (const id of embeddedAids(normalized, this.started, Date.now())) normalized = normalized.replaceAll(id, '<generated-id>');
+				recorded[header] = normalized;
+			}
+		}
+		return recorded;
 	}
 }
 
