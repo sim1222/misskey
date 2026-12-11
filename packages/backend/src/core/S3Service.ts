@@ -28,10 +28,11 @@ export class S3Service {
 			endpoint: !meta.objectStorageEndpoint ? undefined // AWS with endPoint omitted
 				: /^https?:\/\//.test(meta.objectStorageEndpoint) ? meta.objectStorageEndpoint
 				: `${meta.objectStorageUseSSL ? 'https://' : 'http://'}${meta.objectStorageEndpoint}`,
-			credentials: {
-				accessKeyId: meta.objectStorageAccessKey!,
-				secretAccessKey: meta.objectStorageSecretKey!,
-			},
+			// Without both keys the default credential chain applies, as with aws-sdk v2.
+			credentials: meta.objectStorageAccessKey && meta.objectStorageSecretKey ? {
+				accessKeyId: meta.objectStorageAccessKey,
+				secretAccessKey: meta.objectStorageSecretKey,
+			} : undefined,
 			region: meta.objectStorageRegion || 'us-east-1',
 			forcePathStyle: !meta.objectStorageEndpoint	// AWS with endPoint omitted
 				? false

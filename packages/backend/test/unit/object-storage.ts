@@ -96,31 +96,45 @@ describe('S3Service', () => {
 		expect(await awsUrl(s3Service.getS3(storage({ objectStorageEndpoint: null, objectStorageRegion: region })))).toBe(expected);
 	});
 
-	it('keeps its retry mode, defaults mode and AWS endpoint whatever the AWS_* environment says', async () => {
-		const env = {
-			AWS_RETRY_MODE: 'adaptive',
-			AWS_DEFAULTS_MODE: 'in-region',
-			AWS_USE_FIPS_ENDPOINT: 'true',
-			AWS_USE_DUALSTACK_ENDPOINT: 'true',
-			AWS_ENDPOINT_URL_S3: 'http://configured.example:9000',
-		};
+	const withEnv = async (env: Record<string, string>, run: () => Promise<void>) => {
 		const saved = Object.fromEntries(Object.keys(env).map(name => [name, process.env[name]]));
 		Object.assign(process.env, env);
 		try {
-			const client = s3Service.getS3(storage({ objectStorageEndpoint: null }));
-			expect(await awsUrl(client)).toBe('https://bucket.s3.us-east-1.amazonaws.com/files/a.png');
-			expect(client.config.ignoreConfiguredEndpointUrls).toBe(true);
-			expect(await client.config.retryStrategy()).toMatchObject({ mode: 'standard' });
-			expect(await client.config.defaultsMode()).toBe('legacy');
-			expect(await client.config.useFipsEndpoint()).toBe(false);
-			expect(await client.config.useDualstackEndpoint()).toBe(false);
+			await run();
 		} finally {
 			for (const [name, value] of Object.entries(saved)) {
 				if (value === undefined) delete process.env[name];
 				else process.env[name] = value;
 			}
 		}
-	});
+	};
+
+	it('keeps its retry mode, defaults mode and AWS endpoint whatever the AWS_* environment says', () => withEnv({
+		AWS_RETRY_MODE: 'adaptive',
+		AWS_DEFAULTS_MODE: 'in-region',
+		AWS_USE_FIPS_ENDPOINT: 'true',
+		AWS_USE_DUALSTACK_ENDPOINT: 'true',
+		AWS_ENDPOINT_URL_S3: 'http://configured.example:9000',
+	}, async () => {
+		const client = s3Service.getS3(storage({ objectStorageEndpoint: null }));
+		expect(await awsUrl(client)).toBe('https://bucket.s3.us-east-1.amazonaws.com/files/a.png');
+		expect(client.config.ignoreConfiguredEndpointUrls).toBe(true);
+		expect(await client.config.retryStrategy()).toMatchObject({ mode: 'standard' });
+		expect(await client.config.defaultsMode()).toBe('legacy');
+		expect(await client.config.useFipsEndpoint()).toBe(false);
+		expect(await client.config.useDualstackEndpoint()).toBe(false);
+	}));
+
+	it.each<[string, Partial<Meta>, { accessKeyId: string; secretAccessKey: string }]>([
+		['the meta with both keys', {}, { accessKeyId: 'access-key', secretAccessKey: 'secret-key' }],
+		['the default chain without an access key', { objectStorageAccessKey: null }, { accessKeyId: 'env-access-key', secretAccessKey: 'env-secret-key' }],
+		['the default chain with an empty secret key', { objectStorageSecretKey: '' }, { accessKeyId: 'env-access-key', secretAccessKey: 'env-secret-key' }],
+	])('takes the credentials from %s', (_, keys, expected) => withEnv({
+		AWS_ACCESS_KEY_ID: 'env-access-key',
+		AWS_SECRET_ACCESS_KEY: 'env-secret-key',
+	}, async () => {
+		expect(await s3Service.getS3(storage(keys)).config.credentials()).toMatchObject(expected);
+	}));
 
 	it('sends requests through the agent from HttpRequestService with a 120 s idle timeout', async () => {
 		const requests: { method?: string; url?: string; authorization?: string }[] = [];
