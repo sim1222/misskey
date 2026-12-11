@@ -70,13 +70,17 @@ export class ApiServerService {
 		}));
 
 		// Init multer instance
-		const upload = multer({
+		const uploadOptions: multer.Options & { defParamCharset: string } = {
 			storage: multer.diskStorage({}),
 			limits: {
 				fileSize: this.config.maxFileSize ?? 262144000,
 				files: 1,
 			},
-		});
+			// busboy 1.x reads header parameters without a charset, such as a raw
+			// filename, as latin1 by default; busboy 0.x read them as UTF-8.
+			defParamCharset: 'utf8',
+		};
+		const upload = multer(uploadOptions);
 
 		// Init router
 		const router = new Router();

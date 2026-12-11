@@ -4525,7 +4525,7 @@
         "headers": {
           "access-control-allow-origin": "*",
           "cache-control": "max-age=31536000, immutable",
-          "content-disposition": "inline; filename=\"______.png\"; filename*=UTF-8''%C3%A7%C2%94%C2%BB%C3%A5%C2%83%C2%8F.png",
+          "content-disposition": "inline; filename=\"__.png\"; filename*=UTF-8''%E7%94%BB%E5%83%8F.png",
           "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
           "content-type": "image/png",
           "vary": "Origin"
@@ -4545,7 +4545,7 @@
         "headers": {
           "access-control-allow-origin": "*",
           "cache-control": "max-age=31536000, immutable",
-          "content-disposition": "inline; filename=\"______.png\"; filename*=UTF-8''%C3%A7%C2%94%C2%BB%C3%A5%C2%83%C2%8F.png",
+          "content-disposition": "inline; filename=\"__.png\"; filename*=UTF-8''%E7%94%BB%E5%83%8F.png",
           "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
           "content-type": "image/png",
           "vary": "Origin"
@@ -4716,7 +4716,7 @@
             "headers": {
               "access-control-allow-origin": "*",
               "cache-control": "max-age=31536000, immutable",
-              "content-disposition": "inline; filename=\"______.png\"; filename*=UTF-8''%C3%A7%C2%94%C2%BB%C3%A5%C2%83%C2%8F.png",
+              "content-disposition": "inline; filename=\"__.png\"; filename*=UTF-8''%E7%94%BB%E5%83%8F.png",
               "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
               "content-type": "image/png",
               "vary": "Origin"
@@ -4753,7 +4753,7 @@
             "headers": {
               "access-control-allow-origin": "*",
               "cache-control": "max-age=31536000, immutable",
-              "content-disposition": "inline; filename=\"______-thumb.webp\"; filename*=UTF-8''%C3%A7%C2%94%C2%BB%C3%A5%C2%83%C2%8F-thumb.webp",
+              "content-disposition": "inline; filename=\"__-thumb.webp\"; filename*=UTF-8''%E7%94%BB%E5%83%8F-thumb.webp",
               "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
               "content-type": "image/webp",
               "vary": "Origin"
@@ -5293,7 +5293,7 @@
         "headers": {
           "access-control-allow-origin": "*",
           "cache-control": "max-age=31536000, immutable",
-          "content-disposition": "inline; filename=\"______.png\"; filename*=UTF-8''%C3%A7%C2%94%C2%BB%C3%A5%C2%83%C2%8F.png",
+          "content-disposition": "inline; filename=\"__.png\"; filename*=UTF-8''%E7%94%BB%E5%83%8F.png",
           "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
           "content-type": "image/png",
           "vary": "Origin"
@@ -5301,7 +5301,7 @@
         "sha256": "d35f2b1016cac1d4b53539df94836de208fa601c4e1a58528c2f436befab9fb2",
         "status": 200
       },
-      "storedJapaneseName": "00E7 0094 00BB 00E5 0083 008F 002E 0070 006E 0067",
+      "storedJapaneseName": "753B 50CF 002E 0070 006E 0067",
       "unknownKey": {
         "headerNames": [
           "access-control-allow-origin",
@@ -14310,12 +14310,12 @@
           "id": "<f:wm:upe-utf8-1>",
           "isSensitive": false,
           "md5": "94b7c4c99a21821d0bc939548e833f7c",
-          "name": "wm-Ã©-ã¯.txt",
+          "name": "wm-é-ワ.txt",
           "size": 14,
           "type": "application/octet-stream"
         },
         "name": "raw UTF-8 in filename",
-        "nameCodePoints": "0077 006D 002D 00C3 00A9 002D 00E3 0083 00AF 002E 0074 0078 0074",
+        "nameCodePoints": "0077 006D 002D 00E9 002D 30EF 002E 0074 0078 0074",
         "status": 200
       },
       {
