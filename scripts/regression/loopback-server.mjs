@@ -15,12 +15,12 @@ function decodeBody(raw, type = '') {
 	return textType.test(type) ? raw.toString('utf8') : raw;
 }
 
-function encodeResponse({ status = 200, type, body = '', headers = {} } = {}) {
+function encodeResponse({ status = 200, type, body = '', headers = {}, chunked = false } = {}) {
 	if (body !== null && typeof body === 'object' && !Buffer.isBuffer(body)) {
-		return { status, headers: { 'content-type': type ?? 'application/json', ...headers }, bytes: Buffer.from(JSON.stringify(body)) };
+		return { status, headers: { 'content-type': type ?? 'application/json', ...headers }, bytes: Buffer.from(JSON.stringify(body)), chunked };
 	}
 	const bytes = Buffer.isBuffer(body) ? body : Buffer.from(String(body ?? ''));
-	return { status, headers: { ...(type ? { 'content-type': type } : {}), ...headers }, bytes };
+	return { status, headers: { ...(type ? { 'content-type': type } : {}), ...headers }, bytes, chunked };
 }
 
 const conflicts = (a, b) => a.startsWith(b) || b.startsWith(a);
@@ -35,8 +35,9 @@ const conflicts = (a, b) => a.startsWith(b) || b.startsWith(a);
  * prefix of this origin or the reverse, because Observations.normalize replaces
  * the base URL inside strings before aliases.
  *
- * A route answers with a fixed `{ status, type, body, headers }` or with a
- * handler `(request) => response`; an object body is sent as JSON. Unrouted
+ * A route answers with a fixed `{ status, type, body, headers, chunked }` or
+ * with a handler `(request) => response`; an object body is sent as JSON, and
+ * `chunked` sends the body without Content-Length (chunked transfer). Unrouted
  * requests get 404. Routes are matched by method (or '*') and by exact
  * pathname or a RegExp on the pathname; the latest route wins.
  *
@@ -77,7 +78,7 @@ export async function startLoopback({ avoid = [], headers: logged = defaultHeade
 		entry.status = answer.status;
 		requests.push(entry);
 		events.emit('request', entry);
-		response.writeHead(answer.status, { 'content-length': answer.bytes.length, ...answer.headers });
+		response.writeHead(answer.status, { ...(answer.chunked ? {} : { 'content-length': answer.bytes.length }), ...answer.headers });
 		response.end(request.method === 'HEAD' ? undefined : answer.bytes);
 	};
 	const server = tls ? https.createServer({ key: tls.key, cert: tls.cert }, handle) : http.createServer(handle);
@@ -99,7 +100,7 @@ export async function startLoopback({ avoid = [], headers: logged = defaultHeade
 		 * Adds a route; returns a function that removes it.
 		 * @param {string} method HTTP method or '*'
 		 * @param {string | RegExp} path exact pathname or a pattern on the pathname
-		 * @param {Function | { status?: number, type?: string, body?: unknown, headers?: object }} answer
+		 * @param {Function | { status?: number, type?: string, body?: unknown, headers?: object, chunked?: boolean }} answer
 		 */
 		route(method, path, answer) {
 			const route = { method: method.toUpperCase(), path, answer };

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { access, readFile, writeFile } from 'node:fs/promises';
+import { access, cp, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { eventually, fixture, root } from './harness.mjs';
@@ -10,6 +10,7 @@ import { seedReadFixture } from './read-seed.mjs';
 import { fixtureQueues } from './remote-actor.mjs';
 import { startLoopback } from './loopback-server.mjs';
 import { startSmtpSink } from './smtp-sink.mjs';
+import { createTlsFixture } from './tls-fixture.mjs';
 import { withTextChunk } from './png-text.mjs';
 import * as queueTools from './queue-tools.mjs';
 import domains from './write-domains/index.mjs';
@@ -83,12 +84,32 @@ async function redisShapes(f) {
 
 async function main() {
 	const started = Date.now();
-	const f = await fixture({ output: 'write-matrix' });
+	// A throw-away CA the application trusts, for SMTP servers that offer TLS.
+	// NODE_EXTRA_CA_CERTS is read only when a process starts, and fixture()
+	// passes this process's environment to the application.
+	const tls = await createTlsFixture();
+	const previousExtraCa = process.env.NODE_EXTRA_CA_CERTS;
+	process.env.NODE_EXTRA_CA_CERTS = tls.caPath;
+	const untrustTestCa = async () => {
+		if (previousExtraCa === undefined) delete process.env.NODE_EXTRA_CA_CERTS;
+		else process.env.NODE_EXTRA_CA_CERTS = previousExtraCa;
+		await tls.cleanup();
+	};
+	let f;
+	try {
+		f = await fixture({ output: 'write-matrix' });
+	} catch (error) {
+		await untrustTestCa();
+		throw error;
+	}
 	const o = new Observations(f.base);
 	const queueList = fixtureQueues(f, queueNames);
 	const queues = Object.fromEntries(queueNames.map((name, index) => [name, queueList[index]]));
 	let loopback;
 	let smtp;
+	const sinks = [];
+	// Applications started for one domain: { label, fixture }, stopped at the end.
+	const dedicated = [];
 	let completed = false;
 	try {
 		loopback = await startLoopback({ avoid: [f.base] });
@@ -163,6 +184,36 @@ async function main() {
 				remove: queueTools.remove,
 				drained: queueTools.drained,
 			},
+			/** PEM key and certificate for 127.0.0.1 issued by the CA the application trusts. */
+			tls: { key: tls.keyPem, cert: tls.certPem },
+			/** Starts another SMTP sink (see startSmtpSink), closed when the run ends. */
+			async smtpSink(options) {
+				const sink = await startSmtpSink(options);
+				sinks.push(sink);
+				return sink;
+			},
+			/**
+			 * Starts another application on its own database, with fixture()
+			 * options such as `config` overrides and `tmpDir`, for scenarios that
+			 * need a configuration the shared fixture does not have. Its base URL
+			 * and host are aliased as `<label>` and `<label>-host`; it is stopped
+			 * when the run ends and its coverage is added to this run's.
+			 */
+			async dedicatedFixture(label, options = {}) {
+				assert.match(label, /^[a-z0-9-]+$/, `dedicated fixture label ${label}`);
+				assert.ok(!dedicated.some(entry => entry.label === label), `dedicated fixture ${label} started twice`);
+				// A fixed port would be the shared fixture's port too.
+				assert.ok(!process.env.REGRESSION_APP_PORT, `dedicated fixture ${label} needs a port of its own; unset REGRESSION_APP_PORT`);
+				const g = await fixture({ ...options, output: `write-matrix-${label}` });
+				dedicated.push({ label, fixture: g });
+				// Observations of the temporary directory need the one the application writes to.
+				if (g.tmpDir !== null) assert.equal(g.applicationTmpDir, g.tmpDir, `${label} application temporary directory`);
+				// Observations replace the shared base URL and the loopback origin inside strings first.
+				for (const other of [f.base, loopback.origin]) assert.ok(!g.base.startsWith(other) && !other.startsWith(g.base), `${label} base URL ${g.base} overlaps ${other}`);
+				o.alias(g.base, label);
+				o.alias(new URL(g.base).host, `${label}-host`);
+				return g;
+			},
 			/** The SMTP settings that send mail to the sink. */
 			smtpMeta: { enableEmail: true, email: 'write-matrix@example.invalid', smtpHost: smtp.host, smtpPort: smtp.port, smtpSecure: false, smtpUser: null, smtpPass: null, enableActiveEmailValidation: false },
 			/** Applies meta updates as the admin, runs fn, and always restores the previous values. */
@@ -236,13 +287,22 @@ async function main() {
 		console.log(JSON.stringify({ domains: domains.length, scenarios }));
 	} finally {
 		try {
-			await Promise.allSettled([...queueList.map(queue => queue.close()), loopback?.close(), smtp?.close()]);
+			await Promise.allSettled([...queueList.map(queue => queue.close()), loopback?.close(), smtp?.close(), ...sinks.map(sink => sink.close())]);
 			await writeFile(resolve(f.output, 'observations.json'), JSON.stringify(o.values, null, 2) + '\n');
 		} finally {
-			await f.stop();
+			try {
+				// Every application is stopped even when another one fails to stop.
+				const stops = await Promise.allSettled([...dedicated.map(({ fixture: g }) => g.stop()), f.stop()]);
+				const failure = stops.find(result => result.status === 'rejected');
+				if (failure) throw failure.reason;
+			} finally {
+				await untrustTestCa();
+			}
 		}
+		// The applications write their V8 coverage when they exit.
+		for (const { label, fixture: g } of dedicated) await cp(resolve(g.output, 'v8'), resolve(f.output, 'v8', label), { recursive: true });
 		// Coverage floors belong to the full regression run; this run only adds coverage.
-		await coverage(f.output, f.directory, false);
+		await coverage(f.output, [f.directory, ...dedicated.map(({ fixture: g }) => g.directory)], false);
 	}
 	assert.ok(completed);
 }

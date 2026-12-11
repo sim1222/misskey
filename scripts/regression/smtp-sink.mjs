@@ -94,6 +94,58 @@ export function normalizeMessage({ envelope, raw }) {
 	};
 }
 
+/** Header lines `[name as sent, value]`, continuation lines unfolded, encoded words kept. */
+function headerLines(head) {
+	const lines = [];
+	for (const line of head.split(/\r?\n/)) {
+		if (/^[ \t]/.test(line) && lines.length) lines.at(-1)[1] += ` ${line.trim()}`;
+		else if (line.includes(':')) lines.push([line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 1).trim()]);
+	}
+	return lines;
+}
+
+const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const wireHeaderValue = (name, value) => {
+	const key = name.toLowerCase();
+	if (key === 'date') return value.replace(/^[A-Z][a-z]{2}, \d{1,2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2}(?= )/, '<date>');
+	if (key === 'message-id') return value.replace(/^<([^@>]*)@/, (_, local) => `<${uuid.test(local) ? '<uuid>' : '<local-part>'}@`);
+	return value;
+};
+
+function wirePart(text) {
+	const separator = /\r?\n\r?\n/.exec(text);
+	const { headers, body } = splitHeaders(text);
+	const view = { headers: headerLines(separator ? text.slice(0, separator.index) : text).map(([name, value]) => [name, wireHeaderValue(name, value)]) };
+	const type = headerOf(headers, 'content-type') ?? 'text/plain';
+	const boundary = parameterOf(type, 'boundary');
+	if (/^multipart\//i.test(type) && boundary) {
+		const sections = body.split(new RegExp(`(?:^|\\r?\\n)--${boundary.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:--)?[ \\t]*(?:\\r?\\n|$)`));
+		view.parts = sections.slice(1, -1).map(wirePart);
+		return view;
+	}
+	view.longestLine = Math.max(...body.replace(/\r?\n$/, '').split(/\r?\n/).map(line => line.length));
+	view.content = decodePart(headers, body).replace(/\r\n/g, '\n');
+	return view;
+}
+
+/**
+ * The wire form of a received message without per-send values: the header
+ * lines of the message and of every MIME part as sent (names in their case,
+ * continuation lines unfolded, RFC 2047 encoded words kept), the parts in
+ * order, and for each leaf part its longest encoded line and decoded content.
+ * Date keeps only its zone, a Message-ID only whether its local part is a UUID,
+ * and each boundary becomes `<boundary-n:shape>` (n by first appearance, runs
+ * of 8 or more hex digits in the shape as `<hex>`).
+ * @param {string} raw the message data
+ */
+export function wireView(raw) {
+	const boundaries = [...new Set([...raw.matchAll(/boundary="?([^";\r\n]+)"?/gi)].map(([, boundary]) => boundary))];
+	const labels = new Map(boundaries.map((boundary, index) => [boundary, `<boundary-${index + 1}:${boundary.replace(/[0-9a-f]{8,}/gi, '<hex>')}>`]));
+	// Longest first, so that a boundary is never replaced inside a longer one (Part_1 in Part_10).
+	const masked = [...boundaries].sort((a, b) => b.length - a.length).reduce((text, boundary) => text.replaceAll(boundary, labels.get(boundary)), raw);
+	return wirePart(masked.replace(/\r?\n$/, ''));
+}
+
 const address = argument => /<([^>]*)>/.exec(argument)?.[1] ?? argument.trim().split(/\s+/)[0];
 
 const authMechanisms = ['PLAIN', 'LOGIN'];
@@ -117,17 +169,27 @@ function transcriptCommand(verb, argument) {
  * every message. Opt-in:
  * - `tls` (PEM `key` and `cert`, e.g. from tls-fixture.mjs) offers STARTTLS
  *   until the connection is upgraded; the upgrade forgets the session and AUTH.
+ * - `implicitTls` (with `tls`) starts TLS as soon as a client connects, as on
+ *   the SMTPS port, and offers no STARTTLS.
  * - `auth` offers AUTH with `mechanisms` (PLAIN and LOGIN by default), answers
  *   235 for `user` and `pass` and 535 for anything else, and refuses MAIL
  *   before a successful AUTH.
+ * - `refuse` maps a recipient address to `{ at, reply }`: at 'RCPT' its RCPT
+ *   command is answered with `reply`; at 'message' a message for an envelope
+ *   that includes it is answered with `reply` at the end of the data and not kept.
  *
  * `transcripts` holds, per connection, the `[command, reply code]` pairs in
  * order: EHLO/HELO without the name, AUTH with the mechanism only and each
  * client response as `<response>`, the message data as `<message>`. A message's
  * non-enumerable `transcript` is its connection's list up to its `<message>`.
- * @param {{ name?: string, tls?: { key: string | Buffer, cert: string | Buffer }, auth?: { user: string, pass: string, mechanisms?: ('PLAIN' | 'LOGIN')[] } }} [options]
+ * @param {{ name?: string, tls?: { key: string | Buffer, cert: string | Buffer }, implicitTls?: boolean, auth?: { user: string, pass: string, mechanisms?: ('PLAIN' | 'LOGIN')[] }, refuse?: Record<string, { at: 'RCPT' | 'message', reply: string }> }} [options]
  */
-export async function startSmtpSink({ name = 'smtp-sink.invalid', tls, auth } = {}) {
+export async function startSmtpSink({ name = 'smtp-sink.invalid', tls, implicitTls = false, auth, refuse = {} } = {}) {
+	if (implicitTls && !tls) throw new Error('implicitTls needs tls');
+	for (const [recipient, { at, reply }] of Object.entries(refuse)) {
+		if (!['RCPT', 'message'].includes(at) || !/^[45]\d\d /.test(reply)) throw new Error(`Unsupported refusal for ${recipient}: ${JSON.stringify({ at, reply })}`);
+	}
+	const refusal = (stage, recipients) => recipients.map(recipient => refuse[recipient]).find(entry => entry?.at === stage)?.reply;
 	const secureContext = tls ? createSecureContext({ key: tls.key, cert: tls.cert }) : null;
 	const mechanisms = auth ? (auth.mechanisms ?? authMechanisms).map(mechanism => mechanism.toUpperCase()) : [];
 	const unsupported = mechanisms.filter(mechanism => !authMechanisms.includes(mechanism));
@@ -221,9 +283,13 @@ export async function startSmtpSink({ name = 'smtp-sink.invalid', tls, auth } = 
 				case 'MAIL':
 					if (auth && !authenticated) return answer('530 5.7.0 Authentication required');
 					session.from = address(argument.replace(/^FROM:/i, '')); session.to = []; return answer('250 OK');
-				case 'RCPT':
+				case 'RCPT': {
 					if (session.from === null) return answer('503 MAIL first');
-					session.to.push(address(argument.replace(/^TO:/i, ''))); return answer('250 OK');
+					const recipient = address(argument.replace(/^TO:/i, ''));
+					const refused = refusal('RCPT', [recipient]);
+					if (refused) return answer(refused);
+					session.to.push(recipient); return answer('250 OK');
+				}
 				case 'DATA':
 					if (!session.to.length) return answer('503 RCPT first');
 					inData = true; return answer('354 End data with <CR><LF>.<CR><LF>');
@@ -234,6 +300,12 @@ export async function startSmtpSink({ name = 'smtp-sink.invalid', tls, auth } = 
 			return answer('502 Command not implemented');
 		};
 		const receive = content => {
+			const refused = refusal('message', session.to);
+			if (refused) {
+				transcript.push(['<message>', Number(refused.slice(0, 3))]);
+				session = { helo: session.helo, from: null, to: [] };
+				return reply(refused);
+			}
 			const raw = content.toString('utf8').split('\r\n').map(line => line.startsWith('..') ? line.slice(1) : line).join('\r\n');
 			const message = { envelope: { from: session.from, to: [...session.to] }, helo: session.helo, raw, ...parseMessage(raw) };
 			Object.defineProperty(message, 'normalized', { enumerable: true, get: () => normalizeMessage(message) });
@@ -265,7 +337,12 @@ export async function startSmtpSink({ name = 'smtp-sink.invalid', tls, auth } = 
 				}
 			}
 		}
-		socket.on('data', receiveData);
+		if (implicitTls) {
+			stream = new TLSSocket(socket, { isServer: true, secureContext });
+			track(stream);
+			secured = true;
+		}
+		stream.on('data', receiveData);
 		reply(`220 ${name} ESMTP`);
 	});
 	server.listen(0, '127.0.0.1');
@@ -288,6 +365,14 @@ export async function startSmtpSink({ name = 'smtp-sink.invalid', tls, auth } = 
 				}
 				events.on('message', check);
 			});
+		},
+		/** Resolves once no client connection is open, so that every transcript is complete. */
+		async settled(timeout = 10000) {
+			const deadline = Date.now() + timeout;
+			while (sockets.size) {
+				if (Date.now() > deadline) throw new Error(`${sockets.size} SMTP connections still open`);
+				await new Promise(done => setTimeout(done, 10));
+			}
 		},
 		async close() {
 			for (const socket of sockets) socket.destroy();

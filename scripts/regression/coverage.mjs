@@ -4,7 +4,13 @@ import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root, requireBackend } from './harness.mjs';
 
+/**
+ * Converts the V8 coverage under `output/v8` of the application files in
+ * `directory` (a fixture directory, or a list of them when the run started
+ * more than one application) into reports under `output`.
+ */
 export async function coverage(output, directory, completed = true) {
+	const builtRoots = [directory].flat().map(fixtureDirectory => resolve(fixtureDirectory, 'packages/backend/built'));
 	const convert = requireBackend('v8-to-istanbul');
 	const { createCoverageMap } = requireBackend('istanbul-lib-coverage');
 	const { createContext } = requireBackend('istanbul-lib-report');
@@ -15,8 +21,8 @@ export async function coverage(output, directory, completed = true) {
 		for (const script of report.result) {
 			if (!script.url.startsWith('file:')) continue;
 			const path = fileURLToPath(script.url);
-			const fragment = relative(resolve(directory, 'packages/backend/built'), path);
-			if (fragment.startsWith('..') || !fragment.endsWith('.js')) continue;
+			const fragment = builtRoots.map(builtRoot => relative(builtRoot, path)).find(candidate => !candidate.startsWith('..'));
+			if (fragment === undefined || !fragment.endsWith('.js')) continue;
 			const converter = convert(resolve(root, 'packages/backend/built', fragment));
 			await converter.load();
 			converter.applyCoverage(script.functions);

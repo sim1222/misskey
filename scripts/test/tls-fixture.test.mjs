@@ -218,3 +218,48 @@ test('smtp sink upgrades with STARTTLS when asked and forgets what came before',
 		await fixture.cleanup();
 	}
 });
+
+test('smtp sink with implicitTls speaks TLS from the first byte and offers no STARTTLS', async () => {
+	const fixture = await createTlsFixture();
+	const sink = await startSmtpSink({ tls: { key: fixture.keyPem, cert: fixture.certPem }, implicitTls: true, auth });
+	try {
+		const socket = tls.connect({ port: sink.port, host: '127.0.0.1', ca: fixture.caPem });
+		socket.on('error', () => {});
+		await once(socket, 'secureConnect', { signal: AbortSignal.timeout(5000) });
+		let received = '';
+		socket.setEncoding('utf8');
+		socket.on('data', data => { received += data; });
+		const reply = async (line, pattern) => {
+			if (line !== null) socket.write(`${line}\r\n`);
+			const deadline = Date.now() + 2000;
+			while (!pattern.test(received)) {
+				assert.ok(Date.now() < deadline, `no reply matching ${pattern} (got ${JSON.stringify(received)})`);
+				await new Promise(done => setTimeout(done, 5));
+			}
+			const text = received;
+			received = '';
+			return text;
+		};
+		assert.equal(await reply(null, /^220 .*\r\n$/), '220 smtp-sink.invalid ESMTP\r\n');
+		assert.equal(await reply('EHLO client.invalid', /^250 .*\r\n$/m), '250-smtp-sink.invalid\r\n250-8BITMIME\r\n250 AUTH PLAIN LOGIN\r\n');
+		assert.match(await reply('STARTTLS', /\r\n$/), /^503 /);
+		assert.match(await reply(`AUTH PLAIN ${plain(auth.user, auth.pass)}`, /\r\n$/), /^235 /);
+		assert.match(await reply('QUIT', /\r\n$/), /^221 /);
+		socket.destroy();
+		await sink.settled();
+		assert.deepEqual(sink.transcripts, [[['EHLO', 250], ['STARTTLS', 503], ['AUTH PLAIN <response>', 235], ['QUIT', 221]]]);
+		// A plain client gets no greeting it can read: the server waits for a TLS handshake.
+		const plainClient = net.connect(sink.port, '127.0.0.1');
+		let plainReceived = '';
+		plainClient.setEncoding('latin1');
+		plainClient.on('data', data => { plainReceived += data; });
+		plainClient.on('error', () => {});
+		await once(plainClient, 'connect');
+		await new Promise(done => setTimeout(done, 200));
+		assert.equal(plainReceived.includes('220 '), false);
+		plainClient.destroy();
+	} finally {
+		await sink.close();
+		await fixture.cleanup();
+	}
+});

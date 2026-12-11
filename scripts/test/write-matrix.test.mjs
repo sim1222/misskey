@@ -7,7 +7,7 @@ import { crc32, tableCrc32 } from '../regression/crc32.mjs';
 import { zip } from '../regression/zip-writer.mjs';
 import { withTextChunk } from '../regression/png-text.mjs';
 import { assertion, cbor, coseKey, credential, registration } from '../regression/webauthn.mjs';
-import { decodeHeader, parseMessage, startSmtpSink } from '../regression/smtp-sink.mjs';
+import { decodeHeader, parseMessage, startSmtpSink, wireView } from '../regression/smtp-sink.mjs';
 import { startLoopback, verifyHttpSignature } from '../regression/loopback-server.mjs';
 import { errorBody } from '../regression/observations.mjs';
 import { capture, inject, release, remove } from '../regression/queue-tools.mjs';
@@ -198,6 +198,58 @@ test('smtp helpers decode headers and nested multiparts', () => {
 	assert.equal(parseMessage('Subject: only\r\n\r\nbody\r\n').text, 'body\n');
 });
 
+test('smtp sink refuses listed recipients at RCPT or at the end of the data and waits for closed connections', async () => {
+	await assert.rejects(startSmtpSink({ refuse: { 'a@example.invalid': { at: 'MAIL', reply: '550 no' } } }), /Unsupported refusal for a@example.invalid/);
+	await assert.rejects(startSmtpSink({ refuse: { 'a@example.invalid': { at: 'RCPT', reply: '250 OK' } } }), /Unsupported refusal/);
+	await assert.rejects(startSmtpSink({ implicitTls: true }), /implicitTls needs tls/);
+	const sink = await startSmtpSink({ refuse: { 'gone@example.invalid': { at: 'RCPT', reply: '550 5.1.1 Mailbox unavailable' }, 'spam@example.invalid': { at: 'message', reply: '554 5.7.1 Message rejected' } } });
+	try {
+		await smtpSession(sink.port, [['EHLO c\r\n', '250'], ['MAIL FROM:<a@example.invalid>\r\n', '250'], ['RCPT TO:<gone@example.invalid>\r\n', '550'], ['DATA\r\n', '503'],
+			['RCPT TO:<spam@example.invalid>\r\n', '250'], ['DATA\r\n', '354'], ['Subject: s\r\n\r\nbody\r\n.\r\n', '554'],
+			['MAIL FROM:<a@example.invalid>\r\n', '250'], ['RCPT TO:<ok@example.invalid>\r\n', '250'], ['DATA\r\n', '354'], ['Subject: kept\r\n\r\nbody\r\n.\r\n', '250'], ['QUIT\r\n', '221']]);
+		await sink.settled();
+		assert.deepEqual(sink.messages.map(message => message.subject), ['kept']);
+		assert.deepEqual(sink.transcripts, [[
+			['EHLO', 250], ['MAIL FROM:<a@example.invalid>', 250], ['RCPT TO:<gone@example.invalid>', 550], ['DATA', 503],
+			['RCPT TO:<spam@example.invalid>', 250], ['DATA', 354], ['<message>', 554],
+			['MAIL FROM:<a@example.invalid>', 250], ['RCPT TO:<ok@example.invalid>', 250], ['DATA', 354], ['<message>', 250], ['QUIT', 221],
+		]]);
+		const open = net.connect(sink.port, '127.0.0.1');
+		await once(open, 'connect');
+		await assert.rejects(sink.settled(50), /1 SMTP connections still open/);
+		open.destroy();
+		await sink.settled();
+	} finally { await sink.close(); }
+});
+
+test('wireView keeps header lines and the MIME tree as sent and masks per-send values', () => {
+	const outer = '--_NmP-0123456789abcdef-Part_1';
+	const inner = '--_NmP-0123456789abcdef-Part_10';
+	const raw = [
+		'Content-Type: multipart/mixed;', ` boundary="${outer}"`, 'From: wm@example.invalid', 'Subject: =?UTF-8?Q?Caf=C3=A9?=', 'Message-ID: <0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0@example.invalid>',
+		'Date: Fri, 11 Dec 2026 07:59:00 +0000', 'MIME-Version: 1.0', '',
+		`--${outer}`, `Content-Type: multipart/alternative; boundary="${inner}"`, '',
+		`--${inner}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: quoted-printable', '', 'Caf=C3=A9 and a long=', ' line', '',
+		`--${inner}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', Buffer.from('<p>x</p>').toString('base64'), `--${inner}--`, '',
+		`--${outer}--`, '',
+	].join('\r\n');
+	assert.deepEqual(wireView(raw), {
+		headers: [
+			['Content-Type', 'multipart/mixed; boundary="<boundary-1:--_NmP-<hex>-Part_1>"'], ['From', 'wm@example.invalid'], ['Subject', '=?UTF-8?Q?Caf=C3=A9?='],
+			['Message-ID', '<<uuid>@example.invalid>'], ['Date', '<date> +0000'], ['MIME-Version', '1.0'],
+		],
+		parts: [{
+			headers: [['Content-Type', 'multipart/alternative; boundary="<boundary-2:--_NmP-<hex>-Part_10>"']],
+			parts: [
+				{ headers: [['Content-Type', 'text/plain; charset=utf-8'], ['Content-Transfer-Encoding', 'quoted-printable']], longestLine: 21, content: 'Café and a long line\n' },
+				{ headers: [['Content-Type', 'text/html; charset=utf-8'], ['Content-Transfer-Encoding', 'base64']], longestLine: 12, content: '<p>x</p>' },
+			],
+		}],
+	});
+	const single = wireView('Message-ID: <random@example.invalid>\r\nDate: someday\r\n\r\nline one\r\nline two is longer\r\n');
+	assert.deepEqual(single, { headers: [['Message-ID', '<<local-part>@example.invalid>'], ['Date', 'someday']], longestLine: 18, content: 'line one\nline two is longer' });
+});
+
 test('loopback routes requests, logs them and waits for them', async () => {
 	const loopback = await startLoopback({ avoid: ['http://127.0.0.1:1'] });
 	try {
@@ -206,12 +258,18 @@ test('loopback routes requests, logs them and waits for them', async () => {
 		loopback.route('GET', '/file.png', { type: 'image/png', body: Buffer.from([1, 2, 3]) });
 		loopback.route('GET', '/actor', { type: 'application/activity+json', body: { id: 'actor' } });
 		loopback.route('POST', /^\/inbox\/.+$/, request => ({ status: 202, body: { got: request.body.type, query: request.query.get('q') } }));
+		loopback.route('GET', '/chunked.bin', { type: 'application/octet-stream', body: Buffer.from('chunked body'), chunked: true });
 		const unroute = loopback.route('GET', '/gone', { status: 410 });
 		unroute();
 		const get = path => fetch(`${loopback.origin}${path}`, { headers: { accept: '*/*', 'user-agent': 'node' } });
 		const file = await get('/file.png');
 		assert.equal(file.headers.get('content-type'), 'image/png');
 		assert.deepEqual(Buffer.from(await file.arrayBuffer()), Buffer.from([1, 2, 3]));
+		assert.equal(file.headers.get('content-length'), '3');
+		const streamed = await get('/chunked.bin');
+		assert.equal(streamed.headers.get('content-length'), null);
+		assert.equal(streamed.headers.get('transfer-encoding'), 'chunked');
+		assert.equal(Buffer.from(await streamed.arrayBuffer()).toString(), 'chunked body');
 		assert.deepEqual(await (await get('/actor')).json(), { id: 'actor' });
 		const waiting = loopback.waitFor(entry => entry.method === 'POST');
 		const inbox = await fetch(`${loopback.origin}/inbox/a?q=1`, { method: 'POST', headers: { accept: '*/*', 'content-type': 'application/activity+json', 'user-agent': 'test', date: 'x' }, body: JSON.stringify({ type: 'Follow' }) });
@@ -221,6 +279,7 @@ test('loopback routes requests, logs them and waits for them', async () => {
 		assert.equal((await get('/gone')).status, 404);
 		assert.deepEqual(JSON.parse(JSON.stringify(loopback.requests)), [
 			{ method: 'GET', path: '/file.png', headers: { accept: '*/*', 'user-agent': 'node' }, body: null, status: 200 },
+			{ method: 'GET', path: '/chunked.bin', headers: { accept: '*/*', 'user-agent': 'node' }, body: null, status: 200 },
 			{ method: 'GET', path: '/actor', headers: { accept: '*/*', 'user-agent': 'node' }, body: null, status: 200 },
 			{ method: 'POST', path: '/inbox/a?q=1', headers: { accept: '*/*', 'content-type': 'application/activity+json', 'user-agent': 'test' }, body: { type: 'Follow' }, status: 202 },
 			{ method: 'GET', path: '/gone', headers: { accept: '*/*', 'user-agent': 'node' }, body: null, status: 404 },

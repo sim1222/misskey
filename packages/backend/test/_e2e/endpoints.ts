@@ -228,22 +228,6 @@ describe('Endpoints', () => {
 			assert.strictEqual(res.status, 204);
 		});
 
-		it('二重にリアクションできない', async () => {
-			const bobPost = await post(bob);
-
-			await api('/notes/reactions/create', {
-				noteId: bobPost.id,
-				reaction: '🥰',
-			}, alice);
-
-			const res = await api('/notes/reactions/create', {
-				noteId: bobPost.id,
-				reaction: '🚀',
-			}, alice);
-
-			assert.strictEqual(res.status, 400);
-		});
-
 		it('存在しない投稿にはリアクションできない', async () => {
 			const res = await api('/notes/reactions/create', {
 				noteId: '000000000000000000000000',

@@ -33,7 +33,7 @@ const combinedLine = '**b** <small>s</small> ~~s~~ <i>i</i> $[x2 f] :e: \u{1F36E
 const blockLines = 'a\n> q\n```\ncode\n```\n<center>c</center>\n\\[x\\]\nmisskey 検索';
 
 const toHtmlCases: ToHtmlCase[] = [
-	// Inputs reused from test/tests/mfm.ts
+	// Inputs of the former test/tests/mfm.ts, which Jest never ran
 	{ name: 'legacy: br', mfm: 'foo\nbar\nbaz' },
 	{ name: 'legacy: br alt', mfm: 'foo\r\nbar\rbaz' },
 
@@ -83,7 +83,7 @@ const toHtmlCases: ToHtmlCase[] = [
 ];
 
 const fromHtmlCases: FromHtmlCase[] = [
-	// Inputs reused from test/tests/mfm.ts
+	// Inputs of the former test/tests/mfm.ts, which Jest never ran
 	{ name: 'legacy: p', html: '<p>a</p><p>b</p>' },
 	{ name: 'legacy: block element', html: '<div>a</div><div>b</div>' },
 	{ name: 'legacy: inline element', html: '<ul><li>a</li><li>b</li></ul>' },

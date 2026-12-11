@@ -288,7 +288,8 @@ const chartCount = 12;
  * go under the URL's host and port (`f.redisPrefix`; refused with
  * REGRESSION_APP_PORT, and the start fails if keys are already there, see
  * validateOmitRedisPrefix and claimUnusedRedisPrefix); `tmpDir` sets its TMPDIR
- * (validateTmpDir; `f.tmpDir`).
+ * (validateTmpDir; `f.tmpDir`). Without cluster, `f.applicationTmpDir` is the
+ * temporary directory the application reports once it is ready.
  */
 export async function fixture({ output: outputName = 'latest', databaseSettings = {}, config: overrides = {}, cluster = null, beforeStart = null, tz = null, omitRedisPrefix = false, tmpDir: tmpDirOption = null } = {}) {
 	validateConfigOverrides(overrides);
@@ -472,7 +473,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 			assert.equal(result.saved, chartCount, `Expected ${chartCount} chart saves, found ${result.saved}`);
 			return { saved: result.saved, errors: result.errors };
 		};
-		return { base, db, redis, name, redisPrefix, tmpDir, output, directory, pid: child.pid, stop, idle, queries, queryLog, chartsSave, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
+		return { base, db, redis, name, redisPrefix, tmpDir, applicationTmpDir: message.tmpdir, output, directory, pid: child.pid, stop, idle, queries, queryLog, chartsSave, endpoints: message.endpoints, runtimeErrors: () => query('regression:errors', 'runtimeErrors') };
 	} catch (error) {
 		await stop();
 		throw error;

@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import http from 'node:http';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -158,7 +159,8 @@ async function saveCharts(timeoutMs = 15000) {
 process.on('message', async message => {
 	if (message === 'regression:metadata') {
 		const { default: endpoints } = await import(pathToFileURL(resolve(process.cwd(), 'built/server/api/endpoints.js')));
-		process.send({ kind: 'metadata', endpoints });
+		// The temporary directory the application writes to, as it resolves it now.
+		process.send({ kind: 'metadata', endpoints, tmpdir: tmpdir() });
 	}
 	if (message === 'regression:errors') process.send({ kind: 'runtimeErrors', errors });
 	if (message === 'regression:idle') process.send(await whenIdle());
