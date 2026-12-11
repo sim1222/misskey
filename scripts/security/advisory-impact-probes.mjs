@@ -189,20 +189,23 @@ try {
  results.dashboardCookie = { loginSetsSecure: /;\s*secure/i.test(cookieAssignments[0]), loginSetsSameSite: /;\s*samesite=/i.test(cookieAssignments[0]), logoutClearsTokenCookie: false };
 
  // Execute the real importer callback, but replace network, extraction, DB and
- // Drive storage with fixtures. It reads only a sentinel created in this test.
+ // Drive storage with fixtures. The traversal entry must not reach Drive storage.
  const sentinel = join(temporary, 'sentinel.txt'); writeFileSync(sentinel, 'fixture-only-local-file');
- let capturedFile;
+ let importedFile;
  let finished;
  const complete = new Promise(resolveDone => { finished = resolveDone; });
- const log = { info() {}, succ() {}, error() {} };
+ const log = { info() {}, warn() {}, succ() {}, error() {} };
+ const probeFs = requireProbe('node:fs');
+ const probePath = requireProbe('node:path');
+ const resolveEmojiArchiveEntry = declaration(B + 'queue/processors/ImportCustomEmojisProcessorService.ts', 'resolveEmojiArchiveEntry', { fs: probeFs, path: probePath });
  const importer = method(B + 'queue/processors/ImportCustomEmojisProcessorService.ts', 'process', {
-  fs: { ...requireProbe('node:fs') }, createTempDir: async () => { const directory = join(temporary, 'import'); mkdirSync(directory); return [directory, () => {}]; },
+  fs: { ...probeFs }, path: probePath, resolveEmojiArchiveEntry, createTempDir: async () => { const directory = join(temporary, 'import'); mkdirSync(directory); return [directory, () => {}]; },
   unzipper: { Extract: ({ path }) => { mkdirSync(path); writeFileSync(join(path, 'meta.json'), JSON.stringify({ emojis: [{ downloaded: true, fileName: '../../sentinel.txt', emoji: { name: 'fixture' } }] })); return new Writable({ write(_chunk, _encoding, callback) { callback(); } }); } },
  });
- await importer.call({ logger: log, driveFilesRepository: { findOneBy: async () => ({ url: 'fixture' }) }, downloadService: { downloadUrl: async () => {} }, emojisRepository: { delete: async () => {} }, driveService: { addFile: async ({ path }) => { capturedFile = readFileSync(path, 'utf8'); return {}; } }, customEmojiService: { add: async () => {} } }, { data: { fileId: 'fixture' } }, finished);
+ await importer.call({ logger: log, driveFilesRepository: { findOneBy: async () => ({ url: 'fixture' }) }, downloadService: { downloadUrl: async () => {} }, emojisRepository: { delete: async () => {} }, driveService: { addFile: async ({ path }) => { importedFile = path; return {}; } }, customEmojiService: { add: async () => {} } }, { data: { fileId: 'fixture' } }, finished);
  await Promise.race([complete, new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('Fixture importer timeout')), 2000); timer.unref(); })]);
- assert.equal(capturedFile, 'fixture-only-local-file');
- results.legacyEmojiMetadataRead = { readOutsideExtractionDirectory: true, valueWasOwnSentinel: true };
+ assert.equal(importedFile, undefined);
+ results.legacyEmojiMetadataRead = { readOutsideExtractionDirectory: false, importedTraversalEntry: false };
 
  const extractDir = join(temporary, 'extract'); mkdirSync(extractDir);
  const archive = join(temporary, 'fixture.zip');

@@ -357,8 +357,8 @@ defineExpose({
 	&.popup {
 		> .content {
 			position: absolute;
-			backdrop-filter: var(--blur, blur(8px));
 			-webkit-backdrop-filter: var(--blur, blur(8px));
+			backdrop-filter: var(--blur, blur(8px));
 
 			&.fixed {
 				position: fixed;
