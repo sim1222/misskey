@@ -258,12 +258,18 @@ test('loopback routes requests, logs them and waits for them', async () => {
 		loopback.route('GET', '/file.png', { type: 'image/png', body: Buffer.from([1, 2, 3]) });
 		loopback.route('GET', '/actor', { type: 'application/activity+json', body: { id: 'actor' } });
 		loopback.route('POST', /^\/inbox\/.+$/, request => ({ status: 202, body: { got: request.body.type, query: request.query.get('q') } }));
+		loopback.route('GET', '/chunked.bin', { type: 'application/octet-stream', body: Buffer.from('chunked body'), chunked: true });
 		const unroute = loopback.route('GET', '/gone', { status: 410 });
 		unroute();
 		const get = path => fetch(`${loopback.origin}${path}`, { headers: { accept: '*/*', 'user-agent': 'node' } });
 		const file = await get('/file.png');
 		assert.equal(file.headers.get('content-type'), 'image/png');
 		assert.deepEqual(Buffer.from(await file.arrayBuffer()), Buffer.from([1, 2, 3]));
+		assert.equal(file.headers.get('content-length'), '3');
+		const streamed = await get('/chunked.bin');
+		assert.equal(streamed.headers.get('content-length'), null);
+		assert.equal(streamed.headers.get('transfer-encoding'), 'chunked');
+		assert.equal(Buffer.from(await streamed.arrayBuffer()).toString(), 'chunked body');
 		assert.deepEqual(await (await get('/actor')).json(), { id: 'actor' });
 		const waiting = loopback.waitFor(entry => entry.method === 'POST');
 		const inbox = await fetch(`${loopback.origin}/inbox/a?q=1`, { method: 'POST', headers: { accept: '*/*', 'content-type': 'application/activity+json', 'user-agent': 'test', date: 'x' }, body: JSON.stringify({ type: 'Follow' }) });
@@ -273,6 +279,7 @@ test('loopback routes requests, logs them and waits for them', async () => {
 		assert.equal((await get('/gone')).status, 404);
 		assert.deepEqual(JSON.parse(JSON.stringify(loopback.requests)), [
 			{ method: 'GET', path: '/file.png', headers: { accept: '*/*', 'user-agent': 'node' }, body: null, status: 200 },
+			{ method: 'GET', path: '/chunked.bin', headers: { accept: '*/*', 'user-agent': 'node' }, body: null, status: 200 },
 			{ method: 'GET', path: '/actor', headers: { accept: '*/*', 'user-agent': 'node' }, body: null, status: 200 },
 			{ method: 'POST', path: '/inbox/a?q=1', headers: { accept: '*/*', 'content-type': 'application/activity+json', 'user-agent': 'test' }, body: { type: 'Follow' }, status: 202 },
 			{ method: 'GET', path: '/gone', headers: { accept: '*/*', 'user-agent': 'node' }, body: null, status: 404 },

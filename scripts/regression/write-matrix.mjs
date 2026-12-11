@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { access, readFile, writeFile } from 'node:fs/promises';
+import { access, cp, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { eventually, fixture, root } from './harness.mjs';
@@ -102,6 +102,8 @@ async function main() {
 	let loopback;
 	let smtp;
 	const sinks = [];
+	// Applications started for one domain: { label, fixture }, stopped at the end.
+	const dedicated = [];
 	let completed = false;
 	try {
 		loopback = await startLoopback({ avoid: [f.base] });
@@ -184,6 +186,26 @@ async function main() {
 				sinks.push(sink);
 				return sink;
 			},
+			/**
+			 * Starts another application on its own database, with fixture()
+			 * options such as `config` overrides and `tmpDir`, for scenarios that
+			 * need a configuration the shared fixture does not have. Its base URL
+			 * and host are aliased as `<label>` and `<label>-host`; it is stopped
+			 * when the run ends and its coverage is added to this run's.
+			 */
+			async dedicatedFixture(label, options = {}) {
+				assert.match(label, /^[a-z0-9-]+$/, `dedicated fixture label ${label}`);
+				assert.ok(!dedicated.some(entry => entry.label === label), `dedicated fixture ${label} started twice`);
+				// A fixed port would be the shared fixture's port too.
+				assert.ok(!process.env.REGRESSION_APP_PORT, `dedicated fixture ${label} needs a port of its own; unset REGRESSION_APP_PORT`);
+				const g = await fixture({ ...options, output: `write-matrix-${label}` });
+				dedicated.push({ label, fixture: g });
+				// Observations replace the shared base URL and the loopback origin inside strings first.
+				for (const other of [f.base, loopback.origin]) assert.ok(!g.base.startsWith(other) && !other.startsWith(g.base), `${label} base URL ${g.base} overlaps ${other}`);
+				o.alias(g.base, label);
+				o.alias(new URL(g.base).host, `${label}-host`);
+				return g;
+			},
 			/** The SMTP settings that send mail to the sink. */
 			smtpMeta: { enableEmail: true, email: 'write-matrix@example.invalid', smtpHost: smtp.host, smtpPort: smtp.port, smtpSecure: false, smtpUser: null, smtpPass: null, enableActiveEmailValidation: false },
 			/** Applies meta updates as the admin, runs fn, and always restores the previous values. */
@@ -261,13 +283,18 @@ async function main() {
 			await writeFile(resolve(f.output, 'observations.json'), JSON.stringify(o.values, null, 2) + '\n');
 		} finally {
 			try {
-				await f.stop();
+				// Every application is stopped even when another one fails to stop.
+				const stops = await Promise.allSettled([...dedicated.map(({ fixture: g }) => g.stop()), f.stop()]);
+				const failure = stops.find(result => result.status === 'rejected');
+				if (failure) throw failure.reason;
 			} finally {
 				await tls.cleanup();
 			}
 		}
+		// The applications write their V8 coverage when they exit.
+		for (const { label, fixture: g } of dedicated) await cp(resolve(g.output, 'v8'), resolve(f.output, 'v8', label), { recursive: true });
 		// Coverage floors belong to the full regression run; this run only adds coverage.
-		await coverage(f.output, f.directory, false);
+		await coverage(f.output, [f.directory, ...dedicated.map(({ fixture: g }) => g.directory)], false);
 	}
 	assert.ok(completed);
 }

@@ -14366,6 +14366,157 @@
     ],
     "runtimeErrors": []
   },
+  "write upload-limits drive/files/create at and over maxFileSize of 256 KiB": {
+    "observation": {
+      "runtimeErrors": [],
+      "steps": [
+        {
+          "file": {
+            "id": "<f:wm:ul-create-1>",
+            "name": "wm-ul-1.bin",
+            "size": 262144,
+            "type": "application/octet-stream"
+          },
+          "fileBytes": 262144,
+          "files": 1,
+          "name": "exactly the limit with Content-Length",
+          "status": 200,
+          "temporary": [],
+          "transfer": "length"
+        },
+        {
+          "body": "Internal Server Error",
+          "contentType": "text/plain; charset=utf-8",
+          "fileBytes": 262145,
+          "files": 1,
+          "name": "one byte over with Content-Length",
+          "status": 500,
+          "temporary": [],
+          "transfer": "length"
+        },
+        {
+          "file": {
+            "id": "<f:wm:ul-create-3>",
+            "name": "wm-ul-3.bin",
+            "size": 262144,
+            "type": "application/octet-stream"
+          },
+          "fileBytes": 262144,
+          "files": 2,
+          "name": "exactly the limit, chunked",
+          "status": 200,
+          "temporary": [],
+          "transfer": "chunked"
+        },
+        {
+          "body": "Internal Server Error",
+          "contentType": "text/plain; charset=utf-8",
+          "fileBytes": 262145,
+          "files": 2,
+          "name": "one byte over, chunked",
+          "status": 500,
+          "temporary": [],
+          "transfer": "chunked"
+        }
+      ]
+    },
+    "runtimeErrors": []
+  },
+  "write upload-limits upload-from-url and /proxy at and over maxFileSize of 256 KiB": {
+    "observation": {
+      "fromUrl": [
+        {
+          "file": {
+            "id": "<f:wm:ul-url-1>",
+            "name": "url-1.bin",
+            "size": 262144,
+            "type": "application/octet-stream"
+          },
+          "fileBytes": 262144,
+          "name": "exactly the limit with Content-Length",
+          "response": {
+            "body": null,
+            "status": 204
+          },
+          "runtimeErrors": [],
+          "temporary": [],
+          "transfer": "length"
+        },
+        {
+          "file": null,
+          "fileBytes": 262145,
+          "name": "one byte over with Content-Length",
+          "response": {
+            "body": null,
+            "status": 204
+          },
+          "runtimeErrors": [
+            {
+              "kind": "unhandledRejection",
+              "message": "Premature close",
+              "name": "Error",
+              "origin": "<external>"
+            }
+          ],
+          "temporary": [],
+          "transfer": "length"
+        },
+        {
+          "file": {
+            "id": "<f:wm:ul-url-3>",
+            "name": "url-3.bin",
+            "size": 262144,
+            "type": "application/octet-stream"
+          },
+          "fileBytes": 262144,
+          "name": "exactly the limit, chunked",
+          "response": {
+            "body": null,
+            "status": 204
+          },
+          "runtimeErrors": [],
+          "temporary": [],
+          "transfer": "chunked"
+        }
+      ],
+      "proxy": [
+        {
+          "bytes": 262144,
+          "contentType": "image/png",
+          "fileBytes": 262144,
+          "name": "exactly the limit with Content-Length",
+          "runtimeErrors": [],
+          "status": 200,
+          "temporary": [],
+          "transfer": "length",
+          "upstreamRequests": 1
+        },
+        {
+          "bytes": 21,
+          "contentType": "text/plain; charset=utf-8",
+          "fileBytes": 262145,
+          "name": "one byte over with Content-Length",
+          "runtimeErrors": [],
+          "status": 500,
+          "temporary": [],
+          "transfer": "length",
+          "upstreamRequests": 1
+        },
+        {
+          "bytes": 262144,
+          "contentType": "image/png",
+          "fileBytes": 262144,
+          "name": "exactly the limit, chunked",
+          "runtimeErrors": [],
+          "status": 200,
+          "temporary": [],
+          "transfer": "chunked",
+          "upstreamRequests": 1
+        }
+      ]
+    },
+    "runtimeErrors": []
+  },
   "write enforcement a blocked user reacts, renotes, quotes, votes, sends a message and pushes to a list": {
     "observation": {
       "after": {

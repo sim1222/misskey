@@ -11,6 +11,7 @@ import signin from './signin.mjs';
 import mailTransport from './mail-transport.mjs';
 import legacyState from './legacy-state.mjs';
 import uploadEnvelope from './upload-envelope.mjs';
+import uploadLimits from './upload-limits.mjs';
 import enforcement from './enforcement.mjs';
 import deliveryOutcomes from './delivery-outcomes.mjs';
 import federationIn from './federation-in.mjs';
@@ -32,6 +33,7 @@ export default [
 	mailTransport,
 	legacyState,
 	uploadEnvelope,
+	uploadLimits,
 	enforcement,
 	deliveryOutcomes,
 	federationIn,

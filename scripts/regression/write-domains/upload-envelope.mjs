@@ -11,7 +11,8 @@
  * and in the `name` field; their code points show how each name was decoded.
  *
  * Not covered: the temporary files the upload middleware writes (they go to the
- * shared OS temporary directory).
+ * shared OS temporary directory; the upload-limits domain watches those of its
+ * own application).
  */
 const boundary = 'wmupeboundary7c1d';
 const CRLF = '\r\n';
