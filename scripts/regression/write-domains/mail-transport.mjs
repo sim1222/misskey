@@ -26,18 +26,27 @@ const refusals = {
 	'wm-mail-spam@example.invalid': { at: 'message', reply: '554 5.7.1 Message rejected' },
 };
 
-// OpenSSL error strings start with the id of the thread that raised them.
-const withoutThreadIds = value => JSON.parse(JSON.stringify(value).replace(/\b[0-9A-F]{8,16}(?=:error:)/g, '<thread>'));
-const outcome = (ctx, { status, body }) => ({ status, body: withoutThreadIds(ctx.errorBody(body)) });
+// OpenSSL error strings start with the id of the thread that raised them and
+// end with the source file and line that raised them, which belong to the
+// build; the reason code and text stay.
+const withoutBuildDetails = value => JSON.parse(JSON.stringify(value)
+	.replace(/\b[0-9A-F]{8,16}(?=:error:)/g, '<thread>')
+	.replace(/(:error:[0-9A-F]+:[^"]*?):[^:"]+\.c:\d+:/g, '$1:<openssl-source>:'));
+const outcome = (ctx, { status, body }) => ({ status, body: withoutBuildDetails(ctx.errorBody(body)) });
 
-/** A port on 127.0.0.1 that nothing listens on. */
-async function closedPort() {
+/**
+ * A port on 127.0.0.1 that nothing listens on, aliased as smtp-closed-port.
+ * Taken right before it is used: once released, the port is free for any
+ * listener started later.
+ */
+async function closedPort(ctx) {
 	const server = net.createServer();
 	server.listen(0, '127.0.0.1');
 	await once(server, 'listening');
 	const { port } = server.address();
 	await new Promise(done => server.close(done));
-	return port;
+	ctx.alias(`127.0.0.1:${port}`, 'smtp-closed-port');
+	return { port };
 }
 
 async function setup(ctx) {
@@ -56,9 +65,7 @@ async function setup(ctx) {
 		refusing: await ctx.smtpSink({ refuse: refusals }),
 	};
 	for (const [label, sink] of Object.entries(servers)) ctx.alias(`127.0.0.1:${sink.port}`, `smtp-${label}`);
-	const closed = { port: await closedPort() };
-	ctx.alias(`127.0.0.1:${closed.port}`, 'smtp-closed-port');
-	return { ...servers, closed };
+	return servers;
 }
 
 /** The meta settings that send through `server`; credentials only when `login` is given. */
@@ -69,8 +76,7 @@ const smtpSettings = (ctx, server, { secure = false, login = null } = {}) => ({
 /**
  * admin/send-email through `server` with the given settings: the response, the
  * connections the server saw (complete, once closed) and the message it kept.
- * `transcripts: false` leaves the connections out (a TLS handshake read as
- * SMTP commands is random).
+ * A closed port has no connections to show.
  */
 async function send(ctx, server, settings, { subject = 'wm mail subject', text = 'wm mail body', address = to, transcripts = true } = {}) {
 	return ctx.withMeta(settings, async () => {
@@ -79,9 +85,15 @@ async function send(ctx, server, settings, { subject = 'wm mail subject', text =
 		const response = await ctx.call('admin/send-email', { to: address, subject, text }, ctx.seed.users.admin);
 		await server.settled?.();
 		const message = server.messages?.[messageMark];
+		let connections = {};
+		if (server.transcripts) {
+			const seen = server.transcripts.slice(connectionMark);
+			// `transcripts: false` keeps only their number: a TLS handshake read as SMTP commands is random.
+			connections = transcripts ? { connections: seen } : { connectionCount: seen.length };
+		}
 		return {
 			response: outcome(ctx, response),
-			...(server.transcripts ? transcripts ? { connections: server.transcripts.slice(connectionMark) } : { connectionCount: server.transcripts.length - connectionMark } : {}),
+			...connections,
 			...(message ? { envelope: message.envelope } : {}),
 			kept: server.messages ? server.messages.length - messageMark : null,
 			message,
@@ -103,6 +115,7 @@ export default {
 					['ASCII', 'wm mail ascii', 'wm mail ascii body'],
 					['non-ASCII', 'wm メール café ✉', 'wm 本文 — é\nsecond line ✉'],
 					['long line', 'wm mail long line', `wm ${'long '.repeat(240)}end`],
+					['long non-ASCII subject', `wm 長い件名 ${'複数の encoded-word に分かれる件名 '.repeat(4)}end`, 'wm long subject body'],
 				]) {
 					const { message, ...result } = await send(ctx, servers.starttls, smtpSettings(ctx, servers.starttls), { subject, text });
 					results[label] = { ...result, wire: message ? wireView(message.raw) : null };
@@ -133,8 +146,9 @@ export default {
 			name: 'admin/send-email reports a failed send to the caller',
 			run: async () => {
 				const wrongPassword = { ...credentials, pass: 'wm wrong pass' };
+				const closed = await closedPort(ctx);
 				return {
-					connectionRefused: withoutMessage(await send(ctx, servers.closed, smtpSettings(ctx, servers.closed))),
+					connectionRefused: withoutMessage(await send(ctx, closed, smtpSettings(ctx, closed))),
 					wrongPassword: withoutMessage(await send(ctx, servers.auth, smtpSettings(ctx, servers.auth, { login: wrongPassword }))),
 					recipientRefusedPermanently: withoutMessage(await send(ctx, servers.refusing, smtpSettings(ctx, servers.refusing), { address: 'wm-mail-gone@example.invalid' })),
 					recipientRefusedTemporarily: withoutMessage(await send(ctx, servers.refusing, smtpSettings(ctx, servers.refusing), { address: 'wm-mail-busy@example.invalid' })),
@@ -145,16 +159,19 @@ export default {
 			},
 		}, {
 			name: 'i/update-email answers before its mail fails to send',
-			run: async () => ctx.withMeta(smtpSettings(ctx, servers.closed), async () => {
+			run: async () => {
 				const user = await ctx.signup('mtupdate');
-				const mark = await ctx.runtimeErrors.snapshot();
-				const response = await ctx.call('i/update-email', { password: user.password, email: 'wm-mail-update@example.invalid' }, user);
-				const errors = await ctx.runtimeErrors.waitFor(mark, 1);
-				return {
-					response: { status: response.status, email: response.body?.email, emailVerified: response.body?.emailVerified },
-					runtimeErrorsWhileWaiting: errors.length,
-				};
-			}),
+				const closed = await closedPort(ctx);
+				return ctx.withMeta(smtpSettings(ctx, closed), async () => {
+					const mark = await ctx.runtimeErrors.snapshot();
+					const response = await ctx.call('i/update-email', { password: user.password, email: 'wm-mail-update@example.invalid' }, user);
+					const errors = await ctx.runtimeErrors.waitFor(mark, 1);
+					return {
+						response: { status: response.status, email: response.body?.email, emailVerified: response.body?.emailVerified },
+						runtimeErrorsWhileWaiting: errors.length,
+					};
+				});
+			},
 		}];
 	},
 };

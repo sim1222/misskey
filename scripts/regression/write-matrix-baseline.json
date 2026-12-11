@@ -12813,6 +12813,105 @@
           ]
         }
       },
+      "long non-ASCII subject": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-to@example.invalid>",
+              250
+            ],
+            [
+              "DATA",
+              354
+            ],
+            [
+              "<message>",
+              250
+            ]
+          ]
+        ],
+        "envelope": {
+          "from": "write-matrix@example.invalid",
+          "to": [
+            "wm-mail-to@example.invalid"
+          ]
+        },
+        "kept": 1,
+        "response": {
+          "body": null,
+          "status": 204
+        },
+        "wire": {
+          "headers": [
+            [
+              "From",
+              "write-matrix@example.invalid"
+            ],
+            [
+              "To",
+              "wm-mail-to@example.invalid"
+            ],
+            [
+              "Subject",
+              "=?UTF-8?Q?wm_=E9=95=B7=E3=81=84=E4=BB=B6=E5=90=8D_?= =?UTF-8?Q?=E8=A4=87=E6=95=B0=E3=81=AE_encoded-word?= =?UTF-8?Q?_=E3=81=AB=E5=88=86=E3=81=8B=E3=82=8C?= =?UTF-8?Q?=E3=82=8B=E4=BB=B6=E5=90=8D_=E8=A4=87?= =?UTF-8?Q?=E6=95=B0=E3=81=AE_encoded-word_?= =?UTF-8?Q?=E3=81=AB=E5=88=86=E3=81=8B=E3=82=8C?= =?UTF-8?Q?=E3=82=8B=E4=BB=B6=E5=90=8D_=E8=A4=87?= =?UTF-8?Q?=E6=95=B0=E3=81=AE_encoded-word_?= =?UTF-8?Q?=E3=81=AB=E5=88=86=E3=81=8B=E3=82=8C?= =?UTF-8?Q?=E3=82=8B=E4=BB=B6=E5=90=8D_=E8=A4=87?= =?UTF-8?Q?=E6=95=B0=E3=81=AE_encoded-word_?= =?UTF-8?Q?=E3=81=AB=E5=88=86=E3=81=8B=E3=82=8C?= =?UTF-8?Q?=E3=82=8B=E4=BB=B6=E5=90=8D_end?="
+            ],
+            [
+              "Message-ID",
+              "<<uuid>@example.invalid>"
+            ],
+            [
+              "Date",
+              "<date> +0000"
+            ],
+            [
+              "MIME-Version",
+              "1.0"
+            ],
+            [
+              "Content-Type",
+              "multipart/alternative; boundary=\"<boundary-1:--_NmP-<hex>-Part_1>\""
+            ]
+          ],
+          "parts": [
+            {
+              "content": "wm long subject body",
+              "headers": [
+                [
+                  "Content-Type",
+                  "text/plain; charset=utf-8"
+                ],
+                [
+                  "Content-Transfer-Encoding",
+                  "7bit"
+                ]
+              ],
+              "longestLine": 20
+            },
+            {
+              "content": "<!doctype html>\n<html>\n\t<head>\n\t\t<meta charset=\"utf-8\">\n\t\t<title>wm 長い件名 複数の encoded-word に分かれる件名 複数の encoded-word に分かれる件名 複数の encoded-word に分かれる件名 複数の encoded-word に分かれる件名 end</title>\n\t\t<style>\n\t\t\thtml {\n\t\t\t\tbackground: #eee;\n\t\t\t}\n\n\t\t\tbody {\n\t\t\t\tpadding: 16px;\n\t\t\t\tmargin: 0;\n\t\t\t\tfont-family: sans-serif;\n\t\t\t\tfont-size: 14px;\n\t\t\t}\n\n\t\t\ta {\n\t\t\t\ttext-decoration: none;\n\t\t\t\tcolor: #86b300;\n\t\t\t}\n\t\t\ta:hover {\n\t\t\t\ttext-decoration: underline;\n\t\t\t}\n\n\t\t\tmain {\n\t\t\t\tmax-width: 500px;\n\t\t\t\tmargin: 0 auto;\n\t\t\t\tbackground: #fff;\n\t\t\t\tcolor: #555;\n\t\t\t}\n\t\t\t\tmain > header {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t\tbackground: #86b300;\n\t\t\t\t}\n\t\t\t\t\tmain > header > img {\n\t\t\t\t\t\tmax-width: 128px;\n\t\t\t\t\t\tmax-height: 28px;\n\t\t\t\t\t\tvertical-align: bottom;\n\t\t\t\t\t}\n\t\t\t\tmain > article {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t}\n\t\t\t\t\tmain > article > h1 {\n\t\t\t\t\t\tmargin: 0 0 1em 0;\n\t\t\t\t\t}\n\t\t\t\tmain > footer {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t\tborder-top: solid 1px #eee;\n\t\t\t\t}\n\n\t\t\tnav {\n\t\t\t\tbox-sizing: border-box;\n\t\t\t\tmax-width: 500px;\n\t\t\t\tmargin: 16px auto 0 auto;\n\t\t\t\tpadding: 0 32px;\n\t\t\t}\n\t\t\t\tnav > a {\n\t\t\t\t\tcolor: #888;\n\t\t\t\t}\n\t\t</style>\n\t</head>\n\t<body>\n\t\t<main>\n\t\t\t<header>\n\t\t\t\t<img src=\"<instance>/static-assets/mi-white.png\"/>\n\t\t\t</header>\n\t\t\t<article>\n\t\t\t\t<h1>wm 長い件名 複数の encoded-word に分かれる件名 複数の encoded-word に分かれる件名 複数の encoded-word に分かれる件名 複数の encoded-word に分かれる件名 end</h1>\n\t\t\t\t<div>wm long subject body</div>\n\t\t\t</article>\n\t\t\t<footer>\n\t\t\t\t<a href=\"<instance>/settings/email\">Email setting</a>\n\t\t\t</footer>\n\t\t</main>\n\t\t<nav>\n\t\t\t<a href=\"<instance>\"><instance-host></a>\n\t\t</nav>\n\t</body>\n</html>",
+              "headers": [
+                [
+                  "Content-Type",
+                  "text/html; charset=utf-8"
+                ],
+                [
+                  "Content-Transfer-Encoding",
+                  "quoted-printable"
+                ]
+              ],
+              "longestLine": 75
+            }
+          ]
+        }
+      },
       "non-ASCII": {
         "connections": [
           [
@@ -13403,7 +13502,7 @@
               "info": {
                 "e": {
                   "code": "Error",
-                  "message": "<thread>:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../deps/openssl/openssl/ssl/record/methods/tlsany_meth.c:77:\n"
+                  "message": "<thread>:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:<openssl-source>:\n"
                 }
               },
               "kind": "server",
