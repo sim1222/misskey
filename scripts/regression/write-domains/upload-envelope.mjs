@@ -7,10 +7,11 @@
  * owner and every upload sends its own bytes (an upload with the bytes of an
  * earlier file of the same user returns that file).
  *
+ * Non-ASCII file names are sent as raw UTF-8, as RFC 5987 `filename*`, as both
+ * and in the `name` field; their code points show how each name was decoded.
+ *
  * Not covered: the temporary files the upload middleware writes (they go to the
- * shared OS temporary directory) and non-ASCII file names (`utf8FileNames`
- * below is a candidate kept out of the baseline until their expected handling
- * is settled).
+ * shared OS temporary directory).
  */
 const boundary = 'wmupeboundary7c1d';
 const CRLF = '\r\n';
@@ -207,6 +208,7 @@ export default {
 			scenario('drive/files/create with missing, extra and broken multipart parts', envelopeParts),
 			scenario('admin/drive-capacity-override of 1 MB for a user without files', capacityFirstUpload),
 			scenario('admin/drive-capacity-override of 1 MB with uploads up to and past it', capacityBoundary),
+			scenario('drive/files/create with non-ASCII file names', nonAsciiNames),
 		];
 	},
 };
@@ -233,18 +235,3 @@ async function nonAsciiNames(ctx, kit) {
 	}
 	return steps;
 }
-
-/**
- * Candidate only, not part of the default export: non-ASCII file names as raw
- * UTF-8, as RFC 5987 `filename*`, as both, and in the `name` field. To take a
- * candidate, add this domain after the default one in write-domains/index.mjs
- * locally and run the write matrix with --record; do not commit the baseline
- * it produces.
- */
-export const utf8FileNames = {
-	name: 'upload-envelope-utf8',
-	scenarios(ctx) {
-		const kit = uploadKit(ctx);
-		return [{ name: 'drive/files/create with non-ASCII file names', run: () => nonAsciiNames(ctx, kit) }];
-	},
-};

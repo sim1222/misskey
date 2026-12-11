@@ -14301,6 +14301,71 @@
     },
     "runtimeErrors": []
   },
+  "write upload-envelope drive/files/create with non-ASCII file names": {
+    "observation": [
+      {
+        "file": {
+          "comment": null,
+          "folderId": null,
+          "id": "<f:wm:upe-utf8-1>",
+          "isSensitive": false,
+          "md5": "94b7c4c99a21821d0bc939548e833f7c",
+          "name": "wm-Ã©-ã¯.txt",
+          "size": 14,
+          "type": "application/octet-stream"
+        },
+        "name": "raw UTF-8 in filename",
+        "nameCodePoints": "0077 006D 002D 00C3 00A9 002D 00E3 0083 00AF 002E 0074 0078 0074",
+        "status": 200
+      },
+      {
+        "file": {
+          "comment": null,
+          "folderId": null,
+          "id": "<f:wm:upe-utf8-2>",
+          "isSensitive": false,
+          "md5": "9ab7bd6544a7e740f1ef7f53ba43bf61",
+          "name": "wm-é-ワ-star.txt",
+          "size": 14,
+          "type": "application/octet-stream"
+        },
+        "name": "filename* only",
+        "nameCodePoints": "0077 006D 002D 00E9 002D 30EF 002D 0073 0074 0061 0072 002E 0074 0078 0074",
+        "status": 200
+      },
+      {
+        "file": {
+          "comment": null,
+          "folderId": null,
+          "id": "<f:wm:upe-utf8-3>",
+          "isSensitive": false,
+          "md5": "a60b367f2383be3e30dad32424e1c2bb",
+          "name": "wm-é-ワ-both.txt",
+          "size": 14,
+          "type": "application/octet-stream"
+        },
+        "name": "filename and filename*",
+        "nameCodePoints": "0077 006D 002D 00E9 002D 30EF 002D 0062 006F 0074 0068 002E 0074 0078 0074",
+        "status": 200
+      },
+      {
+        "file": {
+          "comment": null,
+          "folderId": null,
+          "id": "<f:wm:upe-utf8-4>",
+          "isSensitive": false,
+          "md5": "8394251f105d5b5dd2510352acdab412",
+          "name": "wm-é-ワ-field.txt",
+          "size": 14,
+          "type": "application/octet-stream"
+        },
+        "name": "ASCII filename with a non-ASCII name field",
+        "nameCodePoints": "0077 006D 002D 00E9 002D 30EF 002D 0066 0069 0065 006C 0064 002E 0074 0078 0074",
+        "status": 200
+      }
+    ],
+    "runtimeErrors": []
+  },
   "write enforcement a blocked user reacts, renotes, quotes, votes, sends a message and pushes to a list": {
     "observation": {
       "after": {
