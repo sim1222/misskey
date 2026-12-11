@@ -4,6 +4,7 @@ import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { InboxQueue } from '@/core/queue/QueueModule.js';
 
 export const meta = {
+	secure: true,
 	tags: ['admin'],
 
 	requireCredential: true,

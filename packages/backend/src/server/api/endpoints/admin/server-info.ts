@@ -7,6 +7,7 @@ import { Endpoint } from '@/server/api/endpoint-base.js';
 import { DI } from '@/di-symbols.js';
 
 export const meta = {
+	secure: true,
 	requireCredential: true,
 	requireModerator: true,
 

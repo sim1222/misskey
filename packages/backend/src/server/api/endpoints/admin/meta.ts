@@ -6,6 +6,7 @@ import type { Config } from '@/config.js';
 import { DI } from '@/di-symbols.js';
 
 export const meta = {
+	secure: true,
 	tags: ['meta'],
 
 	requireCredential: true,
