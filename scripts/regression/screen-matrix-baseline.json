@@ -296444,5 +296444,105 @@
     "console: Failed to load resource: net::ERR_FAILED"
   ],
   "screen viewer desktop en c4 failed requests": [],
+  "screen viewer desktop en sticky widgets home chart requests": [
+    {
+      "endpoint": "charts/user/notes",
+      "method": "GET",
+      "params": {
+        "limit": "147",
+        "span": "day",
+        "userId": "<u:viewer>"
+      }
+    }
+  ],
+  "screen viewer desktop en sticky widgets home ws sent": [
+    {
+      "channel": "homeTimeline",
+      "type": "connect"
+    },
+    {
+      "channel": "main",
+      "type": "connect"
+    },
+    {
+      "note": "<n:followee/channel-followed-3>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:followee/reactions>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:mutual/channel-followed-2>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:mutual/muted-thread-root>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:mutual/reply-in-muted-thread>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:screen:live/mention>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:screen:live/poll>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:screen:live/queued>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:suspended/public>",
+      "type": "s|sr"
+    },
+    {
+      "note": "<n:viewer/muted-thread>",
+      "type": "s|sr"
+    }
+  ],
+  "screen viewer desktop en sticky widgets column": {
+    "down": [
+      {
+        "bottom": false,
+        "children": 2,
+        "classes": "efzpzdvf",
+        "position": "",
+        "tag": "div",
+        "top": false
+      }
+    ],
+    "mounted": [
+      {
+        "bottom": false,
+        "children": 2,
+        "classes": "efzpzdvf",
+        "position": "",
+        "tag": "div",
+        "top": false
+      }
+    ],
+    "up": [
+      {
+        "bottom": false,
+        "children": 2,
+        "classes": "efzpzdvf",
+        "position": "",
+        "tag": "div",
+        "top": false
+      }
+    ]
+  },
+  "screen viewer desktop en sticky widgets page errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "screen viewer desktop en sticky widgets failed requests": [
+    "400 /api/i/registry/get"
+  ],
   "unhandled runtime errors": []
 }
