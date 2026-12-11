@@ -72,6 +72,18 @@ export function maskUuids(text) {
 export const overlaySelector = '.qzhlnise, .nvlagfpb, .menuDrawer, .menuDrawer-back, .widgetsDrawer, .widgetsDrawer-back';
 
 /**
+ * Which side of its anchor an anchored popup (an MkModal of type popup) opened on, per axis:
+ * `after` (right of or below the anchor), `before` (left of or above it) or `over` (they overlap).
+ * MkModal derives its transform origin from the same sides. Finer positions (centered on the
+ * anchor, or moved back inside the viewport) follow the popup's text width, which differs between
+ * machines. Rects are { left, top, right, bottom } in viewport coordinates.
+ */
+export function anchorSides(content, anchor) {
+	const side = (start, end, anchorStart, anchorEnd) => start >= anchorEnd - 1 ? 'after' : end <= anchorStart + 1 ? 'before' : 'over';
+	return { x: side(content.left, content.right, anchor.left, anchor.right), y: side(content.top, content.bottom, anchor.top, anchor.bottom) };
+}
+
+/**
  * Streaming message types whose shapes are recorded. The others are left out: a shared
  * connection's `disconnect` follows a 3 s timer after its last user leaves, channel messages
  * (`ch`) carry random request ids, and typing follows input.
@@ -251,7 +263,9 @@ export const themeSelects = '.rsljpzjq > .selects select';
  * exactly one visible element. After a step, `ready` must show, `gone` must not, and with
  * `images` every image inside `ready` must have finished loading. `close` runs in order;
  * `fallback` runs when the overlay is still open after `close`. `survives` names a note that
- * must still exist afterwards.
+ * must still exist afterwards. Each case also records the opened overlay's anchor and the type
+ * of its modals and the sides of the anchor that a popup opened on (see anchorSides). With `hit`,
+ * the target must also be the element that a real pointer reaches at its center.
  */
 export function overlayCases({ notes }) {
 	const desktop = 'viewer desktop en';
@@ -331,6 +345,23 @@ export function overlayCases({ notes }) {
 			steps: [{ do: 'click', target: '.dkgtipfy > .buttons > button.widget', ready: '.widgetsDrawer' }],
 			close: [{ do: 'click', target: '.widgetsDrawer-back' }],
 		},
+		// The account menu (account.ts openAccountMenu) from the desktop sidebar, the mobile navigation
+		// drawer, the classic sidebar, the old deck sidebar and the post form's account switch. A real
+		// click lands on the button itself (`._button` children take no pointer events), so the button
+		// is the event's target.
+		{ view: desktop, name: 'account menu', path: '/', steps: [{ do: 'click', target: '.mvcprjjd button.account', hit: true, ...menu }], close: [closeMenu] },
+		{
+			view: desktop, name: 'post form account menu', path: '/',
+			steps: [openPostForm, { do: 'click', target: '.qzhlnise .gafaadew > header > button.account', hit: true, ...menu }],
+			close: [{ ...closeMenu, gone: '.rrevdjwt' }, closePostForm],
+		},
+		{
+			view: 'viewer mobile en', name: 'navigation drawer account menu', path: '/',
+			steps: [{ do: 'click', target: '.dkgtipfy > .buttons > button.nav', ready: '.kmwsukvl.menuDrawer' }, { do: 'click', target: '.menuDrawer button.account', hit: true, ...menu }],
+			close: [{ ...closeMenu, gone: '.rrevdjwt' }, { do: 'click', target: '.menuDrawer-back' }],
+		},
+		{ view: 'viewer classic en', name: 'account menu', path: '/', steps: [{ do: 'click', target: '.npcljfve > button.account', hit: true, ...menu }], close: [closeMenu] },
+		{ view: 'viewer deckold 1920 en', name: 'account menu', path: '/', steps: [{ do: 'click', target: '.mvcprjjd button.account', hit: true, ...menu }], close: [closeMenu] },
 	];
 }
 

@@ -31033,6 +31033,16 @@
       "fa-pulse"
     ]
   },
+  "screen viewer desktop en overlay post form anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog:top"
+      }
+    ]
+  },
   "screen viewer desktop en overlay post form": {
     "activeElement": {
       "classes": "text",
@@ -31274,6 +31284,30 @@
       "total": 1,
       "visible": 0
     }
+  },
+  "screen viewer desktop en overlay post form visibility anchor": {
+    "anchors": [
+      {
+        "classes": "_button visibility",
+        "relation": "target",
+        "tag": "button"
+      }
+    ],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog:top"
+      },
+      {
+        "sides": {
+          "x": "over",
+          "y": "after"
+        },
+        "transformOrigin": "center top",
+        "type": "popup"
+      }
+    ]
   },
   "screen viewer desktop en overlay post form visibility": {
     "activeElement": {
@@ -31739,6 +31773,25 @@
       "visible": 0
     }
   },
+  "screen viewer desktop en overlay note menu anchor": {
+    "anchors": [
+      {
+        "classes": "_button button",
+        "relation": "target",
+        "tag": "button"
+      }
+    ],
+    "modals": [
+      {
+        "sides": {
+          "x": "over",
+          "y": "after"
+        },
+        "transformOrigin": "center top",
+        "type": "popup"
+      }
+    ]
+  },
   "screen viewer desktop en overlay note menu": {
     "activeElement": {
       "classes": "",
@@ -31962,6 +32015,25 @@
       "total": 1,
       "visible": 0
     }
+  },
+  "screen viewer desktop en overlay own note menu anchor": {
+    "anchors": [
+      {
+        "classes": "_button button",
+        "relation": "target",
+        "tag": "button"
+      }
+    ],
+    "modals": [
+      {
+        "sides": {
+          "x": "over",
+          "y": "after"
+        },
+        "transformOrigin": "center top",
+        "type": "popup"
+      }
+    ]
   },
   "screen viewer desktop en overlay own note menu": {
     "activeElement": {
@@ -32223,6 +32295,16 @@
       "visible": 0
     }
   },
+  "screen viewer desktop en overlay delete confirmation anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog"
+      }
+    ]
+  },
   "screen viewer desktop en overlay delete confirmation": {
     "activeElement": {
       "classes": "_block blur lxwezrsl note",
@@ -32332,6 +32414,25 @@
       "total": 1,
       "visible": 0
     }
+  },
+  "screen viewer desktop en overlay reaction picker anchor": {
+    "anchors": [
+      {
+        "classes": "_button button",
+        "relation": "target",
+        "tag": "button"
+      }
+    ],
+    "modals": [
+      {
+        "sides": {
+          "x": "over",
+          "y": "after"
+        },
+        "transformOrigin": "center top",
+        "type": "popup"
+      }
+    ]
   },
   "screen viewer desktop en overlay reaction picker": {
     "activeElement": {
@@ -32773,6 +32874,25 @@
       "visible": 0
     }
   },
+  "screen viewer desktop en overlay renote menu anchor": {
+    "anchors": [
+      {
+        "classes": "_button button canRenote eddddedb",
+        "relation": "target",
+        "tag": "button"
+      }
+    ],
+    "modals": [
+      {
+        "sides": {
+          "x": "over",
+          "y": "after"
+        },
+        "transformOrigin": "center top",
+        "type": "popup"
+      }
+    ]
+  },
   "screen viewer desktop en overlay renote menu": {
     "activeElement": {
       "classes": "",
@@ -32859,6 +32979,25 @@
       "visible": 0
     }
   },
+  "screen viewer desktop en overlay own renote menu anchor": {
+    "anchors": [
+      {
+        "classes": "_button time",
+        "relation": "target",
+        "tag": "button"
+      }
+    ],
+    "modals": [
+      {
+        "sides": {
+          "x": "over",
+          "y": "after"
+        },
+        "transformOrigin": "center top",
+        "type": "popup"
+      }
+    ]
+  },
   "screen viewer desktop en overlay own renote menu": {
     "activeElement": {
       "classes": "",
@@ -32926,6 +33065,10 @@
       "total": 1,
       "visible": 0
     }
+  },
+  "screen viewer desktop en overlay drive file context menu anchor": {
+    "anchors": [],
+    "modals": []
   },
   "screen viewer desktop en overlay drive file context menu": {
     "activeElement": {
@@ -33084,6 +33227,16 @@
       "total": 1,
       "visible": 0
     }
+  },
+  "screen viewer desktop en overlay post form hotkey anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog:top"
+      }
+    ]
   },
   "screen viewer desktop en overlay post form hotkey": {
     "activeElement": {
@@ -33327,6 +33480,25 @@
       "visible": 0
     }
   },
+  "screen viewer desktop en overlay note menu hotkey anchor": {
+    "anchors": [
+      {
+        "classes": "_button button",
+        "relation": "inside target",
+        "tag": "button"
+      }
+    ],
+    "modals": [
+      {
+        "sides": {
+          "x": "over",
+          "y": "after"
+        },
+        "transformOrigin": "center top",
+        "type": "popup"
+      }
+    ]
+  },
   "screen viewer desktop en overlay note menu hotkey": {
     "activeElement": {
       "classes": "_block blur lxwezrsl note",
@@ -33545,6 +33717,455 @@
       "visible": 0
     },
     "closedBy": "fallback",
+    "leftovers": [],
+    "qzhlnise": {
+      "total": 1,
+      "visible": 0
+    }
+  },
+  "screen viewer desktop en overlay account menu anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog"
+      }
+    ]
+  },
+  "screen viewer desktop en overlay account menu": {
+    "activeElement": {
+      "classes": "",
+      "tag": "body"
+    },
+    "elements": [
+      [
+        "o0",
+        "div",
+        "dialog qzhlnise",
+        "e3c675378c806c56"
+      ],
+      [
+        "o0.0",
+        "div",
+        "_modalBg bg",
+        "6d3d2d38fa09e2e1"
+      ],
+      [
+        "o0.1",
+        "div",
+        "content",
+        "ac712cd7981c2abe"
+      ],
+      [
+        "o0.1.0",
+        "div",
+        "sfhdhdhq",
+        "a186a39865f7050b"
+      ],
+      [
+        "o0.1.0.0",
+        "div",
+        "_popup _shadow blur rrevdjwt",
+        "7ad5c7ea8963ea1d"
+      ],
+      [
+        "o0.1.0.0.0",
+        "a",
+        "_button item",
+        "e252f71de865f40f"
+      ],
+      [
+        "o0.1.0.0.0.0",
+        "a",
+        "_noSelect avatar eiwwqkts",
+        "99537acd3b00a2b3"
+      ],
+      [
+        "o0.1.0.0.0.0.0",
+        "img",
+        "inner",
+        "16e37da1bb2ba6b1"
+      ],
+      [
+        "o0.1.0.0.0.1",
+        "span",
+        "",
+        "12e21ed4bb29b3d1"
+      ],
+      [
+        "o0.1.0.0.1",
+        "div",
+        "divider",
+        "537208c87a1bd75d"
+      ],
+      [
+        "o0.1.0.0.2",
+        "button",
+        "_button item parent",
+        "cb936a7f6e597494"
+      ],
+      [
+        "o0.1.0.0.2.0",
+        "i",
+        "fa-fw fa-plus fas",
+        "640017dc8f273c77"
+      ],
+      [
+        "o0.1.0.0.2.1",
+        "span",
+        "",
+        "f6f58b7f84ab8959"
+      ],
+      [
+        "o0.1.0.0.2.2",
+        "span",
+        "caret",
+        "98e55382b1ef065d"
+      ],
+      [
+        "o0.1.0.0.2.2.0",
+        "i",
+        "fa-caret-right fa-fw fas",
+        "166ac184e772c549"
+      ],
+      [
+        "o0.1.0.0.3",
+        "a",
+        "_button item",
+        "ed954ad83d456f13"
+      ],
+      [
+        "o0.1.0.0.3.0",
+        "i",
+        "fa-fw fa-users fas",
+        "dcec01200d41ebac"
+      ],
+      [
+        "o0.1.0.0.3.1",
+        "span",
+        "",
+        "731eb87cfbf057c6"
+      ]
+    ]
+  },
+  "screen viewer desktop en overlay account menu closed": {
+    "before": {
+      "total": 1,
+      "visible": 0
+    },
+    "closedBy": "close",
+    "leftovers": [],
+    "qzhlnise": {
+      "total": 1,
+      "visible": 0
+    }
+  },
+  "screen viewer desktop en overlay post form account menu anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog:top"
+      },
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog"
+      }
+    ]
+  },
+  "screen viewer desktop en overlay post form account menu": {
+    "activeElement": {
+      "classes": "text",
+      "tag": "textarea"
+    },
+    "elements": [
+      [
+        "o0",
+        "div",
+        "dialog qzhlnise",
+        "2582b54c407f56ee"
+      ],
+      [
+        "o0.0",
+        "div",
+        "_modalBg bg",
+        "729d16134f142732"
+      ],
+      [
+        "o0.1",
+        "div",
+        "content top",
+        "a9ee03b52655fa46"
+      ],
+      [
+        "o0.1.0",
+        "div",
+        "_popup gafaadew modal",
+        "50345f1aa994ce60"
+      ],
+      [
+        "o0.1.0.0",
+        "header",
+        "",
+        "3e3637685085499c"
+      ],
+      [
+        "o0.1.0.0.0",
+        "button",
+        "_button cancel",
+        "317011ebd462b065"
+      ],
+      [
+        "o0.1.0.0.0.0",
+        "i",
+        "fa-times fas",
+        "f83ec00f879c6347"
+      ],
+      [
+        "o0.1.0.0.1",
+        "button",
+        "_button account",
+        "b2df37c2250ac8ee"
+      ],
+      [
+        "o0.1.0.0.1.0",
+        "a",
+        "_noSelect avatar eiwwqkts",
+        "c588fdd47b7c1ec2"
+      ],
+      [
+        "o0.1.0.0.1.0.0",
+        "img",
+        "inner",
+        "655ef4b709421288"
+      ],
+      [
+        "o0.1.0.0.2",
+        "div",
+        "right",
+        "07c4449e7b9f229f"
+      ],
+      [
+        "o0.1.0.0.2.0",
+        "span",
+        "text-count",
+        "3f4a3c75e100d521"
+      ],
+      [
+        "o0.1.0.0.2.1",
+        "button",
+        "_button visibility",
+        "598ab8b5214bc2a4"
+      ],
+      [
+        "o0.1.0.0.2.1.0",
+        "span",
+        "",
+        "55ead6096056bb3e"
+      ],
+      [
+        "o0.1.0.0.2.1.0.0",
+        "i",
+        "fa-globe fas",
+        "e6cafe47dd04c0b0"
+      ],
+      [
+        "o0.1.0.0.2.2",
+        "button",
+        "_button preview",
+        "02ec19bec961a144"
+      ],
+      [
+        "o0.1.0.0.2.2.0",
+        "i",
+        "fa-file-code fas",
+        "1eb7a69083f7c139"
+      ],
+      [
+        "o0.1.0.0.2.3",
+        "button",
+        "_buttonGradate submit",
+        "a9ac7a001b0c7c09"
+      ],
+      [
+        "o0.1.0.0.2.3.0",
+        "i",
+        "fa-paper-plane fas",
+        "1be9fd9e9d8aec3b"
+      ],
+      [
+        "o0.1.0.1",
+        "div",
+        "form",
+        "a186a39865f7050b"
+      ],
+      [
+        "o0.1.0.1.1",
+        "textarea",
+        "text",
+        "514ceba6f07036f5"
+      ],
+      [
+        "o0.1.0.1.2",
+        "div",
+        "mask",
+        "a186a39865f7050b"
+      ],
+      [
+        "o0.1.0.1.5",
+        "footer",
+        "",
+        "e73c47bd31b35bb4"
+      ],
+      [
+        "o0.1.0.1.5.0",
+        "button",
+        "_button",
+        "02ec19bec961a144"
+      ],
+      [
+        "o0.1.0.1.5.0.0",
+        "i",
+        "fa-photo-video fas",
+        "3736ccdd3dad5e2c"
+      ],
+      [
+        "o0.1.0.1.5.1",
+        "button",
+        "_button",
+        "02ec19bec961a144"
+      ],
+      [
+        "o0.1.0.1.5.1.0",
+        "i",
+        "fa-file-video far",
+        "229b5c2e1eb704a1"
+      ],
+      [
+        "o0.1.0.1.5.2",
+        "button",
+        "_button",
+        "02ec19bec961a144"
+      ],
+      [
+        "o0.1.0.1.5.2.0",
+        "i",
+        "fa-poll-h fas",
+        "ef059c336ba85e2e"
+      ],
+      [
+        "o0.1.0.1.5.3",
+        "button",
+        "_button",
+        "02ec19bec961a144"
+      ],
+      [
+        "o0.1.0.1.5.3.0",
+        "i",
+        "fa-eye-slash fas",
+        "c443a64abf3c1b93"
+      ],
+      [
+        "o0.1.0.1.5.4",
+        "button",
+        "_button",
+        "02ec19bec961a144"
+      ],
+      [
+        "o0.1.0.1.5.4.0",
+        "i",
+        "fa-at fas",
+        "02c148ed2c9eeab1"
+      ],
+      [
+        "o0.1.0.1.5.5",
+        "button",
+        "_button",
+        "02ec19bec961a144"
+      ],
+      [
+        "o0.1.0.1.5.5.0",
+        "i",
+        "fa-hashtag fas",
+        "6818927a59a5fc6c"
+      ],
+      [
+        "o0.1.0.1.5.6",
+        "button",
+        "_button",
+        "02ec19bec961a144"
+      ],
+      [
+        "o0.1.0.1.5.6.0",
+        "i",
+        "fa-laugh-squint fas",
+        "46775d51f4bd9e6b"
+      ],
+      [
+        "o1",
+        "div",
+        "dialog qzhlnise",
+        "e3c675378c806c56"
+      ],
+      [
+        "o1.0",
+        "div",
+        "_modalBg bg",
+        "6d3d2d38fa09e2e1"
+      ],
+      [
+        "o1.1",
+        "div",
+        "content",
+        "ac712cd7981c2abe"
+      ],
+      [
+        "o1.1.0",
+        "div",
+        "sfhdhdhq",
+        "a186a39865f7050b"
+      ],
+      [
+        "o1.1.0.0",
+        "div",
+        "_popup _shadow blur rrevdjwt",
+        "7ad5c7ea8963ea1d"
+      ],
+      [
+        "o1.1.0.0.0",
+        "button",
+        "_button active item",
+        "f9179ed27f6b1b21"
+      ],
+      [
+        "o1.1.0.0.0.0",
+        "a",
+        "_noSelect avatar eiwwqkts",
+        "b1822c49da933950"
+      ],
+      [
+        "o1.1.0.0.0.0.0",
+        "img",
+        "inner",
+        "0828ee10e646a820"
+      ],
+      [
+        "o1.1.0.0.0.1",
+        "span",
+        "havbbuyv nowrap",
+        "9c9cca81423e0da1"
+      ]
+    ]
+  },
+  "screen viewer desktop en overlay post form account menu closed": {
+    "before": {
+      "total": 1,
+      "visible": 0
+    },
+    "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
       "total": 1,
@@ -56176,6 +56797,10 @@
   "screen viewer mobile en failed requests": [
     "400 /api/i/registry/get"
   ],
+  "screen viewer mobile en overlay navigation drawer anchor": {
+    "anchors": [],
+    "modals": []
+  },
   "screen viewer mobile en overlay navigation drawer": {
     "activeElement": {
       "classes": "",
@@ -56497,6 +57122,456 @@
     ]
   },
   "screen viewer mobile en overlay navigation drawer closed": {
+    "before": {
+      "total": 1,
+      "visible": 0
+    },
+    "closedBy": "close",
+    "leftovers": [],
+    "qzhlnise": {
+      "total": 1,
+      "visible": 0
+    }
+  },
+  "screen viewer mobile en overlay navigation drawer account menu anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog"
+      }
+    ]
+  },
+  "screen viewer mobile en overlay navigation drawer account menu": {
+    "activeElement": {
+      "classes": "",
+      "tag": "body"
+    },
+    "elements": [
+      [
+        "o0",
+        "div",
+        "_modalBg menuDrawer-back",
+        "4425483b68a6d4d6"
+      ],
+      [
+        "o1",
+        "div",
+        "kmwsukvl menuDrawer",
+        "8d480aff9f2906e2"
+      ],
+      [
+        "o1.0",
+        "div",
+        "body",
+        "ea3b0678fd71dccb"
+      ],
+      [
+        "o1.0.0",
+        "div",
+        "top",
+        "1420b7d67f42473c"
+      ],
+      [
+        "o1.0.0.0",
+        "div",
+        "banner",
+        "50432fa4e26a2164"
+      ],
+      [
+        "o1.0.0.1",
+        "button",
+        "_button instance item",
+        "6d9b008a1e1f7b9f"
+      ],
+      [
+        "o1.0.0.1.0",
+        "img",
+        "icon",
+        "503945cb39a215fb"
+      ],
+      [
+        "o1.0.1",
+        "div",
+        "middle",
+        "6794f7cb7c652b93"
+      ],
+      [
+        "o1.0.1.0",
+        "a",
+        "active index item",
+        "b1457b4539bc61b0"
+      ],
+      [
+        "o1.0.1.0.0",
+        "i",
+        "fa-fw fa-home fas icon",
+        "35f897da3c50b7e8"
+      ],
+      [
+        "o1.0.1.0.1",
+        "span",
+        "text",
+        "745bc4c35adf7c48"
+      ],
+      [
+        "o1.0.1.1",
+        "a",
+        "_button item notifications",
+        "0708aa5d72274f48"
+      ],
+      [
+        "o1.0.1.1.0",
+        "i",
+        "fa-bell fa-fw fas icon",
+        "5a4f869085336975"
+      ],
+      [
+        "o1.0.1.1.1",
+        "span",
+        "text",
+        "df8610647025b923"
+      ],
+      [
+        "o1.0.1.1.2",
+        "span",
+        "indicator",
+        "10bbfbed25108463"
+      ],
+      [
+        "o1.0.1.1.2.0",
+        "i",
+        "fa-circle fas icon",
+        "f969da294eed7dcb"
+      ],
+      [
+        "o1.0.1.2",
+        "a",
+        "_button favorites item",
+        "f8ca73596eabd973"
+      ],
+      [
+        "o1.0.1.2.0",
+        "i",
+        "fa-fw fa-star fas icon",
+        "b78a7f40078ef7e8"
+      ],
+      [
+        "o1.0.1.2.1",
+        "span",
+        "text",
+        "67a7553cda476176"
+      ],
+      [
+        "o1.0.1.3",
+        "a",
+        "_button drive item",
+        "1ce044bde6a30039"
+      ],
+      [
+        "o1.0.1.3.0",
+        "i",
+        "fa-cloud fa-fw fas icon",
+        "2b7faa0b69af1bb6"
+      ],
+      [
+        "o1.0.1.3.1",
+        "span",
+        "text",
+        "6c9f14b804085036"
+      ],
+      [
+        "o1.0.1.4",
+        "div",
+        "divider",
+        "537208c87a1bd75d"
+      ],
+      [
+        "o1.0.1.5",
+        "a",
+        "_button explore item",
+        "af7533690d86fe17"
+      ],
+      [
+        "o1.0.1.5.0",
+        "i",
+        "fa-fw fa-hashtag fas icon",
+        "6362d1468faad67b"
+      ],
+      [
+        "o1.0.1.5.1",
+        "span",
+        "text",
+        "840d795497cd9a7a"
+      ],
+      [
+        "o1.0.1.6",
+        "a",
+        "_button announcements item",
+        "4bdbd31d0ede5b22"
+      ],
+      [
+        "o1.0.1.6.0",
+        "i",
+        "fa-broadcast-tower fa-fw fas icon",
+        "2df4bb0cdd320fda"
+      ],
+      [
+        "o1.0.1.6.1",
+        "span",
+        "text",
+        "712334e48206a764"
+      ],
+      [
+        "o1.0.1.7",
+        "button",
+        "_button item search",
+        "1053a469807fcc0c"
+      ],
+      [
+        "o1.0.1.7.0",
+        "i",
+        "fa-fw fa-search fas icon",
+        "8b096abfb6eef104"
+      ],
+      [
+        "o1.0.1.7.1",
+        "span",
+        "text",
+        "323f3537135603a3"
+      ],
+      [
+        "o1.0.1.8",
+        "div",
+        "divider",
+        "537208c87a1bd75d"
+      ],
+      [
+        "o1.0.1.9",
+        "button",
+        "_button item ui",
+        "1053a469807fcc0c"
+      ],
+      [
+        "o1.0.1.9.0",
+        "i",
+        "fa-columns fa-fw fas icon",
+        "772afd24a631bcf1"
+      ],
+      [
+        "o1.0.1.9.1",
+        "span",
+        "text",
+        "d809601f938bf606"
+      ],
+      [
+        "o1.0.1.10",
+        "div",
+        "divider",
+        "537208c87a1bd75d"
+      ],
+      [
+        "o1.0.1.11",
+        "button",
+        "_button item",
+        "1053a469807fcc0c"
+      ],
+      [
+        "o1.0.1.11.0",
+        "i",
+        "fa fa-ellipsis-h fa-fw icon",
+        "c4ac2961c2644df8"
+      ],
+      [
+        "o1.0.1.11.1",
+        "span",
+        "text",
+        "e4addd0a92fc70ea"
+      ],
+      [
+        "o1.0.1.12",
+        "a",
+        "item",
+        "c57b6c3a588692b7"
+      ],
+      [
+        "o1.0.1.12.0",
+        "i",
+        "fa-cog fa-fw fas icon",
+        "697113da257682a8"
+      ],
+      [
+        "o1.0.1.12.1",
+        "span",
+        "text",
+        "96831b227401c3df"
+      ],
+      [
+        "o1.0.2",
+        "div",
+        "bottom",
+        "61d627716a73e033"
+      ],
+      [
+        "o1.0.2.0",
+        "button",
+        "_button item post",
+        "03e25fccdff1e29e"
+      ],
+      [
+        "o1.0.2.0.0",
+        "i",
+        "fa-fw fa-pencil-alt fas icon",
+        "b692c3c8601f0552"
+      ],
+      [
+        "o1.0.2.0.1",
+        "span",
+        "text",
+        "80114b313d312158"
+      ],
+      [
+        "o1.0.2.1",
+        "button",
+        "_button account item",
+        "47583098138d45f0"
+      ],
+      [
+        "o1.0.2.1.0",
+        "a",
+        "_noSelect avatar eiwwqkts",
+        "d69a407120fccfc3"
+      ],
+      [
+        "o1.0.2.1.0.0",
+        "img",
+        "inner",
+        "8a452ed2f2ce70ea"
+      ],
+      [
+        "o1.0.2.1.1",
+        "span",
+        "mk-acct text",
+        "15f27900ef4ba8a2"
+      ],
+      [
+        "o1.0.2.1.1.0",
+        "span",
+        "name",
+        "bdda47d2e512d05c"
+      ],
+      [
+        "o2",
+        "div",
+        "dialog qzhlnise",
+        "e3c675378c806c56"
+      ],
+      [
+        "o2.0",
+        "div",
+        "_modalBg bg",
+        "6d3d2d38fa09e2e1"
+      ],
+      [
+        "o2.1",
+        "div",
+        "content",
+        "10d9b97295c1f072"
+      ],
+      [
+        "o2.1.0",
+        "div",
+        "sfhdhdhq",
+        "a186a39865f7050b"
+      ],
+      [
+        "o2.1.0.0",
+        "div",
+        "_popup _shadow blur rrevdjwt",
+        "7ad5c7ea8963ea1d"
+      ],
+      [
+        "o2.1.0.0.0",
+        "a",
+        "_button item",
+        "e252f71de865f40f"
+      ],
+      [
+        "o2.1.0.0.0.0",
+        "a",
+        "_noSelect avatar eiwwqkts",
+        "99537acd3b00a2b3"
+      ],
+      [
+        "o2.1.0.0.0.0.0",
+        "img",
+        "inner",
+        "16e37da1bb2ba6b1"
+      ],
+      [
+        "o2.1.0.0.0.1",
+        "span",
+        "",
+        "12e21ed4bb29b3d1"
+      ],
+      [
+        "o2.1.0.0.1",
+        "div",
+        "divider",
+        "537208c87a1bd75d"
+      ],
+      [
+        "o2.1.0.0.2",
+        "button",
+        "_button item parent",
+        "cb936a7f6e597494"
+      ],
+      [
+        "o2.1.0.0.2.0",
+        "i",
+        "fa-fw fa-plus fas",
+        "640017dc8f273c77"
+      ],
+      [
+        "o2.1.0.0.2.1",
+        "span",
+        "",
+        "f6f58b7f84ab8959"
+      ],
+      [
+        "o2.1.0.0.2.2",
+        "span",
+        "caret",
+        "98e55382b1ef065d"
+      ],
+      [
+        "o2.1.0.0.2.2.0",
+        "i",
+        "fa-caret-right fa-fw fas",
+        "166ac184e772c549"
+      ],
+      [
+        "o2.1.0.0.3",
+        "a",
+        "_button item",
+        "ed954ad83d456f13"
+      ],
+      [
+        "o2.1.0.0.3.0",
+        "i",
+        "fa-fw fa-users fas",
+        "dcec01200d41ebac"
+      ],
+      [
+        "o2.1.0.0.3.1",
+        "span",
+        "",
+        "731eb87cfbf057c6"
+      ]
+    ]
+  },
+  "screen viewer mobile en overlay navigation drawer account menu closed": {
     "before": {
       "total": 1,
       "visible": 0
@@ -162891,6 +163966,151 @@
   "screen viewer deckold 1920 en failed requests": [
     "400 /api/i/registry/get"
   ],
+  "screen viewer deckold 1920 en overlay account menu anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog"
+      }
+    ]
+  },
+  "screen viewer deckold 1920 en overlay account menu": {
+    "activeElement": {
+      "classes": "",
+      "tag": "body"
+    },
+    "elements": [
+      [
+        "o0",
+        "div",
+        "dialog qzhlnise",
+        "e3c675378c806c56"
+      ],
+      [
+        "o0.0",
+        "div",
+        "_modalBg bg",
+        "6d3d2d38fa09e2e1"
+      ],
+      [
+        "o0.1",
+        "div",
+        "content",
+        "ac712cd7981c2abe"
+      ],
+      [
+        "o0.1.0",
+        "div",
+        "sfhdhdhq",
+        "a186a39865f7050b"
+      ],
+      [
+        "o0.1.0.0",
+        "div",
+        "_popup _shadow blur rrevdjwt",
+        "7ad5c7ea8963ea1d"
+      ],
+      [
+        "o0.1.0.0.0",
+        "a",
+        "_button item",
+        "e252f71de865f40f"
+      ],
+      [
+        "o0.1.0.0.0.0",
+        "a",
+        "_noSelect avatar eiwwqkts",
+        "99537acd3b00a2b3"
+      ],
+      [
+        "o0.1.0.0.0.0.0",
+        "img",
+        "inner",
+        "16e37da1bb2ba6b1"
+      ],
+      [
+        "o0.1.0.0.0.1",
+        "span",
+        "",
+        "12e21ed4bb29b3d1"
+      ],
+      [
+        "o0.1.0.0.1",
+        "div",
+        "divider",
+        "537208c87a1bd75d"
+      ],
+      [
+        "o0.1.0.0.2",
+        "button",
+        "_button item parent",
+        "cb936a7f6e597494"
+      ],
+      [
+        "o0.1.0.0.2.0",
+        "i",
+        "fa-fw fa-plus fas",
+        "640017dc8f273c77"
+      ],
+      [
+        "o0.1.0.0.2.1",
+        "span",
+        "",
+        "f6f58b7f84ab8959"
+      ],
+      [
+        "o0.1.0.0.2.2",
+        "span",
+        "caret",
+        "98e55382b1ef065d"
+      ],
+      [
+        "o0.1.0.0.2.2.0",
+        "i",
+        "fa-caret-right fa-fw fas",
+        "166ac184e772c549"
+      ],
+      [
+        "o0.1.0.0.3",
+        "a",
+        "_button item",
+        "ed954ad83d456f13"
+      ],
+      [
+        "o0.1.0.0.3.0",
+        "i",
+        "fa-fw fa-users fas",
+        "dcec01200d41ebac"
+      ],
+      [
+        "o0.1.0.0.3.1",
+        "span",
+        "",
+        "731eb87cfbf057c6"
+      ]
+    ]
+  },
+  "screen viewer deckold 1920 en overlay account menu closed": {
+    "before": {
+      "total": 1,
+      "visible": 0
+    },
+    "closedBy": "close",
+    "leftovers": [],
+    "qzhlnise": {
+      "total": 1,
+      "visible": 0
+    }
+  },
+  "screen viewer deckold 1920 en overlay page errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "screen viewer deckold 1920 en overlay failed requests": [
+    "400 /api/i/registry/get"
+  ],
   "screen viewer desktop 1024 en home": [
     [
       "0",
@@ -170775,6 +171995,10 @@
   "screen viewer desktop 1024 en failed requests": [
     "400 /api/i/registry/get"
   ],
+  "screen viewer desktop 1024 en overlay widgets drawer anchor": {
+    "anchors": [],
+    "modals": []
+  },
   "screen viewer desktop 1024 en overlay widgets drawer": {
     "activeElement": {
       "classes": "",
@@ -204964,6 +206188,151 @@
   "screen viewer classic en failed requests": [
     "400 /api/i/registry/get"
   ],
+  "screen viewer classic en overlay account menu anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog"
+      }
+    ]
+  },
+  "screen viewer classic en overlay account menu": {
+    "activeElement": {
+      "classes": "",
+      "tag": "body"
+    },
+    "elements": [
+      [
+        "o0",
+        "div",
+        "dialog qzhlnise",
+        "e3c675378c806c56"
+      ],
+      [
+        "o0.0",
+        "div",
+        "_modalBg bg",
+        "6d3d2d38fa09e2e1"
+      ],
+      [
+        "o0.1",
+        "div",
+        "content",
+        "ac712cd7981c2abe"
+      ],
+      [
+        "o0.1.0",
+        "div",
+        "sfhdhdhq",
+        "a186a39865f7050b"
+      ],
+      [
+        "o0.1.0.0",
+        "div",
+        "_popup _shadow blur rrevdjwt",
+        "7ad5c7ea8963ea1d"
+      ],
+      [
+        "o0.1.0.0.0",
+        "a",
+        "_button item",
+        "e252f71de865f40f"
+      ],
+      [
+        "o0.1.0.0.0.0",
+        "a",
+        "_noSelect avatar eiwwqkts",
+        "99537acd3b00a2b3"
+      ],
+      [
+        "o0.1.0.0.0.0.0",
+        "img",
+        "inner",
+        "16e37da1bb2ba6b1"
+      ],
+      [
+        "o0.1.0.0.0.1",
+        "span",
+        "",
+        "12e21ed4bb29b3d1"
+      ],
+      [
+        "o0.1.0.0.1",
+        "div",
+        "divider",
+        "537208c87a1bd75d"
+      ],
+      [
+        "o0.1.0.0.2",
+        "button",
+        "_button item parent",
+        "cb936a7f6e597494"
+      ],
+      [
+        "o0.1.0.0.2.0",
+        "i",
+        "fa-fw fa-plus fas",
+        "640017dc8f273c77"
+      ],
+      [
+        "o0.1.0.0.2.1",
+        "span",
+        "",
+        "f6f58b7f84ab8959"
+      ],
+      [
+        "o0.1.0.0.2.2",
+        "span",
+        "caret",
+        "98e55382b1ef065d"
+      ],
+      [
+        "o0.1.0.0.2.2.0",
+        "i",
+        "fa-caret-right fa-fw fas",
+        "166ac184e772c549"
+      ],
+      [
+        "o0.1.0.0.3",
+        "a",
+        "_button item",
+        "ed954ad83d456f13"
+      ],
+      [
+        "o0.1.0.0.3.0",
+        "i",
+        "fa-fw fa-users fas",
+        "dcec01200d41ebac"
+      ],
+      [
+        "o0.1.0.0.3.1",
+        "span",
+        "",
+        "731eb87cfbf057c6"
+      ]
+    ]
+  },
+  "screen viewer classic en overlay account menu closed": {
+    "before": {
+      "total": 1,
+      "visible": 0
+    },
+    "closedBy": "close",
+    "leftovers": [],
+    "qzhlnise": {
+      "total": 1,
+      "visible": 0
+    }
+  },
+  "screen viewer classic en overlay page errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "screen viewer classic en overlay failed requests": [
+    "400 /api/i/registry/get"
+  ],
   "screen viewer zen en home": [
     [
       "0",
@@ -221558,6 +222927,10 @@
   "screen viewer pixel 5 en failed requests": [
     "400 /api/i/registry/get"
   ],
+  "screen viewer pixel 5 en overlay navigation drawer anchor": {
+    "anchors": [],
+    "modals": []
+  },
   "screen viewer pixel 5 en overlay navigation drawer": {
     "activeElement": {
       "classes": "",
@@ -221889,6 +223262,10 @@
       "total": 1,
       "visible": 0
     }
+  },
+  "screen viewer pixel 5 en overlay widgets drawer anchor": {
+    "anchors": [],
+    "modals": []
   },
   "screen viewer pixel 5 en overlay widgets drawer": {
     "activeElement": {
@@ -267820,6 +269197,25 @@
     "console: Failed to load resource: net::ERR_FAILED"
   ],
   "screen viewer desktop en plugin failed requests": [],
+  "screen viewer desktop en plugin overlay plugin note menu anchor": {
+    "anchors": [
+      {
+        "classes": "_button button",
+        "relation": "target",
+        "tag": "button"
+      }
+    ],
+    "modals": [
+      {
+        "sides": {
+          "x": "over",
+          "y": "after"
+        },
+        "transformOrigin": "center top",
+        "type": "popup"
+      }
+    ]
+  },
   "screen viewer desktop en plugin overlay plugin note menu": {
     "activeElement": {
       "classes": "",
@@ -268067,6 +269463,16 @@
       "total": 1,
       "visible": 0
     }
+  },
+  "screen viewer desktop en plugin overlay plugin note action anchor": {
+    "anchors": [],
+    "modals": [
+      {
+        "sides": null,
+        "transformOrigin": "center",
+        "type": "dialog"
+      }
+    ]
   },
   "screen viewer desktop en plugin overlay plugin note action": {
     "activeElement": {
