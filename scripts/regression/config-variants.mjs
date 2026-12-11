@@ -213,7 +213,8 @@ async function observeMediaProxy(f, o, name) {
  * uploads (single and multipart, with derivatives), URL downloads, an export
  * job's file and a copied emoji; the rows and URLs it stores; /files for keys
  * that hold a `/`; deletion through the objectStorage queue; the URL with
- * objectStorageBaseUrl or objectStoragePort; and a storage that fails.
+ * objectStorageBaseUrl or objectStoragePort; the ACL and the signing region
+ * with objectStorageSetPublicRead and objectStorageRegion; and a storage that fails.
  * `profile` is the `{ bucket, region, prefix, baseUrl }` the variant runs with.
  */
 async function observeObjectStorage(f, o, name, tls, profile) {
@@ -393,6 +394,16 @@ async function observeObjectStorage(f, o, name, tls, profile) {
 		await updateMeta({ objectStorageBaseUrl: null, objectStoragePort: 8443 }, admin);
 		await created('port', { bytes: png, type: 'image/png', filename: 'port.png', force: true }, 'with objectStoragePort and no objectStorageBaseUrl');
 		await updateMeta({ objectStorageBaseUrl: profile.baseUrl, objectStoragePort: null }, admin);
+
+		// The ACL header and the region the requests are signed for come from the meta settings.
+		await updateMeta({ objectStorageSetPublicRead: true }, admin);
+		await created('public-read', { bytes: Buffer.from('object storage public-read file\n'), type: 'text/plain', filename: 'public-read.txt' }, 'with objectStorageSetPublicRead');
+		await updateMeta({ objectStorageSetPublicRead: false }, admin);
+		for (const [label, region, title] of [['region-other', 'eu-west-1', 'eu-west-1'], ['region-empty', '', 'an empty'], ['region-none', null, 'no']]) {
+			await updateMeta({ objectStorageRegion: region }, admin);
+			await created(label, { bytes: Buffer.from(`object storage ${label} file\n`), type: 'text/plain', filename: `${label}.txt` }, `with ${title} objectStorageRegion`);
+		}
+		await updateMeta({ objectStorageRegion: profile.region }, admin);
 
 		s3.fail();
 		try {

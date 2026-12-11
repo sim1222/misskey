@@ -2638,6 +2638,368 @@
       "webpublicUrl": null
     }
   },
+  "object-storage drive/files/create with objectStorageSetPublicRead": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-acl",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": true,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-acl",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"public-read.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "452e6fadbab0cc5e99e488baf47e6057",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:public-read:accessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:public-read>",
+        "isSensitive": false,
+        "md5": "452e6fadbab0cc5e99e488baf47e6057",
+        "name": "public-read.txt",
+        "properties": {},
+        "size": 32,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:public-read:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:public-read:accessKey>",
+      "id": "<f:os:public-read>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "452e6fadbab0cc5e99e488baf47e6057",
+      "name": "public-read.txt",
+      "size": 32,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:public-read:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create with eu-west-1 objectStorageRegion": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "eu-west-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"region-other.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "bf0bd6b532e5fdafb6735399bdb45b23",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:region-other:accessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:region-other>",
+        "isSensitive": false,
+        "md5": "bf0bd6b532e5fdafb6735399bdb45b23",
+        "name": "region-other.txt",
+        "properties": {},
+        "size": 33,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:region-other:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:region-other:accessKey>",
+      "id": "<f:os:region-other>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "bf0bd6b532e5fdafb6735399bdb45b23",
+      "name": "region-other.txt",
+      "size": 33,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:region-other:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create with an empty objectStorageRegion": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"region-empty.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "5c0a710fae2070b83e7c5a42e0671cdf",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:region-empty:accessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:region-empty>",
+        "isSensitive": false,
+        "md5": "5c0a710fae2070b83e7c5a42e0671cdf",
+        "name": "region-empty.txt",
+        "properties": {},
+        "size": 33,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:region-empty:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:region-empty:accessKey>",
+      "id": "<f:os:region-empty>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "5c0a710fae2070b83e7c5a42e0671cdf",
+      "name": "region-empty.txt",
+      "size": 33,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:region-empty:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create with no objectStorageRegion": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "cache-control",
+            "content-disposition",
+            "content-md5",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": true,
+        "headerNames": [
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-md5",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"region-none.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "ac564108f250b238fe152c2c5d320337",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:region-none:accessKey>",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:region-none>",
+        "isSensitive": false,
+        "md5": "ac564108f250b238fe152c2c5d320337",
+        "name": "region-none.txt",
+        "properties": {},
+        "size": 32,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:region-none:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:region-none:accessKey>",
+      "id": "<f:os:region-none>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "ac564108f250b238fe152c2c5d320337",
+      "name": "region-none.txt",
+      "size": 32,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:region-none:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
   "object-storage drive/files/create while the storage answers 500": {
     "filesAdded": 0,
     "requests": [
