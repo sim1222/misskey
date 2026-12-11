@@ -12613,6 +12613,1007 @@
     },
     "runtimeErrors": []
   },
+  "write mail-transport admin/send-email writes ASCII, non-ASCII and long-line mail": {
+    "observation": {
+      "ASCII": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-to@example.invalid>",
+              250
+            ],
+            [
+              "DATA",
+              354
+            ],
+            [
+              "<message>",
+              250
+            ]
+          ]
+        ],
+        "envelope": {
+          "from": "write-matrix@example.invalid",
+          "to": [
+            "wm-mail-to@example.invalid"
+          ]
+        },
+        "kept": 1,
+        "response": {
+          "body": null,
+          "status": 204
+        },
+        "wire": {
+          "headers": [
+            [
+              "From",
+              "write-matrix@example.invalid"
+            ],
+            [
+              "To",
+              "wm-mail-to@example.invalid"
+            ],
+            [
+              "Subject",
+              "wm mail ascii"
+            ],
+            [
+              "Message-ID",
+              "<<uuid>@example.invalid>"
+            ],
+            [
+              "Date",
+              "<date> +0000"
+            ],
+            [
+              "MIME-Version",
+              "1.0"
+            ],
+            [
+              "Content-Type",
+              "multipart/alternative; boundary=\"<boundary-1:--_NmP-<hex>-Part_1>\""
+            ]
+          ],
+          "parts": [
+            {
+              "content": "wm mail ascii body",
+              "headers": [
+                [
+                  "Content-Type",
+                  "text/plain; charset=utf-8"
+                ],
+                [
+                  "Content-Transfer-Encoding",
+                  "7bit"
+                ]
+              ],
+              "longestLine": 18
+            },
+            {
+              "content": "<!doctype html>\n<html>\n\t<head>\n\t\t<meta charset=\"utf-8\">\n\t\t<title>wm mail ascii</title>\n\t\t<style>\n\t\t\thtml {\n\t\t\t\tbackground: #eee;\n\t\t\t}\n\n\t\t\tbody {\n\t\t\t\tpadding: 16px;\n\t\t\t\tmargin: 0;\n\t\t\t\tfont-family: sans-serif;\n\t\t\t\tfont-size: 14px;\n\t\t\t}\n\n\t\t\ta {\n\t\t\t\ttext-decoration: none;\n\t\t\t\tcolor: #86b300;\n\t\t\t}\n\t\t\ta:hover {\n\t\t\t\ttext-decoration: underline;\n\t\t\t}\n\n\t\t\tmain {\n\t\t\t\tmax-width: 500px;\n\t\t\t\tmargin: 0 auto;\n\t\t\t\tbackground: #fff;\n\t\t\t\tcolor: #555;\n\t\t\t}\n\t\t\t\tmain > header {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t\tbackground: #86b300;\n\t\t\t\t}\n\t\t\t\t\tmain > header > img {\n\t\t\t\t\t\tmax-width: 128px;\n\t\t\t\t\t\tmax-height: 28px;\n\t\t\t\t\t\tvertical-align: bottom;\n\t\t\t\t\t}\n\t\t\t\tmain > article {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t}\n\t\t\t\t\tmain > article > h1 {\n\t\t\t\t\t\tmargin: 0 0 1em 0;\n\t\t\t\t\t}\n\t\t\t\tmain > footer {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t\tborder-top: solid 1px #eee;\n\t\t\t\t}\n\n\t\t\tnav {\n\t\t\t\tbox-sizing: border-box;\n\t\t\t\tmax-width: 500px;\n\t\t\t\tmargin: 16px auto 0 auto;\n\t\t\t\tpadding: 0 32px;\n\t\t\t}\n\t\t\t\tnav > a {\n\t\t\t\t\tcolor: #888;\n\t\t\t\t}\n\t\t</style>\n\t</head>\n\t<body>\n\t\t<main>\n\t\t\t<header>\n\t\t\t\t<img src=\"<instance>/static-assets/mi-white.png\"/>\n\t\t\t</header>\n\t\t\t<article>\n\t\t\t\t<h1>wm mail ascii</h1>\n\t\t\t\t<div>wm mail ascii body</div>\n\t\t\t</article>\n\t\t\t<footer>\n\t\t\t\t<a href=\"<instance>/settings/email\">Email setting</a>\n\t\t\t</footer>\n\t\t</main>\n\t\t<nav>\n\t\t\t<a href=\"<instance>\"><instance-host></a>\n\t\t</nav>\n\t</body>\n</html>",
+              "headers": [
+                [
+                  "Content-Type",
+                  "text/html; charset=utf-8"
+                ],
+                [
+                  "Content-Transfer-Encoding",
+                  "7bit"
+                ]
+              ],
+              "longestLine": 69
+            }
+          ]
+        }
+      },
+      "long line": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-to@example.invalid>",
+              250
+            ],
+            [
+              "DATA",
+              354
+            ],
+            [
+              "<message>",
+              250
+            ]
+          ]
+        ],
+        "envelope": {
+          "from": "write-matrix@example.invalid",
+          "to": [
+            "wm-mail-to@example.invalid"
+          ]
+        },
+        "kept": 1,
+        "response": {
+          "body": null,
+          "status": 204
+        },
+        "wire": {
+          "headers": [
+            [
+              "From",
+              "write-matrix@example.invalid"
+            ],
+            [
+              "To",
+              "wm-mail-to@example.invalid"
+            ],
+            [
+              "Subject",
+              "wm mail long line"
+            ],
+            [
+              "Message-ID",
+              "<<uuid>@example.invalid>"
+            ],
+            [
+              "Date",
+              "<date> +0000"
+            ],
+            [
+              "MIME-Version",
+              "1.0"
+            ],
+            [
+              "Content-Type",
+              "multipart/alternative; boundary=\"<boundary-1:--_NmP-<hex>-Part_1>\""
+            ]
+          ],
+          "parts": [
+            {
+              "content": "wm long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long end",
+              "headers": [
+                [
+                  "Content-Type",
+                  "text/plain; charset=utf-8"
+                ],
+                [
+                  "Content-Transfer-Encoding",
+                  "quoted-printable"
+                ]
+              ],
+              "longestLine": 76
+            },
+            {
+              "content": "<!doctype html>\n<html>\n\t<head>\n\t\t<meta charset=\"utf-8\">\n\t\t<title>wm mail long line</title>\n\t\t<style>\n\t\t\thtml {\n\t\t\t\tbackground: #eee;\n\t\t\t}\n\n\t\t\tbody {\n\t\t\t\tpadding: 16px;\n\t\t\t\tmargin: 0;\n\t\t\t\tfont-family: sans-serif;\n\t\t\t\tfont-size: 14px;\n\t\t\t}\n\n\t\t\ta {\n\t\t\t\ttext-decoration: none;\n\t\t\t\tcolor: #86b300;\n\t\t\t}\n\t\t\ta:hover {\n\t\t\t\ttext-decoration: underline;\n\t\t\t}\n\n\t\t\tmain {\n\t\t\t\tmax-width: 500px;\n\t\t\t\tmargin: 0 auto;\n\t\t\t\tbackground: #fff;\n\t\t\t\tcolor: #555;\n\t\t\t}\n\t\t\t\tmain > header {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t\tbackground: #86b300;\n\t\t\t\t}\n\t\t\t\t\tmain > header > img {\n\t\t\t\t\t\tmax-width: 128px;\n\t\t\t\t\t\tmax-height: 28px;\n\t\t\t\t\t\tvertical-align: bottom;\n\t\t\t\t\t}\n\t\t\t\tmain > article {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t}\n\t\t\t\t\tmain > article > h1 {\n\t\t\t\t\t\tmargin: 0 0 1em 0;\n\t\t\t\t\t}\n\t\t\t\tmain > footer {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t\tborder-top: solid 1px #eee;\n\t\t\t\t}\n\n\t\t\tnav {\n\t\t\t\tbox-sizing: border-box;\n\t\t\t\tmax-width: 500px;\n\t\t\t\tmargin: 16px auto 0 auto;\n\t\t\t\tpadding: 0 32px;\n\t\t\t}\n\t\t\t\tnav > a {\n\t\t\t\t\tcolor: #888;\n\t\t\t\t}\n\t\t</style>\n\t</head>\n\t<body>\n\t\t<main>\n\t\t\t<header>\n\t\t\t\t<img src=\"<instance>/static-assets/mi-white.png\"/>\n\t\t\t</header>\n\t\t\t<article>\n\t\t\t\t<h1>wm mail long line</h1>\n\t\t\t\t<div>wm long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long end</div>\n\t\t\t</article>\n\t\t\t<footer>\n\t\t\t\t<a href=\"<instance>/settings/email\">Email setting</a>\n\t\t\t</footer>\n\t\t</main>\n\t\t<nav>\n\t\t\t<a href=\"<instance>\"><instance-host></a>\n\t\t</nav>\n\t</body>\n</html>",
+              "headers": [
+                [
+                  "Content-Type",
+                  "text/html; charset=utf-8"
+                ],
+                [
+                  "Content-Transfer-Encoding",
+                  "quoted-printable"
+                ]
+              ],
+              "longestLine": 76
+            }
+          ]
+        }
+      },
+      "non-ASCII": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-to@example.invalid>",
+              250
+            ],
+            [
+              "DATA",
+              354
+            ],
+            [
+              "<message>",
+              250
+            ]
+          ]
+        ],
+        "envelope": {
+          "from": "write-matrix@example.invalid",
+          "to": [
+            "wm-mail-to@example.invalid"
+          ]
+        },
+        "kept": 1,
+        "response": {
+          "body": null,
+          "status": 204
+        },
+        "wire": {
+          "headers": [
+            [
+              "From",
+              "write-matrix@example.invalid"
+            ],
+            [
+              "To",
+              "wm-mail-to@example.invalid"
+            ],
+            [
+              "Subject",
+              "=?UTF-8?B?d20g44Oh44O844OrIGNhZsOpIOKciQ==?="
+            ],
+            [
+              "Message-ID",
+              "<<uuid>@example.invalid>"
+            ],
+            [
+              "Date",
+              "<date> +0000"
+            ],
+            [
+              "MIME-Version",
+              "1.0"
+            ],
+            [
+              "Content-Type",
+              "multipart/alternative; boundary=\"<boundary-1:--_NmP-<hex>-Part_1>\""
+            ]
+          ],
+          "parts": [
+            {
+              "content": "wm 本文 — é\nsecond line ✉",
+              "headers": [
+                [
+                  "Content-Type",
+                  "text/plain; charset=utf-8"
+                ],
+                [
+                  "Content-Transfer-Encoding",
+                  "quoted-printable"
+                ]
+              ],
+              "longestLine": 38
+            },
+            {
+              "content": "<!doctype html>\n<html>\n\t<head>\n\t\t<meta charset=\"utf-8\">\n\t\t<title>wm メール café ✉</title>\n\t\t<style>\n\t\t\thtml {\n\t\t\t\tbackground: #eee;\n\t\t\t}\n\n\t\t\tbody {\n\t\t\t\tpadding: 16px;\n\t\t\t\tmargin: 0;\n\t\t\t\tfont-family: sans-serif;\n\t\t\t\tfont-size: 14px;\n\t\t\t}\n\n\t\t\ta {\n\t\t\t\ttext-decoration: none;\n\t\t\t\tcolor: #86b300;\n\t\t\t}\n\t\t\ta:hover {\n\t\t\t\ttext-decoration: underline;\n\t\t\t}\n\n\t\t\tmain {\n\t\t\t\tmax-width: 500px;\n\t\t\t\tmargin: 0 auto;\n\t\t\t\tbackground: #fff;\n\t\t\t\tcolor: #555;\n\t\t\t}\n\t\t\t\tmain > header {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t\tbackground: #86b300;\n\t\t\t\t}\n\t\t\t\t\tmain > header > img {\n\t\t\t\t\t\tmax-width: 128px;\n\t\t\t\t\t\tmax-height: 28px;\n\t\t\t\t\t\tvertical-align: bottom;\n\t\t\t\t\t}\n\t\t\t\tmain > article {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t}\n\t\t\t\t\tmain > article > h1 {\n\t\t\t\t\t\tmargin: 0 0 1em 0;\n\t\t\t\t\t}\n\t\t\t\tmain > footer {\n\t\t\t\t\tpadding: 32px;\n\t\t\t\t\tborder-top: solid 1px #eee;\n\t\t\t\t}\n\n\t\t\tnav {\n\t\t\t\tbox-sizing: border-box;\n\t\t\t\tmax-width: 500px;\n\t\t\t\tmargin: 16px auto 0 auto;\n\t\t\t\tpadding: 0 32px;\n\t\t\t}\n\t\t\t\tnav > a {\n\t\t\t\t\tcolor: #888;\n\t\t\t\t}\n\t\t</style>\n\t</head>\n\t<body>\n\t\t<main>\n\t\t\t<header>\n\t\t\t\t<img src=\"<instance>/static-assets/mi-white.png\"/>\n\t\t\t</header>\n\t\t\t<article>\n\t\t\t\t<h1>wm メール café ✉</h1>\n\t\t\t\t<div>wm 本文 — é\nsecond line ✉</div>\n\t\t\t</article>\n\t\t\t<footer>\n\t\t\t\t<a href=\"<instance>/settings/email\">Email setting</a>\n\t\t\t</footer>\n\t\t</main>\n\t\t<nav>\n\t\t\t<a href=\"<instance>\"><instance-host></a>\n\t\t</nav>\n\t</body>\n</html>",
+              "headers": [
+                [
+                  "Content-Type",
+                  "text/html; charset=utf-8"
+                ],
+                [
+                  "Content-Transfer-Encoding",
+                  "quoted-printable"
+                ]
+              ],
+              "longestLine": 71
+            }
+          ]
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write mail-transport admin/send-email with an SMTP user set or not, to servers offering STARTTLS, AUTH, both or neither": {
+    "observation": {
+      "withUser": {
+        "auth": {
+          "connections": [
+            [
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "AUTH PLAIN <response>",
+                235
+              ],
+              [
+                "MAIL FROM:<write-matrix@example.invalid>",
+                250
+              ],
+              [
+                "RCPT TO:<wm-mail-to@example.invalid>",
+                250
+              ],
+              [
+                "DATA",
+                354
+              ],
+              [
+                "<message>",
+                250
+              ]
+            ]
+          ],
+          "envelope": {
+            "from": "write-matrix@example.invalid",
+            "to": [
+              "wm-mail-to@example.invalid"
+            ]
+          },
+          "kept": 1,
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        },
+        "both": {
+          "connections": [
+            [
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "STARTTLS",
+                220
+              ],
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "AUTH PLAIN <response>",
+                235
+              ],
+              [
+                "MAIL FROM:<write-matrix@example.invalid>",
+                250
+              ],
+              [
+                "RCPT TO:<wm-mail-to@example.invalid>",
+                250
+              ],
+              [
+                "DATA",
+                354
+              ],
+              [
+                "<message>",
+                250
+              ]
+            ]
+          ],
+          "envelope": {
+            "from": "write-matrix@example.invalid",
+            "to": [
+              "wm-mail-to@example.invalid"
+            ]
+          },
+          "kept": 1,
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        },
+        "neither": {
+          "connections": [
+            [
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "MAIL FROM:<write-matrix@example.invalid>",
+                250
+              ],
+              [
+                "RCPT TO:<wm-mail-to@example.invalid>",
+                250
+              ],
+              [
+                "DATA",
+                354
+              ],
+              [
+                "<message>",
+                250
+              ]
+            ]
+          ],
+          "envelope": {
+            "from": "write-matrix@example.invalid",
+            "to": [
+              "wm-mail-to@example.invalid"
+            ]
+          },
+          "kept": 1,
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        },
+        "starttls": {
+          "connections": [
+            [
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "STARTTLS",
+                220
+              ],
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "MAIL FROM:<write-matrix@example.invalid>",
+                250
+              ],
+              [
+                "RCPT TO:<wm-mail-to@example.invalid>",
+                250
+              ],
+              [
+                "DATA",
+                354
+              ],
+              [
+                "<message>",
+                250
+              ]
+            ]
+          ],
+          "envelope": {
+            "from": "write-matrix@example.invalid",
+            "to": [
+              "wm-mail-to@example.invalid"
+            ]
+          },
+          "kept": 1,
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        }
+      },
+      "withoutUser": {
+        "auth": {
+          "connections": [
+            [
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "MAIL FROM:<write-matrix@example.invalid>",
+                530
+              ]
+            ]
+          ],
+          "kept": 0,
+          "response": {
+            "body": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+                "info": {
+                  "e": {
+                    "code": "Error",
+                    "message": "Mail command failed: 530 5.7.0 Authentication required"
+                  }
+                },
+                "kind": "server",
+                "message": "Internal error occurred. Please contact us if the error persists."
+              }
+            },
+            "status": 500
+          }
+        },
+        "both": {
+          "connections": [
+            [
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "MAIL FROM:<write-matrix@example.invalid>",
+                530
+              ]
+            ]
+          ],
+          "kept": 0,
+          "response": {
+            "body": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+                "info": {
+                  "e": {
+                    "code": "Error",
+                    "message": "Mail command failed: 530 5.7.0 Authentication required"
+                  }
+                },
+                "kind": "server",
+                "message": "Internal error occurred. Please contact us if the error persists."
+              }
+            },
+            "status": 500
+          }
+        },
+        "neither": {
+          "connections": [
+            [
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "MAIL FROM:<write-matrix@example.invalid>",
+                250
+              ],
+              [
+                "RCPT TO:<wm-mail-to@example.invalid>",
+                250
+              ],
+              [
+                "DATA",
+                354
+              ],
+              [
+                "<message>",
+                250
+              ]
+            ]
+          ],
+          "envelope": {
+            "from": "write-matrix@example.invalid",
+            "to": [
+              "wm-mail-to@example.invalid"
+            ]
+          },
+          "kept": 1,
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        },
+        "starttls": {
+          "connections": [
+            [
+              [
+                "EHLO",
+                250
+              ],
+              [
+                "MAIL FROM:<write-matrix@example.invalid>",
+                250
+              ],
+              [
+                "RCPT TO:<wm-mail-to@example.invalid>",
+                250
+              ],
+              [
+                "DATA",
+                354
+              ],
+              [
+                "<message>",
+                250
+              ]
+            ]
+          ],
+          "envelope": {
+            "from": "write-matrix@example.invalid",
+            "to": [
+              "wm-mail-to@example.invalid"
+            ]
+          },
+          "kept": 1,
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write mail-transport admin/send-email with each AUTH mechanism list and with smtpSecure": {
+    "observation": {
+      "loginOnly": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "AUTH LOGIN",
+              334
+            ],
+            [
+              "<response>",
+              334
+            ],
+            [
+              "<response>",
+              235
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-to@example.invalid>",
+              250
+            ],
+            [
+              "DATA",
+              354
+            ],
+            [
+              "<message>",
+              250
+            ]
+          ]
+        ],
+        "envelope": {
+          "from": "write-matrix@example.invalid",
+          "to": [
+            "wm-mail-to@example.invalid"
+          ]
+        },
+        "kept": 1,
+        "response": {
+          "body": null,
+          "status": 204
+        }
+      },
+      "plainAndLogin": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "AUTH PLAIN <response>",
+              235
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-to@example.invalid>",
+              250
+            ],
+            [
+              "DATA",
+              354
+            ],
+            [
+              "<message>",
+              250
+            ]
+          ]
+        ],
+        "envelope": {
+          "from": "write-matrix@example.invalid",
+          "to": [
+            "wm-mail-to@example.invalid"
+          ]
+        },
+        "kept": 1,
+        "response": {
+          "body": null,
+          "status": 204
+        }
+      },
+      "smtpSecure": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "AUTH PLAIN <response>",
+              235
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-to@example.invalid>",
+              250
+            ],
+            [
+              "DATA",
+              354
+            ],
+            [
+              "<message>",
+              250
+            ]
+          ]
+        ],
+        "envelope": {
+          "from": "write-matrix@example.invalid",
+          "to": [
+            "wm-mail-to@example.invalid"
+          ]
+        },
+        "kept": 1,
+        "response": {
+          "body": null,
+          "status": 204
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write mail-transport admin/send-email reports a failed send to the caller": {
+    "observation": {
+      "connectionRefused": {
+        "kept": null,
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "Error",
+                  "message": "connect ECONNREFUSED <smtp-closed-port>"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        }
+      },
+      "implicitTlsToPlainServer": {
+        "connectionCount": 1,
+        "kept": 0,
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "Error",
+                  "message": "<thread>:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../deps/openssl/openssl/ssl/record/methods/tlsany_meth.c:77:\n"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        }
+      },
+      "messageRefused": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-spam@example.invalid>",
+              250
+            ],
+            [
+              "DATA",
+              354
+            ],
+            [
+              "<message>",
+              554
+            ]
+          ]
+        ],
+        "kept": 0,
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "Error",
+                  "message": "Message failed: 554 5.7.1 Message rejected"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        }
+      },
+      "recipientRefusedPermanently": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-gone@example.invalid>",
+              550
+            ]
+          ]
+        ],
+        "kept": 0,
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "Error",
+                  "message": "Can't send mail - all recipients were rejected: 550 5.1.1 Mailbox unavailable"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        }
+      },
+      "recipientRefusedTemporarily": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "MAIL FROM:<write-matrix@example.invalid>",
+              250
+            ],
+            [
+              "RCPT TO:<wm-mail-busy@example.invalid>",
+              451
+            ]
+          ]
+        ],
+        "kept": 0,
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "Error",
+                  "message": "Can't send mail - all recipients were rejected: 451 4.3.0 Try again later"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        }
+      },
+      "untrustedCertificate": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "STARTTLS",
+              220
+            ]
+          ]
+        ],
+        "kept": 0,
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "Error",
+                  "message": "unable to verify the first certificate; if the root CA is installed locally, try running Node.js with --use-system-ca"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        }
+      },
+      "wrongPassword": {
+        "connections": [
+          [
+            [
+              "EHLO",
+              250
+            ],
+            [
+              "AUTH PLAIN <response>",
+              535
+            ]
+          ]
+        ],
+        "kept": 0,
+        "response": {
+          "body": {
+            "error": {
+              "code": "INTERNAL_ERROR",
+              "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+              "info": {
+                "e": {
+                  "code": "Error",
+                  "message": "Invalid login: 535 5.7.8 Authentication credentials invalid"
+                }
+              },
+              "kind": "server",
+              "message": "Internal error occurred. Please contact us if the error persists."
+            }
+          },
+          "status": 500
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write mail-transport i/update-email answers before its mail fails to send": {
+    "observation": {
+      "response": {
+        "email": "wm-mail-update@example.invalid",
+        "emailVerified": false,
+        "status": 200
+      },
+      "runtimeErrorsWhileWaiting": 1
+    },
+    "runtimeErrors": [
+      {
+        "kind": "unhandledRejection",
+        "message": "connect ECONNREFUSED <smtp-closed-port>",
+        "name": "Error",
+        "origin": "<external>"
+      }
+    ]
+  },
   "write legacy-state signin with a stored $2a$08$ password hash and a stored TOTP secret": {
     "observation": {
       "profile": {

@@ -8,6 +8,7 @@ import queueBoard from './queue-board.mjs';
 import remoteResolution from './remote-resolution.mjs';
 import signup from './signup.mjs';
 import signin from './signin.mjs';
+import mailTransport from './mail-transport.mjs';
 import legacyState from './legacy-state.mjs';
 import uploadEnvelope from './upload-envelope.mjs';
 import enforcement from './enforcement.mjs';
@@ -28,6 +29,7 @@ export default [
 	remoteResolution,
 	signup,
 	signin,
+	mailTransport,
 	legacyState,
 	uploadEnvelope,
 	enforcement,

@@ -10,6 +10,7 @@ import { seedReadFixture } from './read-seed.mjs';
 import { fixtureQueues } from './remote-actor.mjs';
 import { startLoopback } from './loopback-server.mjs';
 import { startSmtpSink } from './smtp-sink.mjs';
+import { createTlsFixture } from './tls-fixture.mjs';
 import { withTextChunk } from './png-text.mjs';
 import * as queueTools from './queue-tools.mjs';
 import domains from './write-domains/index.mjs';
@@ -83,12 +84,24 @@ async function redisShapes(f) {
 
 async function main() {
 	const started = Date.now();
-	const f = await fixture({ output: 'write-matrix' });
+	// A throw-away CA the application trusts, for SMTP servers that offer TLS.
+	// NODE_EXTRA_CA_CERTS is read only when a process starts, and fixture()
+	// passes this process's environment to the application.
+	const tls = await createTlsFixture();
+	process.env.NODE_EXTRA_CA_CERTS = tls.caPath;
+	let f;
+	try {
+		f = await fixture({ output: 'write-matrix' });
+	} catch (error) {
+		await tls.cleanup();
+		throw error;
+	}
 	const o = new Observations(f.base);
 	const queueList = fixtureQueues(f, queueNames);
 	const queues = Object.fromEntries(queueNames.map((name, index) => [name, queueList[index]]));
 	let loopback;
 	let smtp;
+	const sinks = [];
 	let completed = false;
 	try {
 		loopback = await startLoopback({ avoid: [f.base] });
@@ -163,6 +176,14 @@ async function main() {
 				remove: queueTools.remove,
 				drained: queueTools.drained,
 			},
+			/** PEM key and certificate for 127.0.0.1 issued by the CA the application trusts. */
+			tls: { key: tls.keyPem, cert: tls.certPem },
+			/** Starts another SMTP sink (see startSmtpSink), closed when the run ends. */
+			async smtpSink(options) {
+				const sink = await startSmtpSink(options);
+				sinks.push(sink);
+				return sink;
+			},
 			/** The SMTP settings that send mail to the sink. */
 			smtpMeta: { enableEmail: true, email: 'write-matrix@example.invalid', smtpHost: smtp.host, smtpPort: smtp.port, smtpSecure: false, smtpUser: null, smtpPass: null, enableActiveEmailValidation: false },
 			/** Applies meta updates as the admin, runs fn, and always restores the previous values. */
@@ -236,10 +257,14 @@ async function main() {
 		console.log(JSON.stringify({ domains: domains.length, scenarios }));
 	} finally {
 		try {
-			await Promise.allSettled([...queueList.map(queue => queue.close()), loopback?.close(), smtp?.close()]);
+			await Promise.allSettled([...queueList.map(queue => queue.close()), loopback?.close(), smtp?.close(), ...sinks.map(sink => sink.close())]);
 			await writeFile(resolve(f.output, 'observations.json'), JSON.stringify(o.values, null, 2) + '\n');
 		} finally {
-			await f.stop();
+			try {
+				await f.stop();
+			} finally {
+				await tls.cleanup();
+			}
 		}
 		// Coverage floors belong to the full regression run; this run only adds coverage.
 		await coverage(f.output, f.directory, false);
