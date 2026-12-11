@@ -158,7 +158,7 @@ describe('S3Service', () => {
 		}
 	});
 
-	it.each([[2 * mib - 1, undefined], [2 * mib, '100-continue']])('sends a %d-byte body through the agent from HttpRequestService with Expect %s', async (size, expectHeader) => {
+	it.each([[mib - 1, undefined], [mib, '100-continue'], [2 * mib, '100-continue']])('sends a %d-byte body through the agent from HttpRequestService with Expect %s', async (size, expectHeader) => {
 		const bodyAgent = new Agent();
 		const received: { expect?: string; size: number }[] = [];
 		const server = createServer((request, response) => {

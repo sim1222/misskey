@@ -18,6 +18,7 @@ export class S3Service {
 	}
 
 	public getS3(meta: Meta) {
+		// The agent URL keeps its pre-existing form, even for an endpoint that already has a scheme.
 		const u = meta.objectStorageEndpoint != null
 			? `${meta.objectStorageUseSSL ? 'https://' : 'http://'}${meta.objectStorageEndpoint}`
 			// Without an endpoint the client reaches AWS over HTTPS.
@@ -44,11 +45,14 @@ export class S3Service {
 			useFipsEndpoint: false,
 			useDualstackEndpoint: false,
 			ignoreConfiguredEndpointUrls: true,
-			// Four attempts and a 120 s idle timeout per attempt, as with aws-sdk v2.
+			// Four attempts, as with aws-sdk v2.
 			maxAttempts: 4,
 			// S3-compatible stores may reject the checksums the client sends by default.
 			requestChecksumCalculation: 'WHEN_REQUIRED',
 			responseChecksumValidation: 'WHEN_REQUIRED',
+			// Expect: 100-continue from 1 MiB, as with aws-sdk v2.
+			expectContinueHeader: 1024 * 1024,
+			// A 120 s idle timeout per attempt, as with aws-sdk v2.
 			requestHandler: new NodeHttpHandler({ httpsAgent: agent, httpAgent: agent, socketTimeout: 120000 }),
 		});
 	}
