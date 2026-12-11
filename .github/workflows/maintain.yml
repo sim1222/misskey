@@ -61,6 +61,8 @@ jobs:
       - name: Check all client TypeScript, Vue templates, service worker and generated contracts
         run: yarn typecheck:frontend
       - run: yarn build
+      - name: Check the client build output
+        run: node scripts/regression/check-build-output.mjs
       - run: yarn migrate
       - name: Verify new migrations revert and re-apply cleanly
         run: node scripts/regression/schema-roundtrip.mjs

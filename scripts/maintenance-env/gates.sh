@@ -62,7 +62,7 @@ run_step() {
 			tracked_state > "$logs/tracked-after.txt" &&
 			cmp -s "$logs/tracked-after.txt" "$logs/tracked-before.txt" || { echo 'harness failed, or install or the harness changed tracked files during this run'; return 1; } ;;
 		typecheck) yarn typecheck:backend && yarn typecheck:frontend ;;
-		build) yarn build ;;
+		build) yarn build && node scripts/regression/check-build-output.mjs ;;
 		smoke) reset_fixture_schema && yarn migrate && yarn exec start-server-and-test start http://127.0.0.1:61812 'node scripts/maintenance-smoke.mjs' ;;
 		roundtrip) node scripts/regression/schema-roundtrip.mjs ;;
 		unit) node scripts/regression/unit-coverage.mjs ;;

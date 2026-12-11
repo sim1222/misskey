@@ -4,6 +4,7 @@ import { ModerationLogService } from '@/core/ModerationLogService.js';
 import { QueueService } from '@/core/QueueService.js';
 
 export const meta = {
+	secure: true,
 	tags: ['admin'],
 
 	requireCredential: true,

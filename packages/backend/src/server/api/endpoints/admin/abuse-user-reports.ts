@@ -6,6 +6,7 @@ import { DI } from '@/di-symbols.js';
 import { AbuseUserReportEntityService } from '@/core/entities/AbuseUserReportEntityService.js';
 
 export const meta = {
+	secure: true,
 	tags: ['admin'],
 
 	requireCredential: true,

@@ -1,3 +1,4 @@
+import { URL } from 'node:url';
 import { Inject, Injectable } from '@nestjs/common';
 import { IsNull } from 'typeorm';
 import type { ILocalUser, User } from '@/models/entities/User.js';
@@ -81,7 +82,17 @@ export class RelayService {
 		return relays;
 	}
 	
-	public async relayAccepted(id: string): Promise<string> {
+	private async isOwnedByActor(relayId: string, actorUri: string | null): Promise<boolean> {
+		if (actorUri == null) return false;
+		const relay = await this.relaysRepository.findOneBy({ id: relayId });
+		if (relay == null) return false;
+		return new URL(relay.inbox).origin === new URL(actorUri).origin;
+	}
+
+	public async relayAccepted(id: string, actorUri: string | null): Promise<string> {
+		if (!await this.isOwnedByActor(id, actorUri)) {
+			return 'skip: relay actor origin mismatch';
+		}
 		const result = await this.relaysRepository.update(id, {
 			status: 'accepted',
 		});
@@ -89,7 +100,10 @@ export class RelayService {
 		return JSON.stringify(result);
 	}
 
-	public async relayRejected(id: string): Promise<string> {
+	public async relayRejected(id: string, actorUri: string | null): Promise<string> {
+		if (!await this.isOwnedByActor(id, actorUri)) {
+			return 'skip: relay actor origin mismatch';
+		}
 		const result = await this.relaysRepository.update(id, {
 			status: 'rejected',
 		});

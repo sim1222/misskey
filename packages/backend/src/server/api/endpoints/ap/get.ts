@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import ms from 'ms';
 import { Endpoint } from '@/server/api/endpoint-base.js';
-import { ApResolverService } from '@/core/remote/activitypub/ApResolverService.js';
+import { ApResolverInaccessibleError, ApResolverService } from '@/core/remote/activitypub/ApResolverService.js';
 import { ApiError } from '../../error.js';
 
 export const meta = {
@@ -15,6 +15,11 @@ export const meta = {
 	},
 
 	errors: {
+		inaccessible: {
+			message: 'This object is not accessible.',
+			code: 'ACCESS_DENIED',
+			id: '37a06f6c-0b7b-46f3-a791-cdcba88243be',
+		},
 	},
 
 	res: {
@@ -38,9 +43,16 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 		private apResolverService: ApResolverService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
-			const resolver = this.apResolverService.createResolver();
-			const object = await resolver.resolve(ps.uri);
-			return object;
+			const resolver = this.apResolverService.createResolver(me);
+			try {
+				const object = await resolver.resolve(ps.uri);
+				return object;
+			} catch (err) {
+				if (err instanceof ApResolverInaccessibleError) {
+					throw new ApiError(meta.errors.inaccessible);
+				}
+				throw err;
+			}
 		});
 	}
 }

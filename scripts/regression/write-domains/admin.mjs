@@ -560,6 +560,8 @@ export default {
 				run: async () => {
 					const { deliver } = ctx.queues;
 					const peers = { accept: await remote(ctx, 'relaya'), reject: await remote(ctx, 'relayb') };
+					// A registered relay's inbox is on the peers' hosts. This actor speaks for a different host.
+					const spoof = await remote(ctx, 'relayx');
 					const inboxes = Object.fromEntries(Object.entries(peers).map(([key, peer]) => [key, `https://${new URL(peer.uri).host}/inbox`]));
 					/** Runs `action` and captures, then drops, the one `type` delivery it queues to `inbox`. */
 					const captured = async (inbox, type, action) => {
@@ -579,6 +581,11 @@ export default {
 						const { workerResult } = await peer.post({ '@context': AS, id: `https://${new URL(peer.uri).host}/activities/${type.toLowerCase()}-follow`, type, actor: peer.uri, object: follow }, { name: `${type} relay ${key}` });
 						return workerResult;
 					};
+					/** An answer from another host that names a registered relay's Follow. */
+					const spoofed = async (type, follow) => {
+						const { workerResult } = await spoof.post({ '@context': AS, id: `https://${new URL(spoof.uri).host}/activities/${type.toLowerCase()}-follow-spoofed`, type, actor: spoof.uri, object: follow }, { name: `${type} relay spoofed` });
+						return workerResult;
+					};
 					try {
 						const added = {};
 						const follows = {};
@@ -591,8 +598,12 @@ export default {
 							added[key] = { response, jobs: jobs.map(delivery) };
 						}
 						const afterAdd = await listed();
+						const spoofedAccept = await spoofed('Accept', follows.accept);
+						const afterSpoofedAccept = await listed();
 						const accept = await answer('accept', 'Accept', follows.accept);
 						const afterAccept = await listed();
+						const spoofedReject = await spoofed('Reject', follows.reject);
+						const afterSpoofedReject = await listed();
 						const reject = await answer('reject', 'Reject', follows.reject);
 						const afterReject = await listed();
 						const removed = {};
@@ -603,7 +614,7 @@ export default {
 						const afterRemove = await listed();
 						const relaysLeft = await count(ctx, 'relay');
 						assert.equal(relaysLeft, 0, 'relays left after the transitions');
-						return { added, afterAdd, accept, afterAccept, reject, afterReject, removed, afterRemove, relaysLeft };
+						return { added, afterAdd, spoofedAccept, afterSpoofedAccept, accept, afterAccept, spoofedReject, afterSpoofedReject, reject, afterReject, removed, afterRemove, relaysLeft };
 					} finally {
 						await ctx.sql('DELETE FROM relay WHERE inbox = ANY($1)', [Object.values(inboxes)]);
 					}

@@ -68,6 +68,14 @@ export class StreamingApiServerService {
 				return;
 			}
 
+			// A third-party application token may open a stream only when the
+			// application was granted account read access; native tokens carry the
+			// user's own authority and are not restricted here.
+			if (miapp != null && !miapp.permission.includes('read:account')) {
+				request.reject(400);
+				return;
+			}
+
 			const connection = request.accept();
 
 			const ev = new EventEmitter();

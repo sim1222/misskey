@@ -9,7 +9,12 @@ import { HttpRequestService } from '@/core/HttpRequestService.js';
 
 describe('ActivityPub request signatures preserve complete target authorities', () => {
 	const keys = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
-	const send = jest.fn<HttpRequestService['getResponse']>().mockImplementation(async () => new Response('{}'));
+	const reply = (url: string) => {
+		const response = new Response('{}', { headers: { 'content-type': 'application/activity+json' } });
+		Object.defineProperty(response, 'url', { value: url });
+		return response;
+	};
+	const send = jest.fn<HttpRequestService['getResponse']>().mockImplementation(async args => reply(args.url));
 	const module = Test.createTestingModule({ providers: [ApRequestService,
 		{ provide: DI.config, useValue: { url: 'https://local.example', userAgent: 'Misskey fixture' } },
 		{ provide: HttpRequestService, useValue: { getResponse: send } },

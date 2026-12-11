@@ -104,8 +104,8 @@ function more() {
 
 <style lang="scss" scoped>
 .kmwsukvl {
-	backdrop-filter: var(--blur, blur(8px));
 	-webkit-backdrop-filter: var(--blur, blur(8px));
+	backdrop-filter: var(--blur, blur(8px));
 	> .body {
 		display: flex;
 		flex-direction: column;

@@ -3,6 +3,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { v4 as uuid } from 'uuid';
 import sharp, { type Sharp } from 'sharp';
 import { IsNull } from 'typeorm';
+import { DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { Upload } from '@aws-sdk/lib-storage';
 import { DI } from '@/di-symbols.js';
 import type { DriveFilesRepository, UsersRepository, DriveFoldersRepository, UserProfilesRepository } from '@/models/index.js';
 import type { Config } from '@/config.js';
@@ -31,7 +33,7 @@ import { InternalStorageService } from '@/core/InternalStorageService.js';
 import { DriveFileEntityService } from './entities/DriveFileEntityService.js';
 import { UserEntityService } from './entities/UserEntityService.js';
 import { FileInfoService } from './FileInfoService.js';
-import type S3 from 'aws-sdk/clients/s3.js';
+import type { PutObjectCommandInput } from '@aws-sdk/client-s3';
 
 type AddFileArgs = {
 	/** User who wish to add file */
@@ -357,18 +359,21 @@ export class DriveService {
 			Body: stream,
 			ContentType: type,
 			CacheControl: 'max-age=31536000, immutable',
-		} as S3.PutObjectRequest;
+		} as PutObjectCommandInput;
 
 		if (filename) params.ContentDisposition = contentDisposition('inline', filename);
 		if (meta.objectStorageSetPublicRead) params.ACL = 'public-read';
 
 		const s3 = this.s3Service.getS3(meta);
+		const endpoint = await s3.config.endpoint?.();
 
-		const upload = s3.upload(params, {
-			partSize: s3.endpoint.hostname === 'storage.googleapis.com' ? 500 * 1024 * 1024 : 8 * 1024 * 1024,
+		const upload = new Upload({
+			client: s3,
+			params,
+			partSize: endpoint?.hostname === 'storage.googleapis.com' ? 500 * 1024 * 1024 : 8 * 1024 * 1024,
 		});
 
-		const result = await upload.promise();
+		const result = await upload.done();
 		if (result) this.registerLogger.debug(`Uploaded: ${result.Bucket}/${result.Key} => ${result.Location}`);
 	}
 
@@ -688,10 +693,10 @@ export class DriveService {
 
 		const s3 = this.s3Service.getS3(meta);
 
-		await s3.deleteObject({
+		await s3.send(new DeleteObjectCommand({
 			Bucket: meta.objectStorageBucket!,
 			Key: key,
-		}).promise();
+		}));
 	}
 
 	public async uploadFromUrl({

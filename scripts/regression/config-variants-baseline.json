@@ -763,33 +763,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -800,22 +805,25 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:png:accessKey>",
+        "path": "/regression-bucket/<f:os:png:accessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -840,17 +848,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -859,7 +869,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:png:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:png:thumbnailAccessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -915,33 +925,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -952,7 +967,7 @@
         "md5": "08189c607bea3b952704676bb3c979e0",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "path": "/regression-bucket/<f:os:apng:accessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -1008,33 +1023,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1045,22 +1065,25 @@
         "md5": "68d5b2d8d1d1acbbce99203e3ec3857e",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:jpeg:accessKey>",
+        "path": "/regression-bucket/<f:os:jpeg:accessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -1083,17 +1106,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1102,23 +1127,26 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:jpeg:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:jpeg:thumbnailAccessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -1146,18 +1174,20 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1167,7 +1197,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:jpeg:webpublicAccessKey>",
+        "path": "/regression-bucket/<f:os:jpeg:webpublicAccessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -1224,33 +1254,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1261,22 +1296,25 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:extensionless:accessKey>",
+        "path": "/regression-bucket/<f:os:extensionless:accessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -1301,17 +1339,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1320,7 +1360,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:extensionless:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:extensionless:thumbnailAccessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -1376,33 +1416,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1413,7 +1458,7 @@
         "md5": "9d2a9329127dc73b9cfa956707fb05b5",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:text:accessKey>",
+        "path": "/regression-bucket/<f:os:text:accessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -1466,33 +1511,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1503,22 +1553,25 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:non-ascii:accessKey>",
+        "path": "/regression-bucket/<f:os:non-ascii:accessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -1543,17 +1596,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1562,7 +1617,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:non-ascii:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:non-ascii:thumbnailAccessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -1618,22 +1673,27 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
@@ -1642,7 +1702,8 @@
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1652,35 +1713,41 @@
         },
         "method": "POST",
         "operation": "CreateMultipartUpload",
-        "path": "/regression-bucket/<f:os:multipart:accessKey>?uploads",
+        "path": "/regression-bucket/<f:os:multipart:accessKey>?uploads=",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "content-length",
-          "content-md5",
           "content-type",
           "expect",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "content-length": "<present>",
@@ -1689,34 +1756,40 @@
         },
         "method": "PUT",
         "operation": "UploadPart",
-        "path": "/regression-bucket/<f:os:multipart:accessKey>?partNumber=1&uploadId=<upload-id>",
+        "path": "/regression-bucket/<f:os:multipart:accessKey>?partNumber=1&uploadId=<upload-id>&x-id=UploadPart",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "content-length": "<present>",
@@ -1724,36 +1797,44 @@
         },
         "method": "PUT",
         "operation": "UploadPart",
-        "path": "/regression-bucket/<f:os:multipart:accessKey>?partNumber=2&uploadId=<upload-id>",
+        "path": "/regression-bucket/<f:os:multipart:accessKey>?partNumber=2&uploadId=<upload-id>&x-id=UploadPart",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "content-length",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "content-length": "<present>",
-          "content-type": "application/octet-stream"
+          "content-type": "application/xml"
         },
         "md5": "8063a2d0b38b52ec6255c32593058c71",
         "method": "POST",
@@ -1827,33 +1908,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1864,22 +1950,25 @@
         "md5": "091b3f259662aa31e2ffef4519951168",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:from-url:accessKey>",
+        "path": "/regression-bucket/<f:os:from-url:accessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -1902,17 +1991,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -1921,7 +2012,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:from-url:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:from-url:thumbnailAccessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -1963,33 +2054,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2000,7 +2096,7 @@
         "md5": "d751713988987e9331980363e24189ce",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:export-notes:accessKey>",
+        "path": "/regression-bucket/<f:os:export-notes:accessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -2039,33 +2135,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2076,22 +2177,25 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:emoji:accessKey>",
+        "path": "/regression-bucket/<f:os:emoji:accessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -2116,17 +2220,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2135,7 +2241,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:emoji:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:emoji:thumbnailAccessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -2234,101 +2340,104 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
-          "content-length",
-          "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
-        "headers": {
-          "content-length": "<present>",
-          "content-type": "application/octet-stream"
-        },
+        "headers": {},
         "method": "DELETE",
         "operation": "DeleteObject",
-        "path": "/regression-bucket/<f:os:jpeg:accessKey>",
+        "path": "/regression-bucket/<f:os:jpeg:accessKey>?x-id=DeleteObject",
         "status": 204
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
-          "content-length",
-          "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
-        "headers": {
-          "content-length": "<present>",
-          "content-type": "application/octet-stream"
-        },
+        "headers": {},
         "method": "DELETE",
         "operation": "DeleteObject",
-        "path": "/regression-bucket/<f:os:jpeg:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:jpeg:thumbnailAccessKey>?x-id=DeleteObject",
         "status": 204
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
-          "content-length",
-          "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
-        "headers": {
-          "content-length": "<present>",
-          "content-type": "application/octet-stream"
-        },
+        "headers": {},
         "method": "DELETE",
         "operation": "DeleteObject",
-        "path": "/regression-bucket/<f:os:jpeg:webpublicAccessKey>",
+        "path": "/regression-bucket/<f:os:jpeg:webpublicAccessKey>?x-id=DeleteObject",
         "status": 204
       }
     ],
@@ -2338,33 +2447,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2375,22 +2489,25 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:base-url:accessKey>",
+        "path": "/regression-bucket/<f:os:base-url:accessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -2415,17 +2532,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2434,7 +2553,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:base-url:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:base-url:thumbnailAccessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -2490,33 +2609,38 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2527,22 +2651,25 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:port:accessKey>",
+        "path": "/regression-bucket/<f:os:port:accessKey>?x-id=PutObject",
         "status": 200
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -2567,17 +2694,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2586,7 +2715,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/<f:os:port:thumbnailAccessKey>",
+        "path": "/regression-bucket/<f:os:port:thumbnailAccessKey>?x-id=PutObject",
         "status": 200
       }
     ],
@@ -2638,38 +2767,425 @@
       "webpublicUrl": null
     }
   },
+  "object-storage drive/files/create with objectStorageSetPublicRead": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "hex",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-disposition",
+            "content-length",
+            "content-type",
+            "host",
+            "x-amz-acl",
+            "x-amz-content-sha256",
+            "x-amz-date",
+            "x-amz-user-agent"
+          ]
+        },
+        "hasAmzAcl": true,
+        "hasContentMd5": false,
+        "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-acl",
+          "x-amz-content-sha256",
+          "x-amz-date",
+          "x-amz-user-agent"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"public-read.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "452e6fadbab0cc5e99e488baf47e6057",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:public-read:accessKey>?x-id=PutObject",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:public-read>",
+        "isSensitive": false,
+        "md5": "452e6fadbab0cc5e99e488baf47e6057",
+        "name": "public-read.txt",
+        "properties": {},
+        "size": 32,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:public-read:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:public-read:accessKey>",
+      "id": "<f:os:public-read>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "452e6fadbab0cc5e99e488baf47e6057",
+      "name": "public-read.txt",
+      "size": 32,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:public-read:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create with eu-west-1 objectStorageRegion": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "hex",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "eu-west-1",
+          "service": "s3",
+          "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-disposition",
+            "content-length",
+            "content-type",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date",
+            "x-amz-user-agent"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date",
+          "x-amz-user-agent"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"region-other.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "bf0bd6b532e5fdafb6735399bdb45b23",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:region-other:accessKey>?x-id=PutObject",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:region-other>",
+        "isSensitive": false,
+        "md5": "bf0bd6b532e5fdafb6735399bdb45b23",
+        "name": "region-other.txt",
+        "properties": {},
+        "size": 33,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:region-other:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:region-other:accessKey>",
+      "id": "<f:os:region-other>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "bf0bd6b532e5fdafb6735399bdb45b23",
+      "name": "region-other.txt",
+      "size": 33,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:region-other:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create with an empty objectStorageRegion": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "hex",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-disposition",
+            "content-length",
+            "content-type",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date",
+            "x-amz-user-agent"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date",
+          "x-amz-user-agent"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"region-empty.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "5c0a710fae2070b83e7c5a42e0671cdf",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:region-empty:accessKey>?x-id=PutObject",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:region-empty>",
+        "isSensitive": false,
+        "md5": "5c0a710fae2070b83e7c5a42e0671cdf",
+        "name": "region-empty.txt",
+        "properties": {},
+        "size": 33,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:region-empty:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:region-empty:accessKey>",
+      "id": "<f:os:region-empty>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "5c0a710fae2070b83e7c5a42e0671cdf",
+      "name": "region-empty.txt",
+      "size": 33,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:region-empty:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
+  "object-storage drive/files/create with no objectStorageRegion": {
+    "requests": [
+      {
+        "amzChecksums": [],
+        "amzContentSha256Kind": "hex",
+        "authScope": {
+          "algorithm": "AWS4-HMAC-SHA256",
+          "region": "us-east-1",
+          "service": "s3",
+          "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-disposition",
+            "content-length",
+            "content-type",
+            "host",
+            "x-amz-content-sha256",
+            "x-amz-date",
+            "x-amz-user-agent"
+          ]
+        },
+        "hasAmzAcl": false,
+        "hasContentMd5": false,
+        "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
+          "authorization",
+          "cache-control",
+          "content-disposition",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent",
+          "x-amz-content-sha256",
+          "x-amz-date",
+          "x-amz-user-agent"
+        ],
+        "headers": {
+          "cache-control": "max-age=31536000, immutable",
+          "content-disposition": "inline; filename=\"region-none.txt\"",
+          "content-length": "<present>",
+          "content-type": "application/octet-stream"
+        },
+        "md5": "ac564108f250b238fe152c2c5d320337",
+        "method": "PUT",
+        "operation": "PutObject",
+        "path": "/regression-bucket/<f:os:region-none:accessKey>?x-id=PutObject",
+        "status": 200
+      }
+    ],
+    "response": {
+      "body": {
+        "blurhash": null,
+        "comment": null,
+        "createdAt": "<timestamp>",
+        "folder": null,
+        "folderId": null,
+        "id": "<f:os:region-none>",
+        "isSensitive": false,
+        "md5": "ac564108f250b238fe152c2c5d320337",
+        "name": "region-none.txt",
+        "properties": {},
+        "size": 32,
+        "thumbnailUrl": null,
+        "type": "application/octet-stream",
+        "url": "https://<s3-host>/regression-bucket/<f:os:region-none:accessKey>",
+        "user": null,
+        "userId": null
+      },
+      "status": 200
+    },
+    "row": {
+      "accessKey": "<f:os:region-none:accessKey>",
+      "id": "<f:os:region-none>",
+      "isLink": false,
+      "keyShapes": {
+        "original": "files/<uuid>",
+        "thumbnail": null,
+        "webpublic": null
+      },
+      "md5": "ac564108f250b238fe152c2c5d320337",
+      "name": "region-none.txt",
+      "size": 32,
+      "src": null,
+      "storedInternal": false,
+      "thumbnailAccessKey": null,
+      "thumbnailUrl": null,
+      "type": "application/octet-stream",
+      "url": "https://<s3-host>/regression-bucket/<f:os:region-none:accessKey>",
+      "userId": "<u:cvosuser>",
+      "webpublicAccessKey": null,
+      "webpublicType": null,
+      "webpublicUrl": null
+    }
+  },
   "object-storage drive/files/create while the storage answers 500": {
     "filesAdded": 0,
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2680,38 +3196,43 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/files/<uuid>.png",
+        "path": "/regression-bucket/files/<uuid>.png?x-id=PutObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2722,38 +3243,43 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/files/<uuid>.png",
+        "path": "/regression-bucket/files/<uuid>.png?x-id=PutObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2764,38 +3290,43 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/files/<uuid>.png",
+        "path": "/regression-bucket/files/<uuid>.png?x-id=PutObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "content-disposition",
-            "content-md5",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-disposition",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2806,22 +3337,25 @@
         "md5": "f73535c3e1e27508885b69b10cf6e991",
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/files/<uuid>.png",
+        "path": "/regression-bucket/files/<uuid>.png?x-id=PutObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -2846,17 +3380,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2865,22 +3401,25 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/files/thumbnail-<uuid>.webp",
+        "path": "/regression-bucket/files/thumbnail-<uuid>.webp?x-id=PutObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -2905,17 +3444,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2924,22 +3465,25 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/files/thumbnail-<uuid>.webp",
+        "path": "/regression-bucket/files/thumbnail-<uuid>.webp?x-id=PutObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -2964,17 +3508,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -2983,22 +3529,25 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/files/thumbnail-<uuid>.webp",
+        "path": "/regression-bucket/files/thumbnail-<uuid>.webp?x-id=PutObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
-            "cache-control",
-            "content-md5",
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
+            "content-length",
+            "content-type",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "content": {
@@ -3023,17 +3572,19 @@
           "nonEmpty": true
         },
         "hasAmzAcl": false,
-        "hasContentMd5": true,
+        "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
           "cache-control",
           "content-length",
-          "content-md5",
           "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
         "headers": {
           "cache-control": "max-age=31536000, immutable",
@@ -3042,7 +3593,7 @@
         },
         "method": "PUT",
         "operation": "PutObject",
-        "path": "/regression-bucket/files/thumbnail-<uuid>.webp",
+        "path": "/regression-bucket/files/thumbnail-<uuid>.webp?x-id=PutObject",
         "status": 500
       }
     ],
@@ -3077,134 +3628,138 @@
     "requests": [
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
-          "content-length",
-          "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
-        "headers": {
-          "content-length": "<present>",
-          "content-type": "application/octet-stream"
-        },
+        "headers": {},
         "method": "DELETE",
         "operation": "DeleteObject",
-        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "path": "/regression-bucket/<f:os:apng:accessKey>?x-id=DeleteObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
-          "content-length",
-          "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
-        "headers": {
-          "content-length": "<present>",
-          "content-type": "application/octet-stream"
-        },
+        "headers": {},
         "method": "DELETE",
         "operation": "DeleteObject",
-        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "path": "/regression-bucket/<f:os:apng:accessKey>?x-id=DeleteObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
-          "content-length",
-          "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
-        "headers": {
-          "content-length": "<present>",
-          "content-type": "application/octet-stream"
-        },
+        "headers": {},
         "method": "DELETE",
         "operation": "DeleteObject",
-        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "path": "/regression-bucket/<f:os:apng:accessKey>?x-id=DeleteObject",
         "status": 500
       },
       {
         "amzChecksums": [],
-        "amzContentSha256Kind": "UNSIGNED-PAYLOAD",
+        "amzContentSha256Kind": "hex",
         "authScope": {
           "algorithm": "AWS4-HMAC-SHA256",
           "region": "us-east-1",
           "service": "s3",
           "signedHeaders": [
+            "amz-sdk-invocation-id",
+            "amz-sdk-request",
             "host",
             "x-amz-content-sha256",
-            "x-amz-date"
+            "x-amz-date",
+            "x-amz-user-agent"
           ]
         },
         "hasAmzAcl": false,
         "hasContentMd5": false,
         "headerNames": [
+          "amz-sdk-invocation-id",
+          "amz-sdk-request",
           "authorization",
-          "content-length",
-          "content-type",
           "host",
           "user-agent",
           "x-amz-content-sha256",
-          "x-amz-date"
+          "x-amz-date",
+          "x-amz-user-agent"
         ],
-        "headers": {
-          "content-length": "<present>",
-          "content-type": "application/octet-stream"
-        },
+        "headers": {},
         "method": "DELETE",
         "operation": "DeleteObject",
-        "path": "/regression-bucket/<f:os:apng:accessKey>",
+        "path": "/regression-bucket/<f:os:apng:accessKey>?x-id=DeleteObject",
         "status": 500
       }
     ],

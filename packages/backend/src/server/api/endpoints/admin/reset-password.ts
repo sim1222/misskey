@@ -6,6 +6,7 @@ import type { UsersRepository, UserProfilesRepository } from '@/models/index.js'
 import { DI } from '@/di-symbols.js';
 
 export const meta = {
+	secure: true,
 	tags: ['admin'],
 
 	requireCredential: true,

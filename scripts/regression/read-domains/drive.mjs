@@ -191,10 +191,11 @@ const specs = ({ users, files: baseFiles, notes, drive }) => {
 		['grandparent has a parent key', Object.hasOwn(folder?.parent?.parent ?? {}, 'parent'), false],
 	);
 	// Cases shared by drive/files/show and admin/drive/show-file; staff[0] reads the single-viewer cases.
-	const fileShow = (endpoint, staff, verifyImage) => [
+	// An endpoint that application tokens cannot call also refuses anonymous callers before the credential check.
+	const fileShow = (endpoint, staff, verifyImage, anonymous = fails(401, 'CREDENTIAL_REQUIRED')) => [
 		{ endpoint, label: 'fileId=followee/image', params: { fileId: file('followee/image').id }, viewers: staff, ...single, verify: verifyImage },
 		{ endpoint, label: 'fileId=followee/image', params: { fileId: file('followee/image').id }, viewers: ['viewer'], ...fails(400, 'ACCESS_DENIED') },
-		{ endpoint, label: 'fileId=followee/image', params: { fileId: file('followee/image').id }, viewers: [null], ...fails(401, 'CREDENTIAL_REQUIRED') },
+		{ endpoint, label: 'fileId=followee/image', params: { fileId: file('followee/image').id }, viewers: [null], ...anonymous },
 		{ endpoint, label: 'fileId=followee/deleted', params: { fileId: file('followee/deleted').id }, viewers: staff.slice(0, 1), ...fails(400, 'NO_SUCH_FILE') },
 		{ endpoint, label: 'url=url of followee/image', params: { url: file('followee/image').url }, viewers: staff, ...single, verify: isFile('followee/image') },
 		{ endpoint, label: 'url=thumbnailUrl of followee/image', params: { url: file('followee/image').thumbnailUrl }, viewers: staff.slice(0, 1), ...single, verify: isFile('followee/image') },
@@ -296,7 +297,7 @@ const specs = ({ users, files: baseFiles, notes, drive }) => {
 		...fileShow('admin/drive/show-file', ['admin', 'drive:moderator'], body => facts(
 			['id', body.id, file('followee/image').id], ['flags', [body.isSensitive, body.isLink, body.storedInternal], [false, false, true]],
 			['remote columns', [body.userHost, body.src, body.uri], [null, null, null]], ['request', [body.requestIp, body.requestHeaders], [null, null]],
-		)),
+		), fails(400, 'ACCESS_DENIED')),
 		{ endpoint: 'admin/drive/show-file', label: 'fileId=followee/rotated', params: { fileId: file('followee/rotated').id }, viewers: ['admin', 'drive:moderator'], ...single, verify: (body, { viewer }) => facts(['webpublic', [body.webpublicUrl, body.webpublicType], [file('followee/rotated').webpublicUrl, 'image/jpeg']], ['properties', body.properties, { width: 512, height: 256, orientation: 8 }], ['request', [body.requestIp, body.requestHeaders], viewer === 'admin' ? [loggedRequest.ip, loggedRequest.headers] : [null, null]]) },
 		{ endpoint: 'admin/drive/show-file', label: 'fileId=followee/in-deep', params: { fileId: file('followee/in-deep').id }, viewers: ['admin'], ...single, verify: body => facts(['folderId', body.folderId, folderId('deep')]) },
 		{ endpoint: 'admin/drive/show-file', label: 'fileId=remote-a/image', params: { fileId: file('remote-a/image').id }, viewers: ['admin', 'drive:moderator'], ...single, verify: body => facts(['owner', [body.userId, body.userHost], [remoteA.id, remoteA.host]], ['source', [body.src, body.uri], [file('remote-a/image').src, file('remote-a/image').src]], ['storage', [body.storedInternal, body.isLink, body.webpublicUrl, body.isSensitive], [true, false, null, false]]) },
