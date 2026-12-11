@@ -50,18 +50,22 @@ function tick() {
 	// TODO: パフォーマンス向上のため、このコンポーネントが画面内に表示されている場合のみ更新する
 	now.value = new Date();
 
-	tickId = window.setTimeout(() => {
-		window.requestAnimationFrame(tick);
+	frameId = null;
+	timeoutId = window.setTimeout(() => {
+		timeoutId = null;
+		frameId = window.requestAnimationFrame(tick);
 	}, 10000);
 }
 
-let tickId: number;
+let frameId: number | null = null;
+let timeoutId: number | null = null;
 
 if (props.mode === 'relative' || props.mode === 'detail') {
-	tickId = window.requestAnimationFrame(tick);
+	frameId = window.requestAnimationFrame(tick);
 
 	onUnmounted(() => {
-		window.cancelAnimationFrame(tickId);
+		if (frameId !== null) window.cancelAnimationFrame(frameId);
+		if (timeoutId !== null) window.clearTimeout(timeoutId);
 	});
 }
 </script>
