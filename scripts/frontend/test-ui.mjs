@@ -23,7 +23,7 @@ try {
  await writeFile(join(directory, 'i18n.mjs'), "export const i18n = { t: (key, params) => key === 'monthAndDay' ? `${params.month}/${params.day}` : JSON.stringify([key, params]), ts: { _ago: { justNow: '_ago.justNow', future: '_ago.future' } } };\n");
  await writeFile(join(directory, 'ad.mjs'), "import { h } from 'vue'; export default { props: ['prefer'], setup: props => () => h('aside', { 'data-ad': props.prefer.join(',') }, 'Advertisement') };\n");
  await writeFile(join(directory, 'fixture.mjs'), `
-import { createApp, h, ref, nextTick } from 'vue';
+import { createApp, h, ref, nextTick, Transition } from 'vue';
 import Tab from ${JSON.stringify(resolve(client, 'src/components/MkTab.vue'))};
 import Radios from ${JSON.stringify(resolve(client, 'src/components/form/radios.vue'))};
 import DateList from ${JSON.stringify(resolve(client, 'src/components/MkDateSeparatedList.vue'))};
@@ -32,7 +32,33 @@ import ReferenceTab from './reference-tab.vue';
 import ReferenceRadios from './reference-radios.vue';
 import ReferenceDateList from './reference-date-list.vue';
 import { defaultStore } from './store.mjs';
-let app, state, events;
+let app, state, events, shown, trace;
+// Records the frames and timeouts requested since the last traceSchedulers(), labelled frame#n and timeout#n, when their
+// callbacks run, and each cancel with the labels of every request that had the same id: the ids of frames and timeouts
+// are numbered separately, so a frame and a timeout can share one.
+function installTrace() {
+ const raw = { requestAnimationFrame: window.requestAnimationFrame.bind(window), cancelAnimationFrame: window.cancelAnimationFrame.bind(window), setTimeout: window.setTimeout.bind(window), clearTimeout: window.clearTimeout.bind(window) };
+ const request = (kind, id, delay) => {
+  const entry = { kind, id, delay, label: kind + '#' + (trace.requests.filter(item => item.kind === kind).length + 1), pending: true, generation: trace.generation };
+  trace.requests.push(entry); trace.log.push(kind === 'timeout' ? { request: entry.label, delay } : { request: entry.label });
+  return entry;
+ };
+ const run = entry => { entry.pending = false; if (entry.generation === trace.generation) trace.log.push({ run: entry.label }); };
+ const cancel = (kind, id) => {
+  const same = trace.requests.filter(item => item.id === id);
+  const target = same.find(item => item.kind === kind && item.pending);
+  if (target) target.pending = false;
+  trace.log.push({ cancel: kind, id: same.map(item => item.label), cancelled: target?.label ?? null });
+  return target;
+ };
+ window.requestAnimationFrame = callback => { let entry; const id = raw.requestAnimationFrame(time => { run(entry); callback(time); }); entry = request('frame', id); return id; };
+ window.setTimeout = (callback, delay, ...args) => { let entry; const id = raw.setTimeout(() => { run(entry); callback(...args); }, delay); entry = request('timeout', id, delay); return id; };
+ // Without a pending request of the matching kind, browsers ignore the id, where the fake clock of Playwright throws if
+ // the id belongs to a request of the other kind.
+ window.cancelAnimationFrame = id => { if (cancel('frame', id)) raw.cancelAnimationFrame(id); else try { raw.cancelAnimationFrame(id); } catch {} };
+ window.clearTimeout = id => { if (cancel('timeout', id)) raw.clearTimeout(id); else try { raw.clearTimeout(id); } catch {} };
+ return { raw, generation: 0, requests: [], log: [] };
+}
 window.uiFixture = {
  mount(reference, kind, options) {
   app?.unmount(); document.body.innerHTML = '<div id="host"></div>'; events = [];
@@ -63,6 +89,25 @@ window.uiFixture = {
   app.mount('#host');
  },
  readTime() { return [...document.querySelectorAll('#host > time')].map(node => ({ title: node.getAttribute('title'), text: node.textContent })); },
+ unmount() { app?.unmount(); app = null; },
+ // A relative MkTime inside an element that leaves through a CSS transition, as in the drawers of the universal UI.
+ mountLeavingTime(time) {
+  app?.unmount(); document.body.innerHTML = '<div id="host"></div>'; shown = ref(true);
+  const style = document.createElement('style');
+  style.textContent = '.fixture-leave-leave-active{transition:opacity 50ms linear}.fixture-leave-leave-to{opacity:0}';
+  document.head.append(style);
+  app = createApp({ setup: () => () => h(Transition, { name: 'fixture-leave' }, { default: () => shown.value ? h('div', { class: 'leaving' }, [h(Time, { time, mode: 'relative' })]) : null }) });
+  app.mount('#host');
+ },
+ hideLeaving() { shown.value = false; },
+ // Starts a new trace and returns the untraced scheduler functions.
+ traceSchedulers() {
+  if (!trace) trace = installTrace();
+  trace.generation++; trace.requests = []; trace.log = [];
+  return trace.raw;
+ },
+ schedulerRequests() { return trace.requests.map(({ kind, id, delay, label, pending }) => ({ kind, id, delay, label, pending })); },
+ drainSchedulers() { const log = trace.log; trace.log = []; return log; },
 };
 `);
  const output = await build({ configFile: false, root: directory, logLevel: 'error', plugins: [vue()], define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false' }, resolve: {
@@ -195,12 +240,99 @@ window.uiFixture = {
   observations.push({ name, clock: new Date(timeNow).toISOString(), time, mounted, after9s, after10s });
   await context.close();
  }
+ const runTick = n => [{ run: `timeout#${n}` }, { request: `frame#${n + 1}` }, { run: `frame#${n + 1}` }, { request: `timeout#${n + 1}`, delay: 10000 }];
+ const mkTimeStages = [
+  {
+   stage: 'first frame pending',
+   mounted: [{ request: 'frame#1' }],
+   unmounted: [{ cancel: 'frame', id: ['frame#1'], cancelled: 'frame#1' }],
+   after: [],
+  },
+  {
+   stage: 'timeout pending',
+   mounted: [{ request: 'frame#1' }, { run: 'frame#1' }, { request: 'timeout#1', delay: 10000 }],
+   unmounted: [{ cancel: 'frame', id: ['timeout#1'], cancelled: null }],
+   after: [...runTick(1), ...runTick(2)],
+  },
+  {
+   stage: 'frame after the timeout pending',
+   mounted: [{ request: 'frame#1' }, { run: 'frame#1' }, { request: 'timeout#1', delay: 10000 }, { run: 'timeout#1' }, { request: 'frame#2' }],
+   unmounted: [{ cancel: 'frame', id: ['timeout#1'], cancelled: null }],
+   after: [{ run: 'frame#2' }, { request: 'timeout#2', delay: 10000 }, ...runTick(2), ...runTick(3)],
+  },
+ ];
+ {
+  // A relative MkTime requests a frame, then a 10-second timeout followed by a frame, and so on. Each stage unmounts it
+  // with another request pending and runs the clock 30 seconds further. One page per stage, so that a schedule left
+  // running by a stage cannot reach the next one.
+  const name = 'MkTime schedules on unmount';
+  const time = new Date(timeNow - 50_000).toISOString();
+  const stages = [];
+  for (const [index, { stage }] of mkTimeStages.entries()) {
+   const { context, page: timePage } = await openClockedFixture(timeZones[0], clock => clock.install({ time: timeNow - 3_600_000 }));
+   await timePage.clock.pauseAt(timeNow);
+   const drain = () => timePage.evaluate(() => window.uiFixture.drainSchedulers());
+   await timePage.evaluate(time => { window.uiFixture.traceSchedulers(); window.uiFixture.mountTime([{ time, mode: 'relative' }]); }, time);
+   const mounted = await drain();
+   if (index >= 1) {
+    // The fake clock runs a frame at most 16 ms after its request: step until the first one has run, when the timeout
+    // is requested.
+    for (let step = 0; step < 32 && !mounted.some(entry => entry.run === 'frame#1'); step++) { await timePage.clock.runFor(1); mounted.push(...await drain()); }
+   }
+   if (index >= 2) { await timePage.clock.runFor(10_000); mounted.push(...await drain()); }
+   await timePage.evaluate(() => window.uiFixture.unmount());
+   const unmounted = await drain();
+   await timePage.clock.runFor(30_000);
+   stages.push({ stage, mounted, unmounted, after: await drain() });
+   await context.close();
+  }
+  assert.deepEqual(stages, mkTimeStages, name);
+  observations.push({ name, time, stages });
+ }
+ {
+  // A <Transition> leave waits for two frames, then for the end of its CSS transition, before it removes the element,
+  // while the MkTime inside unmounts at once; the drawers of the universal UI leave this way. Browsers number frames
+  // and timers separately (Chromium counts each up from 1): here the first frame of the leave gets the id of the
+  // pending MkTime timeout, as happens by chance.
+  const name = 'MkTime inside a leaving transition';
+  const { context, page: leavePage } = await openClockedFixture(timeZones[0], async () => {});
+  const leave = await leavePage.evaluate(async time => {
+   const fixture = window.uiFixture;
+   const raw = fixture.traceSchedulers();
+   const wait = ms => new Promise(ok => raw.setTimeout(ok, ms));
+   const lastFrame = raw.requestAnimationFrame(() => {});
+   raw.cancelAnimationFrame(lastFrame);
+   let timer = 0;
+   for (let step = 0; step < 10_000 && timer <= lastFrame + 10; step++) { timer = raw.setTimeout(() => {}, 0); raw.clearTimeout(timer); }
+   fixture.mountLeavingTime(time);
+   const mounted = [];
+   for (let waited = 0; waited < 2000 && !mounted.some(entry => entry.delay === 10000); waited += 10) { await wait(10); mounted.push(...fixture.drainSchedulers()); }
+   const timeout = fixture.schedulerRequests().find(item => item.delay === 10000);
+   if (timeout == null) throw new Error('MkTime did not request its 10-second timeout');
+   let frame = 0;
+   for (let step = 0; step < 10_000 && frame < timeout.id - 1; step++) { frame = raw.requestAnimationFrame(() => {}); raw.cancelAnimationFrame(frame); }
+   if (frame !== timeout.id - 1) throw new Error(`the next frame id cannot match the timeout id ${timeout.id}`);
+   fixture.hideLeaving();
+   await fixture.tick();
+   const hidden = fixture.drainSchedulers();
+   for (let waited = 0; waited < 2000 && document.querySelector('#host .leaving'); waited += 10) await wait(10);
+   return { mounted, hidden, left: document.querySelector('#host .leaving')?.className ?? null };
+  }, new Date(timeNow - 50_000).toISOString());
+  assert.deepEqual(leave, {
+   mounted: [{ request: 'frame#1' }, { run: 'frame#1' }, { request: 'timeout#1', delay: 10000 }],
+   hidden: [{ request: 'frame#2' }, { cancel: 'frame', id: ['timeout#1', 'frame#2'], cancelled: 'frame#2' }],
+   left: 'leaving fixture-leave-leave-from fixture-leave-leave-active',
+  }, name);
+  observations.push({ name, ...leave });
+  await context.close();
+ }
  assert.deepEqual(errors, []);
  const reportDirectory = process.env.FRONTEND_REPORT_DIR ?? resolve(root, '.maintenance-frontend/latest');
  await mkdir(reportDirectory, { recursive: true });
  await writeFile(join(reportDirectory, 'ui-compatibility.json'), JSON.stringify({ reference: 'a2bf98497eedc02a43c9fcce7d3f58eb169a26cb', observations, errors }, null, 2) + '\n');
  console.log(`Frontend UI: ${cases.length} reference comparisons passed`);
  console.log(`Frontend UI: MkTime contract passed (${timeZones.length} zones x ${timeOffsets.length} offsets x ${timeVariants.length} variants, 10-second clock update)`);
+ console.log(`Frontend UI: MkTime schedules recorded (${mkTimeStages.length} unmount stages, leaving transition)`);
 } finally {
  await browser?.close(); if (server) await new Promise(ok => server.close(ok)); await rm(directory, { recursive: true, force: true });
 }
