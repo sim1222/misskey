@@ -3,6 +3,7 @@ import { Endpoint } from '@/server/api/endpoint-base.js';
 import { RelayService } from '@/core/RelayService.js';
 
 export const meta = {
+	secure: true,
 	tags: ['admin'],
 
 	requireCredential: true,

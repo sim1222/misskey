@@ -7,6 +7,7 @@ import { ModerationLogService } from '@/core/ModerationLogService.js';
 import { ApiError } from '../../../error.js';
 
 export const meta = {
+	secure: true,
 	tags: ['admin'],
 
 	requireCredential: true,

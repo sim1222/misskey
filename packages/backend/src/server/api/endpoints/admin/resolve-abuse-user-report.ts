@@ -7,6 +7,7 @@ import { ApRendererService } from '@/core/remote/activitypub/ApRendererService.j
 import { DI } from '@/di-symbols.js';
 
 export const meta = {
+	secure: true,
 	tags: ['admin'],
 
 	requireCredential: true,

@@ -11796,7 +11796,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/abuse-user-reports",
       "params": {
@@ -11891,7 +11892,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/accounts/delete",
       "params": {
@@ -11913,7 +11915,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/ad/create",
       "params": {
@@ -11967,7 +11970,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/ad/delete",
       "params": {
@@ -11989,7 +11993,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/ad/list",
       "params": {
@@ -12026,7 +12031,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/ad/update",
       "params": {
@@ -12119,7 +12125,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/announcements/create",
       "params": {
@@ -12159,7 +12166,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/announcements/delete",
       "params": {
@@ -12232,7 +12240,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/announcements/list",
       "params": {
@@ -12269,7 +12278,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/announcements/update",
       "params": {
@@ -12308,7 +12318,8 @@
         "res": {},
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/delete-account",
       "params": {
@@ -12330,7 +12341,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/delete-all-files-of-a-user",
       "params": {
@@ -12352,7 +12364,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/drive-capacity-override",
       "params": {
@@ -12379,7 +12392,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/drive/clean-remote-files",
       "params": {
@@ -12394,7 +12408,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/drive/cleanup",
       "params": {
@@ -12420,7 +12435,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/drive/files",
       "params": {
@@ -12621,7 +12637,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/drive/show-file",
       "params": {
@@ -12664,7 +12681,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/add",
       "params": {
@@ -12686,7 +12704,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/add-aliases-bulk",
       "params": {
@@ -12738,7 +12757,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/copy",
       "params": {
@@ -12767,7 +12787,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/delete",
       "params": {
@@ -12789,7 +12810,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/delete-bulk",
       "params": {
@@ -12883,7 +12905,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/list",
       "params": {
@@ -12967,7 +12990,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/list-remote",
       "params": {
@@ -13008,7 +13032,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/remove-aliases-bulk",
       "params": {
@@ -13040,7 +13065,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/set-aliases-bulk",
       "params": {
@@ -13072,7 +13098,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/set-category-bulk",
       "params": {
@@ -13109,7 +13136,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/emoji/update",
       "params": {
@@ -13147,7 +13175,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/federation/delete-all-files",
       "params": {
@@ -13168,7 +13197,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/federation/refresh-remote-instance-metadata",
       "params": {
@@ -13189,7 +13219,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/federation/remove-all-following",
       "params": {
@@ -13210,7 +13241,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/federation/update-instance",
       "params": {
@@ -13235,7 +13267,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/get-index-stats",
       "params": {
@@ -13261,7 +13294,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/get-table-stats",
       "params": {
@@ -13276,7 +13310,8 @@
         "requireCredential": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/get-user-ips",
       "params": {
@@ -13313,7 +13348,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/invite",
       "params": {
@@ -13648,7 +13684,8 @@
         },
         "tags": [
           "meta"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/meta",
       "params": {
@@ -13663,7 +13700,8 @@
         "requireCredential": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/moderators/add",
       "params": {
@@ -13685,7 +13723,8 @@
         "requireCredential": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/moderators/remove",
       "params": {
@@ -13719,7 +13758,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/promo/create",
       "params": {
@@ -13745,7 +13785,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/queue/clear",
       "params": {
@@ -13786,7 +13827,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/queue/deliver-delayed",
       "params": {
@@ -13827,7 +13869,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/queue/inbox-delayed",
       "params": {
@@ -13869,7 +13912,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/queue/stats",
       "params": {
@@ -13921,7 +13965,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/relays/add",
       "params": {
@@ -13977,7 +14022,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/relays/list",
       "params": {
@@ -13992,7 +14038,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/relays/remove",
       "params": {
@@ -14027,7 +14074,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/reset-password",
       "params": {
@@ -14049,7 +14097,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/resolve-abuse-user-report",
       "params": {
@@ -14075,7 +14124,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/send-email",
       "params": {
@@ -14195,7 +14245,8 @@
         "tags": [
           "admin",
           "meta"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/server-info",
       "params": {
@@ -14256,7 +14307,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/show-moderation-logs",
       "params": {
@@ -14291,7 +14343,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/show-user",
       "params": {
@@ -14324,7 +14377,8 @@
         },
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/show-users",
       "params": {
@@ -14395,7 +14449,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/silence-user",
       "params": {
@@ -14417,7 +14472,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/suspend-user",
       "params": {
@@ -14439,7 +14495,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/unsilence-user",
       "params": {
@@ -14461,7 +14518,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/unsuspend-user",
       "params": {
@@ -14483,7 +14541,8 @@
         "requireCredential": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/update-meta",
       "params": {
@@ -14814,7 +14873,8 @@
         "requireModerator": true,
         "tags": [
           "admin"
-        ]
+        ],
+        "secure": true
       },
       "name": "admin/update-user-note",
       "params": {
@@ -26966,15 +27026,15 @@
   "anonymous denied /admin/meta": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/meta": {
     "body": {
@@ -27011,15 +27071,15 @@
   "anonymous denied /admin/abuse-user-reports": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/abuse-user-reports": {
     "body": {
@@ -27106,15 +27166,15 @@
   "anonymous denied /admin/accounts/delete": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/accounts/delete": {
     "body": {
@@ -27168,15 +27228,15 @@
   "anonymous denied /admin/ad/create": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/ad/create": {
     "body": {
@@ -27230,15 +27290,15 @@
   "anonymous denied /admin/ad/delete": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/ad/delete": {
     "body": {
@@ -27292,15 +27352,15 @@
   "anonymous denied /admin/ad/list": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/ad/list": {
     "body": {
@@ -27354,15 +27414,15 @@
   "anonymous denied /admin/ad/update": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/ad/update": {
     "body": {
@@ -27416,15 +27476,15 @@
   "anonymous denied /admin/announcements/create": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/announcements/create": {
     "body": {
@@ -27478,15 +27538,15 @@
   "anonymous denied /admin/announcements/delete": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/announcements/delete": {
     "body": {
@@ -27540,15 +27600,15 @@
   "anonymous denied /admin/announcements/list": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/announcements/list": {
     "body": {
@@ -27602,15 +27662,15 @@
   "anonymous denied /admin/announcements/update": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/announcements/update": {
     "body": {
@@ -27664,15 +27724,15 @@
   "anonymous denied /admin/delete-all-files-of-a-user": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/delete-all-files-of-a-user": {
     "body": {
@@ -27726,15 +27786,15 @@
   "anonymous denied /admin/drive/clean-remote-files": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/drive/clean-remote-files": {
     "body": {
@@ -27771,15 +27831,15 @@
   "anonymous denied /admin/drive/cleanup": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/drive/cleanup": {
     "body": {
@@ -27812,6 +27872,19 @@
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
     "status": 403
+  },
+  "anonymous denied /admin/drive/files": {
+    "body": {
+      "error": {
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
+        "kind": "client",
+        "message": "Access denied."
+      }
+    },
+    "cacheControl": "private, max-age=0, must-revalidate",
+    "contentType": "application/json; charset=utf-8",
+    "status": 400
   },
   "member denied /admin/drive/files": {
     "body": {
@@ -27865,15 +27938,15 @@
   "anonymous denied /admin/drive/show-file": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/drive/show-file": {
     "body": {
@@ -27910,15 +27983,15 @@
   "anonymous denied /admin/emoji/add-aliases-bulk": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/add-aliases-bulk": {
     "body": {
@@ -27972,15 +28045,15 @@
   "anonymous denied /admin/emoji/add": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/add": {
     "body": {
@@ -28034,15 +28107,15 @@
   "anonymous denied /admin/emoji/copy": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/copy": {
     "body": {
@@ -28096,15 +28169,15 @@
   "anonymous denied /admin/emoji/delete-bulk": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/delete-bulk": {
     "body": {
@@ -28158,15 +28231,15 @@
   "anonymous denied /admin/emoji/delete": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/delete": {
     "body": {
@@ -28282,15 +28355,15 @@
   "anonymous denied /admin/emoji/list-remote": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/list-remote": {
     "body": {
@@ -28344,15 +28417,15 @@
   "anonymous denied /admin/emoji/list": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/list": {
     "body": {
@@ -28406,15 +28479,15 @@
   "anonymous denied /admin/emoji/remove-aliases-bulk": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/remove-aliases-bulk": {
     "body": {
@@ -28468,15 +28541,15 @@
   "anonymous denied /admin/emoji/set-aliases-bulk": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/set-aliases-bulk": {
     "body": {
@@ -28530,15 +28603,15 @@
   "anonymous denied /admin/emoji/set-category-bulk": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/set-category-bulk": {
     "body": {
@@ -28592,15 +28665,15 @@
   "anonymous denied /admin/emoji/update": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/emoji/update": {
     "body": {
@@ -28654,15 +28727,15 @@
   "anonymous denied /admin/federation/delete-all-files": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/federation/delete-all-files": {
     "body": {
@@ -28716,15 +28789,15 @@
   "anonymous denied /admin/federation/refresh-remote-instance-metadata": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/federation/refresh-remote-instance-metadata": {
     "body": {
@@ -28778,15 +28851,15 @@
   "anonymous denied /admin/federation/remove-all-following": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/federation/remove-all-following": {
     "body": {
@@ -28840,15 +28913,15 @@
   "anonymous denied /admin/federation/update-instance": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/federation/update-instance": {
     "body": {
@@ -28902,15 +28975,15 @@
   "anonymous denied /admin/get-index-stats": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/get-index-stats": {
     "body": {
@@ -28947,15 +29020,15 @@
   "anonymous denied /admin/get-table-stats": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/get-table-stats": {
     "body": {
@@ -28992,15 +29065,15 @@
   "anonymous denied /admin/get-user-ips": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/get-user-ips": {
     "body": {
@@ -29054,15 +29127,15 @@
   "anonymous denied /admin/invite": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/invite": {
     "body": {
@@ -29099,15 +29172,15 @@
   "anonymous denied /admin/moderators/add": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/moderators/add": {
     "body": {
@@ -29161,15 +29234,15 @@
   "anonymous denied /admin/moderators/remove": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/moderators/remove": {
     "body": {
@@ -29223,15 +29296,15 @@
   "anonymous denied /admin/promo/create": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/promo/create": {
     "body": {
@@ -29285,15 +29358,15 @@
   "anonymous denied /admin/queue/clear": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/queue/clear": {
     "body": {
@@ -29330,15 +29403,15 @@
   "anonymous denied /admin/queue/deliver-delayed": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/queue/deliver-delayed": {
     "body": {
@@ -29375,15 +29448,15 @@
   "anonymous denied /admin/queue/inbox-delayed": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/queue/inbox-delayed": {
     "body": {
@@ -29420,15 +29493,15 @@
   "anonymous denied /admin/queue/stats": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/queue/stats": {
     "body": {
@@ -29465,15 +29538,15 @@
   "anonymous denied /admin/relays/add": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/relays/add": {
     "body": {
@@ -29527,15 +29600,15 @@
   "anonymous denied /admin/relays/list": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/relays/list": {
     "body": {
@@ -29572,15 +29645,15 @@
   "anonymous denied /admin/relays/remove": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/relays/remove": {
     "body": {
@@ -29634,15 +29707,15 @@
   "anonymous denied /admin/reset-password": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/reset-password": {
     "body": {
@@ -29696,15 +29769,15 @@
   "anonymous denied /admin/resolve-abuse-user-report": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/resolve-abuse-user-report": {
     "body": {
@@ -29758,15 +29831,15 @@
   "anonymous denied /admin/send-email": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/send-email": {
     "body": {
@@ -29820,15 +29893,15 @@
   "anonymous denied /admin/server-info": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/server-info": {
     "body": {
@@ -29865,15 +29938,15 @@
   "anonymous denied /admin/show-moderation-logs": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/show-moderation-logs": {
     "body": {
@@ -29927,15 +30000,15 @@
   "anonymous denied /admin/show-user": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/show-user": {
     "body": {
@@ -29989,15 +30062,15 @@
   "anonymous denied /admin/show-users": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/show-users": {
     "body": {
@@ -30051,15 +30124,15 @@
   "anonymous denied /admin/silence-user": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/silence-user": {
     "body": {
@@ -30113,15 +30186,15 @@
   "anonymous denied /admin/suspend-user": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/suspend-user": {
     "body": {
@@ -30175,15 +30248,15 @@
   "anonymous denied /admin/unsilence-user": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/unsilence-user": {
     "body": {
@@ -30237,15 +30310,15 @@
   "anonymous denied /admin/unsuspend-user": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/unsuspend-user": {
     "body": {
@@ -30299,15 +30372,15 @@
   "anonymous denied /admin/update-meta": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/update-meta": {
     "body": {
@@ -30361,15 +30434,15 @@
   "anonymous denied /admin/delete-account": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/delete-account": {
     "body": {
@@ -30423,15 +30496,15 @@
   "anonymous denied /admin/update-user-note": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/update-user-note": {
     "body": {
@@ -41746,15 +41819,15 @@
   "anonymous denied /admin/drive-capacity-override": {
     "body": {
       "error": {
-        "code": "CREDENTIAL_REQUIRED",
-        "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+        "code": "ACCESS_DENIED",
+        "id": "56f35758-7dd5-468b-8439-5d6fb8ec9b8e",
         "kind": "client",
-        "message": "Credential required."
+        "message": "Access denied."
       }
     },
     "cacheControl": "private, max-age=0, must-revalidate",
     "contentType": "application/json; charset=utf-8",
-    "status": 401
+    "status": 400
   },
   "member denied /admin/drive-capacity-override": {
     "body": {
