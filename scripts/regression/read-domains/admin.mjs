@@ -338,9 +338,10 @@ const sortedBy = (what, desc, valueOf) => body => {
 	return check(values.every((value, n) => n === 0 || (desc ? values[n - 1] >= value : values[n - 1] <= value)), `rows should be sorted by ${what} ${desc ? 'descending' : 'ascending'}`);
 };
 const fields = expected => body => Object.entries(expected).flatMap(([key, value]) => check(JSON.stringify(body?.[key]) === JSON.stringify(value), `${key} should be ${JSON.stringify(value)}, got ${JSON.stringify(body?.[key])}`));
-const denied = (endpoint, viewer, params = {}) => ({
-	endpoint, label: 'denied', params, viewers: [viewer], ...single, status: viewer ? 400 : 401,
-	verify: body => check(body?.error?.code === (viewer ? 'ACCESS_DENIED' : 'CREDENTIAL_REQUIRED'), `unexpected error ${JSON.stringify(body?.error?.code)}`),
+// Anonymous callers of an endpoint that application tokens cannot call are refused before the credential check.
+const denied = (endpoint, viewer, params = {}, anonymous = { status: 401, code: 'CREDENTIAL_REQUIRED' }) => ({
+	endpoint, label: 'denied', params, viewers: [viewer], ...single, status: viewer ? 400 : anonymous.status,
+	verify: body => check(body?.error?.code === (viewer ? 'ACCESS_DENIED' : anonymous.code), `unexpected error ${JSON.stringify(body?.error?.code)}`),
 });
 // Internal errors carry a stack with the fixture's path, so only their shape and cause are compared.
 const internalError = (check500) => ({ status: 500, shape: true, verify: body => check(check500(body?.error?.info?.e ?? {}), `unexpected internal error ${JSON.stringify(body?.error?.info?.e?.message)}`) });
@@ -383,7 +384,7 @@ const specs = ({ users, notes, admin }) => {
 			},
 		},
 		denied('admin/abuse-user-reports', 'viewer'),
-		denied('admin/abuse-user-reports', null),
+		denied('admin/abuse-user-reports', null, {}, { status: 400, code: 'ACCESS_DENIED' }),
 		{ endpoint: 'admin/ad/list', viewers: [mod], paging: 'id' },
 		{
 			endpoint: 'admin/announcements/list', viewers: [mod], paging: 'id',

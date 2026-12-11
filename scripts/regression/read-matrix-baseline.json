@@ -125945,7 +125945,7 @@
   },
   "admin/drive/files as anonymous flags default queries": 0,
   "admin/drive/files as anonymous default": {
-    "rows": "07cd3f3faabd8f42",
+    "rows": "c78c05de6206dc85",
     "status": 400
   },
   "admin/drive/files type=image/svg+xml as admin flags default queries": 0,
@@ -125970,8 +125970,8 @@
   },
   "admin/drive/show-file fileId=followee/image as anonymous flags default queries": 0,
   "admin/drive/show-file fileId=followee/image as anonymous default": {
-    "rows": "4ad6abb4d2de73c7",
-    "status": 401
+    "rows": "c78c05de6206dc85",
+    "status": 400
   },
   "admin/drive/show-file fileId=followee/deleted as admin flags default queries": 1,
   "admin/drive/show-file fileId=followee/deleted as admin default": {
@@ -138506,8 +138506,8 @@
   },
   "admin/abuse-user-reports denied as anonymous flags default queries": 0,
   "admin/abuse-user-reports denied as anonymous default": {
-    "rows": "4ad6abb4d2de73c7",
-    "status": 401
+    "rows": "c78c05de6206dc85",
+    "status": 400
   },
   "admin/ad/list as admin:moderator flags default queries": 1,
   "admin/ad/list as admin:moderator default": {
