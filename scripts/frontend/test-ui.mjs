@@ -260,18 +260,19 @@ window.uiFixture = {
    after: [],
   },
  ];
+ const mkTimeUpdatingModes = ['relative', 'detail'];
  {
-  // A relative MkTime requests a frame, then a 10-second timeout followed by a frame, and so on. Each stage unmounts it
-  // with another request pending and runs the clock 30 seconds further. One page per stage, so that a schedule left
-  // running by a stage cannot reach the next one.
+  // A relative or detail MkTime requests a frame, then a 10-second timeout followed by a frame, and so on. Each stage
+  // unmounts it with another request pending and runs the clock 30 seconds further. One page per stage, so that a
+  // schedule left running by a stage cannot reach the next one.
   const name = 'MkTime schedules on unmount';
   const time = new Date(timeNow - 50_000).toISOString();
   const stages = [];
-  for (const [index, { stage }] of mkTimeStages.entries()) {
+  for (const [mode, index, stage] of mkTimeUpdatingModes.flatMap(mode => mkTimeStages.map(({ stage }, index) => [mode, index, stage]))) {
    const { context, page: timePage } = await openClockedFixture(timeZones[0], clock => clock.install({ time: timeNow - 3_600_000 }));
    await timePage.clock.pauseAt(timeNow);
    const drain = () => timePage.evaluate(() => window.uiFixture.drainSchedulers());
-   await timePage.evaluate(time => { window.uiFixture.traceSchedulers(); window.uiFixture.mountTime([{ time, mode: 'relative' }]); }, time);
+   await timePage.evaluate(({ time, mode }) => { window.uiFixture.traceSchedulers(); window.uiFixture.mountTime([{ time, mode }]); }, { time, mode });
    const mounted = await drain();
    if (index >= 1) {
     // The fake clock runs a frame at most 16 ms after its request: step until the first one has run, when the timeout
@@ -282,10 +283,10 @@ window.uiFixture = {
    await timePage.evaluate(() => window.uiFixture.unmount());
    const unmounted = await drain();
    await timePage.clock.runFor(30_000);
-   stages.push({ stage, mounted, unmounted, after: await drain() });
+   stages.push({ mode, stage, mounted, unmounted, after: await drain() });
    await context.close();
   }
-  assert.deepEqual(stages, mkTimeStages, name);
+  assert.deepEqual(stages, mkTimeUpdatingModes.flatMap(mode => mkTimeStages.map(expected => ({ mode, ...expected }))), name);
   observations.push({ name, time, stages });
  }
  {
@@ -314,8 +315,16 @@ window.uiFixture = {
    fixture.hideLeaving();
    await fixture.tick();
    const hidden = fixture.drainSchedulers();
-   for (let waited = 0; waited < 2000 && document.querySelector('#host .leaving'); waited += 10) await wait(10);
-   return { mounted, hidden, left: document.querySelector('#host .leaving')?.className ?? null };
+   const deadline = performance.now() + 2000;
+   while (document.querySelector('#host .leaving') && performance.now() < deadline) await wait(10);
+   const left = document.querySelector('#host .leaving')?.className ?? null;
+   // An element left behind because the unmount cancelled the first frame of the leave is the observed defect; any other
+   // element still there is a leave that has not finished in time.
+   if (left !== null && !hidden.some(entry => entry.cancelled === 'frame#2')) {
+    const firstFrameRan = fixture.drainSchedulers().some(entry => entry.run === 'frame#2');
+    throw new Error(`the leave did not finish within 2 s${firstFrameRan ? ' after its first frame ran' : ': its first frame has not run'} (classes: ${left})`);
+   }
+   return { mounted, hidden, left };
   }, new Date(timeNow - 50_000).toISOString());
   assert.deepEqual(leave, {
    mounted: [{ request: 'frame#1' }, { run: 'frame#1' }, { request: 'timeout#1', delay: 10000 }],
@@ -331,7 +340,7 @@ window.uiFixture = {
  await writeFile(join(reportDirectory, 'ui-compatibility.json'), JSON.stringify({ reference: 'a2bf98497eedc02a43c9fcce7d3f58eb169a26cb', observations, errors }, null, 2) + '\n');
  console.log(`Frontend UI: ${cases.length} reference comparisons passed`);
  console.log(`Frontend UI: MkTime contract passed (${timeZones.length} zones x ${timeOffsets.length} offsets x ${timeVariants.length} variants, 10-second clock update)`);
- console.log(`Frontend UI: MkTime schedules recorded (${mkTimeStages.length} unmount stages, leaving transition)`);
+ console.log(`Frontend UI: MkTime schedules recorded (${mkTimeStages.length} unmount stages x ${mkTimeUpdatingModes.length} modes, leaving transition)`);
 } finally {
  await browser?.close(); if (server) await new Promise(ok => server.close(ok)); await rm(directory, { recursive: true, force: true });
 }
