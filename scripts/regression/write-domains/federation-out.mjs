@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
+import { startLoopback } from '../loopback-server.mjs';
 import { remoteActor } from '../remote-actor.mjs';
 
 /**
@@ -372,6 +373,58 @@ async function suspension(ctx, kit) {
 	};
 }
 
+async function fetchValidation(ctx, kit) {
+	const viewer = await ctx.signup('fofetch');
+	const origin = ctx.loopback.origin;
+	const other = await startLoopback({ avoid: [ctx.f.base, origin] });
+	const base = '/wm-fedout/ap';
+	const author = `${origin}${base}/actor`;
+	const note = id => ({
+		'@context': AS, id, type: 'Note', attributedTo: author, to: [PUBLIC], cc: [],
+		content: '<p>wm fedout fetched</p>', published: new Date(Date.now() - 5).toISOString(), attachment: [], tag: [],
+	});
+	const show = uri => ctx.call('ap/show', { uri }, viewer);
+	const summary = response => response.status !== 200 ? {
+		status: response.status,
+		...(response.status >= 400 ? { error: ctx.errorBody(response.body) } : {}),
+	} : {
+		status: response.status,
+		type: response.body.type,
+		uri: response.body.object?.uri ?? null,
+	};
+	try {
+		ctx.loopback.route('GET', `${base}/actor`, {
+			type: 'application/activity+json',
+			body: {
+				'@context': AS, id: author, type: 'Person', preferredUsername: 'wmfedoutfetch',
+				inbox: `${origin}${base}/inbox`, endpoints: { sharedInbox: `${origin}${base}/inbox` },
+			},
+		});
+		// A same-origin redirect is followed. The document names the requested URL as its id.
+		ctx.loopback.route('GET', `${base}/same`, { status: 302, headers: { location: `${origin}${base}/same-target` }, body: '' });
+		ctx.loopback.route('GET', `${base}/same-target`, { type: 'application/activity+json', body: note(`${origin}${base}/same`) });
+		// A redirect to another origin is refused.
+		ctx.loopback.route('GET', `${base}/cross`, { status: 302, headers: { location: `${other.origin}${base}/cross-target` }, body: '' });
+		other.route('GET', `${base}/cross-target`, { type: 'application/activity+json', body: note(`${other.origin}${base}/cross-target`) });
+		// A non Activity Streams media type is refused even when the body parses as JSON.
+		ctx.loopback.route('GET', `${base}/text`, { type: 'text/plain', body: note(`${origin}${base}/text`) });
+		// JSON-LD with the Activity Streams profile is accepted.
+		ctx.loopback.route('GET', `${base}/ld`, { type: 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"', body: note(`${origin}${base}/ld`) });
+		// A document whose id belongs to another origin is refused.
+		ctx.loopback.route('GET', `${base}/foreign`, { type: 'application/activity+json', body: note(`${other.origin}${base}/foreign`) });
+
+		return {
+			sameOriginRedirect: summary(await show(`${origin}${base}/same`)),
+			crossOriginRedirect: summary(await show(`${origin}${base}/cross`)),
+			plainText: summary(await show(`${origin}${base}/text`)),
+			jsonLdProfile: summary(await show(`${origin}${base}/ld`)),
+			foreignId: summary(await show(`${origin}${base}/foreign`)),
+		};
+	} finally {
+		await other.close();
+	}
+}
+
 export default {
 	name: 'federation-out',
 	scenarios(ctx) {
@@ -396,6 +449,7 @@ export default {
 			scenario('blocking/create and blocking/delete deliver Block and Undo(Block) to the blockee inbox', blocking),
 			scenario('messaging/messages/create delivers the message to the recipient inbox', directMessage),
 			scenario('admin/suspend-user and admin/unsuspend-user deliver Delete and Undo(Delete) to every known shared inbox', suspension),
+			scenario('ActivityPub fetches reject off-origin redirects, media types and object ids', fetchValidation),
 		];
 	},
 };

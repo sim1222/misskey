@@ -9124,6 +9124,36 @@
         ],
         "status": 200
       },
+      "afterSpoofedAccept": {
+        "relays": [
+          {
+            "id": "<relay:wm:adm-accept>",
+            "inbox": "https://wm-adm-relaya.example.invalid/inbox",
+            "status": "requesting"
+          },
+          {
+            "id": "<relay:wm:adm-reject>",
+            "inbox": "https://wm-adm-relayb.example.invalid/inbox",
+            "status": "requesting"
+          }
+        ],
+        "status": 200
+      },
+      "afterSpoofedReject": {
+        "relays": [
+          {
+            "id": "<relay:wm:adm-accept>",
+            "inbox": "https://wm-adm-relaya.example.invalid/inbox",
+            "status": "accepted"
+          },
+          {
+            "id": "<relay:wm:adm-reject>",
+            "inbox": "https://wm-adm-relayb.example.invalid/inbox",
+            "status": "requesting"
+          }
+        ],
+        "status": 200
+      },
       "reject": "ok",
       "relaysLeft": 0,
       "removed": {
@@ -9177,7 +9207,9 @@
             "status": 204
           }
         }
-      }
+      },
+      "spoofedAccept": "ok",
+      "spoofedReject": "ok"
     },
     "runtimeErrors": []
   },
@@ -15907,6 +15939,47 @@
     },
     "runtimeErrors": []
   },
+  "write federation-in Update applies only to a Question owned by the sending actor": {
+    "observation": {
+      "afterOwned": [
+        4,
+        6
+      ],
+      "afterSpoofed": [
+        0,
+        0
+      ],
+      "created": {
+        "inbox": {
+          "status": 202,
+          "worker": {
+            "result": "ok",
+            "status": "completed"
+          }
+        },
+        "stored": true
+      },
+      "initial": [
+        0,
+        0
+      ],
+      "owned": {
+        "status": 202,
+        "worker": {
+          "result": "ok",
+          "status": "completed"
+        }
+      },
+      "spoofed": {
+        "status": 202,
+        "worker": {
+          "result": "ok",
+          "status": "completed"
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write federation-in HTTP signature algorithms and signed header sets": {
     "observation": {
       "algorithmOmitted": {
@@ -18444,6 +18517,72 @@
           }
         ],
         "status": 204
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write federation-out ActivityPub fetches reject off-origin redirects, media types and object ids": {
+    "observation": {
+      "crossOriginRedirect": {
+        "error": {
+          "error": {
+            "code": "INTERNAL_ERROR",
+            "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+            "info": {
+              "e": {
+                "code": "Error",
+                "message": "ActivityPub response was not fetched from the requested origin"
+              }
+            },
+            "kind": "server",
+            "message": "Internal error occurred. Please contact us if the error persists."
+          }
+        },
+        "status": 500
+      },
+      "foreignId": {
+        "error": {
+          "error": {
+            "code": "INTERNAL_ERROR",
+            "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+            "info": {
+              "e": {
+                "code": "Error",
+                "message": "ActivityPub object id is not on the requested origin"
+              }
+            },
+            "kind": "server",
+            "message": "Internal error occurred. Please contact us if the error persists."
+          }
+        },
+        "status": 500
+      },
+      "jsonLdProfile": {
+        "status": 200,
+        "type": "Note",
+        "uri": "<loopback>/wm-fedout/ap/ld"
+      },
+      "plainText": {
+        "error": {
+          "error": {
+            "code": "INTERNAL_ERROR",
+            "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+            "info": {
+              "e": {
+                "code": "Error",
+                "message": "ActivityPub response is not an Activity Streams document"
+              }
+            },
+            "kind": "server",
+            "message": "Internal error occurred. Please contact us if the error persists."
+          }
+        },
+        "status": 500
+      },
+      "sameOriginRedirect": {
+        "status": 200,
+        "type": "Note",
+        "uri": "<loopback>/wm-fedout/ap/same"
       }
     },
     "runtimeErrors": []

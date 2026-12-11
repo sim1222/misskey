@@ -117,6 +117,11 @@ function createHarness(options: HarnessOptions = {}) {
 	};
 	const httpRequestService = {
 		getJson: jest.fn(async () => remoteObject),
+		getResponse: jest.fn(async (args: { url: string }) => ({
+			url: args.url,
+			headers: { get: (_name: string) => 'application/activity+json' },
+			json: async () => remoteObject,
+		})),
 	};
 	const apRendererService = {
 		renderNote: jest.fn(async (note: Note) => ({ type: 'Note', id: `${config.url}/notes/${note.id}` })),
@@ -289,10 +294,11 @@ describe('remote ActivityPub resolution', () => {
 		expect(httpRequestService.getJson).not.toHaveBeenCalled();
 	});
 
-	it('keeps unsigned remote fetching unchanged for a viewer', async () => {
+	it('keeps unsigned remote fetching unsigned for a viewer', async () => {
 		const { resolver, apRequestService, httpRequestService, remoteObject } = createHarness({ viewer: { id: stranger } });
 		await expect(resolver.resolve(remoteObject.id)).resolves.toBe(remoteObject);
-		expect(httpRequestService.getJson).toHaveBeenCalledTimes(1);
+		expect(httpRequestService.getResponse).toHaveBeenCalledTimes(1);
+		expect(httpRequestService.getJson).not.toHaveBeenCalled();
 		expect(apRequestService.signedGet).not.toHaveBeenCalled();
 	});
 });
