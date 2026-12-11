@@ -15,15 +15,13 @@ import { i18n } from '@/i18n';
 import { defaultStore } from '@/store';
 
 const emit = defineEmits<{
-	(ev: 'mounted', el: Element): void;
+	(ev: 'mounted'): void;
 }>();
 
 let editMode = ref(false);
-let rootEl = ref<HTMLDivElement>();
 
 onMounted(() => {
-	if (rootEl.value == null) return;
-	emit('mounted', rootEl.value);
+	emit('mounted');
 });
 
 function addWidget(widget: WidgetSpec) {
