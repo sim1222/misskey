@@ -1,4 +1,5 @@
 import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import { IsNull, MoreThan, DataSource } from 'typeorm';
 import unzipper from 'unzipper';
@@ -13,6 +14,21 @@ import { DownloadService } from '@/core/DownloadService.js';
 import { QueueLoggerService } from '../QueueLoggerService.js';
 import type Bull from 'bull';
 import type { DbUserImportJobData } from '../types.js';
+
+// Resolves a flat file name from meta.json to a path inside the extraction
+// directory, or returns null when the entry does not name a usable file.
+function resolveEmojiArchiveEntry(outputPath: string, fileName: unknown): string | null {
+	if (typeof fileName !== 'string' || fileName.length === 0) return null;
+
+	const basePath = path.resolve(outputPath);
+	const resolvedPath = path.resolve(basePath, fileName);
+	const relativePath = path.relative(basePath, resolvedPath);
+	if (relativePath.length === 0 || relativePath.startsWith('..') || path.isAbsolute(relativePath)) return null;
+
+	if (fileName.includes('/') || fileName.includes('\\') || fileName.includes('..')) return null;
+
+	return fs.existsSync(resolvedPath) ? resolvedPath : null;
+}
 
 // TODO: 名前衝突時の動作を選べるようにする
 @Injectable()
@@ -80,7 +96,11 @@ export class ImportCustomEmojisProcessorService {
 			for (const record of meta.emojis) {
 				if (!record.downloaded) continue;
 				const emojiInfo = record.emoji;
-				const emojiPath = outputPath + '/' + record.fileName;
+				const emojiPath = resolveEmojiArchiveEntry(outputPath, record.fileName);
+				if (emojiPath == null) {
+					this.logger.warn(`Skipped an emoji with an invalid file name: ${String(record.fileName)}`);
+					continue;
+				}
 				await this.emojisRepository.delete({
 					name: emojiInfo.name,
 				});
