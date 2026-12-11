@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changedTiles, maskDates, maskUuids, rawSeedPaths, styleProperties } from '../regression/screen-cases.mjs';
+import { anchorSides, changedTiles, maskDates, maskUuids, rawSeedPaths, styleProperties } from '../regression/screen-cases.mjs';
 
 test('dates and clock times are masked in rendered text', () => {
 	assert.equal(maskDates('Joined 2026/12/08 at 12:34:56'), 'Joined <date> at <date>');
@@ -40,4 +40,16 @@ test('visible changes are counted per tile above the jitter threshold', () => {
 test('per-render random ids are masked', () => {
 	assert.equal(maskUuids('url("#f3748329-e1ab-4c6d-8aa6-015119b26dea")'), 'url("#<uuid>")');
 	assert.equal(maskUuids('rgb(0, 0, 0)'), 'rgb(0, 0, 0)');
+});
+
+test('a popup is placed by the sides of its anchor, not by pixels', () => {
+	const button = { left: 600, top: 300, right: 640, bottom: 340 };
+	assert.deepEqual(anchorSides({ left: 520, top: 340.4, right: 720, bottom: 500 }, button), { x: 'over', y: 'after' }, 'centered below');
+	assert.deepEqual(anchorSides({ left: 639.6, top: 200, right: 840, bottom: 400 }, button), { x: 'after', y: 'over' }, 'to the right, centered on the top edge');
+	assert.deepEqual(anchorSides({ left: 380, top: 100, right: 600.5, bottom: 300 }, button), { x: 'before', y: 'before' }, 'above and to the left');
+	const bottomLeft = { left: 0, top: 840, right: 250, bottom: 880 };
+	for (const width of [200, 248, 254, 320]) {
+		const left = Math.max(0, 125 - width / 2);
+		assert.deepEqual(anchorSides({ left, top: 600, right: left + width, bottom: 884 }, bottomLeft), { x: 'over', y: 'over' }, `moved inside the viewport, ${width}px wide`);
+	}
 });

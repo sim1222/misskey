@@ -9,7 +9,7 @@ import { Observations, appVersion, verifyBaseline } from './observations.mjs';
 import { coverage } from './coverage.mjs';
 import { iconClasses } from './icon-classes.mjs';
 import { seedReadFixture } from './read-seed.mjs';
-import { chartDerivedSelector, clockWidgets, clockWidgetSelector, datePattern, deckProfile, fixedChartValues, liveCases, liveSelectors, maskDates, maskUuids, matrixPageCase, matrixPlugin, mfmInlineProperties, mfmNoteText, mfmRoots, miauthPath, overlayCases, overlaySelector, pluginOverlayCases, pseudoProperties, quadrantColor, rawSeedPaths, reactionBarSelector, reactionCases, routerRoutes, routeSkips, routeVisits, screenEmojiName, sentFrameShapes, sparkleParticles, styleProperties, themeSelects, widgetSvgs } from './screen-cases.mjs';
+import { anchorSides, chartDerivedSelector, clockWidgets, clockWidgetSelector, datePattern, deckProfile, fixedChartValues, liveCases, liveSelectors, maskDates, maskUuids, matrixPageCase, matrixPlugin, mfmInlineProperties, mfmNoteText, mfmRoots, miauthPath, overlayCases, overlaySelector, pluginOverlayCases, pseudoProperties, quadrantColor, rawSeedPaths, reactionBarSelector, reactionCases, routerRoutes, routeSkips, routeVisits, screenEmojiName, sentFrameShapes, sparkleParticles, styleProperties, themeSelects, widgetSvgs } from './screen-cases.mjs';
 
 /**
  * Screen matrix: renders the main client screens for several viewers, locales
@@ -430,18 +430,20 @@ try {
 		if (step.do === 'key') {
 			if (step.blur) await page.evaluate(() => document.activeElement?.blur());
 		} else {
-			const matched = await page.evaluate(({ action, target }) => {
+			const matched = await page.evaluate(({ action, target, hit }) => {
 				const visible = [...document.querySelectorAll(target)].filter(element => element.getClientRects().length > 0);
 				if (visible.length !== 1) return visible.length;
 				const [element] = visible;
+				window.__overlayTarget = element;
 				if (action === 'focusKey') {
 					element.focus();
 					return 1;
 				}
 				const rect = element.getBoundingClientRect();
+				if (hit && document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) !== element) return 'another element at its center';
 				element.dispatchEvent(new MouseEvent(action, { bubbles: true, cancelable: true, composed: true, view: window, button: action === 'contextmenu' ? 2 : 0, clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 }));
 				return 1;
-			}, { action: step.do, target: step.target });
+			}, { action: step.do, target: step.target, hit: step.hit ?? false });
 			assert.equal(matched, 1, `${step.target}: visible matches`);
 		}
 		if (step.key) await page.keyboard.press(step.key);
@@ -452,6 +454,47 @@ try {
 		const modals = [...document.querySelectorAll('.qzhlnise')];
 		return { total: modals.length, visible: modals.filter(element => element.getClientRects().length > 0).length };
 	}, overlaySelector);
+	// MkModal sets `pointer-events: none` on its anchor (`src`) while it is open, the only trace of
+	// the anchor in the document. Style changes are collected from here on with each element's
+	// style before its first change, so elements that already had that style are not taken for anchors.
+	const watchAnchors = page => page.evaluate(() => {
+		const styled = new Map();
+		const observer = new MutationObserver(records => { for (const record of records) if (!styled.has(record.target)) styled.set(record.target, record.oldValue ?? ''); });
+		observer.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['style'], attributeOldValue: true });
+		window.__overlayAnchors = { styled, observer };
+	});
+	// Taken once the overlay has opened and before captureState rewrites texts: the anchors (tag,
+	// classes, and how each relates to the element of the last action) and, per newly opened MkModal,
+	// its type and transform origin (MkModal derives it from the sides of the anchor it opened on),
+	// and for the only new popup of an overlay with one anchor, the sides that it opened on.
+	const anchorState = async page => {
+		const { anchors, modals } = await page.evaluate(() => {
+			const { styled, observer } = window.__overlayAnchors;
+			observer.disconnect();
+			const target = window.__overlayTarget ?? null;
+			const rect = element => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom }; };
+			const relation = element => target === null ? 'no target' : element === target ? 'target' : element.contains(target) ? 'contains target' : target.contains(element) ? 'inside target' : 'other';
+			const probe = document.createElement('div');
+			const hadNone = style => { probe.setAttribute('style', style); return probe.style.pointerEvents === 'none'; };
+			const anchors = [...styled]
+				.filter(([element, before]) => element.isConnected && element.style.pointerEvents === 'none' && !hadNone(before) && !element.classList.contains('qzhlnise'))
+				.map(([element]) => ({ tag: element.tagName.toLowerCase(), classes: [...element.classList].sort().join(' '), relation: relation(element), rect: rect(element) }));
+			const modals = [...document.querySelectorAll('.qzhlnise')]
+				.filter(element => element.getClientRects().length > 0 && !element.hasAttribute('data-overlay-before'))
+				.map(root => {
+					const content = root.querySelector(':scope > .content');
+					const type = ['popup', 'drawer', 'dialog'].find(name => root.classList.contains(name)) ?? null;
+					return { type: type === 'dialog' && content?.classList.contains('top') ? 'dialog:top' : type, transformOrigin: root.style.getPropertyValue('--transformOrigin'), rect: content ? rect(content) : null };
+				});
+			return { anchors, modals };
+		});
+		const popups = modals.filter(modal => modal.type === 'popup');
+		const anchor = anchors.length === 1 && popups.length === 1 ? anchors[0].rect : null;
+		return {
+			anchors: anchors.map(({ rect, ...rest }) => rest),
+			modals: modals.map(({ rect, ...rest }) => ({ ...rest, sides: anchor && rest.type === 'popup' && rect ? anchorSides(rect, anchor) : null })),
+		};
+	};
 	// Modals close after a leave transition, so the closed state is polled: the modal counts are back
 	// to `before` and no newly opened overlay remains visible.
 	const overlayState = (page, before) => page.evaluate(({ selector, before }) => {
@@ -474,6 +517,7 @@ try {
 		await waitStable(page);
 		await f.idle();
 		const before = await markOverlaysBefore(page);
+		await watchAnchors(page);
 		for (const step of overlay.steps) {
 			await act(page, step);
 			await page.waitForFunction(({ ready, gone, images }) => {
@@ -486,6 +530,7 @@ try {
 			await waitStable(page);
 			await f.idle();
 		}
+		o.record(`screen ${name} anchor`, await anchorState(page));
 		await captureState(page, name, { rows: 'overlay', canvas: view.fixedCharts ?? false });
 		for (const step of overlay.close) {
 			await act(page, step);
@@ -1225,7 +1270,7 @@ try {
 	o.record('unhandled runtime errors', runtime.errors);
 	await verifyBaseline(o.values, f.output, resolve(root, 'scripts/regression/screen-matrix-baseline.json'));
 	completed = true;
-	console.log(JSON.stringify({ screens: Object.keys(o.values).filter(key => key.startsWith('screen ') && !liveStates.has(key) && !factKeys.has(key) && !/ (page errors|failed requests|closed|ws sent|mfm tree|reaction bar|svg|chart requests|themes)$|^screen icon (glyphs|fonts)$|^screen seed /.test(key)).length }));
+	console.log(JSON.stringify({ screens: Object.keys(o.values).filter(key => key.startsWith('screen ') && !liveStates.has(key) && !factKeys.has(key) && !/ (page errors|failed requests|closed|anchor|ws sent|mfm tree|reaction bar|svg|chart requests|themes)$|^screen icon (glyphs|fonts)$|^screen seed /.test(key)).length }));
 } finally {
 	await browser?.close();
 	await writeFile(resolve(f.output, 'observations.json'), JSON.stringify(o.values, null, 2) + '\n');

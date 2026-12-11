@@ -207,6 +207,8 @@ export async function openAccountMenu(opts: {
 		});
 	}));
 
+	// The accounts are read asynchronously, so the click has normally finished dispatching here and
+	// its currentTarget is null; its target, the clicked button, then anchors the menu.
 	if (opts.withExtraOperation) {
 		popupMenu([{
 			type: 'link',
@@ -229,11 +231,11 @@ export async function openAccountMenu(opts: {
 			icon: 'fas fa-users',
 			text: i18n.ts.manageAccounts,
 			to: '/settings/accounts',
-		}], ev.currentTarget instanceof HTMLElement ? ev.currentTarget : undefined, {
+		}], ev.currentTarget ?? ev.target, {
 			align: 'left',
 		});
 	} else {
-		popupMenu([...(opts.includeCurrentAccount ? [createItem(currentAccount)] : []), ...accountItemPromises], ev.currentTarget instanceof HTMLElement ? ev.currentTarget : undefined, {
+		popupMenu([...(opts.includeCurrentAccount ? [createItem(currentAccount)] : []), ...accountItemPromises], ev.currentTarget ?? ev.target, {
 			align: 'left',
 		});
 	}
