@@ -1225,6 +1225,46 @@ try {
 		},
 	};
 	await runView(viewerKeyView, viewerKeyView.screens);
+	// The desktop widget column follows the window's scroll: once the column mounts, the universal
+	// layout attaches StickySidebar (scripts/sticky-sidebar.ts), which prepends a spacer to the
+	// column, makes the column's content sticky and, on each window scroll, sets the content's inline
+	// top (scrolling down) or bottom (scrolling up). Per child of the column: its tag, classes, number
+	// of children, inline position, and whether an inline top or bottom is set (their lengths follow
+	// the font metrics), once mounted, after scrolling down and after scrolling up. Each state after a
+	// scroll is read in the scroll event that reaches the target, after the listeners added at mount.
+	// This view runs after every other view.
+	const stickyScroll = { down: 300, up: 100 };
+	const stickyView = {
+		...viewerEn, ...fixedClock, name: 'viewer desktop en sticky widgets', viewport: { width: 1280, height: 600 },
+		screens: [['home', '/', { digest: false, expect: widgetsShown }]],
+		interact: async page => {
+			const states = await page.evaluate(async ({ down, up }) => {
+				const column = () => [...document.querySelector('#misskey_app .widgets').children].map(child => ({
+					tag: child.localName, classes: [...child.classList].sort().join(' '), children: child.children.length,
+					position: child.style.position, top: child.style.top !== '', bottom: child.style.bottom !== '',
+				}));
+				const scrolled = top => new Promise((resolve, reject) => {
+					const controller = new AbortController();
+					const timer = setTimeout(() => {
+						controller.abort();
+						reject(new Error(`sticky widgets: no scroll event at ${top} (scrollY ${window.scrollY})`));
+					}, 5000);
+					window.addEventListener('scroll', () => {
+						if (window.scrollY !== top) return;
+						clearTimeout(timer);
+						controller.abort();
+						resolve(column());
+					}, { signal: controller.signal });
+					window.scrollTo({ top, behavior: 'instant' });
+				});
+				const room = document.documentElement.scrollHeight - window.innerHeight;
+				if (window.scrollY !== 0 || room < down) throw new Error(`sticky widgets: scrollY ${window.scrollY}, room ${room}`);
+				return { mounted: column(), down: await scrolled(down), up: await scrolled(up) };
+			}, stickyScroll);
+			recordFact('viewer desktop en sticky widgets column', states);
+		},
+	};
+	await runView(stickyView, stickyView.screens);
 	await decoder.close();
 	const runtime = await f.runtimeErrors();
 	o.record('unhandled runtime errors', runtime.errors);
