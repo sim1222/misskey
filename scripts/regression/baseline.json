@@ -15294,7 +15294,13 @@
     },
     {
       "meta": {
-        "errors": {},
+        "errors": {
+          "inaccessible": {
+            "code": "ACCESS_DENIED",
+            "id": "37a06f6c-0b7b-46f3-a791-cdcba88243be",
+            "message": "This object is not accessible."
+          }
+        },
         "limit": {
           "duration": 3600000,
           "max": 30
