@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -132,6 +133,14 @@ async function multipartUploads(ctx, g) {
 
 async function downloads(ctx, g) {
 	const kit = limitsKit(ctx, g);
+	const start = (await kit.runtimeErrors()).length;
+	// [from, to) indices of the runtime errors recorded by a step.
+	const windows = [];
+	const stepErrors = async from => {
+		const errors = await kit.runtimeErrors();
+		windows.push([from, errors.length]);
+		return errors.slice(from);
+	};
 	const user = await kit.signup('ulurl');
 	const cases = [
 		['exactly the limit with Content-Length', limit, false],
@@ -155,12 +164,14 @@ async function downloads(ctx, g) {
 		}, `${label} upload-from-url ${name}`);
 		const [file] = (await g.db.query('SELECT id, name, type, size FROM drive_file WHERE "userId" = $1 AND src = $2', [user.id, `${ctx.loopback.origin}${path}`])).rows;
 		if (file) ctx.alias(file.id, `f:wm:ul-url-${index}`);
+		// The step's errors are read once its temporary directory has settled.
+		const temporary = await kit.temporary();
 		fromUrl.push({
 			name, fileBytes: size, transfer: isChunked ? 'chunked' : 'length',
 			response: { status: response.status, body: response.body },
 			file: file ?? null,
-			runtimeErrors: (await kit.runtimeErrors()).slice(before.errors),
-			temporary: await kit.temporary(),
+			runtimeErrors: await stepErrors(before.errors),
+			temporary,
 		});
 	}
 	const proxy = [];
@@ -171,14 +182,18 @@ async function downloads(ctx, g) {
 		const errors = (await kit.runtimeErrors()).length;
 		const response = await fetch(`${g.base}/proxy/image.png?url=${encodeURIComponent(`${ctx.loopback.origin}${path}`)}`, { signal: AbortSignal.timeout(15000) });
 		const body = Buffer.from(await response.arrayBuffer());
+		const temporary = await kit.temporary();
 		proxy.push({
 			name, fileBytes: size, transfer: isChunked ? 'chunked' : 'length',
 			status: response.status, contentType: response.headers.get('content-type'), bytes: body.length,
 			upstreamRequests: ctx.loopback.requests.filter(entry => entry.path === path).length,
-			runtimeErrors: (await kit.runtimeErrors()).slice(errors),
-			temporary: await kit.temporary(),
+			runtimeErrors: await stepErrors(errors),
+			temporary,
 		});
 	}
+	// Every runtime error of this scenario belongs to one of its steps.
+	const outside = (await kit.runtimeErrors()).filter((_, index) => index >= start && !windows.some(([from, to]) => index >= from && index < to));
+	assert.deepEqual(outside, [], `${label}: runtime errors outside the download steps`);
 	return { fromUrl, proxy };
 }
 

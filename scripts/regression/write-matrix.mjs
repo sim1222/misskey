@@ -88,12 +88,18 @@ async function main() {
 	// NODE_EXTRA_CA_CERTS is read only when a process starts, and fixture()
 	// passes this process's environment to the application.
 	const tls = await createTlsFixture();
+	const previousExtraCa = process.env.NODE_EXTRA_CA_CERTS;
 	process.env.NODE_EXTRA_CA_CERTS = tls.caPath;
+	const untrustTestCa = async () => {
+		if (previousExtraCa === undefined) delete process.env.NODE_EXTRA_CA_CERTS;
+		else process.env.NODE_EXTRA_CA_CERTS = previousExtraCa;
+		await tls.cleanup();
+	};
 	let f;
 	try {
 		f = await fixture({ output: 'write-matrix' });
 	} catch (error) {
-		await tls.cleanup();
+		await untrustTestCa();
 		throw error;
 	}
 	const o = new Observations(f.base);
@@ -200,6 +206,8 @@ async function main() {
 				assert.ok(!process.env.REGRESSION_APP_PORT, `dedicated fixture ${label} needs a port of its own; unset REGRESSION_APP_PORT`);
 				const g = await fixture({ ...options, output: `write-matrix-${label}` });
 				dedicated.push({ label, fixture: g });
+				// Observations of the temporary directory need the one the application writes to.
+				if (g.tmpDir !== null) assert.equal(g.applicationTmpDir, g.tmpDir, `${label} application temporary directory`);
 				// Observations replace the shared base URL and the loopback origin inside strings first.
 				for (const other of [f.base, loopback.origin]) assert.ok(!g.base.startsWith(other) && !other.startsWith(g.base), `${label} base URL ${g.base} overlaps ${other}`);
 				o.alias(g.base, label);
@@ -288,7 +296,7 @@ async function main() {
 				const failure = stops.find(result => result.status === 'rejected');
 				if (failure) throw failure.reason;
 			} finally {
-				await tls.cleanup();
+				await untrustTestCa();
 			}
 		}
 		// The applications write their V8 coverage when they exit.
