@@ -203,18 +203,21 @@ test('records classify the payload hash, parse the auth scope, alias keys and so
 }));
 
 test('the AWS SDK the backend uses uploads in parts, puts and deletes against the stub, and sees its failures', () => withStub(async (stub, send, fixture) => {
-	const S3 = requireBackend('aws-sdk/clients/s3.js');
-	const client = new S3({
-		endpoint: stub.host, accessKeyId: 'AKIDEXAMPLE', secretAccessKey: 'regression-secret', region: 'us-east-1',
-		sslEnabled: true, s3ForcePathStyle: true, maxRetries: 0, httpOptions: { agent: new https.Agent({ ca: fixture.caPem }) },
+	const { S3Client, DeleteObjectCommand } = requireBackend('@aws-sdk/client-s3');
+	const { Upload } = requireBackend('@aws-sdk/lib-storage');
+	const { NodeHttpHandler } = requireBackend('@smithy/node-http-handler');
+	const client = new S3Client({
+		endpoint: `https://${stub.host}`, credentials: { accessKeyId: 'AKIDEXAMPLE', secretAccessKey: 'regression-secret' }, region: 'us-east-1',
+		forcePathStyle: true, maxAttempts: 1, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED',
+		requestHandler: new NodeHttpHandler({ httpsAgent: new https.Agent({ ca: fixture.caPem }) }),
 	});
 	const mib = 1024 * 1024;
 	const large = Buffer.alloc(11 * mib, 'multipart data ');
-	await client.upload({ Bucket: 'bucket', Key: 'files/large', Body: large, ContentType: 'application/octet-stream' }, { partSize: 5 * mib, queueSize: 4 }).promise();
+	await new Upload({ client, params: { Bucket: 'bucket', Key: 'files/large', Body: large, ContentType: 'application/octet-stream' }, partSize: 5 * mib, queueSize: 4 }).done();
 	assert.ok(stub.objects.get('bucket/files/large').body.equals(large));
-	await client.upload({ Bucket: 'bucket', Key: 'files/small.png', Body: Buffer.from('small'), ContentType: 'image/png' }).promise();
+	await new Upload({ client, params: { Bucket: 'bucket', Key: 'files/small.png', Body: Buffer.from('small'), ContentType: 'image/png' } }).done();
 	assert.equal(stub.objects.get('bucket/files/small.png').contentType, 'image/png');
-	await client.deleteObject({ Bucket: 'bucket', Key: 'files/small.png' }).promise();
+	await client.send(new DeleteObjectCommand({ Bucket: 'bucket', Key: 'files/small.png' }));
 	assert.equal(stub.objects.has('bucket/files/small.png'), false);
 	const records = stub.describe(stub.requests, { digest: () => true });
 	assert.deepEqual(records.map(record => [record.operation, record.status]), [
@@ -223,8 +226,12 @@ test('the AWS SDK the backend uses uploads in parts, puts and deletes against th
 	]);
 	assert.deepEqual(records[4].multipartParts, [{ partNumber: 1, size: 5 * mib }, { partNumber: 2, size: 5 * mib }, { partNumber: 3, size: mib }]);
 	assert.equal(records[4].md5, md5(large));
-	for (const record of records) assert.deepEqual([record.authScope?.region, record.authScope?.service], ['us-east-1', 's3'], record.path);
+	for (const record of records) {
+		assert.deepEqual([record.authScope?.region, record.authScope?.service], ['us-east-1', 's3'], record.path);
+		// Checksums only when an operation requires one, which none of these does.
+		assert.deepEqual([record.amzChecksums, record.headerNames.filter(name => name.includes('checksum'))], [[], []], record.path);
+	}
 	stub.fail();
-	await assert.rejects(client.deleteObject({ Bucket: 'bucket', Key: 'files/large' }).promise(), { code: 'InternalError', statusCode: 500 });
+	await assert.rejects(client.send(new DeleteObjectCommand({ Bucket: 'bucket', Key: 'files/large' })), error => error.name === 'InternalError' && error.message === 'We encountered an internal error. Please try again.' && error.$metadata.httpStatusCode === 500);
 	assert.equal(stub.requests.at(-1).status, 500);
 }));

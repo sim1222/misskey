@@ -658,6 +658,36 @@ async function signatureKeys(ctx, kit) {
 	};
 }
 
+async function pollUpdates(ctx, kit) {
+	const owner = await kit.remote('pollowner');
+	const attacker = await kit.remote('pollattacker');
+	const host = hostOf(owner);
+	const questionUri = `https://${host}/notes/wm-fedin-poll`;
+	const question = (votes, attributedTo) => ({
+		'@context': AS, id: questionUri, type: 'Question', attributedTo,
+		to: [PUBLIC], cc: [], content: '<p>wm fedin poll</p>', published: recently(), attachment: [], tag: [],
+		oneOf: ['wm fedin yes', 'wm fedin no'].map((name, index) => ({ type: 'Note', name, replies: { type: 'Collection', totalItems: votes[index] } })),
+	});
+	const create = {
+		'@context': AS, id: `${questionUri}/activity`, type: 'Create', actor: owner.uri,
+		published: recently(), to: [PUBLIC], cc: [], object: question([0, 0], owner.uri),
+	};
+	const created = await kit.inbox(owner, create);
+	const note = await kit.created(questionUri, 'poll');
+	const votes = async () => (await ctx.sql('SELECT votes FROM poll WHERE "noteId" = $1', [note?.id]))[0]?.votes ?? null;
+	const initial = await votes();
+	const update = (actor, values) => ({
+		'@context': AS, id: `https://${hostOf(actor)}/activities/wm-fedin-poll-update-${values.join('-')}`,
+		type: 'Update', actor: actor.uri, object: question(values, actor.uri),
+	});
+	// The spoofed object names the attacker as its author but the owner's stored Question as its id.
+	const spoofed = await kit.inbox(attacker, update(attacker, [9, 9]));
+	const afterSpoofed = await votes();
+	const owned = await kit.inbox(owner, update(owner, [4, 6]));
+	const afterOwned = await votes();
+	return { created: { inbox: created, stored: note != null }, initial, spoofed, afterSpoofed, owned, afterOwned };
+}
+
 async function signatureDates(ctx, kit) {
 	const signer = await kit.remote('sigdate');
 	const send = signatureProbe(kit);
@@ -699,6 +729,7 @@ export default {
 			scenario('attachments are stored as links when remote files are not cached', linkedAttachments),
 			scenario('notes and actor documents naming another actor or host', foreignIdentities),
 			scenario('notes without an audience', emptyAudience),
+			scenario('Update applies only to a Question owned by the sending actor', pollUpdates),
 			scenario('HTTP signature algorithms and signed header sets', signatureParameters),
 			scenario('HTTP signature key formats and sizes', signatureKeys),
 			scenario('HTTP signature Date skew and x-date', signatureDates),

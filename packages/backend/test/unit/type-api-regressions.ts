@@ -19,6 +19,7 @@ import { MfmService } from '@/core/MfmService.js';
 import { UserKeypairStoreService } from '@/core/UserKeypairStoreService.js';
 import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { DriveFileEntityService } from '@/core/entities/DriveFileEntityService.js';
+import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { ApRendererService } from '@/core/remote/activitypub/ApRendererService.js';
 import { ApResolverService } from '@/core/remote/activitypub/ApResolverService.js';
 import { ApRequestService } from '@/core/remote/activitypub/ApRequestService.js';
@@ -60,6 +61,7 @@ describe('Regressions exposed by backend type contracts', () => {
 		{ provide: MetaService, useValue: { fetch: async () => instance } },
 		{ provide: DriveService, useValue: { addFile } },
 		{ provide: UserEntityService, useValue: { packMany } },
+		{ provide: NoteEntityService, useValue: { isVisibleForMe: async () => true } },
 		{ provide: DriveFileEntityService, useValue: { validateFileName: (name: string) => name !== 'invalid' } },
 		{ provide: UtilityService, useValue: { extractDbHost: (url: string) => new URL(url).hostname, isSelfHost: () => true } },
 		{ provide: ApDbResolverService, useValue: { parseUri: (url: string) => ({ local: true, type: url.includes('/likes/') ? 'likes' : 'notes', id: 'fixture', rest: 'activity' }) } },

@@ -235,7 +235,7 @@ export class ApInboxService {
 		// relay
 		const match = activity.id?.match(/follow-relay\/(\w+)/);
 		if (match) {
-			return await this.relayService.relayAccepted(match[1]);
+			return await this.relayService.relayAccepted(match[1], actor.uri);
 		}
 
 		await this.userFollowingService.acceptFollowRequest(actor, follower);
@@ -567,7 +567,7 @@ export class ApInboxService {
 		// relay
 		const match = activity.id?.match(/follow-relay\/(\w+)/);
 		if (match) {
-			return await this.relayService.relayRejected(match[1]);
+			return await this.relayService.relayRejected(match[1], actor.uri);
 		}
 	
 		await this.userFollowingService.remoteReject(actor, follower);
@@ -731,6 +731,9 @@ export class ApInboxService {
 			await this.apPersonService.updatePerson(actor.uri!, resolver, object);
 			return 'ok: Person updated';
 		} else if (getApType(object) === 'Question') {
+			if (!await this.apQuestionService.isOwnedBy(object, actor.id)) {
+				return 'skip: Question is not owned by the actor';
+			}
 			await this.apQuestionService.updateQuestion(object).catch(err => console.error(err));
 			return 'ok: Question updated';
 		} else {

@@ -1,6 +1,7 @@
 import { URL } from 'node:url';
 import { Inject, Injectable } from '@nestjs/common';
-import S3 from 'aws-sdk/clients/s3.js';
+import { S3Client } from '@aws-sdk/client-s3';
+import { NodeHttpHandler } from '@smithy/node-http-handler';
 import { DI } from '@/di-symbols.js';
 import type { Config } from '@/config.js';
 import type { Meta } from '@/models/entities/Meta.js';
@@ -17,22 +18,42 @@ export class S3Service {
 	}
 
 	public getS3(meta: Meta) {
+		// The agent URL keeps its pre-existing form, even for an endpoint that already has a scheme.
 		const u = meta.objectStorageEndpoint != null
 			? `${meta.objectStorageUseSSL ? 'https://' : 'http://'}${meta.objectStorageEndpoint}`
-			: `${meta.objectStorageUseSSL ? 'https://' : 'http://'}example.net`;
-	
-		return new S3({
-			endpoint: meta.objectStorageEndpoint ?? undefined,
-			accessKeyId: meta.objectStorageAccessKey!,
-			secretAccessKey: meta.objectStorageSecretKey!,
-			region: meta.objectStorageRegion ?? undefined,
-			sslEnabled: meta.objectStorageUseSSL,
-			s3ForcePathStyle: !meta.objectStorageEndpoint	// AWS with endPoint omitted
+			// Without an endpoint the client reaches AWS over HTTPS.
+			: 'https://example.net';
+		const agent = this.httpRequestService.getAgentByUrl(new URL(u), !meta.objectStorageUseProxy);
+
+		return new S3Client({
+			endpoint: !meta.objectStorageEndpoint ? undefined // AWS with endPoint omitted
+				: /^https?:\/\//.test(meta.objectStorageEndpoint) ? meta.objectStorageEndpoint
+				: `${meta.objectStorageUseSSL ? 'https://' : 'http://'}${meta.objectStorageEndpoint}`,
+			// Without both keys the default credential chain applies, as with aws-sdk v2.
+			credentials: meta.objectStorageAccessKey && meta.objectStorageSecretKey ? {
+				accessKeyId: meta.objectStorageAccessKey,
+				secretAccessKey: meta.objectStorageSecretKey,
+			} : undefined,
+			region: meta.objectStorageRegion || 'us-east-1',
+			forcePathStyle: !meta.objectStorageEndpoint	// AWS with endPoint omitted
 				? false
 				: meta.objectStorageS3ForcePathStyle,
-			httpOptions: {
-				agent: this.httpRequestService.getAgentByUrl(new URL(u), !meta.objectStorageUseProxy),
-			},
+			followRegionRedirects: true,
+			// Set here so that AWS_* environment variables and shared AWS config files cannot change them.
+			defaultsMode: 'legacy',
+			retryMode: 'standard',
+			useFipsEndpoint: false,
+			useDualstackEndpoint: false,
+			ignoreConfiguredEndpointUrls: true,
+			// Four attempts, as with aws-sdk v2.
+			maxAttempts: 4,
+			// S3-compatible stores may reject the checksums the client sends by default.
+			requestChecksumCalculation: 'WHEN_REQUIRED',
+			responseChecksumValidation: 'WHEN_REQUIRED',
+			// Expect: 100-continue from 1 MiB, as with aws-sdk v2.
+			expectContinueHeader: 1024 * 1024,
+			// A 120 s idle timeout per attempt, as with aws-sdk v2.
+			requestHandler: new NodeHttpHandler({ httpsAgent: agent, httpAgent: agent, socketTimeout: 120000 }),
 		});
 	}
 }
