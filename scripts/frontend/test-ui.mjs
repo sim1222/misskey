@@ -240,7 +240,6 @@ window.uiFixture = {
   observations.push({ name, clock: new Date(timeNow).toISOString(), time, mounted, after9s, after10s });
   await context.close();
  }
- const runTick = n => [{ run: `timeout#${n}` }, { request: `frame#${n + 1}` }, { run: `frame#${n + 1}` }, { request: `timeout#${n + 1}`, delay: 10000 }];
  const mkTimeStages = [
   {
    stage: 'first frame pending',
@@ -251,14 +250,14 @@ window.uiFixture = {
   {
    stage: 'timeout pending',
    mounted: [{ request: 'frame#1' }, { run: 'frame#1' }, { request: 'timeout#1', delay: 10000 }],
-   unmounted: [{ cancel: 'frame', id: ['timeout#1'], cancelled: null }],
-   after: [...runTick(1), ...runTick(2)],
+   unmounted: [{ cancel: 'timeout', id: ['timeout#1'], cancelled: 'timeout#1' }],
+   after: [],
   },
   {
    stage: 'frame after the timeout pending',
    mounted: [{ request: 'frame#1' }, { run: 'frame#1' }, { request: 'timeout#1', delay: 10000 }, { run: 'timeout#1' }, { request: 'frame#2' }],
-   unmounted: [{ cancel: 'frame', id: ['timeout#1'], cancelled: null }],
-   after: [{ run: 'frame#2' }, { request: 'timeout#2', delay: 10000 }, ...runTick(2), ...runTick(3)],
+   unmounted: [{ cancel: 'frame', id: ['frame#2'], cancelled: 'frame#2' }],
+   after: [],
   },
  ];
  {
@@ -320,8 +319,8 @@ window.uiFixture = {
   }, new Date(timeNow - 50_000).toISOString());
   assert.deepEqual(leave, {
    mounted: [{ request: 'frame#1' }, { run: 'frame#1' }, { request: 'timeout#1', delay: 10000 }],
-   hidden: [{ request: 'frame#2' }, { cancel: 'frame', id: ['timeout#1', 'frame#2'], cancelled: 'frame#2' }],
-   left: 'leaving fixture-leave-leave-from fixture-leave-leave-active',
+   hidden: [{ request: 'frame#2' }, { cancel: 'timeout', id: ['timeout#1', 'frame#2'], cancelled: 'timeout#1' }],
+   left: null,
   }, name);
   observations.push({ name, ...leave });
   await context.close();
