@@ -61,6 +61,18 @@ export class ApQuestionService {
 	}
 
 	/**
+	 * Whether the stored Question with this object's id belongs to the local user.
+	 * @param value AP Question object or URI
+	 * @param userId local id of the sender
+	 */
+	public async isOwnedBy(value: any, userId: string): Promise<boolean> {
+		const uri = typeof value === 'string' ? value : value?.id;
+		if (typeof uri !== 'string') return false;
+		const note = await this.notesRepository.findOneBy({ uri });
+		return note?.userId === userId;
+	}
+
+	/**
 	 * Update votes of Question
 	 * @param uri URI of AP Question object
 	 * @returns true if updated

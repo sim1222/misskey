@@ -6,6 +6,7 @@ import type { Config } from '@/config.js';
 import type { User } from '@/models/entities/User.js';
 import { UserKeypairStoreService } from '@/core/UserKeypairStoreService.js';
 import { HttpRequestService } from '@/core/HttpRequestService.js';
+import { validateActivityPubFetch } from './ApFetchValidation.js';
 
 type Request = {
 	url: string;
@@ -178,6 +179,13 @@ export class ApRequestService {
 			headers: req.request.headers,
 		});
 
-		return await res.json();
+		const object = await res.json();
+		validateActivityPubFetch({
+			requestedUrl: url,
+			responseUrl: res.url,
+			contentType: res.headers.get('content-type'),
+			object,
+		});
+		return object;
 	}
 }

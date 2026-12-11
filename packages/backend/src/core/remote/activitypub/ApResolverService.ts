@@ -11,6 +11,7 @@ import { isCollectionOrOrderedCollection } from './type.js';
 import { ApDbResolverService } from './ApDbResolverService.js';
 import { ApRendererService } from './ApRendererService.js';
 import { ApRequestService } from './ApRequestService.js';
+import { validateActivityPubFetch } from './ApFetchValidation.js';
 import type { IObject, ICollection, IOrderedCollection } from './type.js';
 
 @Injectable()
@@ -134,7 +135,7 @@ export class Resolver {
 
 		const object = (this.user
 			? await this.apRequestService.signedGet(value, this.user)
-			: await this.httpRequestService.getJson(value, 'application/activity+json, application/ld+json')) as IObject;
+			: await this.fetchActivityPubObject(value)) as IObject;
 
 		if (object == null || (
 			Array.isArray(object['@context']) ?
@@ -145,6 +146,25 @@ export class Resolver {
 		}
 
 		return object;
+	}
+
+	private async fetchActivityPubObject(url: string): Promise<IObject> {
+		const res = await this.httpRequestService.getResponse({
+			url,
+			method: 'GET',
+			headers: {
+				'User-Agent': this.config.userAgent,
+				'Accept': 'application/activity+json, application/ld+json',
+			},
+		});
+		const object = await res.json();
+		validateActivityPubFetch({
+			requestedUrl: url,
+			responseUrl: res.url,
+			contentType: res.headers.get('content-type'),
+			object,
+		});
+		return object as IObject;
 	}
 
 	private resolveLocal(url: string): Promise<IObject> {
