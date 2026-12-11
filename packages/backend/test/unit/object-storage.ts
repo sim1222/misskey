@@ -5,6 +5,7 @@ import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { CompleteMultipartUploadCommand, CreateMultipartUploadCommand, DeleteObjectCommand, PutObjectCommand, UploadPartCommand } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
+import { Upload as S3Upload } from '@aws-sdk/lib-storage';
 import type { NodeHttpHandler } from '@smithy/node-http-handler';
 import { Meta } from '@/models/entities/Meta.js';
 import { S3Service } from '@/core/S3Service.js';
@@ -42,9 +43,13 @@ describe('S3Service', () => {
 		expect(agentUrl()).toBe(`${protocol}//storage.example:9000/`);
 	});
 
-	it('keeps the scheme of an endpoint that has one', async () => {
-		const client = s3Service.getS3(storage({ objectStorageEndpoint: 'http://storage.example:9000', objectStorageUseSSL: true }));
-		expect(await client.config.endpoint?.()).toMatchObject({ protocol: 'http:', hostname: 'storage.example', port: 9000 });
+	it.each([
+		['https://storage.example:9000', true, 'https:', 'https://https//storage.example:9000'],
+		['http://storage.example:9000', false, 'http:', 'http://http//storage.example:9000'],
+	])('keeps the scheme of the endpoint %s with objectStorageUseSSL=%s', async (endpoint, useSSL, protocol, url) => {
+		const client = s3Service.getS3(storage({ objectStorageEndpoint: endpoint, objectStorageUseSSL: useSSL }));
+		expect(await client.config.endpoint?.()).toMatchObject({ protocol, hostname: 'storage.example', port: 9000 });
+		expect(agentUrl()).toBe(url);
 	});
 
 	it.each([true, false])('leaves AWS endpoints to the client, without path-style, over HTTPS (objectStorageUseSSL=%s)', async useSSL => {
@@ -87,7 +92,7 @@ describe('S3Service', () => {
 		return url;
 	};
 
-	it.each([[null, 'https://bucket.s3.us-east-1.amazonaws.com/files/a.png'],['eu-west-1', 'https://bucket.s3.eu-west-1.amazonaws.com/files/a.png']])('reaches AWS for region %j at %s', async (region, expected) => {
+	it.each([[null, 'https://bucket.s3.us-east-1.amazonaws.com/files/a.png'], ['eu-west-1', 'https://bucket.s3.eu-west-1.amazonaws.com/files/a.png']])('reaches AWS for region %j at %s', async (region, expected) => {
 		expect(await awsUrl(s3Service.getS3(storage({ objectStorageEndpoint: null, objectStorageRegion: region })))).toBe(expected);
 	});
 
@@ -135,6 +140,33 @@ describe('S3Service', () => {
 			expect((client.config.requestHandler as NodeHttpHandler).httpHandlerConfigs()).toMatchObject({ httpAgent: agent, httpsAgent: agent, socketTimeout: 120000 });
 		} finally {
 			connect.mockRestore();
+			server.close();
+		}
+	});
+
+	it.each([[2 * mib - 1, undefined], [2 * mib, '100-continue']])('sends a %d-byte body through the agent from HttpRequestService with Expect %s', async (size, expectHeader) => {
+		const bodyAgent = new Agent();
+		const received: { expect?: string; size: number }[] = [];
+		const server = createServer((request, response) => {
+			let length = 0;
+			request.on('data', (chunk: Buffer) => { length += chunk.length; }).on('end', () => {
+				received.push({ expect: request.headers.expect, size: length });
+				response.writeHead(200).end();
+			});
+		});
+		server.listen(0, '127.0.0.1');
+		await once(server, 'listening');
+		getAgentByUrl.mockReturnValueOnce(bodyAgent);
+		const connect = jest.spyOn(bodyAgent, 'createConnection');
+		try {
+			const { port } = server.address() as AddressInfo;
+			const client = s3Service.getS3(storage({ objectStorageEndpoint: `127.0.0.1:${port}`, objectStorageUseSSL: false }));
+			await client.send(new PutObjectCommand({ Bucket: 'bucket', Key: 'files/large.bin', Body: Buffer.alloc(size) }));
+			expect(connect).toHaveBeenCalledTimes(1);
+			expect(received).toEqual([{ expect: expectHeader, size }]);
+		} finally {
+			connect.mockRestore();
+			bodyAgent.destroy();
 			server.close();
 		}
 	});
@@ -191,11 +223,19 @@ describe('DriveService with an object storage', () => {
 		expect(sent.slice(1, 3).map(({ input }) => [input.PartNumber, bodySize(input)])).toEqual([[1, 8 * mib], [2, mib]]);
 	});
 
-	it('uploads up to 500 MiB in one request to storage.googleapis.com', async () => {
-		meta = storage({ objectStorageEndpoint: 'storage.googleapis.com' });
-		await upload('files/large.bin', Buffer.alloc(9 * mib), 'application/octet-stream');
-		expect(sent.map(({ command }) => command)).toEqual([PutObjectCommand.name]);
-		expect(bodySize(sent[0].input)).toBe(9 * mib);
+	it.each([['storage.googleapis.com', 500 * mib], ['storage.example', 8 * mib], [null, 8 * mib]])('gives the upload to endpoint %s parts of %d bytes', async (endpoint, partSize) => {
+		meta = storage({ objectStorageEndpoint: endpoint });
+		const partSizes: number[] = [];
+		const done = jest.spyOn(S3Upload.prototype, 'done').mockImplementation(function (this: S3Upload) {
+			partSizes.push((this as unknown as { partSize: number }).partSize);
+			return Promise.resolve({ $metadata: {} });
+		});
+		try {
+			await upload('files/a.bin', Buffer.from('bin'), 'application/octet-stream');
+			expect(partSizes).toEqual([partSize]);
+		} finally {
+			done.mockRestore();
+		}
 	});
 
 	it('asks for public-read with objectStorageSetPublicRead', async () => {
