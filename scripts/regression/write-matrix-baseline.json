@@ -14465,6 +14465,75 @@
     ],
     "runtimeErrors": []
   },
+  "write upload-envelope drive/files/create with percent sequences in a raw file name": {
+    "observation": [
+      {
+        "file": {
+          "comment": null,
+          "folderId": null,
+          "id": "<f:wm:upe-pct-1>",
+          "isSensitive": false,
+          "md5": "f37a916cd38c4efc6284c3665d108139",
+          "name": "wm-\"q\".txt",
+          "size": 13,
+          "type": "application/octet-stream"
+        },
+        "name": "%22 on both sides of a letter",
+        "nameCodePoints": "0077 006D 002D 0022 0071 0022 002E 0074 0078 0074",
+        "sent": "wm-%22q%22.txt",
+        "status": 200
+      },
+      {
+        "file": {
+          "comment": null,
+          "folderId": null,
+          "id": "<f:wm:upe-pct-2>",
+          "isSensitive": false,
+          "md5": "96622888d78fd3715005a6c37a15e63e",
+          "name": "wm-a\nb.txt",
+          "size": 13,
+          "type": "application/octet-stream"
+        },
+        "name": "%0A between two letters",
+        "nameCodePoints": "0077 006D 002D 0061 000A 0062 002E 0074 0078 0074",
+        "sent": "wm-a%0Ab.txt",
+        "status": 200
+      },
+      {
+        "file": {
+          "comment": null,
+          "folderId": null,
+          "id": "<f:wm:upe-pct-3>",
+          "isSensitive": false,
+          "md5": "44b14edec82c1349795801bcb702bdcd",
+          "name": "wm-a\rb.txt",
+          "size": 13,
+          "type": "application/octet-stream"
+        },
+        "name": "%0D between two letters",
+        "nameCodePoints": "0077 006D 002D 0061 000D 0062 002E 0074 0078 0074",
+        "sent": "wm-a%0Db.txt",
+        "status": 200
+      },
+      {
+        "file": {
+          "comment": null,
+          "folderId": null,
+          "id": "<f:wm:upe-pct-4>",
+          "isSensitive": false,
+          "md5": "02e1f507afa23a40648261a4dca5ccc9",
+          "name": "wm-a%25b.txt",
+          "size": 13,
+          "type": "application/octet-stream"
+        },
+        "name": "%25 between two letters",
+        "nameCodePoints": "0077 006D 002D 0061 0025 0032 0035 0062 002E 0074 0078 0074",
+        "sent": "wm-a%25b.txt",
+        "status": 200
+      }
+    ],
+    "runtimeErrors": []
+  },
   "write upload-limits drive/files/create at and over maxFileSize of 256 KiB": {
     "observation": {
       "runtimeErrors": [],
