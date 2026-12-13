@@ -5,7 +5,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import Koa from 'koa';
 import cors from '@koa/cors';
 import Router from '@koa/router';
-import send from 'koa-send';
+import { send } from '@koa/send';
 import type { Config } from '@/config.js';
 import type { DriveFilesRepository } from '@/models/index.js';
 import { DI } from '@/di-symbols.js';

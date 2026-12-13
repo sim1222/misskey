@@ -6,7 +6,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import ms from 'ms';
 import Koa from 'koa';
 import Router from '@koa/router';
-import send from 'koa-send';
+import { send } from '@koa/send';
 import favicon from 'koa-favicon';
 import views from '@ladjs/koa-views';
 import sharp from 'sharp';

@@ -26,6 +26,7 @@
 		"@koa/cors": "5.0.0",
 		"@koa/multer": "4.0.0",
 		"@koa/router": "9.0.1",
+		"@koa/send": "6.0.0",
 		"@ladjs/koa-views": "9.0.0",
 		"@nestjs/common": "12.6.3",
 		"@nestjs/core": "12.6.3",
