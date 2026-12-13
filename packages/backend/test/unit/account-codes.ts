@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { jest } from '@jest/globals';
 import bcrypt from 'bcryptjs';
 import { SignupApiService } from '@/server/api/SignupApiService.js';
@@ -67,6 +68,23 @@ describe('Account codes', () => {
 		const { code } = await endpoint.exec({}, user, null);
 		expect(code).toMatch(/^[2-9A-HJ-NP-Z]{8}$/);
 		expect(insert).toHaveBeenCalledWith(expect.objectContaining({ code }));
+	});
+
+	it('maps the 32 possible invitation indices to the original alphabet', async () => {
+		const source: { randomInt(max: number): number } = crypto;
+		let index = 0;
+		const draw = jest.spyOn(source, 'randomInt').mockImplementation(() => index++);
+		try {
+			const endpoint = new Invite({ insert: jest.fn() } as never, idService);
+			const codes = [];
+			for (let i = 0; i < 4; i++) {
+				codes.push((await endpoint.exec({}, user, null)).code);
+			}
+			expect(codes.join('')).toBe('23456789ABCDEFGHJKLMNPQRSTUVWXYZ');
+			expect(draw.mock.calls).toEqual(Array(32).fill([32]));
+		} finally {
+			draw.mockRestore();
+		}
 	});
 
 	it('stores a hash of the temporary password returned to the admin', async () => {
