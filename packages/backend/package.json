@@ -122,7 +122,6 @@
 		"@swc/core": "1.16.30",
 		"@swc/jest": "0.2.39",
 		"@types/archiver": "5.3.1",
-		"@types/bcryptjs": "2.4.2",
 		"@types/escape-regexp": "0.0.3",
 		"@types/ioredis": "4.28.10",
 		"@types/jest": "30.0.0",
