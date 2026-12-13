@@ -1,12 +1,10 @@
 import * as fs from "node:fs";
 import * as crypto from "node:crypto";
-import { join } from "node:path";
 import * as stream from "node:stream";
 import * as util from "node:util";
 import { Inject, Injectable } from "@nestjs/common";
-import { watch } from "chokidar";
 import { fileTypeFromFile } from "file-type";
-import FFmpeg from "fluent-ffmpeg";
+import { extractFrames } from "@/misc/video-frames.js";
 import isSvg from "is-svg";
 import probeImageSize from "probe-image-size";
 import sharp from "sharp";
@@ -175,53 +173,11 @@ export class FileInfoService {
 		) {
 			const [outDir, disposeOutDir] = await createTempDir();
 			try {
-				const command = FFmpeg()
-					.input(source)
-					.inputOptions([
-						"-skip_frame",
-						"nokey", // 可能ならキーフレームのみを取得してほしいとする（そうなるとは限らない）
-						"-lowres",
-						"3", // 元の画質でデコードする必要はないので 1/8 画質でデコードしてもよいとする（そうなるとは限らない）
-					])
-					.noAudio()
-					.videoFilters([
-						{
-							filter: "select", // フレームのフィルタリング
-							options: {
-								e: "eq(pict_type,PICT_TYPE_I)", // I-Frame のみをフィルタする（VP9 とかはデコードしてみないとわからないっぽい）
-							},
-						},
-						{
-							filter: "blackframe", // 暗いフレームの検出
-							options: {
-								amount: "0", // 暗さに関わらず全てのフレームで測定値を取る
-							},
-						},
-						{
-							filter: "metadata",
-							options: {
-								mode: "select", // フレーム選択モード
-								key: "lavfi.blackframe.pblack", // フレームにおける暗部の百分率（前のフィルタからのメタデータを参照する）
-								value: "50",
-								function: "less", // 50% 未満のフレームを選択する（50% 以上暗部があるフレームだと誤検知を招くかもしれないので）
-							},
-						},
-						{
-							filter: "scale",
-							options: {
-								w: 299,
-								h: 299,
-							},
-						},
-					])
-					.format("image2")
-					.output(join(outDir, "%d.png"))
-					.outputOptions(["-vsync", "0"]); // 可変フレームレートにすることで穴埋めをさせない
 				const results: [sensitive: boolean, porn: boolean][] = [];
 				let frameIndex = 0;
 				let targetIndex = 0;
 				let nextIndex = 1;
-				for await (const path of this.asyncIterateFrames(outDir, command)) {
+				for await (const path of extractFrames(source, outDir)) {
 					try {
 						const index = frameIndex++;
 						if (index !== targetIndex) {
@@ -231,7 +187,7 @@ export class FileInfoService {
 						nextIndex += index; // fibonacci sequence によってフレーム数制限を掛ける
 						// Automatic AI detection is disabled in this fork.
 					} finally {
-						fs.promises.unlink(path);
+						await fs.promises.unlink(path);
 					}
 				}
 				sensitive =
@@ -246,53 +202,6 @@ export class FileInfoService {
 		}
 
 		return [sensitive, porn];
-	}
-
-	private async *asyncIterateFrames(
-		cwd: string,
-		command: FFmpeg.FfmpegCommand,
-	): AsyncGenerator<string, void> {
-		const watcher = watch(".", { cwd });
-		let finished = false;
-		command.once("end", () => {
-			finished = true;
-			watcher.close();
-		});
-		command.run();
-		for (let i = 1; true; i++) {
-			// eslint-disable-line @typescript-eslint/no-unnecessary-condition
-			const current = `${i}.png`;
-			const next = `${i + 1}.png`;
-			const framePath = join(cwd, current);
-			if (await this.exists(join(cwd, next))) {
-				yield framePath;
-			} else if (!finished) {
-				// eslint-disable-line @typescript-eslint/no-unnecessary-condition
-				await new Promise<void>((resolve, reject) => {
-					watcher.on("add", function onAdd(path) {
-						if (path === next) {
-							// 次フレームの書き出しが始まっているなら、現在フレームの書き出しは終わっている
-							watcher.off("add", onAdd);
-							resolve();
-						}
-					});
-					command.once("end", resolve); // 全てのフレームを処理し終わったなら、最終フレームである現在フレームの書き出しは終わっている
-					command.once("error", reject);
-				});
-				yield framePath;
-			} else if (await this.exists(framePath)) {
-				yield framePath;
-			} else {
-				return;
-			}
-		}
-	}
-
-	private exists(path: string): Promise<boolean> {
-		return fs.promises.access(path).then(
-			() => true,
-			() => false,
-		);
 	}
 
 	/**
