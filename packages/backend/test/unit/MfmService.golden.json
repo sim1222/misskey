@@ -3,7 +3,7 @@
 	"dependencies": {
 		"mfm-js": "0.23.0",
 		"jsdom": "20.0.3",
-		"parse5": "7.3.0"
+		"parse5": "8.1.1"
 	},
 	"toHtml": {
 		"legacy: br": "<p><span>foo<br>bar<br>baz</span></p>",
