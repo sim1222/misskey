@@ -10,7 +10,7 @@ import FFmpeg from "fluent-ffmpeg";
 import isSvg from "is-svg";
 import probeImageSize from "probe-image-size";
 import sharp from "sharp";
-import { encode } from "blurhash";
+import { driveBlurhash } from '@/misc/drive-blurhash.js';
 import { createTempDir } from "@/misc/create-temp.js";
 
 const pipeline = util.promisify(stream.pipeline);
@@ -397,7 +397,7 @@ export class FileInfoService {
 					let hash;
 
 					try {
-						hash = encode(new Uint8ClampedArray(buffer), width, height, 7, 7);
+						hash = driveBlurhash(new Uint8ClampedArray(buffer), width, height);
 					} catch (e) {
 						return reject(e);
 					}
