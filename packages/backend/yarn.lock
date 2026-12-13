@@ -6867,11 +6867,6 @@ optionator@^0.9.1:
     type-check "^0.4.0"
     word-wrap "^1.2.5"
 
-os-utils@0.0.14:
-  version "0.0.14"
-  resolved "https://registry.yarnpkg.com/os-utils/-/os-utils-0.0.14.tgz#29e511697b1982b8c627722175fe39797ef64156"
-  integrity sha512-ajB8csaHLBvJOYsHJkp8YdO2FvlBbf/ZxaYQwXXRDyQ84UoE+uTuLXxqd0shekXMX6Qr/pt/DDyLMRAMsgfWzg==
-
 otpauth@9.6.0:
   version "9.6.0"
   resolved "https://registry.yarnpkg.com/otpauth/-/otpauth-9.6.0.tgz#2a8f79868fd8b6adaa2623b1812581495a246cc9"
