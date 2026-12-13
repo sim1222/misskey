@@ -19,6 +19,7 @@ assert.ok(process.argv[2] && process.argv[3], 'Pass an isolated dependency direc
 const requireProbe = createRequire(resolve(process.argv[2], 'package.json'));
 const versions = { typescript: '5.6.3', unzipper: '0.12.5', '@bull-board/koa': '9.14.0', koa: '3.3.0', otpauth: '9.6.0' };
 const manifest = JSON.parse(readFileSync(resolve(root, 'packages/backend/package.json'), 'utf8'));
+assert.equal(manifest.dependencies['@bull-board/api'], versions['@bull-board/koa']);
 for (const [name, version] of Object.entries(versions)) {
  assert.equal(manifest.dependencies[name] ?? manifest.devDependencies[name], version, `Reassess probes after updating ${name}`);
  assert.equal(name === 'otpauth' ? requireProbe(name).version : requireProbe(`${name}/package.json`).version, version);
