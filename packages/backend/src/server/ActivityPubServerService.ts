@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { validateActivity } from '@/core/remote/activitypub/validate-activity.js';
 import Router from '@koa/router';
-import bodyParser from 'koa-bodyparser';
+import { bodyParser } from '@koa/bodyparser';
 import httpSignature from '@peertube/http-signature';
 import { Brackets, In, IsNull, LessThan, Not } from 'typeorm';
 import { DI } from '@/di-symbols.js';
@@ -421,7 +421,7 @@ export class ActivityPubServerService {
 		}
 
 		// inbox
-		const parseInbox = bodyParser({ enableTypes: ['json'], detectJSON: () => true, jsonLimit: '1mb' });
+		const parseInbox: Router.Middleware = bodyParser({ enableTypes: ['json'], detectJSON: () => true, jsonLimit: '1mb' });
 		router.post('/inbox', parseInbox, ctx => this.inbox(ctx));
 		router.post('/users/:user/inbox', parseInbox, ctx => this.inbox(ctx));
 

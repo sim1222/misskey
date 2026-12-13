@@ -22,6 +22,7 @@
 		"@aws-sdk/lib-storage": "3.1189.0",
 		"@bull-board/koa": "4.3.1",
 		"@discordapp/twemoji": "17.0.3",
+		"@koa/bodyparser": "6.1.0",
 		"@koa/cors": "5.0.0",
 		"@koa/multer": "4.0.0",
 		"@koa/router": "9.0.1",

@@ -1,8 +1,9 @@
+import { METHODS } from 'node:http';
 import { Inject, Injectable } from '@nestjs/common';
 import Koa from 'koa';
 import Router from '@koa/router';
 import multer from '@koa/multer';
-import bodyParser from 'koa-bodyparser';
+import { bodyParser } from '@koa/bodyparser';
 import cors from '@koa/cors';
 import { ModuleRef } from '@nestjs/core';
 import type { Config } from '@/config.js';
@@ -65,6 +66,8 @@ export class ApiServerService {
 		});
 
 		apiServer.use(bodyParser({
+			parsedMethods: METHODS,
+			jsonLimit: '1mb',
 			// リクエストが multipart/form-data でない限りはJSONだと見なす
 			detectJSON: ctx => !ctx.is('multipart/form-data'),
 		}));
