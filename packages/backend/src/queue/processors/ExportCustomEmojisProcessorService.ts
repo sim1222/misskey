@@ -80,7 +80,8 @@ export class ExportCustomEmojisProcessorService {
 		});
 
 		for (const emoji of customEmojis) {
-			const ext = mime.extension(emoji.type ?? 'image/png');
+			const extension = mime.extension(emoji.type ?? 'image/png');
+			const ext = extension === 'jpg' ? 'jpeg' : extension;
 			const fileName = emoji.name + (ext ? '.' + ext : '');
 			const emojiPath = path + '/' + fileName;
 			fs.writeFileSync(emojiPath, '', 'binary');
