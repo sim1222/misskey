@@ -4912,10 +4912,10 @@ humanize-number@^0.0.2:
   resolved "https://registry.yarnpkg.com/humanize-number/-/humanize-number-0.0.2.tgz#11c0af6a471643633588588048f1799541489c18"
   integrity sha512-un3ZAcNQGI7RzaWGZzQDH47HETM4Wrj6z6E4TId8Yeq9w5ZKUVB1nrT2jwFheTUjEmqcgTjXDc959jum+ai1kQ==
 
-iconv-lite@0.6.3:
-  version "0.6.3"
-  resolved "https://registry.yarnpkg.com/iconv-lite/-/iconv-lite-0.6.3.tgz#a52f80bf38da1952eb5c681790719871a1a72501"
-  integrity sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==
+iconv-lite@0.7.3:
+  version "0.7.3"
+  resolved "https://registry.yarnpkg.com/iconv-lite/-/iconv-lite-0.7.3.tgz#84ee12f963e7de50bc01a13e160a078b3b0f415f"
+  integrity sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==
   dependencies:
     safer-buffer ">= 2.1.2 < 3.0.0"
 
@@ -8227,14 +8227,14 @@ strtok3@^10.3.4, strtok3@^10.6.3, strtok3@^10.8.0:
     "@tokenizer/token" "^0.3.0"
 
 "summaly@file:vendor/summaly":
-  version "2.7.0-misskey-maintain.4"
+  version "2.7.0-misskey-maintain.5"
   dependencies:
     cheerio "0.22.0"
     debug "4.4.3"
     escape-regexp "0.0.1"
     got "11.8.5"
     html-entities "2.6.0"
-    iconv-lite "0.6.3"
+    iconv-lite "0.7.3"
     ipaddr.js "2.5.0"
     jschardet "3.0.0"
     koa "2.13.4"

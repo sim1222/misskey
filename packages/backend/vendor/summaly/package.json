@@ -1,6 +1,6 @@
 {
   "name": "summaly",
-  "version": "2.7.0-misskey-maintain.4",
+  "version": "2.7.0-misskey-maintain.5",
   "description": "Get web page's summary",
   "author": "syuilo <syuilotan@yahoo.co.jp>",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "escape-regexp": "0.0.1",
     "got": "11.8.5",
     "html-entities": "2.6.0",
-    "iconv-lite": "0.6.3",
+    "iconv-lite": "0.7.3",
     "ipaddr.js": "2.5.0",
     "jschardet": "3.0.0",
     "koa": "2.13.4",
