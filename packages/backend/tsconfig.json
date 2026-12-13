@@ -11,8 +11,11 @@
 		"sourceMap": false,
 		"target": "es2021",
 		"module": "es2022",
-		"moduleResolution": "node",
+		"moduleResolution": "bundler",
 		"allowSyntheticDefaultImports": true,
+		// Preserve the existing namespace-import checks for development-only koa-slow.
+		"esModuleInterop": false,
+		"ignoreDeprecations": "6.0",
 		"removeComments": false,
 		"noLib": false,
 		"strict": true,
@@ -24,15 +27,12 @@
 		"resolveJsonModule": true,
 		"isolatedModules": true,
 		"rootDir": "./src",
-		"baseUrl": "./",
 		"paths": {
+			// The pinned ms release does not expose its bundled declarations through exports.
+			"ms": ["./node_modules/ms/dist/index.d.ts"],
 			"@/*": [
 				"./src/*"
-			],
-			// This package exposes types through exports, which the legacy Node
-			// resolver cannot read. Use its complete, bundled public declarations.
-			"file-type": ["./node_modules/file-type/source/index.d.ts"],
-			"got": ["./node_modules/got/dist/source/index.d.ts"]
+			]
 		},
 		"outDir": "./built",
 		"types": [
