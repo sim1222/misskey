@@ -8541,10 +8541,10 @@ ts-node@10.9.2:
     v8-compile-cache-lib "^3.0.1"
     yn "3.1.1"
 
-tsc-alias@1.9.9:
-  version "1.9.9"
-  resolved "https://registry.yarnpkg.com/tsc-alias/-/tsc-alias-1.9.9.tgz#683d2b0eb01427e341d96648ccafbb1155f9cdc4"
-  integrity sha512-TxUi+OyqQXRwSMUQaB0pqM89VbOEvL/6RkgQa2LrxNvbhCmkQvrp8NX7VyMW9KYVLGlwICxrLwNv3Ik4vtIQxw==
+tsc-alias@1.9.12:
+  version "1.9.12"
+  resolved "https://registry.yarnpkg.com/tsc-alias/-/tsc-alias-1.9.12.tgz#d2d94bcd8abc8f08ccc936da1b3a749f6d391438"
+  integrity sha512-HjJkH/nESV8uTmxuuqJ69/qddm1ZEP5ODDw3VWjkfcd/SIgBzLRHZDOjYdMn0PhXNpDOF6Z1oOEkFdkTLDZ3sA==
   dependencies:
     chokidar "^3.5.3"
     commander "^9.0.0"
