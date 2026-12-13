@@ -4,7 +4,7 @@ import { join } from "node:path";
 import * as stream from "node:stream";
 import * as util from "node:util";
 import { Inject, Injectable } from "@nestjs/common";
-import { FSWatcher } from "chokidar";
+import { watch } from "chokidar";
 import { fileTypeFromFile } from "file-type";
 import FFmpeg from "fluent-ffmpeg";
 import isSvg from "is-svg";
@@ -252,10 +252,7 @@ export class FileInfoService {
 		cwd: string,
 		command: FFmpeg.FfmpegCommand,
 	): AsyncGenerator<string, void> {
-		const watcher = new FSWatcher({
-			cwd,
-			disableGlobbing: true,
-		});
+		const watcher = watch(".", { cwd });
 		let finished = false;
 		command.once("end", () => {
 			finished = true;
@@ -271,12 +268,10 @@ export class FileInfoService {
 				yield framePath;
 			} else if (!finished) {
 				// eslint-disable-line @typescript-eslint/no-unnecessary-condition
-				watcher.add(next);
 				await new Promise<void>((resolve, reject) => {
 					watcher.on("add", function onAdd(path) {
 						if (path === next) {
 							// 次フレームの書き出しが始まっているなら、現在フレームの書き出しは終わっている
-							watcher.unwatch(current);
 							watcher.off("add", onAdd);
 							resolve();
 						}
