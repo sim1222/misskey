@@ -1,6 +1,4 @@
-import { promisify } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
-import redisLock from 'redis-lock';
 import Redis from 'ioredis';
 import { DI } from '@/di-symbols.js';
 
@@ -11,13 +9,25 @@ const retryDelay = 100;
 
 @Injectable()
 export class AppLockService {
-	private lock: (key: string, timeout?: number) => Promise<() => Promise<number | undefined>>;
-
 	constructor(
 		@Inject(DI.redis)
 		private redisClient: Redis.Redis,
-	) {
-		this.lock = promisify(redisLock(this.redisClient, retryDelay));
+	) {}
+
+	private async lock(name: string, timeout: number): Promise<() => Promise<number | undefined>> {
+		const key = `lock.${name}`;
+		const ttl = timeout || 5000;
+		for (;;) {
+			const expires = Date.now() + ttl + 1;
+			const acquired = await this.redisClient.set(key, expires, 'PX', ttl, 'NX').catch(() => null);
+			if (acquired) {
+				return async () => {
+					if (expires > Date.now()) return this.redisClient.del(key);
+					return undefined;
+				};
+			}
+			await new Promise<void>(resolve => setTimeout(resolve, retryDelay));
+		}
 	}
 
 	/**

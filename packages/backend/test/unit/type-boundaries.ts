@@ -89,7 +89,7 @@ describe('Validated boundaries and generated API contracts', () => {
 			await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
 		}
 	});
-	it('honors the Redis lock custom promisifier and releases competing locks', async () => {
+	it('acquires and releases competing locks', async () => {
 		const config = loadConfig();
 		const client = new Redis({ host: config.redis.host, port: config.redis.port, db: config.redis.db ?? 0, password: config.redis.pass });
 		const service = new AppLockService(client);
