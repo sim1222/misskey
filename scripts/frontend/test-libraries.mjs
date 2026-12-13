@@ -19,10 +19,41 @@ import zoomPlugin from 'chartjs-plugin-zoom';
 import 'chartjs-adapter-date-fns';
 import { createApp, h, ref, nextTick } from 'vue';
 import Draggable from 'vuedraggable';
+import autosize from 'autosize';
+import Cropper from 'cropperjs';
 Chart.register(zoomPlugin);
 let chart, app, items, events;
 const rounded = value => Math.round(value * 100) / 100;
 window.libraryFixture = {
+ autosize,
+ async crop() {
+  const source = document.createElement('canvas');
+  source.width = 400;
+  source.height = 200;
+  const context = source.getContext('2d');
+  context.fillStyle = '#ff0000';
+  context.fillRect(100, 0, 200, 200);
+  document.body.innerHTML = '<div style="width:400px;height:200px"><img style="display:none"></div>';
+  const image = document.querySelector('img');
+  image.src = source.toDataURL();
+  await image.decode();
+  const cropper = new Cropper(image);
+  cropper.getCropperCanvas().style.height = '200px';
+  const selection = cropper.getCropperSelection();
+  selection.aspectRatio = selection.initialAspectRatio = 1;
+  selection.outlined = true;
+  const target = cropper.getCropperImage();
+  await target.$ready();
+  target.$center('contain');
+  selection.$center();
+  const canvas = await selection.$toCanvas();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve));
+  return {
+   size: [canvas.width, canvas.height],
+   center: [...canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data],
+   type: blob.type,
+  };
+ },
  chart(type) {
   chart?.destroy(); document.body.innerHTML = '<canvas width="640" height="320"></canvas>';
   chart = new Chart(document.querySelector('canvas'), {
@@ -65,6 +96,31 @@ window.libraryFixture = {
  await page.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
  await page.goto(base);try{await page.waitForFunction(()=>!!window.libraryFixture,undefined,{timeout:5000});}catch(error){throw new Error('Library fixture failed: '+JSON.stringify(errors),{cause:error});}
  const observations={};
+ const heights = await page.evaluate(() => {
+  const field = document.createElement('textarea');
+  field.style.cssText = 'box-sizing:border-box;border:none;padding:16px 16px 0;min-height:80px;width:360px;resize:none;font:16px/20px monospace';
+  document.body.append(field);
+  window.libraryFixture.autosize(field);
+  const input = text => {
+   field.value = text;
+   field.dispatchEvent(new Event('input'));
+   return field.offsetHeight;
+  };
+  const initial = field.offsetHeight;
+  const multiline = input('a\nb\nc\nd\ne');
+  const shrunk = input('a');
+  const wide = input('x'.repeat(120));
+  field.style.width = '140px';
+  window.dispatchEvent(new Event('resize'));
+  const narrow = field.offsetHeight;
+  field.style.maxHeight = '120px';
+  const capped = input('x'.repeat(200));
+  const scrollable = getComputedStyle(field).overflowY === 'scroll';
+  return { initial, multiline, shrunk, wrapped: narrow > wide, capped, scrollable };
+ });
+ assert.deepEqual(heights, { initial: 80, multiline: 116, shrunk: 80, wrapped: true, capped: 120, scrollable: true });
+ const crop = await page.evaluate(() => window.libraryFixture.crop());
+ assert.deepEqual(crop, { size: [100, 100], center: [255, 0, 0, 255], type: 'image/png' });
  for(const type of ['line','bar']){
   await page.evaluate(type=>window.libraryFixture.chart(type),type);
   const initial=await page.evaluate(()=>window.libraryFixture.readChart());
@@ -75,6 +131,11 @@ window.libraryFixture = {
   assert.ok(zoomed.scales.x.min>initial.scales.x.min);assert.ok(zoomed.scales.x.max<initial.scales.x.max);
   await page.evaluate(()=>window.libraryFixture.resetZoom());
   const reset=await page.evaluate(()=>window.libraryFixture.readChart());assert.deepEqual(reset,initial);
+  await page.locator('canvas').dispatchEvent('wheel', { clientX: 320, clientY: 160, deltaY: -100, cancelable: true });
+  const wheel = await page.evaluate(() => window.libraryFixture.readChart());
+  assert.ok(wheel.scales.x.min > initial.scales.x.min && wheel.scales.x.max < initial.scales.x.max);
+  await page.evaluate(() => window.libraryFixture.resetZoom());
+  assert.deepEqual(await page.evaluate(() => window.libraryFixture.readChart()), initial);
   observations[type]={initial,tooltip,zoomed,reset};
  }
  await page.evaluate(()=>window.libraryFixture.mountDrag());await page.evaluate(()=>window.libraryFixture.tick());
@@ -87,5 +148,5 @@ window.libraryFixture = {
  else assert.deepEqual(observations,JSON.parse(await readFile(baseline,'utf8')),'Frontend dependency behavior changed');
  const reportDirectory=process.env.FRONTEND_REPORT_DIR??resolve(root,'.maintenance-frontend/latest');await mkdir(reportDirectory,{recursive:true});
  await writeFile(join(reportDirectory,'library-compatibility.json'),JSON.stringify({observations,errors},null,2)+'\n');
- console.log('Frontend libraries: line/bar rendering, tooltips, zoom/reset and actual drag reorder passed');
+ console.log('Frontend libraries: autosizing, cropping, line/bar rendering, tooltips, zoom/reset and actual drag reorder passed');
 }finally{await browser?.close();if(server)await new Promise(ok=>server.close(ok));await rm(directory,{recursive:true,force:true});}
