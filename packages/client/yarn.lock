@@ -131,12 +131,12 @@
   resolved "https://registry.yarnpkg.com/@cropper/utils/-/utils-2.3.1.tgz#cdd0101864d9feb06ccff74da4b7eb8dc03300a1"
   integrity sha512-b5qFTwws/osx0asIGLK1V//hdL08frGvfpi6s+p6zj5XH05ofVcz0Xl+Tot7sUx12pbfhhAlsquQTOJ1IsOoFw==
 
-"@discordapp/twemoji@15.1.0":
-  version "15.1.0"
-  resolved "https://registry.yarnpkg.com/@discordapp/twemoji/-/twemoji-15.1.0.tgz#f98bb4d831375d63787821f13c240e000807b808"
-  integrity sha512-QdpV4ifTONAXvDjRrMohausZeGrQ1ac/Ox6togUh6Xl3XKJ/KAaMMuAEi0qsb0wDwoVTSZBll5Y6+N3hB2ktBw==
+"@discordapp/twemoji@17.0.3":
+  version "17.0.3"
+  resolved "https://registry.yarnpkg.com/@discordapp/twemoji/-/twemoji-17.0.3.tgz#7d2b5d663bf4994e1ae5d9d4cac66cf8ccc5c96c"
+  integrity sha512-vSfSVq5y1bsvS9Qyp71yp2lsltM6RnTuoXpJ9UndzFLiur7foa8CfkjWkwJjWIUcOcnaG10fYOnPw9D9Vt79vg==
   dependencies:
-    "@twemoji/parser" "15.1.0"
+    "@twemoji/parser" "17.0.2"
     fs-extra "^8.0.1"
     jsonfile "^5.0.0"
     universalify "^0.1.2"
@@ -597,10 +597,10 @@
     stringz "2.1.0"
     uuid "7.0.3"
 
-"@twemoji/parser@15.1.0":
-  version "15.1.0"
-  resolved "https://registry.yarnpkg.com/@twemoji/parser/-/parser-15.1.0.tgz#ad83b69fcd1fbcb705022f2b85d73e127ad5f335"
-  integrity sha512-3HTiSxPvkWUJ4kZeCvwyKlIwkpTUfBOk6igpBBRQni58ceQMv5YK4smkc8vX/eqOlMMNER/9qobv+Q6Q8LVrqA==
+"@twemoji/parser@17.0.2":
+  version "17.0.2"
+  resolved "https://registry.yarnpkg.com/@twemoji/parser/-/parser-17.0.2.tgz#c95ef324565eaa402a231eced895614e29c2b483"
+  integrity sha512-X/P7pHsGOxnrupQYUVetIeuxBGgffFu8CLwoPMMjH9CWmQvlXiCpbTW/BXxMOCWXQojgHdmgdvm6IsCqAQ5nxA==
 
 "@types/estree@^1.0.0", "@types/estree@^1.0.6":
   version "1.0.9"
