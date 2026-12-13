@@ -11,7 +11,7 @@ import favicon from 'koa-favicon';
 import views from '@ladjs/koa-views';
 import sharp from 'sharp';
 import { createBullBoard } from '@bull-board/api';
-import { BullAdapter } from '@bull-board/api/bullAdapter.js';
+import { BullAdapter } from '@bull-board/api/bullAdapter';
 import { KoaAdapter } from '@bull-board/koa';
 import { In, IsNull } from 'typeorm';
 import type { Config } from '@/config.js';
