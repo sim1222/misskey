@@ -13,6 +13,7 @@ it.each(['', 'igi=test'])('forwards the OAuth token during GitHub callback (cook
 		httpRequestService: { getJson },
 	});
 	const ctx = {
+		request: {},
 		path: '/gh/cb', method: 'GET', headers: { cookie }, cookies: { get: () => 'session' },
 		query: { code: 'fixture', state: 'test' }, throw: jest.fn(),
 	};
