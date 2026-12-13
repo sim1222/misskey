@@ -59,7 +59,7 @@
 		"gulp-replace": "1.1.4",
 		"gulp-terser": "2.1.0",
 		"js-yaml": "4.3.2",
-		"postcss": "8.5.31"
+		"postcss": "8.5.35"
 	},
 	"devDependencies": {
 		"@types/gulp": "4.0.17",
