@@ -27,6 +27,8 @@ it('preserves emoji ZIP entry names, metadata and bytes', async () => {
 });
 
 it('keeps the ASCII fallback and UTF-8 form of download names', () => {
+	expect(contentDisposition('attachment', 'path/a.txt')).toBe("attachment; filename=\"path_a.txt\"; filename*=UTF-8''a.txt");
+	expect(contentDisposition('inline', '')).toBe("inline; filename*=UTF-8''");
 	expect(contentDisposition('inline', 'file.jpg')).toBe('inline; filename="file.jpg"');
 	expect(contentDisposition('attachment', '猫 a.jpg')).toBe("attachment; filename=\"__a.jpg\"; filename*=UTF-8''%E7%8C%AB%20a.jpg");
 });
