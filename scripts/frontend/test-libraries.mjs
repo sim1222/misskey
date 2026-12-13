@@ -108,6 +108,9 @@ window.libraryFixture = {
   };
   const initial = field.offsetHeight;
   const multiline = input('a\nb\nc\nd\ne');
+  // Sending a message clears v-model without dispatching an input event.
+  field.value = '';
+  const cleared = field.offsetHeight;
   const shrunk = input('a');
   const wide = input('x'.repeat(120));
   field.style.width = '140px';
@@ -120,9 +123,9 @@ window.libraryFixture = {
   input('a');
   window.dispatchEvent(new Event('resize'));
   const detached = field.offsetHeight === capped;
-  return { initial, multiline, shrunk, wrapped: narrow > wide, capped, scrollable, detached };
+  return { initial, multiline, cleared, shrunk, wrapped: narrow > wide, capped, scrollable, detached };
  });
- assert.deepEqual(heights, { initial: 80, multiline: 116, shrunk: 80, wrapped: true, capped: 120, scrollable: true, detached: true });
+ assert.deepEqual(heights, { initial: 80, multiline: 116, cleared: 116, shrunk: 80, wrapped: true, capped: 120, scrollable: true, detached: true });
  const crop = await page.evaluate(() => window.libraryFixture.crop());
  assert.deepEqual(crop, { size: [100, 100], center: [255, 0, 0, 255], type: 'image/png' });
  for(const type of ['line','bar']){
