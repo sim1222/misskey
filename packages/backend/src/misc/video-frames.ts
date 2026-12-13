@@ -1,10 +1,44 @@
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { constants, existsSync } from 'node:fs';
+import { access, stat } from 'node:fs/promises';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { watch } from 'chokidar';
 
 const run = promisify(execFile);
+
+async function isExecutable(file: string): Promise<boolean> {
+	try {
+		await access(file, constants.X_OK);
+		return (await stat(file)).isFile();
+	} catch {
+		return false;
+	}
+}
+
+async function locate(tool: 'ffmpeg' | 'ffprobe'): Promise<string | undefined> {
+	const override = process.env[tool.toUpperCase() + '_PATH'];
+	if (override && await isExecutable(override)) return resolve(override);
+	const name = process.platform === 'win32' ? tool + '.exe' : tool;
+	for (const directory of process.env.PATH?.split(delimiter) ?? []) {
+		const candidate = resolve(directory, name);
+		if (await isExecutable(candidate)) return candidate;
+	}
+	if (tool === 'ffprobe') {
+		const encoder = await locate('ffmpeg');
+		if (encoder) {
+			const sibling = join(dirname(encoder), name);
+			if (await isExecutable(sibling)) return sibling;
+		}
+	}
+	return undefined;
+}
+
+async function videoTool(tool: 'ffmpeg' | 'ffprobe'): Promise<string> {
+	const binary = await locate(tool);
+	if (!binary) throw new Error('Cannot find ' + tool);
+	return binary;
+}
 
 type VideoStream = { width: number; height: number; duration?: string };
 type VideoMetadata = { streams: VideoStream[]; format: { duration?: string } };
@@ -21,13 +55,11 @@ export function thumbnailTime({ streams, format }: VideoMetadata): number {
 }
 
 export async function captureThumbnail(source: string, output: string): Promise<void> {
-	// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings also use the default.
-	const { stdout } = await run(process.env.FFPROBE_PATH || 'ffprobe', [
+	const { stdout } = await run(await videoTool('ffprobe'), [
 		'-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height,duration:format=duration',
 		'-of', 'json', '-i', source,
 	]);
-	// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings also use the default.
-	await run(process.env.FFMPEG_PATH || 'ffmpeg', [
+	await run(await videoTool('ffmpeg'), [
 		'-nostdin', '-loglevel', 'error', '-ss', String(thumbnailTime(JSON.parse(stdout))), '-i', source,
 		'-y', '-filter_complex', 'split=1[screen0]', '-vframes', '1', '-map', '[screen0]', output,
 	]);
@@ -40,6 +72,7 @@ export async function* extractFrames(source: string, cwd: string): AsyncGenerato
 		'metadata=mode=select:key=lavfi.blackframe.pblack:value=50:function=less',
 		'scale=w=299:h=299',
 	];
+	const encoder = await videoTool('ffmpeg');
 	const watcher = watch('.', { cwd });
 	let changed = Promise.withResolvers<void>();
 	let finished = false;
@@ -52,8 +85,7 @@ export async function* extractFrames(source: string, cwd: string): AsyncGenerato
 	const wake = () => changed.resolve();
 	// Watch events are hints. A just-consumed frame can disappear during the watcher's stat call.
 	watcher.on('add', wake).on('error', wake);
-	// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings also use the default.
-	const child = execFile(process.env.FFMPEG_PATH || 'ffmpeg', [
+	const child = execFile(encoder, [
 		'-nostdin', '-loglevel', 'error', '-skip_frame', 'nokey', '-lowres', '3', '-i', source, '-y',
 		'-an', '-vf', filters.join(','), '-f', 'image2', '-vsync', '0', join(cwd, '%d.png'),
 	], finish);
