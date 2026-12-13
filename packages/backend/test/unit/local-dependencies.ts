@@ -13,7 +13,11 @@ it('unflattens chart series into sibling and nested properties', async () => {
 
 it('converts international hostnames and matches literal local origins', () => {
 	const config = { url: 'https://my.test+local' };
-	expect(new UtilityService(config as any).toPuny('例え.テスト')).toBe('xn--r8jz45g.xn--zckzah');
+	const service = new UtilityService(config as any);
+	expect(service.toPunyNullable('BÜCHER.Example')).toBe('xn--bcher-kva.example');
+	expect(service.toPunyNullable(null)).toBeNull();
+	expect(service.toPunyNullable(undefined)).toBeNull();
+	expect(service.toPuny('例え.テスト')).toBe('xn--r8jz45g.xn--zckzah');
 	const resolver = Object.assign(Object.create(ApDbResolverService.prototype), { config });
 	expect(resolver.parseUri('https://MY.test+local/notes/123')).toMatchObject({ local: true, type: 'notes', id: '123' });
 	expect(resolver.parseUri('https://myXtestlocal/notes/123')).toMatchObject({ local: false });
