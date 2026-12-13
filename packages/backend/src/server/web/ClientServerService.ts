@@ -133,7 +133,26 @@ export class ClientServerService {
 			}
 		});
 
+		// Bull Board 4 retried only failed jobs and returned an empty object.
+		app.use(async (ctx, next) => {
+			if (ctx.method !== 'PUT' || !/^\/queue\/api\/queues\/[^/]+\/retry$/i.test(ctx.path)) return next();
+			ctx.path += '/failed';
+			await next();
+			if (ctx.status === 200) ctx.body = {};
+		});
+
 		const serverAdapter = new KoaAdapter();
+		const staffOperations = new Set([
+			'get /api/redis/stats',
+			'get /api/queues',
+			'get /api/queues/:queueName/:jobId/logs',
+			'put /api/queues/:queueName/clean/:queueStatus',
+			'put /api/queues/:queueName/pause',
+			'put /api/queues/:queueName/resume',
+			'put /api/queues/:queueName/:jobId/retry',
+			'put /api/queues/:queueName/:jobId/clean',
+			'put /api/queues/:queueName/:jobId/promote',
+		]);
 
 		createBullBoard({
 			queues: [
@@ -146,6 +165,15 @@ export class ClientServerService {
 				this.webhookDeliverQueue,
 			].map(q => new BullAdapter(q)),
 			serverAdapter,
+			options: {
+				// Check the matched route before validation or any queue operation.
+				handlerHooks: {
+					before: ({ method, route, request }) => ({
+						allow: staffOperations.has(method + ' ' + route) ||
+							(method === 'put' && route === '/api/queues/:queueName/retry/:queueStatus' && request.params.queueStatus === 'failed'),
+					}),
+				},
+			},
 		});
 
 		serverAdapter.setBasePath(bullBoardPath);
