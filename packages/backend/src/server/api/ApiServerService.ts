@@ -155,7 +155,7 @@ export class ApiServerService {
 		});
 
 		// Return 404 for unknown API
-		router.all('(.*)', async ctx => {
+		router.all('/{*path}', async ctx => {
 			ctx.status = 404;
 		});
 

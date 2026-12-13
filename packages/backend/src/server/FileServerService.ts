@@ -74,7 +74,7 @@ export class FileServerService {
 		});
 
 		router.get('/:key', ctx => this.sendDriveFile(ctx));
-		router.get('/:key/(.*)', ctx => this.sendDriveFile(ctx));
+		router.get('/:key/{*path}', ctx => this.sendDriveFile(ctx));
 
 		// Register router
 		app.use(router.routes());

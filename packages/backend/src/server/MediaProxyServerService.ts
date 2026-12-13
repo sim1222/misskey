@@ -44,7 +44,11 @@ export class MediaProxyServerService {
 		// Init router
 		const router = new Router();
 
-		router.get('/:url*', ctx => this.handler(ctx));
+		// Keep a trailing slash out of the capture and reject empty path segments.
+		router.get(['/*url/', '/{*url}'], async (ctx, next) => {
+			if (ctx.path.includes('//')) return next();
+			return this.handler(ctx);
+		});
 
 		// Register router
 		app.use(router.routes());

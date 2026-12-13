@@ -171,21 +171,21 @@ export class ClientServerService {
 
 		//#region static assets
 
-		router.get('/static-assets/(.*)', async ctx => {
+		router.get('/static-assets/{*path}', async ctx => {
 			await send(ctx as any, ctx.path.replace('/static-assets/', ''), {
 				root: staticAssets,
 				maxage: ms('7 days'),
 			});
 		});
 
-		router.get('/client-assets/(.*)', async ctx => {
+		router.get('/client-assets/{*path}', async ctx => {
 			await send(ctx as any, ctx.path.replace('/client-assets/', ''), {
 				root: clientAssets,
 				maxage: ms('7 days'),
 			});
 		});
 
-		router.get('/assets/(.*)', async ctx => {
+		router.get('/assets/{*path}', async ctx => {
 			await send(ctx as any, ctx.path.replace('/assets/', ''), {
 				root: assets,
 				maxage: ms('7 days'),
@@ -199,7 +199,7 @@ export class ClientServerService {
 			});
 		});
 
-		router.get('/twemoji/(.*)', async ctx => {
+		router.get('/twemoji/{*path}', async ctx => {
 			const path = ctx.path.replace('/twemoji/', '');
 
 			if (!path.match(/^[0-9a-f-]+\.svg$/)) {
@@ -215,7 +215,7 @@ export class ClientServerService {
 			});
 		});
 
-		router.get('/twemoji-badge/(.*)', async ctx => {
+		router.get('/twemoji-badge/{*path}', async ctx => {
 			const path = ctx.path.replace('/twemoji-badge/', '');
 
 			if (!path.match(/^[0-9a-f-]+\.png$/)) {
@@ -576,7 +576,7 @@ export class ClientServerService {
 		});
 
 		// Render base html for all requests
-		router.get('(.*)', async ctx => {
+		router.get('/{*path}', async ctx => {
 			const meta = await this.metaService.fetch();
 			await ctx.render('base', {
 				img: meta.bannerUrl,
