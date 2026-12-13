@@ -1,6 +1,6 @@
 {
   "name": "summaly",
-  "version": "2.7.0-misskey-maintain.2",
+  "version": "2.7.0-misskey-maintain.3",
   "description": "Get web page's summary",
   "author": "syuilo <syuilotan@yahoo.co.jp>",
   "license": "MIT",
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "cheerio": "0.22.0",
-    "debug": "4.3.3",
+    "debug": "4.4.3",
     "escape-regexp": "0.0.1",
     "got": "11.8.5",
     "html-entities": "2.3.2",
