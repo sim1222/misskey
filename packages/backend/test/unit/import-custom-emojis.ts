@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { jest } from '@jest/globals';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import { ImportCustomEmojisProcessorService } from '@/queue/processors/ImportCustomEmojisProcessorService.js';
 import type { DbUserImportJobData } from '@/queue/types.js';
 import type Bull from 'bull';
@@ -56,7 +56,7 @@ function createService(downloadUrl: (url: string, destination: string) => Promis
 async function writeZip(destination: string, entries: Array<{ name: string; content: string }>): Promise<void> {
 	await new Promise<void>((resolve, reject) => {
 		const output = fs.createWriteStream(destination);
-		const archive = archiver('zip');
+		const archive = new ZipArchive();
 		output.on('close', () => resolve());
 		output.on('error', reject);
 		archive.on('error', reject);

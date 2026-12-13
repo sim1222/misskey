@@ -43,7 +43,8 @@ export async function dependencyContracts(require) {
 	results.formats = ['2024-02-29T23:59:59.999Z', '2024-01-05T03:04:05Z', '1999-12-31T00:00:00Z'].map(value => ['HH:mm:ss', 'yyyy-MM-dd-HH-mm-ss'].map(pattern => date.format(date.parseISO(value), pattern)));
 	const { of, lastValueFrom, map, filter, toArray } = require('rxjs');
 	results.observable = await lastValueFrom(of(1, 2, 3, 4).pipe(filter(value => value % 2 === 0), map(value => value * 3), toArray()));
-	const archive = require('archiver')('zip', { zlib: { level: 9 }, forceLocalTime: false });
+	const { ZipArchive } = require('archiver');
+	const archive = new ZipArchive({ zlib: { level: 9 }, forceLocalTime: false });
 	const chunks = [];
 	archive.on('data', chunk => chunks.push(chunk));
 	const ended = once(archive, 'end');
