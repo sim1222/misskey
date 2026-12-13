@@ -12,9 +12,6 @@
     "build": "tsc",
     "test": "mocha --harmony"
   },
-  "devDependencies": {
-    "typescript": "4.5.3"
-  },
   "dependencies": {
     "cheerio": "0.22.0",
     "debug": "4.3.3",
