@@ -33,7 +33,6 @@
 		"insert-text-at-cursor": "0.3.0",
 		"json5": "2.2.3",
 		"katex": "0.19.0",
-		"lodash": "^4.17.21",
 		"matter-js": "0.20.0",
 		"mfm-js": "git+https://github.com/sim1222/mfm.js.git",
 		"misetehoshii": "https://github.com/melt-adzuki/misetehoshii",
