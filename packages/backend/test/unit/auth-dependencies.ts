@@ -15,6 +15,8 @@ const profiles = {
 it('verifies stored bcrypt hashes and round trips newly generated hashes', async () => {
 	const generated = await bcrypt.hash('fixture', 4);
 	expect(generated.startsWith('$2a$')).toBe(true);
+	expect(password.startsWith('$2a$')).toBe(true);
+	expect(await bcrypt.compare('猫🔑', '$2a$04$WweB9tnxMWK6roeCDYPQdORIbtfOKWo/ivSIz0igZY4/CNlVCc37K')).toBe(true);
 	for (const hash of [password, generated]) {
 		expect(await bcrypt.compare('fixture', hash)).toBe(true);
 		expect(await bcrypt.compare('wrong', hash)).toBe(false);
@@ -51,11 +53,13 @@ describe('SHA-1 TOTP with the RFC 6238 test secret', () => {
 	it.each([
 		['447589', false], ['903435', true], ['578337', true], ['328281', true],
 		['191635', true], ['184416', true], ['574561', false], ['invalid', false],
-	] as const)('sign-in permits two adjacent steps on either side (%s)', async (token, valid) => {
+		['328281', false, null], ['328281', false, 'bad-key'],
+	] as const)('sign-in permits two adjacent steps on either side (%s)', async (token, valid, stored = secret) => {
 		const signin = jest.fn();
 		const service = Object.assign(Object.create(SigninApiService.prototype), {
 			config: { url: 'https://example.test' }, usersRepository: { findOneBy: async () => user },
-			userProfilesRepository: profiles, rateLimiterService: { limit: async () => {} },
+			userProfilesRepository: { findOneByOrFail: async () => ({ password, twoFactorEnabled: true, twoFactorSecret: stored }) },
+			rateLimiterService: { limit: async () => {} },
 			idService: { genId: () => '2' }, signinsRepository: { insert: async () => {} }, signinService: { signin },
 		});
 		const ctx = { set() {}, ip: '127.0.0.1', request: { body: { username: 'alice', password: 'fixture', token } } };
