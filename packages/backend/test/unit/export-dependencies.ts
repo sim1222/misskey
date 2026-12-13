@@ -5,8 +5,67 @@ import { FeedService } from '@/server/web/FeedService.js';
 import { contentDisposition } from '@/misc/content-disposition.js';
 
 it('preserves emoji ZIP entry names, metadata and bytes', async () => {
-	const types = ['image/jpeg', 'image/png', 'image/svg+xml', 'image/gif', 'image/webp', 'image/avif', 'image/apng', null, 'unknown/test'];
-	const expected = ['0.jpeg', '1.png', '2.svg', '3.gif', '4.webp', '5.avif', '6.apng', '7.png', '8'];
+	const types = ['image/jpeg', 'image/png', 'image/svg+xml', 'image/gif', 'image/webp', 'image/avif', 'image/apng', null, 'unknown/test',
+		'image/hsj2',
+		' IMAGE/JPEG; charset=binary', 'application/mp4', 'text/markdown', 'application/pgp-signature', 'application/ecmascript', 'text/javascript'];
+	const expected = ['0.jpeg', '1.png', '2.svg', '3.gif', '4.webp', '5.avif', '6.apng', '7.png', '8',
+		'9.hsj2', '10.jpeg', '11.mp4s', '12.markdown', '13.asc', '14.es', '15'];
+	// The old database had no extension for these types.
+	for (const type of [
+		'application/appinstaller',
+		'application/appx',
+		'application/appxbundle',
+		'application/automationml-aml+xml',
+		'application/automationml-amlx+zip',
+		'application/cwl',
+		'application/dicom',
+		'application/fdf',
+		'application/msix',
+		'application/msixbundle',
+		'application/prs.xsf+xml',
+		'application/sql',
+		'application/vnd.autodesk.fbx',
+		'application/vnd.dcmp+xml',
+		'application/vnd.geogebra.slides',
+		'application/vnd.google-apps.drawing',
+		'application/vnd.google-apps.form',
+		'application/vnd.google-apps.jam',
+		'application/vnd.google-apps.map',
+		'application/vnd.google-apps.script',
+		'application/vnd.google-apps.site',
+		'application/vnd.gov.sk.xmldatacontainer+xml',
+		'application/vnd.ms-visio.viewer',
+		'application/vnd.nato.bindingdataobject+xml',
+		'application/vnd.procrate.brushset',
+		'application/vnd.procreate.brush',
+		'application/vnd.procreate.dream',
+		'application/vnd.pwg-xhtml-print+xml',
+		'application/x-blender',
+		'application/x-compressed',
+		'application/x-ipynb+json',
+		'application/x-zip-compressed',
+		'application/xfdf',
+		'application/zip+dotlottie',
+		'audio/aac',
+		'image/dpx',
+		'image/jaii',
+		'image/jais',
+		'image/jxl',
+		'image/pjpeg',
+		'image/x-adobe-dng',
+		'model/jt',
+		'model/prc',
+		'model/step',
+		'model/u3d',
+		'model/vnd.bary',
+		'model/vnd.cld',
+		'model/vnd.pytha.pyox',
+		'model/vnd.usda',
+		'text/wgsl',
+	]) {
+		expected.push(String(types.length));
+		types.push(type);
+	}
 	let archive: Buffer;
 	const service = new ExportCustomEmojisProcessorService(
 		{ host: 'example.test' } as any, { findOneBy: async () => ({ id: '1' }) } as any,
@@ -18,11 +77,11 @@ it('preserves emoji ZIP entry names, metadata and bytes', async () => {
 	const done = Promise.withResolvers<void>();
 	await Promise.all([service.process({ data: { user: { id: '1' } } } as any, done.resolve), done.promise]);
 	const { files } = await unzipper.Open.buffer(archive!);
-	expect(files.map(file => file.path).sort()).toEqual([...expected, 'meta.json']);
+	expect(files.map(file => file.path).sort()).toEqual([...expected, 'meta.json'].sort());
 	for (const file of files) {
 		const data = (await file.buffer()).toString();
 		if (file.path === 'meta.json') expect(JSON.parse(data).emojis.map((entry: { fileName: string }) => entry.fileName)).toEqual(expected);
-		else expect(data).toBe('data' + file.path[0]);
+		else expect(data).toBe('data' + file.path.split('.')[0]);
 	}
 });
 
