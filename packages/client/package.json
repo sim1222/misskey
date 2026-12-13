@@ -78,7 +78,6 @@
 		"eslint-plugin-import": "2.31.0",
 		"eslint-plugin-vue": "9.33.0",
 		"rollup": "4.65.0",
-		"start-server-and-test": "2.1.5",
 		"vue-tsc": "3.3.13"
 	}
 }
