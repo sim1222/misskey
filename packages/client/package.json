@@ -16,7 +16,6 @@
 		"@rollup/plugin-json": "6.1.0",
 		"@syuilo/aiscript": "0.11.1",
 		"@vitejs/plugin-vue": "6.0.10",
-		"@vue/compiler-sfc": "3.5.44",
 		"autobind-decorator": "2.4.0",
 		"autosize": "6.0.1",
 		"blurhash": "2.0.5",
