@@ -26,7 +26,7 @@ export async function dependencyContracts(require) {
 		return { network, range: cidr.toRange(), contains: ['192.0.2.0', '192.0.2.255', '192.0.3.0', '2001:db8::', '2001:db8::ffff', '2001:db9::'].map(ip => cidr.contains(ip)) };
 	});
 	results.ipHashPrefix = CIDR.createAddress('2001:db8:1234:5678:abcd::1').mask(64);
-	results.svg = ['<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>', '<?xml version="1.0"?><svg/>', '<html><svg/></html>', '<p>svg</p>', '', '<!DOCTYPE svg><svg/>', '<SVG/>', '<svg/>text'].map(require('is-svg'));
+	results.svg = ['<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>', '<?xml version="1.0"?><svg/>', '<html><svg/></html>', '<p>svg</p>', '', '<!DOCTYPE svg><svg/>', '<SVG/>', '<svg/>text'].map(input => require('is-svg').default(input));
 	const { JSDOM } = require('jsdom');
 	const parse5 = require('parse5');
 	results.html = ['<p>日本語 &amp; 🙂<br><b>bold</b>', '<table><tr><td>x', '<a href="https://example.test/?a=1&amp;b=2" rel="me">@alice</a>', '<p><div>x</div>y'].map(html => {

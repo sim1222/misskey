@@ -15,12 +15,12 @@ it('recognizes SVG documents and rejects other XML, binary data and oversize inp
 	try {
 		const path = join(dir, 'upload');
 		expect(await files.checkSvg(path)).toBe(false);
-		for (const svg of ['<svg/>', '<?xml version="1.0"?><svg/>', '<!--note--><svg><text>猫</text></svg>', '<!DOCTYPE svg><svg/>']) {
+		for (const svg of ['<svg/>', '<SVG/>', '<?xml version="1.0"?><svg/>', '<!--note--><svg><text>猫</text></svg>', '<!DOCTYPE svg><svg/>']) {
 			writeFileSync(path, svg);
 			expect(await files.checkSvg(path)).toBe(true);
 			expect(await files.detectType(path)).toEqual({ mime: 'image/svg+xml', ext: 'svg' });
 		}
-		for (const other of ['', '<html><svg/></html>', '<svg><path></svg>', '<SVG/>', '<p>svg</p>', Buffer.from([0, 1, 2]), '<svg/>' + ' '.repeat(1024 * 1024)]) {
+		for (const other of ['', '<html><svg/></html>', '<svg><path></svg>', '<svg/>text', '<p>svg</p>', Buffer.from([0, 1, 2]), '<svg/>' + ' '.repeat(1024 * 1024)]) {
 			writeFileSync(path, other);
 			expect(await files.checkSvg(path)).toBe(false);
 		}
