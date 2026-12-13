@@ -57,7 +57,6 @@
 	},
 	"devDependencies": {
 		"@types/autosize": "4.0.3",
-		"@types/escape-regexp": "0.0.3",
 		"@types/katex": "0.16.8",
 		"@types/matter-js": "0.20.2",
 		"@types/node": "24.19.2",
