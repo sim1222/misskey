@@ -125,7 +125,7 @@
 		"@types/escape-regexp": "0.0.3",
 		"@types/ioredis": "4.28.10",
 		"@types/jest": "30.0.0",
-		"@types/jsdom": "20.0.0",
+		"@types/jsdom": "30.0.0",
 		"@types/jsonld": "1.5.15",
 		"@types/koa": "2.15.2",
 		"@types/koa-bodyparser": "4.3.8",
