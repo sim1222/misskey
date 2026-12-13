@@ -191,6 +191,8 @@ export function createPostgreDataSource(config: Config) {
 			statement_timeout: 1000 * 10,
 			...config.db.extra,
 		},
+		// Preserve TypeORM 0.3 find filters. Matching SQL NULL requires IsNull().
+		invalidWhereValuesBehavior: { null: 'ignore', undefined: 'ignore' },
 		synchronize: process.env.NODE_ENV === 'test',
 		dropSchema: process.env.NODE_ENV === 'test',
 		cache: !config.db.disableCache && process.env.NODE_ENV !== 'test' ? { // dbをcloseしても何故かredisのコネクションが内部的に残り続けるようで、テストの際に支障が出るため無効にする(キャッシュも含めてテストしたいため本当は有効にしたいが...)
