@@ -125,6 +125,14 @@ export class ClientServerService {
 			await next();
 		});
 
+		// Koa 3 infers text/javascript for script assets, including the service worker.
+		app.use(async (ctx, next) => {
+			await next();
+			if (ctx.path.endsWith('.js') && ctx.response.get('Content-Type') === 'text/javascript; charset=utf-8') {
+				ctx.set('Content-Type', 'application/javascript; charset=utf-8');
+			}
+		});
+
 		const serverAdapter = new KoaAdapter();
 
 		createBullBoard({

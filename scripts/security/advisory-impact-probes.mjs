@@ -17,7 +17,7 @@ import { ServerResponse } from 'node:http';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 assert.ok(process.argv[2] && process.argv[3], 'Pass an isolated dependency directory and output JSON path');
 const requireProbe = createRequire(resolve(process.argv[2], 'package.json'));
-const versions = { typescript: '5.6.3', unzipper: '0.12.5', '@bull-board/koa': '4.3.1', koa: '2.16.4', otpauth: '9.6.0' };
+const versions = { typescript: '5.6.3', unzipper: '0.12.5', '@bull-board/koa': '4.3.1', koa: '3.3.0', otpauth: '9.6.0' };
 const manifest = JSON.parse(readFileSync(resolve(root, 'packages/backend/package.json'), 'utf8'));
 for (const [name, version] of Object.entries(versions)) {
  assert.equal(manifest.dependencies[name] ?? manifest.devDependencies[name], version, `Reassess probes after updating ${name}`);
