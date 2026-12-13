@@ -61,6 +61,21 @@ describe('URL preview preserves metadata and rejects unsafe network/content', ()
 	beforeAll(async () => {
 		target = createServer((req, res) => {
 			paths.push(req.url ?? '');
+			if (req.url === '/redirect-private') {
+				res.writeHead(302, { location: 'http://127.0.0.2/private' }).end();
+				return;
+			}
+			if (req.url === '/large' || req.url === '/chunked') {
+				res.setHeader('content-type', 'text/html');
+				if (req.url === '/large') {
+					res.setHeader('content-length', 10 * 1024 * 1024 + 1);
+					res.flushHeaders();
+					return;
+				}
+				res.write('<title>oversize</title>');
+				res.end(Buffer.alloc(10 * 1024 * 1024, 32));
+				return;
+			}
 			const page = pages[req.url ?? ''];
 			if (page) { res.writeHead(page.status ?? 200, { 'content-type': page.type }).end(page.body); return; }
 			res.setHeader('content-type', req.url === '/article' ? 'text/html; charset=utf-8' : 'image/png');
@@ -97,6 +112,13 @@ describe('URL preview preserves metadata and rejects unsafe network/content', ()
 		metadata.summalyProxy = 'https://proxy.example'; getJson.mockResolvedValue({ title: 'Example', url: 'https://article.example/', icon: url, thumbnail: url, player: { url, width: 640, height: 360 } });
 		expect(await fetchPreview()).toEqual({ title: 'Example', url: 'https://article.example/', icon: null, thumbnail: null, player: { url: null, width: 640, height: 360 } });
 	});
+	it.each(['/large', '/chunked', '/redirect-private'])('rejects unsafe or oversized preview %s', async path => {
+		expect(await fetchPreview(targetBase + path)).toEqual({});
+		expect(paths).toEqual([path]);
+		expect(logger.warn).toHaveBeenCalled();
+		if (path === '/redirect-private') expect(logger.warn.mock.calls.flat().join(' ')).toContain('Blocked outbound address: 127.0.0.2');
+	});
+
 	it('retains safe proxy responses byte for byte apart from existing image wrapping', async () => {
 		metadata.summalyProxy = 'https://proxy.example';
 		const summary = { title: 'Example', url: 'https://article.example/', icon: null, thumbnail: null, player: { url: 'https://player.example/?keep=1#fragment', width: 0, height: null } };
