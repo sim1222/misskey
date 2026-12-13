@@ -152,13 +152,13 @@
     "@smithy/types" "^4.21.0"
     tslib "^2.6.2"
 
-"@aws-sdk/lib-storage@3.1178.0":
-  version "3.1178.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/lib-storage/-/lib-storage-3.1178.0.tgz#6dbd946832f78f5bad9bd6845f12770feecda1a5"
-  integrity sha512-jbhhNLhmSValE3+opmT7zPppsWFRc/16d7p/dquBjmIoppsqP/8m3/TZSw9dR6dNiT2hEAeQZNDnMEdjr8OJ9w==
+"@aws-sdk/lib-storage@3.1189.0":
+  version "3.1189.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/lib-storage/-/lib-storage-3.1189.0.tgz#61c67ed7a617b996e57de4e377320677e1ea3e4b"
+  integrity sha512-Jv9nlBISt3UZ2qme5sL5g4J5NGWNSRqhxIPRbiTjrhLpMDtA021FuCQDrGX0dGOtAvYwBQzB2JwTD8mFtyydxA==
   dependencies:
-    "@smithy/core" "^3.41.1"
-    "@smithy/types" "^4.20.0"
+    "@smithy/core" "^3.42.0"
+    "@smithy/types" "^4.21.0"
     buffer "5.6.0"
     events "3.3.0"
     stream-browserify "3.0.0"
@@ -1408,7 +1408,7 @@
   dependencies:
     "@sinonjs/commons" "^3.0.1"
 
-"@smithy/core@^3.39.0", "@smithy/core@^3.41.1", "@smithy/core@^3.42.0":
+"@smithy/core@^3.39.0", "@smithy/core@^3.42.0":
   version "3.42.0"
   resolved "https://registry.yarnpkg.com/@smithy/core/-/core-3.42.0.tgz#eaf0d78f9cbdffad0fbbb8685f20866fb42f8641"
   integrity sha512-qyh3zXvxCWOLWa6cyQEsyEDDIwUoBExz6cp5Aj2LOwbO3mgrFB8POL0wggbCXRrUt7gRDkgmVH3w2TP/UBiuFA==
