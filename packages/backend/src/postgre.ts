@@ -198,6 +198,7 @@ export function createPostgreDataSource(config: Config) {
 		cache: !config.db.disableCache && process.env.NODE_ENV !== 'test' ? { // dbをcloseしても何故かredisのコネクションが内部的に残り続けるようで、テストの際に支障が出るため無効にする(キャッシュも含めてテストしたいため本当は有効にしたいが...)
 			type: 'ioredis',
 			options: {
+				protocol: 2,
 				host: config.redis.host,
 				port: config.redis.port,
 				family: config.redis.family == null ? 0 : config.redis.family,

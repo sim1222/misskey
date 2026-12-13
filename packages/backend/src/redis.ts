@@ -3,6 +3,7 @@ import { Config } from '@/config.js';
 
 export function createRedisConnection(config: Config): Redis {
 	return new Redis({
+		protocol: 2,
 		port: config.redis.port,
 		host: config.redis.host,
 		family: config.redis.family == null ? 0 : config.redis.family,
