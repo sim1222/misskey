@@ -87,6 +87,7 @@
 		"qrcode": "1.5.4",
 		"random-seed": "0.3.0",
 		"ratelimiter": "3.4.1",
+		"rdf-canonize": "3.4.0",
 		"re2": "1.27.2",
 		"redis-lock": "0.1.4",
 		"reflect-metadata": "0.1.13",
