@@ -8,7 +8,6 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 import net from 'node:net';
 import { dirname, join } from 'node:path';
-import { promisify } from 'node:util';
 import { cbor as encodeCbor, coseKey } from './webauthn.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -96,10 +95,10 @@ function cborShape(value) {
 }
 
 // i/2fa/key-done decodes the hex attestationObject, then the COSE key that follows the credential id in
-// authData, with promisify(cbor.decodeFirst). The attestation formats call Buffer methods (equals, toString)
+// authData, with cbor.decodeFirst. The attestation formats call Buffer methods (equals, toString)
 // on the byte strings and read the COSE key with Map#get, so the decoded types are part of the contract.
 async function cborContract(cbor) {
-	const decodeFirst = promisify(cbor.decodeFirst);
+	const decodeFirst = cbor.decodeFirst;
 	const key = coseKey({ x: Buffer.alloc(32, 0x11), y: Buffer.alloc(32, 0x22) });
 	const credentialId = Buffer.alloc(16, 0x33);
 	const idLength = Buffer.alloc(2);
