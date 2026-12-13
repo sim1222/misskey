@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { DownloadService } from '@/core/DownloadService.js';
 import { createServer, Agent } from 'node:http';
 import type { Server } from 'node:http';
@@ -103,6 +104,22 @@ describe('HTTP requests preserve normal routing while refusing SSRF', () => {
 	beforeAll(async () => {
 		server = createServer((req, res) => {
 			received.push(req.url ?? '');
+			if (req.url === '/gzip-length' || req.url === '/gzip-expanded') {
+				const limit = 1024;
+				res.setHeader('Content-Type', 'text/html');
+				res.setHeader('Content-Encoding', 'gzip');
+				if (req.url === '/gzip-length') {
+					res.setHeader('Content-Length', limit + 1);
+					res.flushHeaders();
+					// Send no body. A client waiting for data must fail the warning assertion.
+					res.setTimeout(1500, () => res.destroy());
+				} else {
+					const body = gzipSync(Buffer.alloc(limit + 1, 32));
+					res.setHeader('Content-Length', body.length);
+					res.end(body);
+				}
+				return;
+			}
 			if (req.url === '/redirect') { res.writeHead(302, { location: `http://127.0.0.2:${port}/private` }); res.end(); }
 			else if (req.url === '/chunks') { res.write('ab'); setTimeout(() => res.end('c'), 100); }
 			else res.end(JSON.stringify({ host: req.headers.host, path: req.url, method: req.method }));
@@ -112,6 +129,17 @@ describe('HTTP requests preserve normal routing while refusing SSRF', () => {
 	});
 	afterAll(async () => { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); });
 	beforeEach(() => received.splice(0));
+	it.each([
+		['/gzip-length', 'on response'],
+		['/gzip-expanded', 'on downloadProgress'],
+	])('checks compressed and expanded size limits for %s', async (path, phase) => {
+		const warn = jest.fn();
+		const downloads = new DownloadService({ ...loadConfig(), maxFileSize: 1024 }, service(['127.0.0.1/32']),
+			{ getLogger: () => ({ info() {}, warn }) } as any);
+		await expect(downloads.downloadTextFile('http://127.0.0.1:' + port + path)).rejects.toThrow();
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining(phase));
+	});
+
 	it('streams downloads through the guarded agents, including redirects and size checks', async () => {
 		const network = service(['127.0.0.1/32']);
 		const warn = jest.fn();
