@@ -15,6 +15,67 @@ import { DownloadService } from '@/core/DownloadService.js';
 import { QueueLoggerService } from '../QueueLoggerService.js';
 import type Bull from 'bull';
 
+// Keep ZIP names stable for every first-extension change from mime-db 1.52 to 1.54.
+const legacyExtensions = new Map<string, string | false>([
+	['application/appinstaller', false],
+	['application/appx', false],
+	['application/appxbundle', false],
+	['application/automationml-aml+xml', false],
+	['application/automationml-amlx+zip', false],
+	['application/cwl', false],
+	['application/dicom', false],
+	['application/ecmascript', 'es'],
+	['application/fdf', false],
+	['application/mp4', 'mp4s'],
+	['application/msix', false],
+	['application/msixbundle', false],
+	['application/pgp-signature', 'asc'],
+	['application/prs.xsf+xml', false],
+	['application/sql', false],
+	['application/vnd.autodesk.fbx', false],
+	['application/vnd.dcmp+xml', false],
+	['application/vnd.geogebra.slides', false],
+	['application/vnd.google-apps.drawing', false],
+	['application/vnd.google-apps.form', false],
+	['application/vnd.google-apps.jam', false],
+	['application/vnd.google-apps.map', false],
+	['application/vnd.google-apps.script', false],
+	['application/vnd.google-apps.site', false],
+	['application/vnd.gov.sk.xmldatacontainer+xml', false],
+	['application/vnd.ms-visio.viewer', false],
+	['application/vnd.nato.bindingdataobject+xml', false],
+	['application/vnd.procrate.brushset', false],
+	['application/vnd.procreate.brush', false],
+	['application/vnd.procreate.dream', false],
+	['application/vnd.pwg-xhtml-print+xml', false],
+	['application/x-blender', false],
+	['application/x-compressed', false],
+	['application/x-ipynb+json', false],
+	['application/x-zip-compressed', false],
+	['application/xfdf', false],
+	['application/zip+dotlottie', false],
+	['audio/aac', false],
+	['image/dpx', false],
+	['image/hsj2', 'hsj2'],
+	['image/jaii', false],
+	['image/jais', false],
+	['image/jpeg', 'jpeg'],
+	['image/jxl', false],
+	['image/pjpeg', false],
+	['image/x-adobe-dng', false],
+	['model/jt', false],
+	['model/prc', false],
+	['model/step', false],
+	['model/u3d', false],
+	['model/vnd.bary', false],
+	['model/vnd.cld', false],
+	['model/vnd.pytha.pyox', false],
+	['model/vnd.usda', false],
+	['text/javascript', false],
+	['text/markdown', 'markdown'],
+	['text/wgsl', false],
+]);
+
 @Injectable()
 export class ExportCustomEmojisProcessorService {
 	private logger: Logger;
@@ -80,8 +141,8 @@ export class ExportCustomEmojisProcessorService {
 		});
 
 		for (const emoji of customEmojis) {
-			const extension = mime.extension(emoji.type ?? 'image/png');
-			const ext = extension === 'jpg' ? 'jpeg' : extension;
+			const type = (emoji.type ?? 'image/png').trimStart().split(/[;\s]/, 1)[0].toLowerCase();
+			const ext = legacyExtensions.get(type) ?? mime.extension(type);
 			const fileName = emoji.name + (ext ? '.' + ext : '');
 			const emojiPath = path + '/' + fileName;
 			fs.writeFileSync(emojiPath, '', 'binary');
