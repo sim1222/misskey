@@ -8,7 +8,7 @@ import { root } from '../regression/harness.mjs';
 test('summaly security fork retains the exact upstream parsers, plugins and encoding behavior', async () => {
 	const directory = resolve(root, 'packages/backend/vendor/summaly');
 	const pkg = JSON.parse(await readFile(resolve(directory, 'package.json'), 'utf8'));
-	assert.equal(pkg.version, '2.7.0-misskey-maintain.7');
+	assert.equal(pkg.version, '2.7.0-misskey-maintain.8');
 	assert.equal(pkg.dependencies.got, '16.3.2');
 	const manifest = JSON.parse(await readFile(resolve(directory, 'upstream-sha256.json'), 'utf8'));
 	assert.equal(manifest.package, 'summaly@2.7.0');

@@ -103,8 +103,12 @@ async function getResponse(args) {
         if (args.typeFilter && !res.headers["content-type"]?.match(args.typeFilter)) {
             throw new Error(`Rejected by type filter ${res.headers["content-type"]}`);
         }
-        if (Number(res.headers["content-length"]) > MAX_RESPONSE_SIZE) {
-            throw new Error("maxSize exceeded on response");
+        // Got removes Content-Length from decoded headers. Inspect the wire headers first.
+        for (let i = 0; i < res.rawHeaders.length; i += 2) {
+            if (res.rawHeaders[i].toLowerCase() !== "content-length") continue;
+            if (Number(res.rawHeaders[i + 1]) > MAX_RESPONSE_SIZE) {
+                throw new Error("maxSize exceeded on response");
+            }
         }
         const chunks = [];
         let size = 0;

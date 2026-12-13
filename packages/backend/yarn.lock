@@ -7502,7 +7502,7 @@ strtok3@^10.3.4, strtok3@^10.6.3, strtok3@^10.8.0:
     "@tokenizer/token" "^0.3.0"
 
 "summaly@file:vendor/summaly":
-  version "2.7.0-misskey-maintain.7"
+  version "2.7.0-misskey-maintain.8"
   dependencies:
     cheerio "1.2.0"
     debug "4.4.3"
