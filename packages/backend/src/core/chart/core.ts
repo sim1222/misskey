@@ -4,7 +4,6 @@
  * Tests located in test/chart
  */
 
-import * as nestedProperty from 'nested-property';
 import { EntitySchema, LessThan, Between } from 'typeorm';
 import { dateUTC, isTimeSame, isTimeBefore, subtractTime, addTime } from '@/misc/prelude/time.js';
 import type Logger from '@/logger.js';
@@ -62,6 +61,8 @@ type Commit<S extends Schema> = {
 export type KVs<S extends Schema> = {
 	[K in keyof S]: number;
 };
+
+type ChartTree = { [key: string]: ChartTree | number[] };
 
 type ChartResult<T extends Schema> = {
 	[P in keyof T]: number[];
@@ -678,9 +679,16 @@ export default abstract class Chart<T extends Schema> {
 
 	public async getChart(span: 'hour' | 'day', amount: number, cursor: Date | null, group: string | null = null): Promise<Unflatten<ChartResult<T>>> {
 		const result = await this.getChartRaw(span, amount, cursor, group);
-		const object = {};
-		for (const [k, v] of Object.entries(result)) {
-			nestedProperty.set(object, k, v);
+		const object: ChartTree = {};
+		for (const [key, series] of Object.entries(result)) {
+			const parts = key.split('.');
+			const leaf = parts.pop()!;
+			let branch = object;
+			for (const part of parts) {
+				if (!Object.hasOwn(branch, part)) Object.defineProperty(branch, part, { value: {}, enumerable: true, writable: true, configurable: true });
+				branch = branch[part] as ChartTree;
+			}
+			Object.defineProperty(branch, leaf, { value: series, enumerable: true, writable: true, configurable: true });
 		}
 		return object as Unflatten<ChartResult<T>>;
 	}
