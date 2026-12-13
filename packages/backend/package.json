@@ -136,7 +136,6 @@
 		"@types/jsonld": "1.5.6",
 		"@types/koa": "2.15.2",
 		"@types/koa-bodyparser": "4.3.8",
-		"@types/koa-cors": "0.0.2",
 		"@types/koa-favicon": "2.0.21",
 		"@types/koa-logger": "3.1.2",
 		"@types/koa-mount": "4.0.1",
