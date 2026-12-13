@@ -10,8 +10,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.head = exports.get = exports.scpaping = void 0;
-const package_json_1 = require("../../package.json");
-const got_1 = require("got"), Got = got_1;
+const { once } = require("node:events");
 const status_error_1 = require("./status-error");
 const encoding_1 = require("./encoding");
 const cheerio = require("cheerio");
@@ -76,65 +75,48 @@ function head(url) {
     });
 }
 exports.head = head;
-function getResponse(args) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const timeout = RESPONSE_TIMEOUT;
-        const operationTimeout = OPERATION_TIMEOUT;
-        const req = (0, got_1.default)(args.url, {
-            method: args.method,
-            headers: args.headers,
-            body: args.body,
-            timeout: {
-                lookup: timeout,
-                connect: timeout,
-                secureConnect: timeout,
-                socket: timeout,
-                response: timeout,
-                send: timeout,
-                request: operationTimeout, // whole operation timeout
-            },
-            agent: requestContext.getStore(),
-            http2: false,
-            retry: 0,
-        });
-        return yield receiveResponce({ req, typeFilter: args.typeFilter });
+async function getResponse(args) {
+    const { default: got } = await import("got");
+    const req = got.stream(args.url, {
+        method: args.method,
+        headers: args.headers,
+        signal: AbortSignal.timeout(OPERATION_TIMEOUT),
+        timeout: {
+            lookup: RESPONSE_TIMEOUT,
+            connect: RESPONSE_TIMEOUT,
+            secureConnect: RESPONSE_TIMEOUT,
+            socket: RESPONSE_TIMEOUT,
+            response: RESPONSE_TIMEOUT,
+            send: RESPONSE_TIMEOUT,
+            request: OPERATION_TIMEOUT,
+        },
+        agent: requestContext.getStore(),
+        http2: false,
+        retry: { limit: 0 },
+        throwHttpErrors: false,
     });
-}
-function receiveResponce(args) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const req = args.req;
-        const maxSize = MAX_RESPONSE_SIZE;
-        req.on('response', (res) => {
-            var _a;
-            // Check html
-            if (args.typeFilter && !((_a = res.headers['content-type']) === null || _a === void 0 ? void 0 : _a.match(args.typeFilter))) {
-                req.cancel(`Rejected by type filter ${res.headers['content-type']}`);
-                return;
-            }
-            // 応答ヘッダでサイズチェック
-            const contentLength = res.headers['content-length'];
-            if (contentLength != null) {
-                const size = Number(contentLength);
-                if (size > maxSize) {
-                    req.cancel(`maxSize exceeded (${size} > ${maxSize}) on response`);
-                }
-            }
-        });
-        // 受信中のデータでサイズチェック
-        req.on('downloadProgress', (progress) => {
-            if (progress.transferred > maxSize && progress.percent !== 1) {
-                req.cancel(`maxSize exceeded (${progress.transferred} > ${maxSize}) on response`);
-            }
-        });
-        // 応答取得 with ステータスコードエラーの整形
-        const res = yield req.catch(e => {
-            if (e instanceof Got.HTTPError) {
-                throw new status_error_1.StatusError(`${e.response.statusCode} ${e.response.statusMessage}`, e.response.statusCode, e.response.statusMessage);
-            }
-            else {
-                throw e;
-            }
-        });
+    try {
+        const [res] = await once(req, "response");
+        if (!res.ok) {
+            throw new status_error_1.StatusError(`${res.statusCode} ${res.statusMessage}`, res.statusCode, res.statusMessage);
+        }
+        if (args.typeFilter && !res.headers["content-type"]?.match(args.typeFilter)) {
+            throw new Error(`Rejected by type filter ${res.headers["content-type"]}`);
+        }
+        if (Number(res.headers["content-length"]) > MAX_RESPONSE_SIZE) {
+            throw new Error("maxSize exceeded on response");
+        }
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+            size += chunk.length;
+            if (size > MAX_RESPONSE_SIZE) throw new Error("maxSize exceeded on download");
+            chunks.push(chunk);
+        }
+        res.rawBody = Buffer.concat(chunks, size);
+        res.body = res.rawBody.toString("utf8");
         return res;
-    });
+    } finally {
+        req.destroy();
+    }
 }

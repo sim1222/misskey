@@ -18,3 +18,15 @@ Changes:
 The package version must change whenever the vendored runtime changes, so Yarn
 cannot reuse an older local-package cache. JSON fields, plugins, encoding,
 timeouts and response limits have not been changed by this backport.
+
+## Dependency refresh
+
+Versions `2.7.0-misskey-maintain.3` through `.7` update debug, html-entities,
+iconv-lite, Cheerio and Got individually. The fork ships compiled JavaScript,
+so upstream development dependencies are omitted.
+
+The CommonJS adapter loads Got 16 dynamically and uses its stream API to
+inspect headers before reading any body. It rejects oversized Content-Length
+values and counts decompressed bytes up to 10 MiB. Requests retain the
+per-call agents, zero retries, 20-second phase timeouts and 60-second request
+timeout. Scrapers still receive a Buffer for charset detection.
