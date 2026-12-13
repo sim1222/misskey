@@ -1,4 +1,5 @@
 import * as crypto from 'node:crypto';
+import rdfCanonize from 'rdf-canonize';
 import { Inject, Injectable } from '@nestjs/common';
 import { HttpRequestService } from '@/core/HttpRequestService.js';
 import { ACTIVITY_CONTEXT, CONTEXTS } from './misc/contexts.js';
@@ -93,9 +94,12 @@ class LdSignature {
 	}
 
 	public async normalize(data: JsonLdDocument): Promise<string> {
-		const customLoader = this.getLoader();
-		return (await import('jsonld')).default.canonize(data, {
-			algorithm: 'URDNA2015', format: 'application/n-quads', documentLoader: customLoader, maxDeepIterations: 1000,
+		const dataset = await (await import('jsonld')).default.toRDF(data, {
+			documentLoader: this.getLoader(), safe: true, produceGeneralizedRdf: false,
+		});
+		// jsonld 9 aliases URDNA2015 to RDFC-1.0, changing the bytes signed for tab-containing literals.
+		return rdfCanonize.canonize(dataset, {
+			algorithm: 'URDNA2015', format: 'application/n-quads', maxDeepIterations: 1000,
 		});
 	}
 

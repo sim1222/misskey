@@ -58,7 +58,7 @@
 		"is-svg": "6.1.0",
 		"js-yaml": "5.6.0",
 		"jsdom": "31.3.0",
-		"jsonld": "8.1.0",
+		"jsonld": "9.0.0",
 		"koa": "2.16.4",
 		"koa-bodyparser": "4.4.1",
 		"koa-favicon": "2.1.0",
