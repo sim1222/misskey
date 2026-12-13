@@ -506,6 +506,11 @@
   resolved "https://registry.yarnpkg.com/@borewit/text-codec/-/text-codec-0.2.2.tgz#75025f735c0983b3a871668804a57387e3649375"
   integrity sha512-DDaRehssg1aNrH4+2hnj1B7vnUGEjU6OIlyRdkMd0aUdIUvKXrJfXsy8LVtXAy7DRvYVluWbMspsRhz2lcW0mQ==
 
+"@borewit/text-codec@^0.2.3":
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/@borewit/text-codec/-/text-codec-0.2.3.tgz#f5675fe4eae610670bbb635c6b75c6a4dd41ed73"
+  integrity sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==
+
 "@bull-board/api@4.3.1":
   version "4.3.1"
   resolved "https://registry.yarnpkg.com/@bull-board/api/-/api-4.3.1.tgz#dbb20b7152ac6880250dfc0e8cb00d0bdba5068b"
@@ -1573,13 +1578,14 @@
   dependencies:
     defer-to-connect "^2.0.1"
 
-"@tokenizer/inflate@^0.5.1":
-  version "0.5.1"
-  resolved "https://registry.yarnpkg.com/@tokenizer/inflate/-/inflate-0.5.1.tgz#d2b4171436928429e2766b70fdcaac6c592c76ae"
-  integrity sha512-56U2O6fDLFtqokwWh597IdeUgtM7j+TT9tb1soybhgA6cy163gAcVmoQr8H4Ud/CkgCkViwcuLyqtn6wYqw59Q==
+"@tokenizer/inflate@^0.6.0":
+  version "0.6.1"
+  resolved "https://registry.yarnpkg.com/@tokenizer/inflate/-/inflate-0.6.1.tgz#33a6408929b2cac1f64165d9b35620c00b931e7e"
+  integrity sha512-EuqSyHdOXN61cc5/rsW6uUn1TJZJGZr56jlkUbsLwVJ6uHgvwQyFkYfOCf+zzPFAYjftPk1WeJnEhpLVvzbm1A==
   dependencies:
     debug "^4.4.3"
-    token-types "^6.1.2"
+    strtok3 "^10.8.0"
+    token-types "^6.2.0"
 
 "@tokenizer/token@^0.3.0":
   version "0.3.0"
@@ -4386,13 +4392,13 @@ file-entry-cache@^6.0.1:
   dependencies:
     flat-cache "^3.0.4"
 
-file-type@22.2.0:
-  version "22.2.0"
-  resolved "https://registry.yarnpkg.com/file-type/-/file-type-22.2.0.tgz#f4e7119f03c9807e7bb840cfd61ce1131962060b"
-  integrity sha512-XmEVJsRpQMVYC+sWFW+FKAVo2P7/lPctDdWH4UQ1r6oxhdrTobnowdM3z+ZJ93a4J8D3yDpxX0bEvRuFev0vUQ==
+file-type@22.3.0:
+  version "22.3.0"
+  resolved "https://registry.yarnpkg.com/file-type/-/file-type-22.3.0.tgz#cb5ad3c202d48e0973f4f5e3c60b180045321f52"
+  integrity sha512-PrPedgnnWl5bWz3JHgar0QSzRvzeyFh7dZ9JpYOgcPZu4KALS9zw4MMa6qXRYyjeBsAlpaWB2boLuG991+0HIQ==
   dependencies:
-    "@tokenizer/inflate" "^0.5.1"
-    strtok3 "^10.5.0"
+    "@tokenizer/inflate" "^0.6.0"
+    strtok3 "^10.6.3"
     token-types "^6.1.2"
     uint8array-extras "^1.6.0"
 
@@ -8245,10 +8251,10 @@ strnum@^1.0.5:
   resolved "https://registry.yarnpkg.com/strnum/-/strnum-1.1.2.tgz#57bca4fbaa6f271081715dbc9ed7cee5493e28e4"
   integrity sha512-vrN+B7DBIoTTZjnPNewwhx6cBA/H+IS7rfW68n7XxC1y7uoiGQBxaKzqucGUgavX15dJgiGztLJ8vxuEzwqBdA==
 
-strtok3@^10.5.0:
-  version "10.6.2"
-  resolved "https://registry.yarnpkg.com/strtok3/-/strtok3-10.6.2.tgz#7fac1be17e83295b863399f01a843e962f4d648f"
-  integrity sha512-BkdixFFUt7r7LsX6aGNPVyYMLjW+M1USLlKPNbZsrZEmLFh5tGqhdfckKo6xgsZIJqdDD0CZGkeCJJwNWQIKQA==
+strtok3@^10.6.3, strtok3@^10.8.0:
+  version "10.9.0"
+  resolved "https://registry.yarnpkg.com/strtok3/-/strtok3-10.9.0.tgz#73644916ecd75225fc162b1e6d40d264cc866d5b"
+  integrity sha512-zj46JvEMz1lvN5R2YMPYTNg9nJLoJ47W/v6D22kv3Uvp8J54jWdU9oo8r18Dwy1C8FyFM99/PXX1HLs89HHGdw==
   dependencies:
     "@tokenizer/token" "^0.3.0"
 
@@ -8404,6 +8410,15 @@ token-types@^6.1.2:
   integrity sha512-dRXchy+C0IgK8WPC6xvCHFRIWYUbqqdEIKPaKo/AcTUNzwLTK6AH7RjdLWsEZcAN/TBdtfUw3PYEgPr5VPr6ww==
   dependencies:
     "@borewit/text-codec" "^0.2.1"
+    "@tokenizer/token" "^0.3.0"
+    ieee754 "^1.2.1"
+
+token-types@^6.2.0:
+  version "6.2.0"
+  resolved "https://registry.yarnpkg.com/token-types/-/token-types-6.2.0.tgz#0c32d85bb7918555e20c9002f2abcd4e7fe74fa5"
+  integrity sha512-s9euYHM//T3loJtbNUYdbAzsMlvKBeRS+XCLFy+UGosMQH19Hwjap5k19i4PPAEJJBsVIpMpVTxl4fIqCuNfUg==
+  dependencies:
+    "@borewit/text-codec" "^0.2.3"
     "@tokenizer/token" "^0.3.0"
     ieee754 "^1.2.1"
 
