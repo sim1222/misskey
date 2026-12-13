@@ -127,7 +127,7 @@ try {
 	];
 	const icons = await iconClasses(resolve(root, 'packages/client/src'));
 	const iconFaces = ['900 16px "Font Awesome 6 Free"', '400 16px "Font Awesome 6 Free"', '400 16px "Font Awesome 6 Brands"'];
-	// Records the glyph, font family and weight of every icon class the client source names, so an
+	// Records the glyph, font family, weight and advance at 64px of every icon class the client source names, so an
 	// icon that the bundled Font Awesome renames or drops shows even where no recorded screen uses it.
 	// The icons are rendered in a hidden container outside #misskey_app, which is removed afterwards.
 	const recordIconGlyphs = async page => {
@@ -137,6 +137,7 @@ try {
 			for (const icon of icons) {
 				const element = document.createElement('i');
 				element.className = icon;
+				element.style.fontSize = '64px';
 				container.append(element);
 			}
 			document.body.append(container);
@@ -156,7 +157,7 @@ try {
 				return {
 					glyphs: Object.fromEntries([...container.children].map(element => {
 						const style = getComputedStyle(element, '::before');
-						return [element.className, [codePoints(style.content), style.fontFamily, style.fontWeight]];
+						return [element.className, [codePoints(style.content), style.fontFamily, style.fontWeight, element.getBoundingClientRect().width]];
 					})),
 					loaded: Object.fromEntries(faces.map(face => [face, document.fonts.check(face)])),
 				};
