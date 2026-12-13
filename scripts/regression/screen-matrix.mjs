@@ -9,7 +9,7 @@ import { Observations, appVersion, verifyBaseline } from './observations.mjs';
 import { coverage } from './coverage.mjs';
 import { iconClasses } from './icon-classes.mjs';
 import { seedReadFixture } from './read-seed.mjs';
-import { anchorSides, chartDerivedSelector, clockWidgets, clockWidgetSelector, datePattern, deckProfile, fixedChartValues, liveCases, liveSelectors, maskDates, maskUuids, matrixPageCase, matrixPlugin, mfmInlineProperties, mfmNoteText, mfmRoots, miauthPath, overlayCases, overlaySelector, pluginOverlayCases, pseudoProperties, quadrantColor, rawSeedPaths, reactionBarSelector, reactionCases, routerRoutes, routeSkips, routeVisits, screenEmojiName, sentFrameShapes, sparkleParticles, styleProperties, themeSelects, widgetSvgs } from './screen-cases.mjs';
+import { anchorSides, chartDerivedSelector, clockWidgets, clockWidgetSelector, datePattern, deckProfile, fixedChartValues, iconStyleForDigest, liveCases, liveSelectors, maskDates, maskUuids, matrixPageCase, matrixPlugin, mfmInlineProperties, mfmNoteText, mfmRoots, miauthPath, overlayCases, overlaySelector, pluginOverlayCases, pseudoProperties, quadrantColor, rawSeedPaths, reactionBarSelector, reactionCases, routerRoutes, routeSkips, routeVisits, screenEmojiName, sentFrameShapes, sparkleParticles, styleProperties, themeSelects, widgetSvgs } from './screen-cases.mjs';
 
 /**
  * Screen matrix: renders the main client screens for several viewers, locales
@@ -126,7 +126,10 @@ try {
 		{ ...viewerEn, name: 'viewer desktop en themes', screens: [['settings theme', '/settings/theme', { themes: true }]] },
 	];
 	const icons = await iconClasses(resolve(root, 'packages/client/src'));
-	const iconFaces = ['900 16px "Font Awesome 6 Free"', '400 16px "Font Awesome 6 Free"', '400 16px "Font Awesome 6 Brands"'];
+	// Screen comparison also runs this harness against the previous checkout.
+	const fontPackage = JSON.parse(await readFile(resolve(root, 'packages/client/node_modules/@fortawesome/fontawesome-free/package.json'), 'utf8'));
+	const iconMajor = Number(fontPackage.version.split('.')[0]);
+	const iconFaces = [`900 16px "Font Awesome ${iconMajor} Free"`, `400 16px "Font Awesome ${iconMajor} Free"`, `400 16px "Font Awesome ${iconMajor} Brands"`];
 	// Records the glyph, font family, weight and advance at 64px of every icon class the client source names, so an
 	// icon that the bundled Font Awesome renames or drops shows even where no recorded screen uses it.
 	// The icons are rendered in a hidden container outside #misskey_app, which is removed afterwards.
@@ -145,7 +148,7 @@ try {
 				// Lay the icons out so that their fonts start loading before waiting for them.
 				void container.offsetWidth;
 				await document.fonts.ready;
-				await Promise.all(faces.map(face => document.fonts.load(face)));
+				const fonts = await Promise.all(faces.map(face => document.fonts.load(face)));
 				// A computed content is "none", "normal" or a quoted CSS string that may carry escapes.
 				const codePoints = content => {
 					if (['none', 'normal'].includes(content)) return 'none';
@@ -159,7 +162,7 @@ try {
 						const style = getComputedStyle(element, '::before');
 						return [element.className, [codePoints(style.content), style.fontFamily, style.fontWeight, element.getBoundingClientRect().width]];
 					})),
-					loaded: Object.fromEntries(faces.map(face => [face, document.fonts.check(face)])),
+					loaded: Object.fromEntries(faces.map((face, index) => [face, fonts[index].length > 0 && document.fonts.check(face)])),
 				};
 			} finally {
 				container.remove();
@@ -239,7 +242,7 @@ try {
 		// Sparkline gradients are referenced by ids generated per render.
 		const volatile = text => maskUuids(maskDates(text));
 		const masked = value => Object.fromEntries(Object.entries(o.normalize(value)).map(([key, item]) => [key, typeof item === 'string' ? volatile(item) : item]));
-		const normalize = rows => rows.map(element => ({ ...element, text: maskDates(o.normalize(element.text)), attributes: masked(element.attributes), state: masked(element.state), pseudo: Object.fromEntries(Object.entries(element.pseudo).map(([name, value]) => [name, masked(value)])), style: masked(element.style) }));
+		const normalize = rows => rows.map(element => ({ ...element, text: maskDates(o.normalize(element.text)), attributes: masked(element.attributes), state: masked(element.state), pseudo: Object.fromEntries(Object.entries(element.pseudo).map(([name, value]) => [name, iconStyleForDigest(masked(value), iconMajor)])), style: iconStyleForDigest(masked(element.style), iconMajor) }));
 		const normalized = normalize(elements);
 		const recorded = overlay ? normalize(overlay) : normalized;
 		if (name === 'admin desktop en admin') {

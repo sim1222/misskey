@@ -12,7 +12,7 @@
 	},
 	"dependencies": {
 		"@discordapp/twemoji": "17.0.3",
-		"@fortawesome/fontawesome-free": "6.7.2",
+		"@fortawesome/fontawesome-free": "7.3.1",
 		"@rollup/plugin-json": "6.2.0",
 		"@rollup/pluginutils": "5.6.1",
 		"@syuilo/aiscript": "0.11.1",
