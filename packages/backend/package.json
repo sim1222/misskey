@@ -60,7 +60,6 @@
 		"is-svg": "4.4.0",
 		"js-yaml": "4.3.2",
 		"jsdom": "20.0.3",
-		"json5-loader": "4.0.1",
 		"jsonld": "8.1.0",
 		"koa": "2.16.4",
 		"koa-bodyparser": "4.4.1",
