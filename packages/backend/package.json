@@ -14,8 +14,7 @@
 	},
 	"resolutions": {
 		"lodash": "^4.17.21",
-		"summaly/koa": "2.16.4",
-		"@types/koa": "2.15.2"
+		"summaly/koa": "2.16.4"
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "3.1189.0",
@@ -121,7 +120,7 @@
 		"@types/jest": "30.0.0",
 		"@types/jsdom": "30.0.0",
 		"@types/jsonld": "1.5.15",
-		"@types/koa": "2.15.2",
+		"@types/koa": "3.0.6",
 		"@types/koa-favicon": "2.0.21",
 		"@types/koa-logger": "3.1.2",
 		"@types/koa-mount": "4.0.1",
