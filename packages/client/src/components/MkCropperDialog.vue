@@ -28,7 +28,8 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 import * as misskey from '@/misskey';
-import Cropper from 'cropperjs';
+import type Cropper from 'cropperjs';
+import { createImageCropper } from '@/scripts/image-cropper';
 import tinycolor from 'tinycolor2';
 import XModalWindow from '@/components/MkModalWindow.vue';
 import * as os from '@/os';
@@ -95,17 +96,13 @@ const onImageLoad = () => {
 
 onMounted(() => {
 	if (imgEl.value == null) return;
-	cropper = new Cropper(imgEl.value, {
-	});
+	cropper = createImageCropper(imgEl.value, props.aspectRatio);
 
 	const computedStyle = getComputedStyle(document.documentElement);
 
 	const selection = cropper.getCropperSelection();
- if (!selection) return;
+	if (!selection) return;
 	selection.themeColor = tinycolor(computedStyle.getPropertyValue('--accent')).toHexString();
-	selection.aspectRatio = props.aspectRatio;
-	selection.initialAspectRatio = props.aspectRatio;
-	selection.outlined = true;
 
 	window.setTimeout(() => {
 		cropper?.getCropperImage()?.$center('contain');
