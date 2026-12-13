@@ -125,7 +125,7 @@
 		"@swc/jest": "0.2.39",
 		"@types/archiver": "5.3.1",
 		"@types/bcryptjs": "2.4.2",
-		"@types/escape-regexp": "0.0.1",
+		"@types/escape-regexp": "0.0.3",
 		"@types/fluent-ffmpeg": "2.1.20",
 		"@types/ioredis": "4.28.10",
 		"@types/jest": "30.0.0",
