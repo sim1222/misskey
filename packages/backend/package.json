@@ -145,7 +145,7 @@
 		"@types/node": "24.19.5",
 		"@types/oauth": "0.9.6",
 		"@types/pg": "8.23.1",
-		"@types/pug": "2.0.6",
+		"@types/pug": "2.0.10",
 		"@types/punycode": "2.1.0",
 		"@types/qrcode": "1.5.0",
 		"@types/random-seed": "0.3.3",
