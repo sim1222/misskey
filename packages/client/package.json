@@ -14,6 +14,7 @@
 		"@discordapp/twemoji": "15.1.0",
 		"@fortawesome/fontawesome-free": "6.7.2",
 		"@rollup/plugin-json": "6.1.0",
+		"@rollup/pluginutils": "5.6.1",
 		"@syuilo/aiscript": "0.11.1",
 		"@vitejs/plugin-vue": "6.0.10",
 		"autobind-decorator": "2.4.0",
