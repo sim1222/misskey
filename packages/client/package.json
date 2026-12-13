@@ -28,7 +28,6 @@
 		"compare-versions": "6.1.1",
 		"cropperjs": "2.0.0-beta",
 		"date-fns": "4.1.0",
-		"escape-regexp": "0.0.1",
 		"eventemitter3": "5.0.4",
 		"idb-keyval": "6.3.0",
 		"insert-text-at-cursor": "0.3.0",
