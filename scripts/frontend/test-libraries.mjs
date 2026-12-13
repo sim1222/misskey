@@ -19,13 +19,13 @@ import zoomPlugin from 'chartjs-plugin-zoom';
 import 'chartjs-adapter-date-fns';
 import { createApp, h, ref, nextTick } from 'vue';
 import Draggable from 'vuedraggable';
-import autosize from 'autosize';
+import { fitTextarea } from '../src/scripts/fit-textarea';
 import Cropper from 'cropperjs';
 Chart.register(zoomPlugin);
 let chart, app, items, events;
 const rounded = value => Math.round(value * 100) / 100;
 window.libraryFixture = {
- autosize,
+ fitTextarea,
  async crop() {
   const source = document.createElement('canvas');
   source.width = 400;
@@ -100,7 +100,7 @@ window.libraryFixture = {
   const field = document.createElement('textarea');
   field.style.cssText = 'box-sizing:border-box;border:none;padding:16px 16px 0;min-height:80px;width:360px;resize:none;font:16px/20px monospace';
   document.body.append(field);
-  window.libraryFixture.autosize(field);
+  const stop = window.libraryFixture.fitTextarea(field);
   const input = text => {
    field.value = text;
    field.dispatchEvent(new Event('input'));
@@ -116,9 +116,13 @@ window.libraryFixture = {
   field.style.maxHeight = '120px';
   const capped = input('x'.repeat(200));
   const scrollable = getComputedStyle(field).overflowY === 'scroll';
-  return { initial, multiline, shrunk, wrapped: narrow > wide, capped, scrollable };
+  stop();
+  input('a');
+  window.dispatchEvent(new Event('resize'));
+  const detached = field.offsetHeight === capped;
+  return { initial, multiline, shrunk, wrapped: narrow > wide, capped, scrollable, detached };
  });
- assert.deepEqual(heights, { initial: 80, multiline: 116, shrunk: 80, wrapped: true, capped: 120, scrollable: true });
+ assert.deepEqual(heights, { initial: 80, multiline: 116, shrunk: 80, wrapped: true, capped: 120, scrollable: true, detached: true });
  const crop = await page.evaluate(() => window.libraryFixture.crop());
  assert.deepEqual(crop, { size: [100, 100], center: [255, 0, 0, 255], type: 'image/png' });
  for(const type of ['line','bar']){

@@ -18,7 +18,6 @@
 		"@syuilo/aiscript": "0.11.1",
 		"@vitejs/plugin-vue": "6.0.10",
 		"autobind-decorator": "2.4.0",
-		"autosize": "6.0.1",
 		"blurhash": "2.0.5",
 		"broadcast-channel": "7.4.0",
 		"browser-image-resizer": "git+https://github.com/misskey-dev/browser-image-resizer#v2.2.1-misskey.2",
