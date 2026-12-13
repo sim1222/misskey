@@ -77,7 +77,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 				order: {
 					id: -1,
 				},
-				relations: ['user', 'user.avatar', 'user.banner', 'note'],
+				relations: { user: { avatar: true, banner: true }, note: true },
 			});
 
 			return await this.noteReactionEntityService.packMany(reactions, me);

@@ -101,7 +101,7 @@ export class AntennaService implements OnApplicationShutdown {
 				where: {
 					muterId: antenna.userId,
 				},
-				select: ['muteeId'],
+				select: { muteeId: true },
 			});
 	
 			// Copy

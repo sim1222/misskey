@@ -123,7 +123,7 @@ export class ApiServerService {
 
 		router.get('/v1/instance/peers', async ctx => {
 			const instances = await this.instancesRepository.find({
-				select: ['host'],
+				select: { host: true },
 			});
 
 			ctx.body = instances.map(instance => instance.host);

@@ -330,7 +330,7 @@ export default class Connection {
 			where: {
 				followerId: this.user!.id,
 			},
-			select: ['followeeId'],
+			select: { followeeId: true },
 		});
 
 		this.following = new Set<string>(followings.map(x => x.followeeId));
@@ -341,7 +341,7 @@ export default class Connection {
 			where: {
 				muterId: this.user!.id,
 			},
-			select: ['muteeId'],
+			select: { muteeId: true },
 		});
 
 		this.muting = new Set<string>(mutings.map(x => x.muteeId));
@@ -352,7 +352,7 @@ export default class Connection {
 			where: {
 				blockeeId: this.user!.id,
 			},
-			select: ['blockerId'],
+			select: { blockerId: true },
 		});
 
 		this.blocking = new Set<string>(blockings.map(x => x.blockerId));
@@ -363,7 +363,7 @@ export default class Connection {
 			where: {
 				followerId: this.user!.id,
 			},
-			select: ['followeeId'],
+			select: { followeeId: true },
 		});
 
 		this.followingChannels = new Set<string>(followings.map(x => x.followeeId));
