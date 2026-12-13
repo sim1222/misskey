@@ -71,7 +71,7 @@ export default defineConfig({
 		'object-curly-spacing': ['error', 'always'],
 		'space-infix-ops': 'error',
 		'space-before-blocks': 'error',
-		'id-denylist': ['error', 'e'],
+		'id-denylist': ['error', 'window', 'e'],
 		'no-shadow': ['warn', { builtinGlobals: true }],
 		'@typescript-eslint/no-unnecessary-condition': 'warn',
 		'@typescript-eslint/no-require-imports': 'warn',
