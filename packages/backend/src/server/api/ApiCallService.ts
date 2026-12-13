@@ -147,6 +147,7 @@ export class ApiCallService implements OnApplicationShutdown {
 				limitActor = getIpHash(ctx!.ip);
 			}
 
+			// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings also use the default.
 			const limit = { ...ep.meta.limit, key: ep.meta.limit.key || ep.name };
 
 			// Rate limit

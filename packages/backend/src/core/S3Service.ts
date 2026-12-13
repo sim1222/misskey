@@ -34,6 +34,7 @@ export class S3Service {
 				accessKeyId: meta.objectStorageAccessKey,
 				secretAccessKey: meta.objectStorageSecretKey,
 			} : undefined,
+			// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings also use the default.
 			region: meta.objectStorageRegion || 'us-east-1',
 			forcePathStyle: !meta.objectStorageEndpoint	// AWS with endPoint omitted
 				? false

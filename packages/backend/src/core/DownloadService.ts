@@ -104,5 +104,4 @@ export class DownloadService {
 			cleanup();
 		}
 	}
-	
 }

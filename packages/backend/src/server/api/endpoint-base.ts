@@ -38,7 +38,6 @@ export abstract class Endpoint<T extends IEndpointMeta, Ps extends Schema> {
 				cleanup = () => {
 					fs.unlink(file.path, () => {});
 				};
-
 			}
 
 			if (!validate(params)) {

@@ -21,10 +21,12 @@ export function thumbnailTime({ streams, format }: VideoMetadata): number {
 }
 
 export async function captureThumbnail(source: string, output: string): Promise<void> {
+	// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings also use the default.
 	const { stdout } = await run(process.env.FFPROBE_PATH || 'ffprobe', [
 		'-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height,duration:format=duration',
 		'-of', 'json', '-i', source,
 	]);
+	// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings also use the default.
 	await run(process.env.FFMPEG_PATH || 'ffmpeg', [
 		'-nostdin', '-loglevel', 'error', '-ss', String(thumbnailTime(JSON.parse(stdout))), '-i', source,
 		'-y', '-filter_complex', 'split=1[screen0]', '-vframes', '1', '-map', '[screen0]', output,
@@ -50,6 +52,7 @@ export async function* extractFrames(source: string, cwd: string): AsyncGenerato
 	const wake = () => changed.resolve();
 	// Watch events are hints. A just-consumed frame can disappear during the watcher's stat call.
 	watcher.on('add', wake).on('error', wake);
+	// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings also use the default.
 	const child = execFile(process.env.FFMPEG_PATH || 'ffmpeg', [
 		'-nostdin', '-loglevel', 'error', '-skip_frame', 'nokey', '-lowres', '3', '-i', source, '-y',
 		'-an', '-vf', filters.join(','), '-f', 'image2', '-vsync', '0', join(cwd, '%d.png'),
