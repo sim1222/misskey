@@ -56,7 +56,6 @@
 		"vuedraggable": "4.1.0"
 	},
 	"devDependencies": {
-		"@types/autosize": "4.0.3",
 		"@types/matter-js": "0.20.2",
 		"@types/node": "24.19.5",
 		"@types/prismjs": "1.26.6",
