@@ -51,7 +51,8 @@ gulp.task('build:backend:script', () => {
 
 gulp.task('build:backend:style', () => {
 	return gulp.src(['./packages/backend/src/server/web/style.css', './packages/backend/src/server/web/bios.css', './packages/backend/src/server/web/cli.css'])
-		.pipe(postcss([cssnano({ preset: 'default' })]))
+		// Keep the splash offsets as longhands for browsers without inset support.
+		.pipe(postcss([cssnano({ browserslist: { query: 'defaults, Safari 14' } })]))
 		.pipe(gulp.dest('./packages/backend/built/server/web/'));
 });
 

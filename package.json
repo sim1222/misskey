@@ -52,7 +52,7 @@
 		"test:frontend:libraries": "node scripts/frontend/test-libraries.mjs"
 	},
 	"dependencies": {
-		"cssnano": "9.9.0",
+		"cssnano": "10.1.1",
 		"execa": "9.6.1",
 		"gulp": "5.0.1",
 		"gulp-postcss": "10.0.0",
