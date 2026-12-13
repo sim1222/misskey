@@ -2020,11 +2020,6 @@
   dependencies:
     "@types/node" "*"
 
-"@types/rename@1.0.7":
-  version "1.0.7"
-  resolved "https://registry.yarnpkg.com/@types/rename/-/rename-1.0.7.tgz#e26a97c2a3111de8ba1206029b0b26b702d36091"
-  integrity sha512-E9qapfghUGfBMi3jNhsmCKPIp3f2zvNKpaX1BDGLGJNjzpgsZ/RTx7NaNksFjGoJ+r9NvWF1NSM5vVecnNjVmw==
-
 "@types/responselike@^1.0.0":
   version "1.0.3"
   resolved "https://registry.yarnpkg.com/@types/responselike/-/responselike-1.0.3.tgz#cc29706f0a397cfe6df89debfe4bf5cea159db50"
