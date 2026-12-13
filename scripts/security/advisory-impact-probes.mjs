@@ -17,11 +17,11 @@ import { ServerResponse } from 'node:http';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 assert.ok(process.argv[2] && process.argv[3], 'Pass an isolated dependency directory and output JSON path');
 const requireProbe = createRequire(resolve(process.argv[2], 'package.json'));
-const versions = { typescript: '5.6.3', unzipper: '0.12.5', '@bull-board/koa': '4.3.1', koa: '2.16.4', speakeasy: '2.0.0' };
+const versions = { typescript: '5.6.3', unzipper: '0.12.5', '@bull-board/koa': '4.3.1', koa: '2.16.4', otpauth: '9.6.0' };
 const manifest = JSON.parse(readFileSync(resolve(root, 'packages/backend/package.json'), 'utf8'));
 for (const [name, version] of Object.entries(versions)) {
  assert.equal(manifest.dependencies[name] ?? manifest.devDependencies[name], version, `Reassess probes after updating ${name}`);
- assert.equal(requireProbe(`${name}/package.json`).version, version);
+ assert.equal(name === 'otpauth' ? requireProbe(name).version : requireProbe(`${name}/package.json`).version, version);
 }
 assert.equal(process.version.replace(/^v/, ''), readFileSync(resolve(root, '.node-version'), 'utf8').trim().replace(/^v/, ''), 'Use the application Node version');
 const ts = requireProbe('typescript');
@@ -73,12 +73,12 @@ const B = 'packages/backend/src/';
 const C = 'packages/client/src/';
 try {
  // The real sign-in method, with repository/password/transport boundaries faked.
- const speakeasy = requireProbe('speakeasy');
+ const { TOTP } = requireProbe('otpauth');
  let successes = 0;
  const profile = { password: 'fixture-only', twoFactorEnabled: true, twoFactorSecret: 'JBSWY3DPEHPK3PXP' };
- const signin = method(B + 'server/api/SigninApiService.ts', 'signin', { speakeasy, bcrypt: { compare: async () => true }, IsNull: () => null, getIpHash: x => x });
+ const signin = method(B + 'server/api/SigninApiService.ts', 'signin', { TOTP, bcrypt: { compare: async () => true }, IsNull: () => null, getIpHash: x => x });
  const loginService = { config: { url: 'https://fixture.invalid' }, usersRepository: { findOneBy: async () => ({ id: 'alice' }) }, userProfilesRepository: { findOneByOrFail: async () => profile }, rateLimiterService: { limit: async () => {} }, signinService: { signin: () => successes++ } };
- const token = speakeasy.totp({ secret: profile.twoFactorSecret, encoding: 'base32' });
+ const token = new TOTP({ secret: profile.twoFactorSecret }).generate();
  for (let i = 0; i < 2; i++) await signin.call(loginService, { set() {}, ip: '127.0.0.1', request: { body: { username: 'alice', password: 'fixture-only', token } } });
  assert.equal(successes, 2);
  results.totpReuse = { successfulSigninsWithSameCode: successes };

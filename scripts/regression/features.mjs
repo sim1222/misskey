@@ -151,7 +151,7 @@ async function securitySettings(f, o) {
 	// steps either way). Near a boundary the token could expire before 2FA is enabled.
 	const remaining = 30000 - Date.now() % 30000;
 	if (remaining < 5000) await delay(remaining + 100);
-	const totp = requireBackend('speakeasy').totp({ secret: settings.secret, encoding: 'base32' });
+	const totp = new (requireBackend('otpauth').TOTP)({ secret: settings.secret }).generate();
 	await api('enable authenticator', 'i/2fa/done', { token: totp }, account, 204);
 	const enabled = await api('authenticator enabled profile', 'i', {}, account);
 	assert.equal(enabled.twoFactorEnabled, true);

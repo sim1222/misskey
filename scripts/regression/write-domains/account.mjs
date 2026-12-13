@@ -129,7 +129,7 @@ async function enableTotp(ctx, user) {
 	// i/2fa/done accepts only the current 30-second step; avoid generating a token just before a boundary.
 	const remaining = 30000 - Date.now() % 30000;
 	if (remaining < 5000) await delay(remaining + 100);
-	await ctx.tools.call('i/2fa/done', { token: requireBackend('speakeasy').totp({ secret, encoding: 'base32' }) }, user);
+	await ctx.tools.call('i/2fa/done', { token: new (requireBackend('otpauth').TOTP)({ secret }).generate() }, user);
 }
 
 export default {
