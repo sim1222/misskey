@@ -64,7 +64,7 @@ export async function* extractFrames(source: string, cwd: string): AsyncGenerato
 			}
 			if (failure) throw failure;
 			const frame = join(cwd, `${i}.png`);
-			if (!existsSync(frame)) return;
+			if (!existsSync(frame)) break;
 			yield frame;
 		}
 	} finally {
