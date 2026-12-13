@@ -84,7 +84,7 @@
 		"promise-limit": "2.7.0",
 		"pug": "3.0.4",
 		"punycode": "2.3.1",
-		"pureimage": "0.3.14",
+		"pureimage": "0.5.0",
 		"qrcode": "1.5.4",
 		"random-seed": "0.3.0",
 		"ratelimiter": "3.4.1",

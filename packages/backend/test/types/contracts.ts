@@ -52,6 +52,6 @@ export function libraryContracts(client: Redis.Redis, nodes: mfm.MfmNode[]) {
 	const canvas = image.make(8, 8);
 	const context = canvas.getContext('2d');
 	context.fillStyle = context.createLinearGradient(0, 0, 8, 8);
-	const color: string = context.fillStyle;
+	const color: ReturnType<typeof context.createLinearGradient> = context.fillStyle;
 	return { pending, names, color };
 }
