@@ -118,7 +118,6 @@
 		"@swc/core": "1.16.30",
 		"@swc/jest": "0.2.39",
 		"@types/archiver": "8.0.0",
-		"@types/ioredis": "4.28.10",
 		"@types/jest": "30.0.0",
 		"@types/jsdom": "30.0.0",
 		"@types/jsonld": "1.5.15",
