@@ -14,7 +14,7 @@ const profiles = {
 
 it('verifies stored bcrypt hashes and round trips newly generated hashes', async () => {
 	const generated = await bcrypt.hash('fixture', 4);
-	expect(generated.startsWith('$2a$')).toBe(true);
+	expect(generated.startsWith('$2b$')).toBe(true);
 	expect(password.startsWith('$2a$')).toBe(true);
 	expect(await bcrypt.compare('猫🔑', '$2a$04$WweB9tnxMWK6roeCDYPQdORIbtfOKWo/ivSIz0igZY4/CNlVCc37K')).toBe(true);
 	for (const hash of [password, generated]) {
