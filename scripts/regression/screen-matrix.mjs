@@ -241,6 +241,15 @@ try {
 		const normalize = rows => rows.map(element => ({ ...element, text: maskDates(o.normalize(element.text)), attributes: masked(element.attributes), state: masked(element.state), pseudo: Object.fromEntries(Object.entries(element.pseudo).map(([name, value]) => [name, masked(value)])), style: masked(element.style) }));
 		const normalized = normalize(elements);
 		const recorded = overlay ? normalize(overlay) : normalized;
+		if (name === 'admin desktop en admin') {
+			const vue = JSON.parse(await readFile(resolve(root, 'packages/client/node_modules/vue/package.json'), 'utf8'));
+			const label = recorded.findIndex(row => row.classes === 'label' && row.text === 'Vue');
+			assert.notEqual(label, -1, 'Admin overview must show the Vue version');
+			const version = recorded[label + 1];
+			assert.equal(version?.text, vue.version, 'Admin overview must show the installed Vue version');
+			// The original row digest includes the release number. Check the live version above before comparing the rest.
+			version.text = '3.5.44';
+		}
 		if (overlay) assert.ok(recorded.length > 0, `${name}: no overlay opened`);
 		const leaked = rawSeedPaths(recorded.flatMap(element => Object.values(element.attributes)));
 		assert.deepEqual(leaked, [], `${name}: links with ids outside the seed`);
