@@ -5,7 +5,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import type { MainStreamTypes } from '@/server/api/stream/types.js';
 import * as mfm from 'mfm-js';
 import { AppLockService } from '@/core/AppLockService.js';
-import type Redis from 'ioredis';
+import type { Redis } from 'ioredis';
 import * as image from 'pureimage';
 import type { genOpenapiSpec } from '@/server/api/openapi/gen-spec.js';
 
@@ -43,7 +43,7 @@ type BadGithubId = Assert<Not<Assignable<{ github: { id: number; login: string; 
 type TypedOpenApiOperation = Assert<Not<IsAny<ReturnType<typeof genOpenapiSpec>['paths'][string]['post']>>>;
 
 // Check real call-site inference, including the lock release contract.
-export function libraryContracts(client: Redis.Redis, nodes: mfm.MfmNode[]) {
+export function libraryContracts(client: Redis, nodes: mfm.MfmNode[]) {
 	const pending: Promise<() => Promise<number | undefined>> = new AppLockService(client).getApLock('key', 1000);
 	const emojis = mfm.extract(nodes, (node): node is mfm.MfmEmojiCode => node.type === 'emojiCode');
 	const names: string[] = emojis.map(node => node.props.name);

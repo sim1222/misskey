@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import { DI } from '@/di-symbols.js';
 
 /**
@@ -11,7 +11,7 @@ const retryDelay = 100;
 export class AppLockService {
 	constructor(
 		@Inject(DI.redis)
-		private redisClient: Redis.Redis,
+		private redisClient: Redis,
 	) {}
 
 	private async lock(name: string, timeout: number): Promise<() => Promise<number | undefined>> {

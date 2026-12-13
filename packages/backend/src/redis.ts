@@ -1,7 +1,7 @@
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import { Config } from '@/config.js';
 
-export function createRedisConnection(config: Config): Redis.Redis {
+export function createRedisConnection(config: Config): Redis {
 	return new Redis({
 		port: config.redis.port,
 		host: config.redis.host,

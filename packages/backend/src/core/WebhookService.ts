@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import type { WebhooksRepository } from '@/models/index.js';
 import type { Webhook } from '@/models/entities/Webhook.js';
 import { DI } from '@/di-symbols.js';
@@ -12,7 +12,7 @@ export class WebhookService implements OnApplicationShutdown {
 
 	constructor(
 		@Inject(DI.redisSubscriber)
-		private redisSubscriber: Redis.Redis,
+		private redisSubscriber: Redis,
 
 		@Inject(DI.webhooksRepository)
 		private webhooksRepository: WebhooksRepository,

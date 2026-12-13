@@ -51,7 +51,7 @@
 		"file-type": "22.3.0",
 		"got": "16.3.2",
 		"hpagent": "1.2.0",
-		"ioredis": "4.31.0",
+		"ioredis": "5.11.1",
 		"ip-cidr": "3.0.10",
 		"ipaddr.js": "2.5.0",
 		"is-svg": "6.1.0",
