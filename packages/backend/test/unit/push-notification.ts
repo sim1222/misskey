@@ -2,7 +2,7 @@ import { jest } from '@jest/globals';
 
 const setVapidDetails = jest.fn();
 const sendNotification = jest.fn<(subscription: unknown, payload: string, options: unknown) => Promise<void>>();
-jest.unstable_mockModule('web-push', () => ({ default: { setVapidDetails, sendNotification }, setVapidDetails, sendNotification }));
+jest.unstable_mockModule('web-push', () => ({ setVapidDetails, sendNotification }));
 const { PushNotificationService } = await import('@/core/PushNotificationService.js');
 
 it('sends compact notifications through the configured proxy and expires only gone subscriptions', async () => {

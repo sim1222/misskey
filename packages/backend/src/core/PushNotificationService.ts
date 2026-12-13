@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import push from 'web-push';
+import { setVapidDetails, sendNotification } from 'web-push';
 import { DI } from '@/di-symbols.js';
 import type { Config } from '@/config.js';
 import type { Packed } from '@/misc/schema';
@@ -57,7 +57,7 @@ export class PushNotificationService {
 		if (!meta.enableServiceWorker || meta.swPublicKey == null || meta.swPrivateKey == null) return;
 	
 		// アプリケーションの連絡先と、サーバーサイドの鍵ペアの情報を登録
-		push.setVapidDetails(this.config.url,
+		setVapidDetails(this.config.url,
 			meta.swPublicKey,
 			meta.swPrivateKey);
 	
@@ -75,7 +75,7 @@ export class PushNotificationService {
 				},
 			};
 	
-			push.sendNotification(pushSubscription, JSON.stringify({
+			sendNotification(pushSubscription, JSON.stringify({
 				type,
 				body: type === 'notification' ? truncateNotification(body as Packed<'Notification'>) : body,
 				userId,
