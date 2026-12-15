@@ -386,7 +386,7 @@ function setVisibility() {
 	os.popup(defineAsyncComponent(() => import('@/components/MkVisibilityPicker.vue')), {
 		currentVisibility: visibility.value,
 		currentLocalOnly: localOnly.value,
-		src: visibilityButton.value,
+		src: visibilityButton.value ?? undefined,
 	}, {
 		changeVisibility: (v: misskey.NoteVisibility) => {
 			visibility.value = v;

@@ -27,9 +27,9 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, watch, ref, computed } from 'vue';
+import { onMounted, onBeforeUnmount, watch, ref, computed } from 'vue';
 import * as Misskey from '@/misskey';
-import autosize from 'autosize';
+import { fitTextarea } from '@/scripts/fit-textarea';
 //import insertTextAtCursor from 'insert-text-at-cursor';
 import { throttle } from 'throttle-debounce';
 import { formatTimeString } from '@/scripts/format-time-string';
@@ -211,11 +211,13 @@ async function insertEmoji(ev: MouseEvent) {
 	os.openEmojiPicker(ev.currentTarget ?? ev.target, {}, textEl.value ?? null);
 }
 
+let stopSizing: (() => void) | undefined;
+onBeforeUnmount(() => stopSizing?.());
+
 onMounted(() => {
 	if (textEl.value == null) return;
-autosize(textEl.value ?? null);
+	stopSizing = fitTextarea(textEl.value);
 
-	// TODO: detach when unmount
 	// TODO
 	//new Autocomplete(textEl, this, { model: 'text' });
 

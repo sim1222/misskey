@@ -21,7 +21,6 @@
 		"allowSyntheticDefaultImports": true,
 		"isolatedModules": true,
 		"useDefineForClassFields": true,
-		"baseUrl": ".",
 		"paths": {
 			"@/*": [
 				"./src/*"
@@ -62,7 +61,6 @@
 	},
 	"compileOnSave": false,
 	"include": [
-		".eslintrc.js",
 		"./**/*.ts",
 		"./**/*.vue"
 	]
