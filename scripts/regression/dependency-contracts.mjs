@@ -8,7 +8,6 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 import net from 'node:net';
 import { dirname, join } from 'node:path';
-import { promisify } from 'node:util';
 import { cbor as encodeCbor, coseKey } from './webauthn.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -26,7 +25,7 @@ export async function dependencyContracts(require) {
 		return { network, range: cidr.toRange(), contains: ['192.0.2.0', '192.0.2.255', '192.0.3.0', '2001:db8::', '2001:db8::ffff', '2001:db9::'].map(ip => cidr.contains(ip)) };
 	});
 	results.ipHashPrefix = CIDR.createAddress('2001:db8:1234:5678:abcd::1').mask(64);
-	results.svg = ['<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>', '<?xml version="1.0"?><svg/>', '<html><svg/></html>', '<p>svg</p>', '', '<!DOCTYPE svg><svg/>'].map(require('is-svg'));
+	results.svg = ['<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>', '<?xml version="1.0"?><svg/>', '<html><svg/></html>', '<p>svg</p>', '', '<!DOCTYPE svg><svg/>', '<SVG/>', '<svg/>text'].map(input => require('is-svg').default(input));
 	const { JSDOM } = require('jsdom');
 	const parse5 = require('parse5');
 	results.html = ['<p>日本語 &amp; 🙂<br><b>bold</b>', '<table><tr><td>x', '<a href="https://example.test/?a=1&amp;b=2" rel="me">@alice</a>', '<p><div>x</div>y'].map(html => {
@@ -43,7 +42,8 @@ export async function dependencyContracts(require) {
 	results.formats = ['2024-02-29T23:59:59.999Z', '2024-01-05T03:04:05Z', '1999-12-31T00:00:00Z'].map(value => ['HH:mm:ss', 'yyyy-MM-dd-HH-mm-ss'].map(pattern => date.format(date.parseISO(value), pattern)));
 	const { of, lastValueFrom, map, filter, toArray } = require('rxjs');
 	results.observable = await lastValueFrom(of(1, 2, 3, 4).pipe(filter(value => value % 2 === 0), map(value => value * 3), toArray()));
-	const archive = require('archiver')('zip', { zlib: { level: 9 }, forceLocalTime: false });
+	const { ZipArchive } = require('archiver');
+	const archive = new ZipArchive({ zlib: { level: 9 }, forceLocalTime: false });
 	const chunks = [];
 	archive.on('data', chunk => chunks.push(chunk));
 	const ended = once(archive, 'end');
@@ -95,10 +95,10 @@ function cborShape(value) {
 }
 
 // i/2fa/key-done decodes the hex attestationObject, then the COSE key that follows the credential id in
-// authData, with promisify(cbor.decodeFirst). The attestation formats call Buffer methods (equals, toString)
+// authData, with cbor.decodeFirst. The attestation formats call Buffer methods (equals, toString)
 // on the byte strings and read the COSE key with Map#get, so the decoded types are part of the contract.
 async function cborContract(cbor) {
-	const decodeFirst = promisify(cbor.decodeFirst);
+	const decodeFirst = cbor.decodeFirst;
 	const key = coseKey({ x: Buffer.alloc(32, 0x11), y: Buffer.alloc(32, 0x22) });
 	const credentialId = Buffer.alloc(16, 0x33);
 	const idLength = Buffer.alloc(2);

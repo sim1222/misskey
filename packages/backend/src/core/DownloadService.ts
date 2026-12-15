@@ -59,9 +59,10 @@ export class DownloadService {
 		}).on('response', (res: Got.Response) => {
 			// HttpRequestService's guarded agents validate before connecting,
 			// including every redirect and explicitly configured HTTP proxies.
-			const contentLength = res.headers['content-length'];
-			if (contentLength != null) {
-				const size = Number(contentLength);
+			// Got removes Content-Length from decoded headers. Inspect the wire headers first.
+			for (let i = 0; i < res.rawHeaders.length; i += 2) {
+				if (res.rawHeaders[i].toLowerCase() !== 'content-length') continue;
+				const size = Number(res.rawHeaders[i + 1]);
 				if (size > maxSize) {
 					this.logger.warn(`maxSize exceeded (${size} > ${maxSize}) on response`);
 					req.destroy();
@@ -104,5 +105,4 @@ export class DownloadService {
 			cleanup();
 		}
 	}
-	
 }

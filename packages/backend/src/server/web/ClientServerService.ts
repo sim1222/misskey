@@ -6,12 +6,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import ms from 'ms';
 import Koa from 'koa';
 import Router from '@koa/router';
-import send from 'koa-send';
+import { send } from '@koa/send';
 import favicon from 'koa-favicon';
-import views from 'koa-views';
+import views from '@ladjs/koa-views';
 import sharp from 'sharp';
 import { createBullBoard } from '@bull-board/api';
-import { BullAdapter } from '@bull-board/api/bullAdapter.js';
+import { BullAdapter } from '@bull-board/api/bullAdapter';
 import { KoaAdapter } from '@bull-board/koa';
 import { In, IsNull } from 'typeorm';
 import type { Config } from '@/config.js';
@@ -125,7 +125,34 @@ export class ClientServerService {
 			await next();
 		});
 
+		// Koa 3 infers text/javascript for script assets, including the service worker.
+		app.use(async (ctx, next) => {
+			await next();
+			if (ctx.path.endsWith('.js') && ctx.response.get('Content-Type') === 'text/javascript; charset=utf-8') {
+				ctx.set('Content-Type', 'application/javascript; charset=utf-8');
+			}
+		});
+
+		// Bull Board 4 retried only failed jobs and returned an empty object.
+		app.use(async (ctx, next) => {
+			if (ctx.method !== 'PUT' || !/^\/queue\/api\/queues\/[^/]+\/retry$/i.test(ctx.path)) return next();
+			ctx.path += '/failed';
+			await next();
+			if (ctx.status === 200) ctx.body = {};
+		});
+
 		const serverAdapter = new KoaAdapter();
+		const staffOperations = new Set([
+			'get /api/redis/stats',
+			'get /api/queues',
+			'get /api/queues/:queueName/:jobId/logs',
+			'put /api/queues/:queueName/clean/:queueStatus',
+			'put /api/queues/:queueName/pause',
+			'put /api/queues/:queueName/resume',
+			'put /api/queues/:queueName/:jobId/retry',
+			'put /api/queues/:queueName/:jobId/clean',
+			'put /api/queues/:queueName/:jobId/promote',
+		]);
 
 		createBullBoard({
 			queues: [
@@ -138,6 +165,15 @@ export class ClientServerService {
 				this.webhookDeliverQueue,
 			].map(q => new BullAdapter(q)),
 			serverAdapter,
+			options: {
+				// Check the matched route before validation or any queue operation.
+				handlerHooks: {
+					before: ({ method, route, request }) => ({
+						allow: staffOperations.has(method + ' ' + route) ||
+							(method === 'put' && route === '/api/queues/:queueName/retry/:queueStatus' && request.params.queueStatus === 'failed'),
+					}),
+				},
+			},
 		});
 
 		serverAdapter.setBasePath(bullBoardPath);
@@ -171,21 +207,21 @@ export class ClientServerService {
 
 		//#region static assets
 
-		router.get('/static-assets/(.*)', async ctx => {
+		router.get('/static-assets/{*path}', async ctx => {
 			await send(ctx as any, ctx.path.replace('/static-assets/', ''), {
 				root: staticAssets,
 				maxage: ms('7 days'),
 			});
 		});
 
-		router.get('/client-assets/(.*)', async ctx => {
+		router.get('/client-assets/{*path}', async ctx => {
 			await send(ctx as any, ctx.path.replace('/client-assets/', ''), {
 				root: clientAssets,
 				maxage: ms('7 days'),
 			});
 		});
 
-		router.get('/assets/(.*)', async ctx => {
+		router.get('/assets/{*path}', async ctx => {
 			await send(ctx as any, ctx.path.replace('/assets/', ''), {
 				root: assets,
 				maxage: ms('7 days'),
@@ -199,7 +235,7 @@ export class ClientServerService {
 			});
 		});
 
-		router.get('/twemoji/(.*)', async ctx => {
+		router.get('/twemoji/{*path}', async ctx => {
 			const path = ctx.path.replace('/twemoji/', '');
 
 			if (!path.match(/^[0-9a-f-]+\.svg$/)) {
@@ -215,7 +251,7 @@ export class ClientServerService {
 			});
 		});
 
-		router.get('/twemoji-badge/(.*)', async ctx => {
+		router.get('/twemoji-badge/{*path}', async ctx => {
 			const path = ctx.path.replace('/twemoji-badge/', '');
 
 			if (!path.match(/^[0-9a-f-]+\.png$/)) {
@@ -576,7 +612,7 @@ export class ClientServerService {
 		});
 
 		// Render base html for all requests
-		router.get('(.*)', async ctx => {
+		router.get('/{*path}', async ctx => {
 			const meta = await this.metaService.fetch();
 			await ctx.render('base', {
 				img: meta.bannerUrl,

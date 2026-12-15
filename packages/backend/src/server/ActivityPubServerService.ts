@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { validateActivity } from '@/core/remote/activitypub/validate-activity.js';
-import Router from '@koa/router';
-import bodyParser from 'koa-bodyparser';
+import Router, { type RouterContext, type RouterMiddleware } from '@koa/router';
+import { bodyParser } from '@koa/bodyparser';
 import httpSignature from '@peertube/http-signature';
 import { Brackets, In, IsNull, LessThan, Not } from 'typeorm';
 import { DI } from '@/di-symbols.js';
@@ -60,7 +60,7 @@ export class ActivityPubServerService {
 	) {
 	}
 
-	private setResponseType(ctx: Router.RouterContext) {
+	private setResponseType(ctx: RouterContext) {
 		const accept = ctx.accepts(ACTIVITY_JSON, LD_JSON);
 		if (accept === LD_JSON) {
 			ctx.response.type = LD_JSON;
@@ -82,7 +82,7 @@ export class ActivityPubServerService {
 		return this.apRendererService.renderCreate(await this.apRendererService.renderNote(note, false), note);
 	}
 
-	private inbox(ctx: Router.RouterContext) {
+	private inbox(ctx: RouterContext) {
 		let signature;
 
 		try {
@@ -117,7 +117,7 @@ export class ActivityPubServerService {
 		ctx.status = 202;
 	}
 
-	private async followers(ctx: Router.RouterContext) {
+	private async followers(ctx: RouterContext) {
 		const userId = ctx.params.user;
 
 		const cursor = ctx.request.query.cursor;
@@ -201,7 +201,7 @@ export class ActivityPubServerService {
 		}
 	}
 
-	private async following(ctx: Router.RouterContext) {
+	private async following(ctx: RouterContext) {
 		const userId = ctx.params.user;
 
 		const cursor = ctx.request.query.cursor;
@@ -285,7 +285,7 @@ export class ActivityPubServerService {
 		}
 	}
 
-	private async featured(ctx: Router.RouterContext) {
+	private async featured(ctx: RouterContext) {
 		const userId = ctx.params.user;
 
 		const user = await this.usersRepository.findOneBy({
@@ -318,7 +318,7 @@ export class ActivityPubServerService {
 		this.setResponseType(ctx);
 	}
 
-	private async outbox(ctx: Router.RouterContext) {
+	private async outbox(ctx: RouterContext) {
 		const userId = ctx.params.user;
 
 		const sinceId = ctx.request.query.since_id;
@@ -398,7 +398,7 @@ export class ActivityPubServerService {
 		}
 	}
 
-	private async userInfo(ctx: Router.RouterContext, user: User | null) {
+	private async userInfo(ctx: RouterContext, user: User | null) {
 		if (user == null) {
 			ctx.status = 404;
 			return;
@@ -414,14 +414,14 @@ export class ActivityPubServerService {
 		const router = new Router();
 
 		//#region Routing
-		function isActivityPubReq(ctx: Router.RouterContext) {
+		function isActivityPubReq(ctx: RouterContext) {
 			ctx.response.vary('Accept');
 			const accepted = ctx.accepts('html', ACTIVITY_JSON, LD_JSON);
 			return typeof accepted === 'string' && !accepted.match(/html/);
 		}
 
 		// inbox
-		const parseInbox = bodyParser({ enableTypes: ['json'], detectJSON: () => true, jsonLimit: '1mb' });
+		const parseInbox: RouterMiddleware = bodyParser({ enableTypes: ['json'], detectJSON: () => true, jsonLimit: '1mb' });
 		router.post('/inbox', parseInbox, ctx => this.inbox(ctx));
 		router.post('/users/:user/inbox', parseInbox, ctx => this.inbox(ctx));
 

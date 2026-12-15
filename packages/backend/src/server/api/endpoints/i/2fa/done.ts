@@ -1,4 +1,4 @@
-import * as speakeasy from 'speakeasy';
+import { TOTP } from 'otpauth';
 import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { UserProfilesRepository } from '@/models/index.js';
@@ -34,11 +34,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 				throw new Error('二段階認証の設定が開始されていません');
 			}
 
-			const verified = (speakeasy as any).totp.verify({
-				secret: profile.twoFactorTempSecret,
-				encoding: 'base32',
-				token: token,
-			});
+			const verified = new TOTP({ secret: profile.twoFactorTempSecret }).validate({ token, window: 0 }) !== null;
 
 			if (!verified) {
 				throw new Error('not verified');

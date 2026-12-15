@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events';
 import { Inject, Injectable } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import * as websocket from 'websocket';
 import { DI } from '@/di-symbols.js';
 import type { UsersRepository, BlockingsRepository, ChannelFollowingsRepository, FollowingsRepository, MutingsRepository, UserProfilesRepository } from '@/models/index.js';
@@ -21,7 +21,7 @@ export class StreamingApiServerService {
 		private config: Config,
 
 		@Inject(DI.redisSubscriber)
-		private redisSubscriber: Redis.Redis,
+		private redisSubscriber: Redis,
 
 		@Inject(DI.usersRepository)
 		private usersRepository: UsersRepository,

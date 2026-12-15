@@ -320,7 +320,7 @@ export async function fixture({ output: outputName = 'latest', databaseSettings 
 	const directory = await mkdtemp(resolve(root, '.maintenance-regression/fixture-'));
 	const backend = resolve(directory, 'packages/backend');
 	const admin = new Client(adminOptions);
-	const redis = new Redis(redisOptions);
+	const redis = new Redis({ ...redisOptions, protocol: 2 });
 	let db;
 	let child;
 	let created = false;

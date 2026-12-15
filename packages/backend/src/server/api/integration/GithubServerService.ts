@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import Router from '@koa/router';
 import { OAuth2 } from 'oauth';
 import { v4 as uuid } from 'uuid';
@@ -22,7 +22,7 @@ export class GithubServerService {
 		private config: Config,
 
 		@Inject(DI.redis)
-		private redisClient: Redis.Redis,
+		private redisClient: Redis,
 
 		@Inject(DI.usersRepository)
 		private usersRepository: UsersRepository,
@@ -167,7 +167,7 @@ export class GithubServerService {
 					return;
 				}
 
-				const { accessToken } = await new Promise<{ accessToken: string }>((res, rej) =>
+				const { accessToken } = await new Promise<{ accessToken: string | undefined }>((res, rej) =>
 					oauth2!.getOAuthAccessToken(code, {
 						redirect_uri,
 					}, (err, accessToken, refresh, result) => {
@@ -219,7 +219,7 @@ export class GithubServerService {
 					return;
 				}
 
-				const { accessToken } = await new Promise<{ accessToken: string }>((res, rej) =>
+				const { accessToken } = await new Promise<{ accessToken: string | undefined }>((res, rej) =>
 					oauth2!.getOAuthAccessToken(
 						code,
 						{ redirect_uri },

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import type { UsersRepository } from '@/models/index.js';
 import { Cache } from '@/misc/cache.js';
 import type { CacheableLocalUser, CacheableUser, ILocalUser } from '@/models/entities/User.js';
@@ -16,7 +16,7 @@ export class UserCacheService implements OnApplicationShutdown {
 
 	constructor(
 		@Inject(DI.redisSubscriber)
-		private redisSubscriber: Redis.Redis,
+		private redisSubscriber: Redis,
 
 		@Inject(DI.usersRepository)
 		private usersRepository: UsersRepository,

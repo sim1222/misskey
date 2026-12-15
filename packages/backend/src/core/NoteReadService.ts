@@ -106,13 +106,13 @@ export class NoteReadService {
 			where: {
 				followerId: userId,
 			},
-			select: ['followeeId'],
+			select: { followeeId: true },
 		})).map(x => x.followeeId));
 		const followingChannels = info?.followingChannels ? info.followingChannels : new Set<string>((await this.channelFollowingsRepository.find({
 			where: {
 				followerId: userId,
 			},
-			select: ['followeeId'],
+			select: { followeeId: true },
 		})).map(x => x.followeeId));
 	
 		const myAntennas = (await this.antennaService.getAntennas()).filter(a => a.userId === userId);

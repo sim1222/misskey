@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import * as speakeasy from 'speakeasy';
+import { Secret } from 'otpauth';
 import * as QRCode from 'qrcode';
 import { Inject, Injectable } from '@nestjs/common';
 import type { UserProfilesRepository } from '@/models/index.js';
@@ -42,27 +42,20 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 			}
 
 			// Generate user's secret key
-			const secret = speakeasy.generateSecret({
-				length: 32,
-			});
+			const secret = new Secret({ size: 32 }).base32;
 
 			await this.userProfilesRepository.update(me.id, {
-				twoFactorTempSecret: secret.base32,
+				twoFactorTempSecret: secret,
 			});
 
 			// Get the data URL of the authenticator URL
-			const url = speakeasy.otpauthURL({
-				secret: secret.base32,
-				encoding: 'base32',
-				label: me.username,
-				issuer: this.config.host,
-			});
+			const url = `otpauth://totp/${encodeURIComponent(me.username)}?secret=${secret}&issuer=${encodeURIComponent(this.config.host)}`;
 			const dataUrl = await QRCode.toDataURL(url);
 
 			return {
 				qr: dataUrl,
 				url,
-				secret: secret.base32,
+				secret,
 				label: me.username,
 				issuer: this.config.host,
 			};

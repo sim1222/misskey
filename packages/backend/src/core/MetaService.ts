@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import { DI } from '@/di-symbols.js';
 import { Meta } from '@/models/entities/Meta.js';
 import { GlobalEventService } from '@/core/GlobalEventService.js';
@@ -13,7 +13,7 @@ export class MetaService implements OnApplicationShutdown {
 
 	constructor(
 		@Inject(DI.redisSubscriber)
-		private redisSubscriber: Redis.Redis,
+		private redisSubscriber: Redis,
 
 		@Inject(DI.db)
 		private db: DataSource,

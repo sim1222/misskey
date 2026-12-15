@@ -4,9 +4,8 @@ import type { Signin } from '@/models/entities/Signin.js';
 import type { IncomingHttpHeaders } from 'node:http';
 import type { MainStreamTypes } from '@/server/api/stream/types.js';
 import * as mfm from 'mfm-js';
-import redisLock from 'redis-lock';
-import { promisify } from 'node:util';
-import type Redis from 'ioredis';
+import { AppLockService } from '@/core/AppLockService.js';
+import type { Redis } from 'ioredis';
 import * as image from 'pureimage';
 import type { genOpenapiSpec } from '@/server/api/openapi/gen-spec.js';
 
@@ -43,15 +42,14 @@ type PersistedHeaders = Assert<Assignable<IncomingHttpHeaders, Signin['headers']
 type BadGithubId = Assert<Not<Assignable<{ github: { id: number; login: string; accessToken: string } }, UserProfile['integrations']>>>;
 type TypedOpenApiOperation = Assert<Not<IsAny<ReturnType<typeof genOpenapiSpec>['paths'][string]['post']>>>;
 
-// Check real call-site inference, including overloads and the custom promisifier.
-export function libraryContracts(client: Redis.Redis, nodes: mfm.MfmNode[]) {
-	const acquire = promisify(redisLock(client));
-	const pending: Promise<() => Promise<number | undefined>> = acquire('key', 1000);
+// Check real call-site inference, including the lock release contract.
+export function libraryContracts(client: Redis, nodes: mfm.MfmNode[]) {
+	const pending: Promise<() => Promise<number | undefined>> = new AppLockService(client).getApLock('key', 1000);
 	const emojis = mfm.extract(nodes, (node): node is mfm.MfmEmojiCode => node.type === 'emojiCode');
 	const names: string[] = emojis.map(node => node.props.name);
 	const canvas = image.make(8, 8);
 	const context = canvas.getContext('2d');
 	context.fillStyle = context.createLinearGradient(0, 0, 8, 8);
-	const color: string = context.fillStyle;
+	const color: ReturnType<typeof context.createLinearGradient> = context.fillStyle;
 	return { pending, names, color };
 }

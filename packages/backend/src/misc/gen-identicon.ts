@@ -42,18 +42,26 @@ const sideN = Math.floor(n / 2);
  */
 export function genIdenticon(seed: string, stream: WriteStream): Promise<void> {
 	const rand = gen.create(seed);
-	const canvas = p.make(size, size, undefined);
+	const canvas = p.make(size, size);
 	const ctx = canvas.getContext('2d');
 
 	const bgColors = colors[rand(colors.length)];
 
-	const bg = ctx.createLinearGradient(0, 0, size, size);
-	bg.addColorStop(0, bgColors[0]);
-	bg.addColorStop(1, bgColors[1]);
-
-	ctx.fillStyle = bg;
-	ctx.beginPath();
-	ctx.fillRect(0, 0, size, size);
+	// v12 samples the top-left corner of each pixel and truncates channels.
+	// PureImage 0.5 samples the centre and rounds to the nearest integer.
+	const [start, end] = bgColors.map(hex => Array.from(Buffer.from(hex.slice(1), 'hex'), value => value / 255));
+	const diagonal = Math.sqrt(2 * size * size);
+	const direction = size / diagonal;
+	for (let y = 0; y < size; y++) {
+		for (let x = 0; x < size; x++) {
+			const t = (x * direction + y * direction) / diagonal;
+			const offset = (y * size + x) * 4;
+			for (let c = 0; c < 3; c++) {
+				canvas.data[offset + c] = Math.trunc((start[c] + (end[c] - start[c]) * t) * 255);
+			}
+			canvas.data[offset + 3] = 255;
+		}
+	}
 
 	ctx.fillStyle = '#ffffff';
 
@@ -92,7 +100,7 @@ export function genIdenticon(seed: string, stream: WriteStream): Promise<void> {
 			const actualX = margin + (cellSize * x);
 			const actualY = margin + (cellSize * y);
 			ctx.beginPath();
-			ctx.fillRect(actualX, actualY, cellSize, cellSize);
+			ctx.fillRect(Math.floor(actualX), Math.floor(actualY), Math.ceil(cellSize), Math.ceil(cellSize));
 		}
 	}
 

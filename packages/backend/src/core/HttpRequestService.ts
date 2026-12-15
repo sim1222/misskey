@@ -90,6 +90,7 @@ export class HttpRequestService {
 	 */
 	public getAgentByUrl(url: URL, bypassProxy = false): http.Agent | https.Agent {
 		if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('Unsupported outbound URL protocol');
+		// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Treat a falsy YAML setting as an empty bypass list.
 		if (bypassProxy || (this.config.proxyBypassHosts || []).includes(url.hostname)) {
 			return url.protocol === 'http:' ? this.http : this.https;
 		} else {

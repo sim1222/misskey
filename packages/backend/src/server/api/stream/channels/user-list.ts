@@ -53,7 +53,7 @@ class UserListChannel extends Channel {
 			where: {
 				userListId: this.listId,
 			},
-			select: ['userId'],
+			select: { userId: true },
 		});
 
 		this.listUsers = users.map(x => x.userId);

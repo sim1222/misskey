@@ -34,7 +34,7 @@ export class WellKnownServerService {
 					typeof value === 'string' ? `>${escapeValue(value)}</${element}` : '/'
 				}>`).reduce((a, c) => a + c, '')}</XRD>`;
 
-		const allPath = '/.well-known/(.*)';
+		const allPath = '/.well-known/{*path}';
 		const webFingerPath = '/.well-known/webfinger';
 		const jrd = 'application/jrd+json';
 		const xrd = 'application/xrd+xml';
@@ -63,7 +63,6 @@ export class WellKnownServerService {
 		});
 
 		router.get('/.well-known/host-meta.json', async ctx => {
-			ctx.set('Content-Type', jrd);
 			ctx.body = {
 				links: [{
 					rel: 'lrdd',

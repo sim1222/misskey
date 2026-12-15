@@ -154,7 +154,7 @@ export class ReactionService {
 				name: decodedReaction.name,
 				host: decodedReaction.host ?? IsNull(),
 			},
-			select: ['name', 'host', 'originalUrl', 'publicUrl'],
+			select: { name: true, host: true, originalUrl: true, publicUrl: true },
 		});
 	
 		this.globalEventServie.publishNoteStream(note.id, 'reacted', {

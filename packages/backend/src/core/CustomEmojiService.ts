@@ -203,7 +203,7 @@ export class CustomEmojiService {
 
 		const _emojis = await this.emojisRepository.find({
 			where: emojisQuery,
-			select: ['name', 'host', 'originalUrl', 'publicUrl'],
+			select: { name: true, host: true, originalUrl: true, publicUrl: true },
 		});
 
 		const foundKeys = new Set<string>();

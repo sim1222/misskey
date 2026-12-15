@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import { In } from 'typeorm';
 import type { Antenna } from '@/models/entities/Antenna.js';
 import type { Note } from '@/models/entities/Note.js';
@@ -23,7 +23,7 @@ export class AntennaService implements OnApplicationShutdown {
 
 	constructor(
 		@Inject(DI.redisSubscriber)
-		private redisSubscriber: Redis.Redis,
+		private redisSubscriber: Redis,
 
 		@Inject(DI.mutingsRepository)
 		private mutingsRepository: MutingsRepository,
@@ -101,7 +101,7 @@ export class AntennaService implements OnApplicationShutdown {
 				where: {
 					muterId: antenna.userId,
 				},
-				select: ['muteeId'],
+				select: { muteeId: true },
 			});
 	
 			// Copy

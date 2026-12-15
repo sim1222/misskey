@@ -440,7 +440,7 @@ export class NoteCreateService {
 			where: {
 				enableWordMute: true,
 			},
-			select: ['userId', 'mutedWords'],
+			select: { userId: true, mutedWords: true },
 		})).then(us => {
 			for (const u of us) {
 				checkWordMute(note, { id: u.userId }, u.mutedWords).then(shouldMute => {

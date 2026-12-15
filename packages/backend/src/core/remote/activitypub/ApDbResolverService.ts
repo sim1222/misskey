@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-import escapeRegexp from 'escape-regexp';
 import { DI } from '@/di-symbols.js';
 import type { MessagingMessagesRepository, NotesRepository, UserPublickeysRepository, UsersRepository } from '@/models/index.js';
 import type { Config } from '@/config.js';
@@ -61,7 +60,7 @@ export class ApDbResolverService {
 		const uri = getApId(value);
 	
 		// the host part of a URL is case insensitive, so use the 'i' flag.
-		const localRegex = new RegExp('^' + escapeRegexp(this.config.url) + '/(\\w+)/(\\w+)(?:\/(.+))?', 'i');
+		const localRegex = new RegExp('^' + RegExp.escape(this.config.url) + '/(\\w+)/(\\w+)(?:\/(.+))?', 'i');
 		const matchLocal = uri.match(localRegex);
 	
 		if (matchLocal) {

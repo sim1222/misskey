@@ -1,12 +1,11 @@
 import * as fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname } from 'node:path';
+import { dirname, format, normalize, parse } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import Koa from 'koa';
 import cors from '@koa/cors';
 import Router from '@koa/router';
-import send from 'koa-send';
-import rename from 'rename';
+import { send } from '@koa/send';
 import type { Config } from '@/config.js';
 import type { DriveFilesRepository } from '@/models/index.js';
 import { DI } from '@/di-symbols.js';
@@ -75,7 +74,7 @@ export class FileServerService {
 		});
 
 		router.get('/:key', ctx => this.sendDriveFile(ctx));
-		router.get('/:key/(.*)', ctx => this.sendDriveFile(ctx));
+		router.get('/:key/{*path}', ctx => this.sendDriveFile(ctx));
 
 		// Register router
 		app.use(router.routes());
@@ -161,10 +160,8 @@ export class FileServerService {
 
 		if (isThumbnail || isWebpublic) {
 			const { mime, ext } = await this.fileInfoService.detectType(this.internalStorageService.resolvePath(key));
-			const filename = rename(file.name, {
-				suffix: isThumbnail ? '-thumb' : '-web',
-				extname: ext ? `.${ext}` : undefined,
-			}).toString();
+			const { dir, name } = parse(file.name);
+			const filename = normalize(format({ dir, name: name + (isThumbnail ? '-thumb' : '-web'), ext: ext ? '.' + ext : '' }));
 
 			ctx.body = this.internalStorageService.read(key);
 			ctx.set('Content-Type', FILE_TYPE_BROWSERSAFE.includes(mime) ? mime : 'application/octet-stream');

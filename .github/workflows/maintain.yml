@@ -68,6 +68,15 @@ jobs:
         run: node scripts/regression/schema-roundtrip.mjs
       - name: Start application and check HTTP behavior
         run: yarn exec start-server-and-test start http://127.0.0.1:61812 'node scripts/maintenance-smoke.mjs'
+      - name: Ensure ffmpeg and ffprobe are available
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            for i in 1 2 3; do
+              sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg && break
+              sleep 5
+            done
+          fi
+          ffmpeg -version && ffprobe -version
       - name: Unit tests and source coverage
         run: node scripts/regression/unit-coverage.mjs
       - name: Compare frontend inputs against v12 behavior in Chromium

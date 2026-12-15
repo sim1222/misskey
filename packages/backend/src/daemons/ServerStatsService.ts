@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import si from 'systeminformation';
 import Xev from 'xev';
-import * as osUtils from 'os-utils';
+import os from 'node:os';
 import { DI } from '@/di-symbols.js';
 import type { OnApplicationShutdown } from '@nestjs/common';
 
@@ -43,8 +43,8 @@ export class ServerStatsService implements OnApplicationShutdown {
 					active: round(memStats.active),
 				},
 				net: {
-					rx: round(Math.max(0, netStats.rx_sec)),
-					tx: round(Math.max(0, netStats.tx_sec)),
+					rx: round(Math.max(0, netStats.rx_sec ?? 0)),
+					tx: round(Math.max(0, netStats.tx_sec ?? 0)),
 				},
 				fs: {
 					r: round(Math.max(0, fsStats.rIO_sec ?? 0)),
@@ -67,12 +67,21 @@ export class ServerStatsService implements OnApplicationShutdown {
 }
 
 // CPU STAT
-function cpuUsage(): Promise<number> {
-	return new Promise((res, rej) => {
-		osUtils.cpuUsage((cpuUsage) => {
-			res(cpuUsage);
-		});
-	});
+function cpuTimes() {
+	let idle = 0;
+	let total = 0;
+	for (const { times } of os.cpus()) {
+		idle += times.idle;
+		total += times.user + times.nice + times.sys + times.idle + times.irq;
+	}
+	return { idle, total };
+}
+
+async function cpuUsage(): Promise<number> {
+	const start = cpuTimes();
+	await new Promise<void>(resolve => setTimeout(resolve, 1000));
+	const end = cpuTimes();
+	return 1 - (end.idle - start.idle) / (end.total - start.total);
 }
 
 // MEMORY STAT

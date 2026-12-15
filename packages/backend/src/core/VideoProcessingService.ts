@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import FFmpeg from 'fluent-ffmpeg';
+import { captureThumbnail } from '@/misc/video-frames.js';
 import { DI } from '@/di-symbols.js';
 import type { Config } from '@/config.js';
 import { ImageProcessingService } from '@/core/ImageProcessingService.js';
@@ -20,19 +20,7 @@ export class VideoProcessingService {
 		const [dir, cleanup] = await createTempDir();
 	
 		try {
-			await new Promise((res, rej) => {
-				FFmpeg({
-					source,
-				})
-					.on('end', res)
-					.on('error', rej)
-					.screenshot({
-						folder: dir,
-						filename: 'out.png',	// must have .png extension
-						count: 1,
-						timestamps: ['5%'],
-					});
-			});
+			await captureThumbnail(source, `${dir}/out.png`);
 	
 			// JPEGに変換 (Webpでもいいが、MastodonはWebpをサポートせず表示できなくなる)
 			return await this.imageProcessingService.convertToJpeg(`${dir}/out.png`, 498, 280);

@@ -129,7 +129,8 @@ module.exports = {
 	// runner: "jest-runner",
 
 	// The paths to modules that run some code to configure or set up the testing environment before each test
-	// setupFiles: [],
+	// Preload the ESM parser before jsdom requires it from CommonJS in the same Jest graph.
+	setupFiles: ['parse5'],
 
 	// A list of paths to modules that run some code to configure or set up the testing framework before each test
 	// setupFilesAfterEnv: [],

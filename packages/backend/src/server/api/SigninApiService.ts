@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
-import * as speakeasy from 'speakeasy';
+import { TOTP } from 'otpauth';
 import { IsNull } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type { UserSecurityKeysRepository, SigninsRepository, UserProfilesRepository, AttestationChallengesRepository, UsersRepository } from '@/models/index.js';
@@ -145,12 +145,9 @@ export class SigninApiService {
 				return;
 			}
 
-			const verified = (speakeasy as any).totp.verify({
-				secret: profile.twoFactorSecret,
-				encoding: 'base32',
-				token: token,
-				window: 2,
-			});
+			const secret = profile.twoFactorSecret;
+			const verified = secret != null && /^[A-Z2-7]+=*$/i.test(secret) &&
+				new TOTP({ secret }).validate({ token, window: 2 }) !== null;
 
 			if (verified) {
 				this.signinService.signin(ctx, user);

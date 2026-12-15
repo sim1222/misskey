@@ -68,7 +68,9 @@
       false,
       false,
       false,
-      true
+      true,
+      true,
+      false
     ],
     "html": [
       {
@@ -2000,12 +2002,12 @@
     },
     "twemoji": {
       "backend": {
-        "declared": "14.0.2",
-        "installed": "14.0.2",
+        "declared": "17.0.3",
+        "installed": "17.0.3",
         "svg": {
-          "files": 3689,
+          "files": 4009,
           "other": [],
-          "sha256": "01a14d28f7c2a46bdf76680cb70c42ab63228622620e1907782b4d6c2305952e"
+          "sha256": "5dc7f0d711854cd2adaee26907f2a330f6865269290455c55318470fcf0b2e22"
         }
       },
       "client": {

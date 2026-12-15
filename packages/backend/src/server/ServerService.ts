@@ -105,7 +105,7 @@ export class ServerService {
 					host: (host == null) || (host === this.config.host) ? IsNull() : host,
 					isSuspended: false,
 				},
-				relations: ['avatar'],
+				relations: { avatar: true },
 			});
 
 			if (user) {
