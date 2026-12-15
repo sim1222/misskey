@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import rndstr from 'rndstr';
 import Ajv from 'ajv';
 import bcrypt from 'bcryptjs';
+import { secureRndstr } from '@/misc/secure-rndstr.js';
 import { DI } from '@/di-symbols.js';
 import type { RegistrationTicketsRepository, UserPendingsRepository, UserProfilesRepository, UsersRepository } from '@/models/index.js';
 import type { Config } from '@/config.js';
@@ -130,7 +130,7 @@ export class SignupApiService {
 		if (instance.emailRequiredForSignup) {
 			// The address has already been validated above; narrow it at its use.
 			if (typeof emailAddress !== 'string') { ctx.status = 400; return; }
-			const code = rndstr('a-z0-9', 16);
+			const code = secureRndstr(16, false);
 	
 			// Generate hash of password
 			const salt = await bcrypt.genSalt(8);
