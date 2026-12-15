@@ -872,6 +872,10 @@ onMounted(() => {
 .cbbedffa {
 	position: relative;
 
+	> canvas {
+		user-select: none;
+	}
+
 	> .fetching {
 		position: absolute;
 		top: 0;

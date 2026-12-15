@@ -3,7 +3,7 @@
 	"scripts": {
 		"watch": "node build.js watch",
 		"build": "yarn typecheck && node build.js",
-		"lint": "eslint --quiet src/**/*.{ts}",
+		"lint": "eslint --quiet \"src/**/*.ts\"",
 		"typecheck": "tsc --noEmit"
 	},
 	"resolutions": {},
@@ -13,6 +13,9 @@
 		"misskey-js": "0.0.14"
 	},
 	"devDependencies": {
-		"eslint": "^8.2.0"
+		"@eslint/js": "10.0.1",
+		"@typescript-eslint/parser": "8.75.0",
+		"eslint": "10.17.0",
+		"typescript": "5.6.3"
 	}
 }

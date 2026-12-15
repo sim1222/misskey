@@ -1,5 +1,5 @@
-import rndstr from 'rndstr';
 import { Inject, Injectable } from '@nestjs/common';
+import { secureRndstr } from '@/misc/secure-rndstr.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { RegistrationTicketsRepository } from '@/models/index.js';
 import { IdService } from '@/core/IdService.js';
@@ -43,10 +43,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 		private idService: IdService,
 	) {
 		super(meta, paramDef, async () => {
-			const code = rndstr({
-				length: 8,
-				chars: '2-9A-HJ-NP-Z', // [0-9A-Z] w/o [01IO] (32 patterns)
-			});
+			const code = secureRndstr(8, '23456789ABCDEFGHJKLMNPQRSTUVWXYZ');
 
 			await this.registrationTicketsRepository.insert({
 				id: this.idService.genId(),

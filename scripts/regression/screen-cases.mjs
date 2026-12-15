@@ -1,3 +1,12 @@
+/** Preserve the original style digest format. The icon catalogue checks the actual loaded faces separately. */
+export function iconStyleForDigest(style, major) {
+	const family = style['font-family'];
+	const match = /^"Font Awesome (\d+) (Free|Brands)"$/.exec(family);
+	if (!match) return style;
+	if (Number(match[1]) !== major) throw new Error(`Unexpected font family: ${family}`);
+	return { ...style, 'font-family': family.replace('Awesome 7', 'Awesome 6') };
+}
+
 // Computed style properties that do not depend on layout. Widths, heights and
 // offsets follow the fonts of the machine, and margins resolve `auto` to the
 // laid-out pixel value (which also moves while images load), and grid tracks resolve to

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { anchorSides, changedTiles, maskDates, maskUuids, rawSeedPaths, styleProperties } from '../regression/screen-cases.mjs';
+import { anchorSides, changedTiles, iconStyleForDigest, maskDates, maskUuids, rawSeedPaths, styleProperties } from '../regression/screen-cases.mjs';
 
 test('dates and clock times are masked in rendered text', () => {
 	assert.equal(maskDates('Joined 2026/12/08 at 12:34:56'), 'Joined <date> at <date>');
@@ -52,4 +52,17 @@ test('a popup is placed by the sides of its anchor, not by pixels', () => {
 		const left = Math.max(0, 125 - width / 2);
 		assert.deepEqual(anchorSides({ left, top: 600, right: left + width, bottom: 884 }, bottomLeft), { x: 'over', y: 'over' }, `moved inside the viewport, ${width}px wide`);
 	}
+});
+
+test('screen digests preserve icon style checks across the font family rename', () => {
+	for (const family of ['Free', 'Brands']) {
+		const old = { 'font-family': '"Font Awesome 6 ' + family + '"', 'font-weight': '400' };
+		const current = { ...old, 'font-family': '"Font Awesome 7 ' + family + '"' };
+		assert.deepEqual(iconStyleForDigest(current, 7), old);
+		assert.throws(() => iconStyleForDigest(old, 7), /Font Awesome 6/);
+		assert.deepEqual(iconStyleForDigest(old, 6), old);
+		assert.throws(() => iconStyleForDigest(current, 6), /Font Awesome 7/);
+	}
+	const other = { 'font-family': 'sans-serif' };
+	assert.deepEqual(iconStyleForDigest(other, 7), other);
 });

@@ -2011,12 +2011,12 @@
         }
       },
       "client": {
-        "declared": "15.1.0",
-        "installed": "15.1.0",
+        "declared": "17.0.3",
+        "installed": "17.0.3",
         "svg": {
-          "files": 3838,
+          "files": 4009,
           "other": [],
-          "sha256": "3b06149444a7f43a8478e1018afdb5ac18811ddc327780708af327dcbea972a9"
+          "sha256": "5dc7f0d711854cd2adaee26907f2a330f6865269290455c55318470fcf0b2e22"
         }
       }
     }

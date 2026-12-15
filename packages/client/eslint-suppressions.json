@@ -1,0 +1,1517 @@
+{
+  "src/account.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkAbuseReport.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/components/MkAbuseReportWindow.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkAutocomplete.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkCaptcha.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkChannelFollowButton.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/components/MkChannelPreview.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/components/MkChart.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 3
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    },
+    "padded-blocks": {
+      "count": 1
+    }
+  },
+  "src/components/MkCode.core.vue": {
+    "import-x/default": {
+      "count": 1
+    }
+  },
+  "src/components/MkContainer.vue": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 2
+    }
+  },
+  "src/components/MkCwButton.vue": {
+    "array-bracket-spacing": {
+      "count": 1
+    }
+  },
+  "src/components/MkDialog.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkDrive.file.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkDrive.folder.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/components/MkDrive.navFolder.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/components/MkDrive.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "src/components/MkEmojiPicker.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkFolder.vue": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 2
+    }
+  },
+  "src/components/MkFollowButton.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkFormula.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/MkFormulaCore.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "src/components/MkGalleryPostPreview.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/MkInstanceCardMini.vue": {
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/components/MkInstanceTicker.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 2
+    }
+  },
+  "src/components/MkLaunchPad.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/MkMediaCaption.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkMediaList.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/MkMenu.child.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/MkMenu.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/components/MkModal.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    }
+  },
+  "src/components/MkModalPageWindow.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/MkModalWindow.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/components/MkNote.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/MkNoteDetailed.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/MkNotificationSettingWindow.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkNotificationToast.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/components/MkPagePreview.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/MkPageWindow.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/MkPagination.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 3
+    }
+  },
+  "src/components/MkPopupMenu.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/components/MkPostForm.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 9
+    },
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/components/MkPostFormAttaches.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 6
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/MkReactionIcon.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/components/MkReactionsViewer.reaction.vue": {
+    "id-denylist": {
+      "count": 3
+    }
+  },
+  "src/components/MkSignup.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 3
+    }
+  },
+  "src/components/MkSparkle.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/components/MkTagCloud.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/MkTimeline.vue": {
+    "vue/no-dupe-keys": {
+      "count": 1
+    }
+  },
+  "src/components/MkUrlPreview.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "comma-spacing": {
+      "count": 1
+    }
+  },
+  "src/components/MkUserCardMini.vue": {
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/components/MkYoutubePlayer.vue": {
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/components/form/folder.vue": {
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/components/form/input.base.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "vue/no-dupe-keys": {
+      "count": 1
+    }
+  },
+  "src/components/form/range.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/components/form/select.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/components/form/suspense.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/form/textarea.vue": {
+    "vue/no-dupe-keys": {
+      "count": 1
+    }
+  },
+  "src/components/global/MkA.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/global/MkPageHeader.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/global/MkSpacer.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/mfm.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.canvas.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.counter.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.note.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.number-input.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.radio-button.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.switch.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.text-input.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.textarea-input.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/page/page.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/directives/adaptive-border.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/directives/anim.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    }
+  },
+  "src/directives/appear.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/directives/click-anime.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/directives/follow-append.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 5
+    }
+  },
+  "src/directives/get-size.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 4
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/directives/panel.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/directives/size.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 6
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/directives/tooltip.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/filters/user.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/init.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 2
+    },
+    "import-x/default": {
+      "count": 1
+    }
+  },
+  "src/misskey.ts": {
+    "import-x/export": {
+      "count": 16
+    }
+  },
+  "src/navbar.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/nirax.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "array-bracket-spacing": {
+      "count": 2
+    }
+  },
+  "src/os.ts": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 16
+    }
+  },
+  "src/pages/_error_.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/admin-file.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "src/pages/admin/_header_.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/abuses.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/emojigen.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "eqeqeq": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 3
+    },
+    "padded-blocks": {
+      "count": 2
+    },
+    "semi": {
+      "count": 9
+    },
+    "vue/attributes-order": {
+      "count": 1
+    },
+    "vue/no-useless-template-attributes": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/files.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/index.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "array-bracket-spacing": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    },
+    "vue/no-ref-as-operand": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/overview.pie.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/overview.queue-chart.vue": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/overview.user.vue": {
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/overview.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-multiple-empty-lines": {
+      "count": 3
+    }
+  },
+  "src/pages/admin/proxy-account.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "src/pages/admin/queue.chart.chart.vue": {
+    "comma-spacing": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/queue.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/admin/relays.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 2
+    }
+  },
+  "src/pages/admin/settings.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "src/pages/admin/users.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/pages/api-console.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    },
+    "import-x/default": {
+      "count": 1
+    }
+  },
+  "src/pages/auth.form.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "vue/order-in-components": {
+      "count": 2
+    }
+  },
+  "src/pages/auth.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/pages/channel.vue": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    }
+  },
+  "src/pages/drive.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/explore.featured.vue": {
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/pages/explore.users.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/explore.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/favorites.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/follow-requests.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/follow.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/pages/gallery/index.vue": {
+    "no-multiple-empty-lines": {
+      "count": 3
+    }
+  },
+  "src/pages/instance-info.vue": {
+    "vue/attributes-order": {
+      "count": 1
+    }
+  },
+  "src/pages/messaging/index.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/messaging/messaging-room.form.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 3
+    }
+  },
+  "src/pages/messaging/messaging-room.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/pages/my-antennas/create.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/my-antennas/edit.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/my-antennas/editor.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/pages/my-clips/index.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/not-found.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.button.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.canvas.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.counter.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.if.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    },
+    "vue/no-side-effects-in-computed-properties": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.image.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.note.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.number-input.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.post.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.radio-button.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.section.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    },
+    "vue/no-side-effects-in-computed-properties": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.switch.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.text-input.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.text.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.textarea-input.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/els/page-editor.el.textarea.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/page-editor.blocks.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/page-editor/page-editor.script-block.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "vue/order-in-components": {
+      "count": 2
+    }
+  },
+  "src/pages/page-editor/page-editor.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    },
+    "padded-blocks": {
+      "count": 1
+    }
+  },
+  "src/pages/preview.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/registry.keys.vue": {
+    "import-x/default": {
+      "count": 1
+    }
+  },
+  "src/pages/registry.value.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "import-x/default": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/registry.vue": {
+    "import-x/default": {
+      "count": 1
+    }
+  },
+  "src/pages/scratchpad.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/2fa.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/account-info.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/accounts.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/api.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/apps.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/custom-css.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/deck.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/settings/delete-account.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/settings/drive.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/settings/email.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/experimental-features.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/general.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/import-export.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/index.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "vue/no-ref-as-operand": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/instance-mute.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/integration.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/mute-block.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/navbar.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/notifications.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/other.vue": {
+    "no-multiple-empty-lines": {
+      "count": 4
+    }
+  },
+  "src/pages/settings/plugin.install.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/plugin.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/preferences-backups.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/privacy.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/profile.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 5
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/reaction.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/security.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/settings/sounds.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/settings/statusbar.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/theme.install.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "import-x/default": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/theme.manage.vue": {
+    "array-bracket-spacing": {
+      "count": 2
+    },
+    "import-x/default": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/theme.vue": {
+    "array-bracket-spacing": {
+      "count": 2
+    },
+    "comma-spacing": {
+      "count": 1
+    },
+    "import-x/default": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/webhook.edit.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/webhook.new.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/settings/webhook.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/settings/word-mute.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/share.vue": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/pages/signup-complete.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/theme-editor.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "import-x/default": {
+      "count": 1
+    }
+  },
+  "src/pages/timeline.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    },
+    "vue/attributes-order": {
+      "count": 3
+    }
+  },
+  "src/pages/user-info.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    },
+    "padded-blocks": {
+      "count": 1
+    }
+  },
+  "src/pages/user/home.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pages/user/index.activity.vue": {
+    "comma-spacing": {
+      "count": 1
+    }
+  },
+  "src/pages/user/index.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/pages/welcome.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/pizzax.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 7
+    }
+  },
+  "src/plugin.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/router.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/scripts/check-word-mute.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/scripts/collect-page-vars.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 3
+    }
+  },
+  "src/scripts/device-kind.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/scripts/format-time-string.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/scripts/get-note-menu.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 5
+    },
+    "no-multiple-empty-lines": {
+      "count": 2
+    },
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/scripts/get-note-summary.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/scripts/get-user-menu.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/scripts/get-user-name.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/scripts/hpml/evaluator.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 11
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 8
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/scripts/hpml/index.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/scripts/hpml/lib.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 19
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/scripts/hpml/type-checker.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/scripts/idb-proxy.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/scripts/lookup-user.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/scripts/popup-position.ts": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/scripts/scroll.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 2
+    }
+  },
+  "src/scripts/select-file-enc.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/scripts/select-file.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/scripts/shuffle.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/scripts/theme-editor.ts": {
+    "array-bracket-spacing": {
+      "count": 5
+    }
+  },
+  "src/scripts/theme.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/scripts/upload.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 2
+    }
+  },
+  "src/scripts/url.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "src/scripts/use-leave-guard.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/store.ts": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/theme-store.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/types/paging.ts": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    }
+  },
+  "src/ui/_common_/statusbar-federation.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/ui/_common_/statusbar-rss.vue": {
+    "vue/no-dupe-keys": {
+      "count": 1
+    }
+  },
+  "src/ui/classic.vue": {
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/ui/deck.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/ui/deck/antenna-column.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/ui/deck/column.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/ui/deck/deck-store.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/ui/deck/list-column.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/ui/deck/notifications-column.vue": {
+    "comma-spacing": {
+      "count": 1
+    }
+  },
+  "src/ui/deckold.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/ui/deckold/antenna-column.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/ui/deckold/column.vue": {
+    "comma-spacing": {
+      "count": 1
+    }
+  },
+  "src/ui/deckold/deck-store.ts": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    }
+  },
+  "src/ui/deckold/list-column.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/ui/visitor/a.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/ui/visitor/b.vue": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    },
+    "no-multiple-empty-lines": {
+      "count": 2
+    }
+  },
+  "src/ui/visitor/header.vue": {
+    "vue/order-in-components": {
+      "count": 1
+    }
+  },
+  "src/widgets/activity.calendar.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/widgets/activity.chart.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    },
+    "semi": {
+      "count": 1
+    }
+  },
+  "src/widgets/aiscript.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/widgets/button.vue": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 5
+    }
+  },
+  "src/widgets/job-queue.vue": {
+    "no-multiple-empty-lines": {
+      "count": 1
+    }
+  },
+  "src/widgets/photos.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "src/widgets/server-metric/cpu-mem.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "src/widgets/server-metric/net.vue": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  }
+}

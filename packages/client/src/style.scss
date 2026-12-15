@@ -564,3 +564,15 @@ hr {
 	-webkit-backdrop-filter: var(--blur, blur(15px) saturate(1.3) brightness(1.1));
 	backdrop-filter: var(--blur, blur(15px) saturate(1.3) brightness(1.1));
 }
+
+// Keep the previous icon advances where Font Awesome 7 changed the glyph metrics.
+:root { --fa-width: auto; }
+:is(.fas, .far, .fab, .fa, .fa-solid, .fa-regular, .fa-brands):where(:not(.fa-fw)) { text-align: inherit; }
+:is(.fas, .far, .fab, .fa, .fa-solid, .fa-regular, .fa-brands)::before { content: var(--fa); }
+:is(.fa-angle-right, .fa-sort):where(:not(.fa-fw)) { --fa-width: 0.625em; }
+:is(.fa-asterisk, .fa-greater-than, .fa-less-than, .fa-moon, .fa-play, .fa-plug):where(:not(.fa-fw)) { --fa-width: 0.75em; }
+:is(.fa-angle-down, .fa-angle-up, .fa-arrow-left, .fa-arrow-right, .fa-chart-simple, .fa-hashtag, .fa-lock, .fa-paperclip, .fa-share-alt, .fa-snowflake, .fa-unlock):where(:not(.fa-fw)) { --fa-width: 0.875em; }
+:is(.fa-github):where(:not(.fa-fw)) { --fa-width: 0.96875em; }
+:is(.fa-angle-double-right, .fa-bars-progress, .fa-chevron-down, .fa-chevron-up, .fa-columns, .fa-download, .fa-file-csv, .fa-file-pdf, .fa-film, .fa-gavel, .fa-hdd, .fa-history, .fa-image, .fa-kiss-wink-heart, .fa-paper-plane, .fa-server, .fa-sun, .fa-table-list, .fa-upload, .fa-window-restore):where(:not(.fa-fw)) { --fa-width: 1em; }
+:is(.fa-audio-description, .fa-boxes, .fa-desktop, .fa-door-open, .fa-home, .fa-layer-group, .fa-memory, .fa-sort-numeric-up, .fa-terminal):where(:not(.fa-fw)) { --fa-width: 1.125em; }
+:is(.fa-discord, .fa-cloud, .fa-code, .fa-comment-slash, .fa-comments, .fa-dice, .fa-eye-slash, .fa-language, .fa-link, .fa-microphone-slash, .fa-unlink, .fa-user-clock):where(:not(.fa-fw)) { --fa-width: 1.25em; }
