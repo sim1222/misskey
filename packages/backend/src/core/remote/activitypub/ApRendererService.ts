@@ -3,7 +3,7 @@ import { createPublicKey } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { In, IsNull } from 'typeorm';
 import { v4 as uuid } from 'uuid';
-import * as mfm from 'mfm-js';
+import * as mfm from '@/misc/mfm.js';
 import { DI } from '@/di-symbols.js';
 import type { Config } from '@/config.js';
 import type { ILocalUser, IRemoteUser, User } from '@/models/entities/User.js';
