@@ -1,4 +1,4 @@
-import type { NoteUpdatedEvent } from 'misskey-js/built/streaming';
+import type { NoteUpdatedEvent } from 'misskey-js/streaming.js';
 import { onUnmounted, Ref } from 'vue';
 import * as misskey from '@/misskey';
 import { stream } from '@/stream';

@@ -1,8 +1,7 @@
 import * as misskey from '@/misskey';
-import * as Acct from 'misskey-js/built/acct';
 
 export const acct = (user: misskey.Acct) => {
-	return Acct.toString(user);
+	return misskey.acct.toString(user);
 };
 
 export const userName = (user: misskey.entities.User) => {

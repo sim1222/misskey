@@ -10,8 +10,8 @@
 		</MkInput>
 		<MkSwitch v-model="value.detailed"><span>{{ $ts._pages.blocks._note.detailed }}</span></MkSwitch>
 
-		<XNote v-if="note && !value.detailed" :key="note.id + ':normal'" v-model:note="note" style="margin-bottom: 16px;"/>
-		<XNoteDetailed v-if="note && value.detailed" :key="note.id + ':detail'" v-model:note="note" style="margin-bottom: 16px;"/>
+		<XNote v-if="note && !value.detailed" :key="note.id + ':normal'" :note="note" style="margin-bottom: 16px;"/>
+		<XNoteDetailed v-if="note && value.detailed" :key="note.id + ':detail'" :note="note" style="margin-bottom: 16px;"/>
 	</section>
 </XContainer>
 </template>

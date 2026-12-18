@@ -49,7 +49,7 @@ const account = requireAccount();
 import { requireValue } from '@/scripts/require-value';
 import type { entities } from '@/misskey';
 import { markRaw, onMounted, onUnmounted, ref, computed } from 'vue';
-import * as Acct from 'misskey-js/built/acct';
+import * as Acct from 'misskey-js/acct.js';
 import MkButton from '@/components/MkButton.vue';
 import { acct } from '@/filters/user';
 import * as os from '@/os';

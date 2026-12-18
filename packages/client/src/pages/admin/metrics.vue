@@ -102,7 +102,7 @@ const alpha = (hex: string, a: number) => {
 import * as os from '@/os';
 import type { ApiResponse } from '@/types/api';
 import type { ChannelConnection, Channels } from '@/misskey';
-import type { ServerStats } from 'misskey-js/built/streaming';
+import type { ServerStats } from 'misskey-js/streaming.js';
 import { stream } from '@/stream';
 
 type MetricChart = Chart<'line', (number | string)[], string>;

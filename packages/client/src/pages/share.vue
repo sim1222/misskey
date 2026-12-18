@@ -27,7 +27,7 @@ import { toApiError } from '@/types/api-error';
 
 import { ref, computed } from 'vue';
 import { isNoteVisibility } from '@/misskey';
-import * as Acct from 'misskey-js/built/acct';
+import * as Acct from 'misskey-js/acct.js';
 import * as Misskey from '@/misskey';
 import MkButton from '@/components/MkButton.vue';
 import XPostForm from '@/components/MkPostForm.vue';

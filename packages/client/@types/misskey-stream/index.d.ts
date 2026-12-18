@@ -1,4 +1,4 @@
-// Public declarations for the unchanged misskey-js 0.0.14 streaming runtime.
+// Public declarations for this branch's v12 streaming protocol.
 // Channel/event payloads follow this branch's server/api/stream implementations.
 import { EventEmitter } from 'eventemitter3';
 import type * as E from '../../../shared/entities';

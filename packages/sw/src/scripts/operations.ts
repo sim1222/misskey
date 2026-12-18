@@ -5,7 +5,7 @@
 declare var self: ServiceWorkerGlobalScope;
 
 import * as Misskey from '@/misskey';
-import type { Endpoints as SDKEndpoints } from 'misskey-js';
+import type { Endpoints } from '../../../shared/api-contracts';
 import { SwMessage, swMessageOrderType } from '@/types';
 import { acct as getAcct } from '@/filters/user';
 import { getAccountFromId } from '@/scripts/get-account-from-id';
@@ -13,13 +13,12 @@ import { getUrlWithLoginId } from '@/scripts/login-id';
 
 export const cli = new Misskey.api.APIClient({ origin, fetch: (...args) => fetch(...args) });
 
-export function api(endpoint: 'notifications/read', userId: string, options: { notificationIds: string[] }): Promise<unknown>;
-export function api<E extends keyof SDKEndpoints>(endpoint: E, userId: string, options?: SDKEndpoints[E]['req']): Promise<unknown>;
-export async function api(endpoint: keyof SDKEndpoints, userId: string, options?: SDKEndpoints[keyof SDKEndpoints]['req']) {
+export function api<E extends keyof Endpoints>(endpoint: E, userId: string, options?: Endpoints[E]['req']): Promise<Endpoints[E]['res']>;
+export async function api(endpoint: keyof Endpoints, userId: string, options?: Endpoints[keyof Endpoints]['req']) {
 	const account = await getAccountFromId(userId);
 	if (!account) return;
 
-	return cli.request(endpoint, options, account.token);
+	return cli.request(endpoint as never, options as never, account.token);
 }
 
 // rendered acctからユーザーを開く
