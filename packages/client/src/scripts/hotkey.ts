@@ -55,6 +55,13 @@ const parseKeymap = (keymap: Keymap) => Object.entries(keymap).map(([patterns, c
 
 const ignoreElemens = ['input', 'textarea'];
 
+function isEditableTarget(target: unknown): boolean {
+	if (target == null || typeof target !== 'object') return false;
+	const el = target as HTMLElement;
+	if (typeof el.matches !== 'function') return false;
+	return ignoreElemens.some(tag => el.matches(tag)) || el.hasAttribute('contenteditable');
+}
+
 function match(ev: KeyboardEvent, patterns: Action['patterns']): boolean {
 	const key = ev.code.toLowerCase();
 	return patterns.some(pattern => pattern.which.includes(key) &&
@@ -69,10 +76,8 @@ export const makeHotkey = (keymap: Keymap) => {
 	const actions = parseKeymap(keymap);
 
 	return (ev: KeyboardEvent) => {
-		if (document.activeElement) {
-			if (ignoreElemens.some(el => document.activeElement!.matches(el))) return;
-			if (document.activeElement.hasAttribute('contenteditable')) return;
-		}
+		if (ev.composedPath().some(isEditableTarget)) return;
+		if (document.activeElement && isEditableTarget(document.activeElement)) return;
 
 		for (const action of actions) {
 			const matched = match(ev, action.patterns);
