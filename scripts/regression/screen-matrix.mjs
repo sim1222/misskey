@@ -45,6 +45,7 @@ try {
 		return { ...await response.json(), token: user.token };
 	};
 	const serverInfo = { machine: 'matrix', os: 'linux', node: 'v0.0.0', psql: '0.0', redis: '0.0.0', cpu: { model: 'matrix', cores: 2 }, mem: { total: 1073741824 }, fs: { total: 1073741824, used: 536870912 }, net: { interface: 'eth0' } };
+	const vueVersion = JSON.parse(await readFile(resolve(root, 'packages/client/node_modules/vue/package.json'), 'utf8')).version;
 	const views = [
 		{ name: 'viewer desktop en', user: users.viewer, locale: 'en-US', timezoneId: 'Asia/Tokyo', viewport: { width: 1280, height: 900 } },
 		{ name: 'viewer desktop ja utc', user: users.viewer, locale: 'ja-JP', timezoneId: 'UTC', viewport: { width: 1280, height: 900 } },
@@ -246,11 +247,10 @@ try {
 		const normalized = normalize(elements);
 		const recorded = overlay ? normalize(overlay) : normalized;
 		if (name === 'admin desktop en admin') {
-			const vue = JSON.parse(await readFile(resolve(root, 'packages/client/node_modules/vue/package.json'), 'utf8'));
 			const label = recorded.findIndex(row => row.classes === 'label' && row.text === 'Vue');
 			assert.notEqual(label, -1, 'Admin overview must show the Vue version');
 			const version = recorded[label + 1];
-			assert.equal(version?.text, vue.version, 'Admin overview must show the installed Vue version');
+			assert.equal(version?.text, vueVersion, 'Admin overview must show the installed Vue version');
 			// The original row digest includes the release number. Check the live version above before comparing the rest.
 			version.text = '3.5.44';
 		}
@@ -259,8 +259,8 @@ try {
 		assert.deepEqual(leaked, [], `${name}: links with ids outside the seed`);
 		const digests = recorded.map(element => [element.path, element.tag, element.classes, digest({ text: element.text, attributes: element.attributes, state: element.state, pseudo: element.pseudo, style: element.style })]);
 		o.record(`screen ${name}`, overlay ? { activeElement, elements: digests } : digests);
-		// Screenshots compare two builds in one job. Times and plain-text dates are replaced by fixed
-		// text so they keep a stable width; identicons (keyed by user ids that differ between runs,
+		// Screenshots compare two builds in one job. Times, plain-text dates and dependency versions are
+		// replaced by fixed text so they keep a stable width; identicons (keyed by user ids that differ between runs,
 		// also behind /avatar/ redirects) and the activity charts are hidden from the picture only.
 		// The page header measures its tab underline once at mount, so its width depends on whether
 		// the icon font had loaded by then (v12 behavior); it is hidden too and its box is not compared.
@@ -268,13 +268,13 @@ try {
 		// The post form picks a random placeholder per render.
 		if (overlay) await page.addStyleTag({ content: '[data-cy-post-form-text]::placeholder{color:transparent!important}' });
 		const aliasedIds = [...o.aliases.keys()].filter(key => /^[0-9a-z]{10}$/.test(key));
-		const boxes = await page.evaluate(({ source, ids, version }) => {
+		const boxes = await page.evaluate(({ source, ids, version, vue }) => {
 			const date = new RegExp(source, 'g');
 			const idPattern = ids.length ? new RegExp(`\\b(?:${ids.join('|')})\\b`, 'g') : null;
 			for (const time of document.querySelectorAll('#misskey_app time')) { time.textContent = 'TIME'; time.removeAttribute('title'); }
 			const walker = document.createTreeWalker(document.querySelector('#misskey_app') ?? document.body, NodeFilter.SHOW_TEXT);
 			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-				let replaced = node.textContent.replace(date, 'DATE').replaceAll(version, 'VERSION');
+				let replaced = node.textContent.replace(date, 'DATE').replaceAll(version, 'VERSION').replaceAll(vue, '3.5.44');
 				if (idPattern) replaced = replaced.replace(idPattern, '0000000000');
 				if (replaced !== node.textContent) node.textContent = replaced;
 			}
@@ -288,7 +288,7 @@ try {
 			const app = document.querySelector('#misskey_app');
 			if (app) walk(app, '0');
 			return rows;
-		}, { source: datePattern.source, ids: aliasedIds, version: appVersion });
+		}, { source: datePattern.source, ids: aliasedIds, version: appVersion, vue: vueVersion });
 		// The readable elements behind the digests, with their boxes for same-machine comparisons.
 		await writeFile(resolve(elementsDirectory, `${name.replaceAll(' ', '_')}.json`), JSON.stringify(normalized.map(element => ({ ...element, rect: boxes[element.path] ?? null })), null, 1) + '\n');
 		await page.screenshot({ path: resolve(screenshots, `${name.replaceAll(' ', '_')}.png`), fullPage: true });
