@@ -14,7 +14,7 @@ function escapeRegExp(value: string): string {
 
 function correctEnclosureType(xml: string, url: string, type: string): string {
 	const href = escapeRegExp(new URL(url).toString().replace(/&/g, '&amp;'));
-	return xml.replace(new RegExp(`(<(?:link|enclosure)\\b[^>]*(?:href|url)="${href}"[^>]*type=")image/[^"]*(")`, 'g'), `$1${type}$2`);
+	return xml.replace(new RegExp(`(<(?:link|enclosure)\\b[^>]*(?:href|url)="${href}"[^>]*type=")image/[^"]*(")`, 'g'), (_match, start, end) => `${start}${type}${end}`);
 }
 
 // feed 6 derives Atom enclosure types from URL extensions, but internal file URLs are extensionless.
