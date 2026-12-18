@@ -266515,18 +266515,18 @@
         },
         "/@:initUser/pages/:initPageName/view-source": {
           "components": {
-            "count": 1,
-            "digest": "625d9b1c26ba6363"
+            "count": 6,
+            "digest": "067d7bf2af1b4980"
           },
           "dialogs": 0,
           "failedRequests": [],
-          "pageErrors": [
-            "console: ReferenceError: Prism is not defined\n    at <instance>/assets/prismeditor.min-B4pBJ_KX.js:1:1"
-          ],
+          "pageErrors": [],
           "path": "/@mxfollowee/pages/matrix-page/view-source",
-          "state": "error",
+          "state": "page",
           "text": true,
-          "titles": [],
+          "titles": [
+            "Viewing this Page's source"
+          ],
           "url": "/@mxfollowee/pages/matrix-page/view-source"
         },
         "/@:username/pages/:pageName": {
@@ -267399,34 +267399,34 @@
         },
         "/pages/edit/:initPageId": {
           "components": {
-            "count": 1,
-            "digest": "625d9b1c26ba6363"
+            "count": 6,
+            "digest": "067d7bf2af1b4980"
           },
           "dialogs": 0,
           "failedRequests": [],
-          "pageErrors": [
-            "console: ReferenceError: Prism is not defined\n    at <instance>/assets/prismeditor.min-B4pBJ_KX.js:1:1"
-          ],
+          "pageErrors": [],
           "path": "/pages/edit/<page:screen/followee>",
-          "state": "error",
+          "state": "page",
           "text": true,
-          "titles": [],
+          "titles": [
+            "Edit this Page"
+          ],
           "url": "/pages/edit/<page:screen/followee>"
         },
         "/pages/new": {
           "components": {
-            "count": 1,
-            "digest": "625d9b1c26ba6363"
+            "count": 6,
+            "digest": "067d7bf2af1b4980"
           },
           "dialogs": 0,
           "failedRequests": [],
-          "pageErrors": [
-            "console: ReferenceError: Prism is not defined\n    at <instance>/assets/prismeditor.min-B4pBJ_KX.js:1:1"
-          ],
+          "pageErrors": [],
           "path": "/pages/new",
-          "state": "error",
+          "state": "page",
           "text": true,
-          "titles": [],
+          "titles": [
+            "Create a new Page"
+          ],
           "url": "/pages/new"
         },
         "/preview": {
@@ -267509,16 +267509,14 @@
         },
         "/scratchpad": {
           "components": {
-            "count": 1,
-            "digest": "625d9b1c26ba6363"
+            "count": 4,
+            "digest": "0a7e5c22bbb29137"
           },
           "dialogs": 0,
           "failedRequests": [],
-          "pageErrors": [
-            "console: ReferenceError: Prism is not defined\n    at <instance>/assets/prismeditor.min-B4pBJ_KX.js:1:1"
-          ],
+          "pageErrors": [],
           "path": "/scratchpad",
-          "state": "error",
+          "state": "page",
           "text": true,
           "titles": [],
           "url": "/scratchpad"
