@@ -166796,6 +166796,9 @@
         "text": "<instance>/notes/<n:notes:followee/poll-expired>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:notes:followee/poll-expired>"
       },
@@ -166819,6 +166822,9 @@
         "text": "<instance>/notes/<n:notes:followee/poll-expiring>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:notes:followee/poll-expiring>"
       },
@@ -166842,6 +166848,9 @@
         "text": "<instance>/notes/<n:notes:followee/poll-home>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:notes:followee/poll-home>"
       },
@@ -166865,6 +166874,9 @@
         "text": "<instance>/notes/<n:notes:followee/thread>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:notes:followee/thread>"
       },
@@ -166888,6 +166900,9 @@
         "text": "<instance>/notes/<n:followee/channel-unfollowed>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/channel-unfollowed>"
       },
@@ -166911,6 +166926,9 @@
         "text": "<instance>/notes/<n:followee/channel-followed-3>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/channel-followed-3>"
       },
@@ -166934,6 +166952,9 @@
         "text": "<instance>/notes/<n:followee/channel-followed>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/channel-followed>"
       },
@@ -166957,6 +166978,9 @@
         "text": "<instance>/notes/<n:followee/cw-image>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/cw-image>"
       },
@@ -166975,7 +166999,7 @@
       {
         "attributes": {
           "length": "0",
-          "type": "image/<url path>",
+          "type": "image/png",
           "url": "<f:followee/image:url>"
         },
         "path": "rss/channel/item/enclosure"
@@ -166992,6 +167016,9 @@
         "text": "<instance>/notes/<n:followee/sensitive>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/sensitive>"
       },
@@ -167006,7 +167033,7 @@
       {
         "attributes": {
           "length": "0",
-          "type": "image/<url path>",
+          "type": "image/png",
           "url": "<f:followee/sensitive:url>"
         },
         "path": "rss/channel/item/enclosure"
@@ -167023,6 +167050,9 @@
         "text": "<instance>/notes/<n:followee/text-file>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/text-file>"
       },
@@ -167046,6 +167076,9 @@
         "text": "<instance>/notes/<n:followee/image-3>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/image-3>"
       },
@@ -167060,7 +167093,7 @@
       {
         "attributes": {
           "length": "0",
-          "type": "image/<url path>",
+          "type": "image/png",
           "url": "<f:followee/image:url>"
         },
         "path": "rss/channel/item/enclosure"
@@ -167077,6 +167110,9 @@
         "text": "<instance>/notes/<n:followee/image-2>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/image-2>"
       },
@@ -167091,7 +167127,7 @@
       {
         "attributes": {
           "length": "0",
-          "type": "image/<url path>",
+          "type": "image/png",
           "url": "<f:followee/image:url>"
         },
         "path": "rss/channel/item/enclosure"
@@ -167108,6 +167144,9 @@
         "text": "<instance>/notes/<n:followee/image>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/image>"
       },
@@ -167122,7 +167161,7 @@
       {
         "attributes": {
           "length": "0",
-          "type": "image/<url path>",
+          "type": "image/png",
           "url": "<f:followee/image:url>"
         },
         "path": "rss/channel/item/enclosure"
@@ -167139,6 +167178,9 @@
         "text": "<instance>/notes/<n:followee/regex-muted>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/regex-muted>"
       },
@@ -167162,6 +167204,9 @@
         "text": "<instance>/notes/<n:followee/muted-word>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/muted-word>"
       },
@@ -167185,6 +167230,9 @@
         "text": "<instance>/notes/<n:followee/reply-to-remote-b>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/reply-to-remote-b>"
       },
@@ -167208,6 +167256,9 @@
         "text": "<instance>/notes/<n:followee/reply-to-blocker>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/reply-to-blocker>"
       },
@@ -167231,6 +167282,9 @@
         "text": "<instance>/notes/<n:followee/reply-to-muted>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/reply-to-muted>"
       },
@@ -167254,6 +167308,9 @@
         "text": "<instance>/notes/<n:followee/self-reply>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/self-reply>"
       },
@@ -167277,6 +167334,9 @@
         "text": "<instance>/notes/<n:followee/reply-to-stranger>"
       },
       {
+        "attributes": {
+          "isPermaLink": "true"
+        },
         "path": "rss/channel/item/guid",
         "text": "<instance>/notes/<n:followee/reply-to-stranger>"
       },
@@ -167603,6 +167663,14 @@
         "path": "feed/entry/link"
       },
       {
+        "attributes": {
+          "href": "<f:followee/image:url>",
+          "rel": "enclosure",
+          "type": "image/png"
+        },
+        "path": "feed/entry/link"
+      },
+      {
         "path": "feed/entry/updated",
         "text": "<date iso>"
       },
@@ -167637,6 +167705,14 @@
       {
         "attributes": {
           "href": "<instance>/notes/<n:followee/sensitive>"
+        },
+        "path": "feed/entry/link"
+      },
+      {
+        "attributes": {
+          "href": "<f:followee/sensitive:url>",
+          "rel": "enclosure",
+          "type": "image/png"
         },
         "path": "feed/entry/link"
       },
@@ -167703,6 +167779,14 @@
         "path": "feed/entry/link"
       },
       {
+        "attributes": {
+          "href": "<f:followee/image:url>",
+          "rel": "enclosure",
+          "type": "image/png"
+        },
+        "path": "feed/entry/link"
+      },
+      {
         "path": "feed/entry/updated",
         "text": "<date iso>"
       },
@@ -167734,6 +167818,14 @@
         "path": "feed/entry/link"
       },
       {
+        "attributes": {
+          "href": "<f:followee/image:url>",
+          "rel": "enclosure",
+          "type": "image/png"
+        },
+        "path": "feed/entry/link"
+      },
+      {
         "path": "feed/entry/updated",
         "text": "<date iso>"
       },
@@ -167761,6 +167853,14 @@
       {
         "attributes": {
           "href": "<instance>/notes/<n:followee/image>"
+        },
+        "path": "feed/entry/link"
+      },
+      {
+        "attributes": {
+          "href": "<f:followee/image:url>",
+          "rel": "enclosure",
+          "type": "image/png"
         },
         "path": "feed/entry/link"
       },
