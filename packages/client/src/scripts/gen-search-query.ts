@@ -1,4 +1,4 @@
-import * as Acct from 'misskey-js/built/acct';
+import * as Acct from 'misskey-js/acct.js';
 import { host as localHost } from '@/config';
 
 export async function genSearchQuery(v: { os: { api: typeof import('@/os').api } }, q: string) {

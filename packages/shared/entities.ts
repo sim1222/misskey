@@ -2,10 +2,8 @@ import type { Endpoints } from './api-contracts';
 import type { Block } from './page-block';
 import type { Variable } from './page-expr';
 import type * as Wire from './schema-entities';
-import type { entities as SDK } from 'misskey-js';
-
-export type ID = SDK.ID;
-export type DateString = SDK.DateString;
+export type ID = string;
+export type DateString = string;
 export type UserLite = Omit<Wire.UserLite, 'avatarBlurhash' | 'avatarColor' | 'emojis'> & {
  avatarBlurhash: string | null; avatarColor: null; driveCapacityOverrideMb: number | null;
  emojis: { name: string; url: string | null }[];
@@ -27,30 +25,42 @@ export interface MessagingMessage {
  fileId?: string | null; file?: DriveFile | null; recipientId: string | null; recipient?: UserLite | null;
  groupId: string | null; group?: UserGroup | null; isRead: boolean; reads: string[];
 }
-export type ServerInfo = SDK.ServerInfo;
-export type Stats = SDK.Stats;
+export type ServerInfo = {
+ machine: string;
+ cpu: { model: string; cores: number };
+ mem: { total: number };
+ fs: { total: number; used: number };
+};
+export type Stats = {
+ notesCount: number; originalNotesCount: number; usersCount: number; originalUsersCount: number;
+ instances: number; driveUsageLocal: number; driveUsageRemote: number;
+};
 export type Page = Omit<Wire.Page, 'user' | 'content' | 'variables'> & {
  user: UserLite; content: Block[]; variables: Variable[]; hideTitleWhenPinned: boolean; alignCenter: boolean;
  font: string; script: string; eyeCatchingImageId: string | null; eyeCatchingImage: DriveFile | null;
  attachedFiles: DriveFile[]; likedCount: number; isLiked?: boolean;
 };
-export type PageEvent = SDK.PageEvent;
-export type Announcement = SDK.Announcement;
+export type PageEvent = {
+ pageId: Page['id']; event: string; var: any; userId: User['id']; user: User;
+};
+export type Announcement = {
+ id: ID; createdAt: DateString; updatedAt: DateString | null; text: string; title: string; imageUrl: string | null; isRead?: boolean;
+};
 export type Antenna = Wire.Antenna;
 export type App = Wire.App;
-export type AuthSession = SDK.AuthSession;
+export type AuthSession = { id: ID; app: App; token: string };
 export interface Ad { id: string; expiresAt: string; place: string; priority: string; ratio: number; url: string; imageUrl: string; memo: string }
 export type NoteFavorite = Omit<Wire.NoteFavorite, 'note'> & { note: Note };
-export type FollowRequest = SDK.FollowRequest;
+export type FollowRequest = { id: ID; follower: User; followee: User };
 export type Channel = Wire.Channel & { hasUnreadNote?: boolean };
 export type Following = Omit<Wire.Following, 'followee' | 'follower'> & { followee?: UserDetailed; follower?: UserDetailed };
 export type FollowingFolloweePopulated = Following & { followee: UserDetailed };
 export type FollowingFollowerPopulated = Following & { follower: UserDetailed };
 export type Blocking = Wire.Blocking;
 export type Instance = Wire.FederationInstance & { latestStatus?: number | null; latestRequestReceivedAt?: string | null };
-export type Signin = SDK.Signin;
-export type UserSorting = SDK.UserSorting;
-export type OriginType = SDK.OriginType;
+export type Signin = { id: ID; createdAt: DateString; ip: string; headers: Record<string, any>; success: boolean };
+export type UserSorting = '+follower' | '-follower' | '+createdAt' | '-createdAt' | '+updatedAt' | '-updatedAt';
+export type OriginType = 'combined' | 'local' | 'remote';
 
 export type DriveFile = Omit<Wire.DriveFile, 'folder' | 'user'> & { folder?: DriveFolder | null; user?: UserLite | null };
 export type DriveFolder = Wire.DriveFolder;
@@ -59,12 +69,18 @@ export type Note = Omit<Wire.Note, 'user' | 'poll' | 'channel' | 'visibility' | 
  reply?: Note | null; renote?: Note | null; visibility: 'public' | 'home' | 'followers' | 'specified'; reactions: Record<string, number>;
  channel?: { id: string; name: string }; poll?: { expiresAt: string | null; multiple: boolean; choices: { text: string; votes: number; isVoted: boolean }[] };
 };
-type NotificationRefs<N> = N extends unknown ? Omit<N, 'user' | 'note'> &
- (N extends { user: SDK.User } ? { user: UserLite } : object) &
- (N extends { note: SDK.Note } ? { note: Note } : object) : never;
-type NotificationCases = NotificationRefs<Exclude<SDK.Notification, { type: 'groupInvited' }>> |
- { id: string; createdAt: string; isRead: boolean; type: 'pollEnded'; note: Note; user?: UserLite; userId?: string; } |
- { id: string; createdAt: string; isRead: boolean; type: 'groupInvited'; user: UserLite; userId: string; invitation: { id: string; group: UserGroup; }; };
+type NotificationBase = { id: string; createdAt: string; isRead: boolean };
+type UserNotification = { user: UserLite; userId: string };
+type NoteNotification = UserNotification & { note: Note };
+type NotificationCases = NotificationBase & (
+ (NoteNotification & { type: 'reaction'; reaction: string }) |
+ (NoteNotification & { type: 'mention' | 'reply' | 'renote' | 'quote' }) |
+ (NoteNotification & { type: 'pollVote'; choice: number }) |
+ ({ type: 'pollEnded'; note: Note; user?: UserLite; userId?: string }) |
+ (UserNotification & { type: 'follow' | 'receiveFollowRequest' | 'followRequestAccepted' }) |
+ (UserNotification & { type: 'groupInvited'; invitation: { id: string; group: UserGroup } }) |
+ { type: 'app'; header?: string | null; body: string; icon?: string | null }
+);
 type NotificationField = 'user' | 'userId' | 'icon' | 'header' | 'body' | 'note' | 'reaction' | 'choice' | 'invitation';
 type WithAbsentFields<T> = T extends unknown ? T & { [K in Exclude<NotificationField, keyof T>]?: never } : never;
 export type Notification = WithAbsentFields<NotificationCases>;

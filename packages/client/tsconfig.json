@@ -16,6 +16,7 @@
 		"noLib": false,
 		"strict": true,
 		"strictNullChecks": true,
+		"skipLibCheck": true,
 		"experimentalDecorators": true,
 		"resolveJsonModule": true,
 		"allowSyntheticDefaultImports": true,
@@ -31,7 +32,7 @@
 			"vuedraggable": [
 				"./@types/vuedraggable/index.d.ts"
 			],
-			"misskey-js/built/streaming": [
+			"misskey-js/streaming.js": [
 				"./@types/misskey-stream/index.d.ts"
 			]
 		},

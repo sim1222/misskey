@@ -57,7 +57,7 @@ const account = requireAccount();
 
 import { shallowRef, computed, watch, onMounted, nextTick, onBeforeUnmount, ref } from 'vue';
 import * as Misskey from '@/misskey';
-import * as Acct from 'misskey-js/built/acct';
+import * as Acct from 'misskey-js/acct.js';
 import XMessage from './messaging-room.message.vue';
 import XForm from './messaging-room.form.vue';
 import XList from '@/components/MkDateSeparatedList.vue';
