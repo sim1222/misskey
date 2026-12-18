@@ -8,6 +8,35 @@ import type { User } from '@/models/entities/User.js';
 import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { DriveFileEntityService } from '@/core/entities/DriveFileEntityService.js';
 
+function escapeRegExp(value: string): string {
+	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function correctEnclosureType(xml: string, url: string, type: string): string {
+	const href = escapeRegExp(new URL(url).toString().replace(/&/g, '&amp;'));
+	return xml.replace(new RegExp(`(<(?:link|enclosure)\\b[^>]*(?:href|url)="${href}"[^>]*type=")image/[^"]*(")`, 'g'), `$1${type}$2`);
+}
+
+// feed 6 derives Atom enclosure types from URL extensions, but internal file URLs are extensionless.
+class MisskeyFeed extends Feed {
+	private correctEnclosureTypes(xml: string): string {
+		for (const item of this.items) {
+			if (typeof item.image === 'object' && item.image.type != null) {
+				xml = correctEnclosureType(xml, item.image.url, item.image.type);
+			}
+		}
+		return xml;
+	}
+
+	public override atom1(): string {
+		return this.correctEnclosureTypes(super.atom1());
+	}
+
+	public override rss2(): string {
+		return this.correctEnclosureTypes(super.rss2());
+	}
+}
+
 @Injectable()
 export class FeedService {
 	constructor(
@@ -49,7 +78,7 @@ export class FeedService {
 			take: 20,
 		});
 	
-		const feed = new Feed({
+		const feed = new MisskeyFeed({
 			id: author.link,
 			title: `${author.name} (@${user.username}@${this.config.host})`,
 			updated: notes[0].createdAt,
@@ -70,6 +99,7 @@ export class FeedService {
 				id: In(note.fileIds),
 			}) : [];
 			const file = files.find(file => file.type.startsWith('image/'));
+			const imageUrl = file ? this.driveFileEntityService.getPublicUrl(file) : null;
 	
 			feed.addItem({
 				title: `New note by ${author.name}`,
@@ -77,7 +107,7 @@ export class FeedService {
 				date: note.createdAt,
 				description: note.cw ?? undefined,
 				content: note.text ?? undefined,
-				image: file ? this.driveFileEntityService.getPublicUrl(file) ?? undefined : undefined,
+				image: file && imageUrl ? { url: imageUrl, type: file.type } : undefined,
 			});
 		}
 	
