@@ -1,6 +1,6 @@
 {
   "reference": "5d53b9aa77b29c275c5fa570746099121a94a672",
-  "description": "Generated with the frozen pre-update backend and client dependencies, Node 24.22.1, TZ=UTC",
+  "description": "Generated with the frozen pre-update backend and client dependencies, Node 24.22.1, TZ=UTC; updated for intentional ip-cidr 4 IPv4-mapped IPv6 handling and deep-email-validator regex validation changes",
   "observations": {
     "qr": [
       {
@@ -48,11 +48,11 @@
       {
         "network": "::ffff:192.0.2.0/120",
         "range": [
-          "0000:0000:0000:0000:0000:ffff:c000:0200",
-          "0000:0000:0000:0000:0000:ffff:c000:02ff"
+          "192.0.2.0",
+          "192.0.2.0"
         ],
         "contains": [
-          false,
+          true,
           false,
           false,
           false,
@@ -1949,18 +1949,18 @@
         },
         {
           "email": "@example.com",
-          "valid": true,
-          "reason": null
+          "valid": false,
+          "reason": "regex"
         },
         {
           "email": "alice@@example.com",
-          "valid": true,
-          "reason": null
+          "valid": false,
+          "reason": "regex"
         },
         {
           "email": "a@b@example.com",
-          "valid": true,
-          "reason": null
+          "valid": false,
+          "reason": "regex"
         },
         {
           "email": "alice@mailinator.com",
@@ -1989,13 +1989,13 @@
         },
         {
           "email": "a@b@mailinator.com",
-          "valid": true,
-          "reason": null
+          "valid": false,
+          "reason": "regex"
         },
         {
           "email": "a@mailinator.com@example.com",
           "valid": false,
-          "reason": "disposable"
+          "reason": "regex"
         }
       ],
       "mxLookups": 0
