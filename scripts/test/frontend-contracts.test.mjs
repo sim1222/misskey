@@ -4,7 +4,10 @@ import { isFormResult } from '../../packages/client/src/scripts/form.ts';
 import { isNumberInput, isTextInput, parseDialogResult } from '../../packages/client/src/types/dialog.ts';
 import { createCanvasApi } from '../../packages/client/src/scripts/aiscript/canvas.ts';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(new URL('../../packages/client/package.json', import.meta.url));
+const swRequire = createRequire(new URL('../../packages/sw/package.json', import.meta.url));
+const esbuild = swRequire('esbuild');
 const { values } = require('@syuilo/aiscript');
 
 test('dialog cancellation never becomes a successful empty result', () => {
@@ -186,6 +189,24 @@ test('the updated streaming SDK preserves declared channel frames and event payl
   antenna.dispose(); messaging.dispose();
   assert.deepEqual(socket.sent.slice(-2), [{ type: 'disconnect', body: { id: antenna.id } }, { type: 'disconnect', body: { id: messaging.id } }]);
  } finally { stream.close(); }
+});
+
+test('hotkeys ignore editable elements inside shadow DOM event paths', () => {
+ const bundled = esbuild.buildSync({
+  entryPoints: [fileURLToPath(new URL('../../packages/client/src/scripts/hotkey.ts', import.meta.url))],
+  bundle: true, write: false, platform: 'node', format: 'cjs',
+ });
+ const loaded = { exports: {} };
+ new Function('module', 'exports', bundled.outputFiles[0].text)(loaded, loaded.exports);
+ const { makeHotkey } = loaded.exports;
+ let called = 0;
+ const hotkey = makeHotkey({ d: () => called++ });
+ const textarea = { matches: selector => selector === 'textarea', hasAttribute: () => false };
+ hotkey({
+  code: 'KeyD', ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, repeat: false,
+  composedPath: () => [textarea], preventDefault() {}, stopPropagation() {},
+ });
+ assert.equal(called, 0);
 });
 
 test('plugin metadata matches the stored contract and rejects malformed settings', async () => {
