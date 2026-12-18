@@ -31493,13 +31493,13 @@
   },
   "screen viewer desktop en overlay post form closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -31981,13 +31981,13 @@
   },
   "screen viewer desktop en overlay post form visibility closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -32224,13 +32224,13 @@
   },
   "screen viewer desktop en overlay note menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -32503,13 +32503,13 @@
   },
   "screen viewer desktop en overlay own note menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -32623,13 +32623,13 @@
   },
   "screen viewer desktop en overlay delete confirmation closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -33082,13 +33082,13 @@
   },
   "screen viewer desktop en overlay reaction picker closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -33187,13 +33187,13 @@
   },
   "screen viewer desktop en overlay renote menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -33274,13 +33274,13 @@
   },
   "screen viewer desktop en overlay own renote menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -33436,13 +33436,13 @@
   },
   "screen viewer desktop en overlay drive file context menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -33688,13 +33688,13 @@
   },
   "screen viewer desktop en overlay post form hotkey closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -33931,13 +33931,13 @@
   },
   "screen viewer desktop en overlay note menu hotkey closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "fallback",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -34078,13 +34078,13 @@
   },
   "screen viewer desktop en overlay account menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -34398,13 +34398,13 @@
   },
   "screen viewer desktop en overlay post form account menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -57359,13 +57359,13 @@
   },
   "screen viewer mobile en overlay navigation drawer closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -57818,13 +57818,13 @@
   },
   "screen viewer mobile en overlay navigation drawer account menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -164348,13 +164348,13 @@
   },
   "screen viewer deckold 1920 en overlay account menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -175407,13 +175407,13 @@
   },
   "screen viewer desktop 1024 en overlay widgets drawer closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -206579,13 +206579,13 @@
   },
   "screen viewer classic en overlay account menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -223516,13 +223516,13 @@
   },
   "screen viewer pixel 5 en overlay navigation drawer closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -226684,13 +226684,13 @@
   },
   "screen viewer pixel 5 en overlay widgets drawer closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -269735,13 +269735,13 @@
   },
   "screen viewer desktop en plugin overlay plugin note menu closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
@@ -269849,13 +269849,13 @@
   },
   "screen viewer desktop en plugin overlay plugin note action closed": {
     "before": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     },
     "closedBy": "close",
     "leftovers": [],
     "qzhlnise": {
-      "total": 1,
+      "total": 0,
       "visible": 0
     }
   },
