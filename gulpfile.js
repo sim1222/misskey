@@ -21,7 +21,11 @@ gulp.task('copy:backend:manifest', () =>
 );
 
 gulp.task('copy:client:fontawesome', () =>
-	gulp.src('./packages/client/node_modules/@fortawesome/fontawesome-free/**/*', { encoding: false }).pipe(gulp.dest('./built/_client_dist_/fontawesome/'))
+	gulp.src([
+		'./packages/client/node_modules/@fortawesome/fontawesome-free/LICENSE.txt',
+		'./packages/client/node_modules/@fortawesome/fontawesome-free/css/**/*',
+		'./packages/client/node_modules/@fortawesome/fontawesome-free/webfonts/**/*',
+	], { base: './packages/client/node_modules/@fortawesome/fontawesome-free', encoding: false }).pipe(gulp.dest('./built/_client_dist_/fontawesome/'))
 );
 
 gulp.task('copy:client:locales', cb => {
