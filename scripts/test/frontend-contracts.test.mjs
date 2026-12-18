@@ -151,8 +151,8 @@ test('preference backup round trips retain nested settings and reject wrong type
  assert.equal(isPreferencesProfile(oldProfile), true, 'older partial backups remain readable');
 });
 
-test('the unchanged streaming SDK preserves declared channel frames and event payloads', async () => {
- const { default: Stream } = require('misskey-js/built/streaming');
+test('the updated streaming SDK preserves declared channel frames and event payloads', async () => {
+ const { default: Stream } = require('misskey-js/streaming.js');
  const sockets = [];
  class FixtureWebSocket extends EventTarget {
   static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3;
