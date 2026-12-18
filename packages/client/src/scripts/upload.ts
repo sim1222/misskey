@@ -1,6 +1,5 @@
 import { reactive, ref } from 'vue';
 import * as Misskey from '@/misskey';
-import { readAndCompressImage } from 'browser-image-resizer';
 import { defaultStore } from '@/store';
 import { apiUrl } from '@/config';
 import { requireAccount } from '@/account';
@@ -64,6 +63,7 @@ export function uploadFile(
 				};
 
 				try {
+					const { readAndCompressImage } = await import('browser-image-resizer');
 					resizedImage = await readAndCompressImage(file, config);
 					ctx.name = file.type !== imgConfig.mimeType ? `${ctx.name}.${mimeTypeMap[imgConfig.mimeType]}` : ctx.name;
 				} catch (err) {

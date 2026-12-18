@@ -6,12 +6,16 @@ class ReactionPicker {
 	private manualShowing = ref(false);
 	private onChosen?: (result: { reaction: string; withRenote: boolean }) => void;
 	private onClosed?: () => void;
+	private initialized = false;
 
 	constructor() {
 		// nop
 	}
 
-	public async init() {
+	// Mounts the picker on first use; it then stays mounted, hidden while not shown.
+	private async init() {
+		if (this.initialized) return;
+		this.initialized = true;
 		await popup(defineAsyncComponent(() => import('@/components/MkEmojiPickerDialog.vue')), {
 			src: this.src,
 			asReactionPicker: true,
@@ -36,6 +40,7 @@ class ReactionPicker {
 		this.manualShowing.value = true;
 		this.onChosen = onChosen;
 		this.onClosed = onClosed;
+		this.init();
 	}
 }
 
