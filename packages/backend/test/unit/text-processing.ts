@@ -1,4 +1,4 @@
-import * as mfm from 'mfm-js';
+import * as mfm from '@/misc/mfm.js';
 import { normalizeForSearch } from '@/misc/normalize-for-search.js';
 import { extractHashtags } from '@/misc/extract-hashtags.js';
 import { extractMentions } from '@/misc/extract-mentions.js';
@@ -42,6 +42,19 @@ describe('extractMentions', () => {
 			{ username: 'a', host: null, acct: '@a' },
 			{ username: 'a', host: null, acct: '@a' },
 			{ username: 'b', host: 'h.example', acct: '@b@h.example' },
+		]);
+	});
+
+	it('ends a local mention at a dot that cannot appear in a v12 username', () => {
+		expect(extractMentions(mfm.parse('@alice...sorry'))).toEqual([
+			{ username: 'alice', host: null, acct: '@alice' },
+		]);
+		expect(mfm.parse('@alice...sorry').map(node => node.type)).toEqual(['mention', 'text']);
+	});
+
+	it('keeps dotted account names for explicitly remote mentions', () => {
+		expect(extractMentions(mfm.parse('@bsky.brid.gy@bsky.brid.gy'))).toEqual([
+			{ username: 'bsky.brid.gy', host: 'bsky.brid.gy', acct: '@bsky.brid.gy@bsky.brid.gy' },
 		]);
 	});
 });
