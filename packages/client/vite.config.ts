@@ -26,6 +26,9 @@ export default defineConfig((): UserConfig => {
 				'@/': __dirname + '/src/',
 				'/client-assets/': __dirname + '/assets/',
 				'/static-assets/': __dirname + '/../backend/assets/',
+				// The package's "main" is a UMD build that requires the CommonJS Vue build, which
+				// drags Vue's template compiler into the entry chunk. Its ES module source does not.
+				vuedraggable: __dirname + '/node_modules/vuedraggable/src/vuedraggable.js',
 			},
 		},
 
