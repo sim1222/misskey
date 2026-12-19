@@ -15,7 +15,6 @@ if (localStorage.getItem('accounts') != null) {
 
 import { computed, createApp, watch, markRaw, version as vueVersion, defineAsyncComponent } from 'vue';
 import { compareVersions } from 'compare-versions';
-import JSON5 from 'json5';
 
 import widgets from '@/widgets';
 import directives from '@/directives';
@@ -35,7 +34,6 @@ import { search } from '@/scripts/search';
 import { deviceKind } from '@/scripts/device-kind';
 import { initializeSw } from '@/scripts/initialize-sw';
 import { reloadChannel } from '@/scripts/unison-reload';
-import { reactionPicker } from '@/scripts/reaction-picker';
 import { getUrlWithoutLoginId } from '@/scripts/login-id';
 import { getAccountFromId } from '@/scripts/get-account-from-id';
 
@@ -223,8 +221,6 @@ import { getAccountFromId } from '@/scripts/get-account-from-id';
 	window.onerror = null;
 	window.onunhandledrejection = null;
 
-	reactionPicker.init();
-
 	if (splash) {
 		splash.style.opacity = '0';
 		splash.style.pointerEvents = 'none';
@@ -281,8 +277,9 @@ import { getAccountFromId } from '@/scripts/get-account-from-id';
 	});
 	//#endregion
 
-	fetchInstanceMetaPromise.then(() => {
+	fetchInstanceMetaPromise.then(async () => {
 		if (defaultStore.state.themeInitial) {
+			const { default: JSON5 } = await import('json5');
 			if (instance.defaultLightTheme != null) ColdDeviceStorage.set('lightTheme', JSON5.parse(instance.defaultLightTheme));
 			if (instance.defaultDarkTheme != null) ColdDeviceStorage.set('darkTheme', JSON5.parse(instance.defaultDarkTheme));
 			defaultStore.set('themeInitial', false);
