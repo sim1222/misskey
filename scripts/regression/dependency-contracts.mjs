@@ -19,7 +19,8 @@ export async function dependencyContracts(require) {
 		const code = QRCode.create(value);
 		return { version: code.version, size: code.modules.size, matrix: digest(code.modules.data) };
 	});
-	const CIDR = require('ip-cidr');
+	const cidrModule = require('ip-cidr');
+	const CIDR = cidrModule.default ?? cidrModule;
 	results.cidr = ['192.0.2.0/24', '2001:db8::/64', '::ffff:192.0.2.0/120'].map(network => {
 		const cidr = new CIDR(network);
 		return { network, range: cidr.toRange(), contains: ['192.0.2.0', '192.0.2.255', '192.0.3.0', '2001:db8::', '2001:db8::ffff', '2001:db9::'].map(ip => cidr.contains(ip)) };

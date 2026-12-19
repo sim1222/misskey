@@ -94,7 +94,7 @@ it('keeps the ASCII fallback and UTF-8 form of download names', () => {
 
 it('publishes note text, warning, URL and image in feed formats', async () => {
 	const url = 'https://example.test';
-	const image = url + '/image.png';
+	const image = url + '/files/webpublic-00000000-0000-0000-0000-000000000000';
 	const feedService = new FeedService(
 		{ url, host: 'example.test' } as any, {} as any,
 		{ findOneByOrFail: async () => ({ ffVisibility: 'public' }) } as any,
@@ -105,10 +105,10 @@ it('publishes note text, warning, URL and image in feed formats', async () => {
 	);
 	const feed = await feedService.packFeed({ id: '3', username: 'alice', notesCount: 1, followingCount: 0, followersCount: 0 } as any);
 	const rss = feed.rss2();
-	expect(rss).toContain('<guid>https://example.test/notes/1</guid>');
-	expect(rss).toContain('<enclosure url="https://example.test/image.png" length="0" type="image/png"');
+	expect(rss).toContain('<guid isPermaLink="true">https://example.test/notes/1</guid>');
+	expect(rss).toContain(`<enclosure length="0" type="image/png" url="${image}"`);
 	const atom = feed.atom1();
-	expect(atom).not.toContain('rel="enclosure"');
+	expect(atom).toContain(`<link rel="enclosure" href="${image}" type="image/png"/>`);
 	expect(atom).toContain('<id>https://example.test/notes/1</id>');
 	for (const xml of [rss, atom]) {
 		expect(xml).toContain('<![CDATA[a & b]]>');
@@ -116,6 +116,6 @@ it('publishes note text, warning, URL and image in feed formats', async () => {
 	}
 	expect(JSON.parse(feed.json1())).toMatchObject({
 		version: 'https://jsonfeed.org/version/1',
-		items: [{ url: url + '/notes/1', content_html: 'a & b', summary: 'cw', image, date_modified: new Date(0).toISOString() }, { summary: 'warning' }],
+		items: [{ url: url + '/notes/1', content_html: 'a & b', summary: 'cw', image, date_modified: new Date(0).toISOString() }, { content_html: 'warning' }],
 	});
 });

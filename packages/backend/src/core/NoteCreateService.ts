@@ -1,4 +1,4 @@
-import * as mfm from 'mfm-js';
+import * as mfm from '@/misc/mfm.js';
 import { Not, In, DataSource } from 'typeorm';
 import { Inject, Injectable } from '@nestjs/common';
 import { extractMentions } from '@/misc/extract-mentions.js';

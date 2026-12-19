@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as mfm from 'mfm-js';
+import * as mfm from '@/misc/mfm.js';
 import { MfmService } from '@/core/MfmService.js';
 import type { Config } from '@/config.js';
 import type { IMentionedRemoteUsers } from '@/models/entities/Note.js';
