@@ -82,7 +82,7 @@ window.libraryFixture = {
  readDrag() { return { order: items.value.map(item => item.id), dom: [...document.querySelectorAll('.drag-item')].map(item => item.dataset.id), events: [...events] }; },
 };
 `);
- const result = await build({ configFile: false, root: client, logLevel: 'error', plugins: [vue()], resolve: { alias: { vue: require.resolve('vue/dist/vue.runtime.esm-bundler.js') }, dedupe: ['vue'] }, define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false' }, build: { write: false, minify: false, lib: { entry: join(directory, 'fixture.mjs'), formats: ['iife'], name: 'LibraryContracts', fileName: 'fixture' } } });
+ const result = await build({ configFile: false, root: client, logLevel: 'error', plugins: [vue()], resolve: { alias: { vue: require.resolve('vue/dist/vue.runtime.esm-bundler.js'), vuedraggable: require.resolve('vuedraggable/src/vuedraggable.js') }, dedupe: ['vue'] }, define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false' }, build: { write: false, minify: false, lib: { entry: join(directory, 'fixture.mjs'), formats: ['iife'], name: 'LibraryContracts', fileName: 'fixture' } } });
  const outputs = Array.isArray(result) ? result.flatMap(item => item.output) : result.output;
  const assets = new Map(outputs.map(asset => ['/' + asset.fileName, asset.type === 'asset' ? asset.source : asset.code]));
  const script = outputs.find(asset => asset.type === 'chunk' && asset.isEntry).fileName;

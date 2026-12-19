@@ -461,11 +461,14 @@ try {
 		}
 		if (step.key) await page.keyboard.press(step.key);
 	};
-	// Marks the overlays already visible (the reaction picker stays mounted but hidden) and counts the modals.
+	// Marks the overlays already visible and counts the modals. The reaction picker stays mounted but
+	// hidden once it has been mounted, so a hidden emoji picker is not counted: when the client mounts
+	// it is not part of what an overlay case observes.
 	const markOverlaysBefore = page => page.evaluate(selector => {
 		for (const element of document.querySelectorAll(selector)) if (element.getClientRects().length > 0) element.setAttribute('data-overlay-before', '');
-		const modals = [...document.querySelectorAll('.qzhlnise')];
-		return { total: modals.length, visible: modals.filter(element => element.getClientRects().length > 0).length };
+		const visible = element => element.getClientRects().length > 0;
+		const modals = [...document.querySelectorAll('.qzhlnise')].filter(element => visible(element) || !element.querySelector('.omfetrab'));
+		return { total: modals.length, visible: modals.filter(visible).length };
 	}, overlaySelector);
 	// MkModal sets `pointer-events: none` on its anchor (`src`) while it is open, the only trace of
 	// the anchor in the document. Style changes are collected from here on with each element's
@@ -512,7 +515,7 @@ try {
 	// to `before` and no newly opened overlay remains visible.
 	const overlayState = (page, before) => page.evaluate(({ selector, before }) => {
 		const visible = element => element.getClientRects().length > 0;
-		const modals = [...document.querySelectorAll('.qzhlnise')];
+		const modals = [...document.querySelectorAll('.qzhlnise')].filter(element => visible(element) || !element.querySelector('.omfetrab'));
 		const qzhlnise = { total: modals.length, visible: modals.filter(visible).length };
 		const leftovers = [...document.querySelectorAll(selector)].filter(element => visible(element) && !element.hasAttribute('data-overlay-before')).map(element => [...element.classList].sort().join(' '));
 		return { qzhlnise, leftovers, closed: qzhlnise.total === before.total && qzhlnise.visible === before.visible && leftovers.length === 0 };

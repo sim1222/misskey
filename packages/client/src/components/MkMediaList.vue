@@ -16,7 +16,6 @@
 import { onMounted, onBeforeUnmount, ref } from 'vue';
 import * as misskey from '@/misskey';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
-import PhotoSwipe from 'photoswipe';
 import 'photoswipe/style.css';
 import XBanner from '@/components/MkMediaBanner.vue';
 import XImage from '@/components/MkMediaImage.vue';
@@ -71,7 +70,7 @@ onMounted(() => {
 		},
 		imageClickAction: 'close',
 		tapAction: 'toggle-controls',
-		pswpModule: PhotoSwipe,
+		pswpModule: () => import('photoswipe'),
 	});
 
 	lightbox.on('itemData', (ev) => {
