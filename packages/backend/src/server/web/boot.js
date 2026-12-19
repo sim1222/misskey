@@ -45,13 +45,13 @@
 			}
 		}
 
+		// Every built locale file already contains the ja-JP fallback (locales/index.js), so it is not fetched separately.
 		const res = await fetch(`/assets/locales/${lang}.${v}.json`);
-		const fallback = await fetch(`/assets/locales/ja-JP.${v}.json`);
 
-		if (res.status === 200 && fallback.status === 200) {
-			const merged = {...await fallback.json(), ...await res.json()}
+		if (res.status === 200) {
+			const locale = await res.json();
 			localStorage.setItem('lang', lang);
-			localStorage.setItem('locale', JSON.stringify(merged));
+			localStorage.setItem('locale', JSON.stringify(locale));
 			localStorage.setItem('localeVersion', v);
 		} else {
 			await checkUpdate();

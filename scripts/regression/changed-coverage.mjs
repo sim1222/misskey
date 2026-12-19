@@ -6,6 +6,11 @@ import { pathToFileURL } from 'node:url';
 import { root, requireBackend } from './harness.mjs';
 import { verifiedUnitCoverage } from './unit-coverage.mjs';
 
+// Pug views and the scripts and stylesheets that the server inlines into them are rendered or run
+// in the browser, never executed by the backend, so no backend coverage can include them. The web
+// pages suite pins the HTML they produce and the screen matrix runs them in a browser.
+const browserSide = /^packages\/backend\/src\/server\/web\/(?:views\/[^/]+\.pug|(?:boot|bios|cli)\.js|(?:style|bios|cli)\.css)$/;
+
 export function changedLines(diff) {
 	const files = new Map();
 	let path;
@@ -14,7 +19,7 @@ export function changedLines(diff) {
 			path = line.slice(6);
 			// Declaration files cannot emit executable JavaScript. They remain
 			// covered by the mandatory compiler/type-contract checks instead.
-			if (path.endsWith('.d.ts')) { path = undefined; continue; }
+			if (path.endsWith('.d.ts') || browserSide.test(path)) { path = undefined; continue; }
 			files.set(path, new Set());
 		}
 		const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);

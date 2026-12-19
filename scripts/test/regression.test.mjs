@@ -95,6 +95,10 @@ test('comparison gate fails on behavior changes and leaves the baseline untouche
 
 test('patch gate detects newly untested executable lines and branch outcomes', () => {
 	assert.equal(changedLines('+++ b/packages/backend/src/@types/contract.d.ts\n@@ -0,0 +1 @@\n+declare module "jsonld" {}').size, 0);
+	for (const browserSide of ['server/web/boot.js', 'server/web/bios.js', 'server/web/style.css', 'server/web/views/base.pug']) {
+		assert.equal(changedLines(`+++ b/packages/backend/src/${browserSide}\n@@ -1 +1 @@\n+x`).size, 0, browserSide);
+	}
+	assert.equal(changedLines('+++ b/packages/backend/src/server/web/ClientServerService.ts\n@@ -1 +1 @@\n+x').size, 1);
 	const path = 'packages/backend/src/example.ts';
 	const lines = changedLines(`diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -3,0 +4,2 @@\n+if (user) return 1;\n+return 0;`);
 	assert.deepEqual([...lines.get(path)], [4, 5]);
