@@ -15,7 +15,7 @@
 
 <script lang="ts" setup>
 import { computed, watch, ref } from 'vue';
-import * as Acct from 'misskey-js/built/acct';
+import * as Acct from 'misskey-js/acct.js';
 import * as misskey from '@/misskey';
 import XFollowList from './follow-list.vue';
 import * as os from '@/os';

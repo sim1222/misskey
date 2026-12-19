@@ -1,5 +1,5 @@
 import * as misskey from '@/misskey';
-import * as Acct from 'misskey-js/built/acct';
+import * as Acct from 'misskey-js/acct.js';
 import { url } from '@/config';
 
 export const acct = (user: misskey.Acct) => {

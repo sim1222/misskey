@@ -34,7 +34,7 @@
 <script lang="ts" setup>
 
 import type { Paging } from '@/types/paging';
-import * as Acct from 'misskey-js/built/acct';
+import * as Acct from 'misskey-js/acct.js';
 
 import MkPagination from '@/components/MkPagination.vue';
 import MkDriveFileThumbnail from '@/components/MkDriveFileThumbnail.vue';

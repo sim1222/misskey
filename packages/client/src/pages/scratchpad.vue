@@ -1,7 +1,7 @@
 <template>
 <div class="iltifgqe">
 	<div class="editor _panel blur _gap">
-		<PrismEditor v-model="code" class="_code code" :highlight="highlighter" :line-numbers="false"/>
+		<div ref="editorContainer" class="_code code scratchpad-editor"></div>
 		<MkButton style="position: absolute; top: 8px; right: 8px;" primary @click="run()"><i class="fas fa-play"></i></MkButton>
 	</div>
 
@@ -19,14 +19,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
-import 'prismjs';
-import { highlight, languages } from 'prismjs/components/prism-core';
-import 'prismjs/components/prism-clike';
-import 'prismjs/components/prism-javascript';
-import 'prismjs/themes/prism-okaidia.css';
-import { PrismEditor } from 'vue-prism-editor';
-import 'vue-prism-editor/dist/prismeditor.min.css';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { basicEditor } from 'prism-code-editor/setups';
+import 'prism-code-editor/prism/languages/javascript';
 import { AiScript, parse, utils } from '@syuilo/aiscript';
 import MkContainer from '@/components/MkContainer.vue';
 import MkButton from '@/components/MkButton.vue';
@@ -45,8 +40,28 @@ if (saved) {
 	code.value = saved;
 }
 
+const editorContainer = ref<HTMLElement>();
+let editor: ReturnType<typeof basicEditor> | undefined;
+
+onMounted(() => {
+	editor = basicEditor(editorContainer.value!, {
+		language: 'javascript',
+		theme: 'prism-okaidia',
+		lineNumbers: false,
+		value: code.value,
+		onUpdate(value) {
+			if (code.value !== value) code.value = value;
+		},
+	});
+});
+
+onBeforeUnmount(() => {
+	editor?.remove();
+});
+
 watch(code, () => {
 	localStorage.setItem('scratchpad', code.value);
+	if (editor && editor.value !== code.value) editor.setOptions({ value: code.value });
 });
 
 async function run() {
@@ -103,14 +118,6 @@ async function run() {
 	}
 }
 
-function highlighter(code: string) {
-	return highlight(code, languages.js, 'javascript');
-}
-
-
-
-
-
 definePageMetadata({
 	title: i18n.ts.scratchpad,
 	icon: 'fas fa-terminal',
@@ -123,6 +130,10 @@ definePageMetadata({
 
 	> .editor {
 		position: relative;
+	}
+
+	.scratchpad-editor {
+		display: grid;
 	}
 }
 

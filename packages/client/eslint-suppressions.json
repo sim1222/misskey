@@ -480,9 +480,6 @@
     },
     "@typescript-eslint/prefer-nullish-coalescing": {
       "count": 2
-    },
-    "import-x/default": {
-      "count": 1
     }
   },
   "src/misskey.ts": {
@@ -898,9 +895,6 @@
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
-    },
-    "no-multiple-empty-lines": {
-      "count": 1
     }
   },
   "src/pages/settings/2fa.vue": {

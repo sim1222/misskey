@@ -77,7 +77,7 @@ import * as misskey from '@/misskey';
 import insertTextAtCursor from 'insert-text-at-cursor';
 import { length } from 'stringz';
 import { toASCII } from 'punycode/';
-import * as Acct from 'misskey-js/built/acct';
+import * as Acct from 'misskey-js/acct.js';
 import { throttle } from 'throttle-debounce';
 const XNoteSimple = defineAsyncComponent(() => import('@/components/MkNoteSimple.vue'));
 const XNotePreview = defineAsyncComponent(() => import('@/components/MkNotePreview.vue'));
