@@ -133,13 +133,14 @@ export class ReactionService {
 		}
 	
 		// Increment reactions count
-		const sql = `jsonb_set("reactions", '{${reaction}}', (COALESCE("reactions"->>'${reaction}', '0')::int + 1)::text::jsonb)`;
+		const sql = 'jsonb_set("reactions", ARRAY[:reaction]::text[], (COALESCE("reactions"->>:reaction, \'0\')::int + 1)::text::jsonb)';
 		await this.notesRepository.createQueryBuilder().update()
 			.set({
 				reactions: () => sql,
 				score: () => '"score" + 1',
 			})
 			.where('id = :id', { id: note.id })
+			.setParameters({ reaction })
 			.execute();
 	
 		if (user.followersCount) {
@@ -217,12 +218,13 @@ export class ReactionService {
 		}
 	
 		// Decrement reactions count
-		const sql = `jsonb_set("reactions", '{${exist.reaction}}', (COALESCE("reactions"->>'${exist.reaction}', '0')::int - 1)::text::jsonb)`;
+		const sql = 'jsonb_set("reactions", ARRAY[:reaction]::text[], (COALESCE("reactions"->>:reaction, \'0\')::int - 1)::text::jsonb)';
 		await this.notesRepository.createQueryBuilder().update()
 			.set({
 				reactions: () => sql,
 			})
 			.where('id = :id', { id: note.id })
+			.setParameters({ reaction: exist.reaction })
 			.execute();
 	
 		this.notesRepository.decrement({ id: note.id }, 'score', 1);
