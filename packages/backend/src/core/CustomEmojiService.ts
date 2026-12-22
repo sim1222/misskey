@@ -112,12 +112,19 @@ export class CustomEmojiService {
 
 		const isLocal = emoji.host == null;
 		const emojiUrl = emoji.publicUrl || emoji.originalUrl; // || emoji.originalUrl してるのは後方互換性のため
-		const url = isLocal ? emojiUrl : `${this.config.url}/proxy/${encodeURIComponent((new URL(emojiUrl)).pathname)}?${query({ url: emojiUrl })}`;
+		const url = isLocal ? emojiUrl : this.proxiedUrl(emojiUrl);
+		if (url == null) return null;
 
 		return {
 			name: emojiName,
 			url,
 		};
+	}
+
+	/** null when the URL cannot be parsed. */
+	private proxiedUrl(url: string): string | null {
+		const parsed = URL.parse(url);
+		return parsed && `${this.config.url}/proxy/${encodeURIComponent(parsed.pathname)}?${query({ url })}`;
 	}
 
 	/**

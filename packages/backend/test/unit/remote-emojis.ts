@@ -50,9 +50,9 @@ describe('Custom emojis', () => {
 			const world = await createWorld([{ name: 'wave', host: null, publicUrl: '/files/wave' }]);
 			expect(await world.populate('wave', null)).toEqual({ name: 'wave', url: '/files/wave' });
 		});
-		it('an unknown emoji is left out', async () => {
-			const world = await createWorld([{ name: 'wave', publicUrl: image }]);
-			expect((await world.populateAll(['unknown', 'wave', 'not a name'], 'remote.test')).map(({ name }) => name)).toEqual(['wave']);
+		it('an unknown emoji and one without a URL are left out', async () => {
+			const world = await createWorld([{ name: 'wave', publicUrl: image }, { name: 'empty', publicUrl: '', originalUrl: '' }]);
+			expect((await world.populateAll(['unknown', 'wave', 'not a name', 'empty'], 'remote.test')).map(({ name }) => name)).toEqual(['wave']);
 		});
 	});
 
@@ -82,6 +82,11 @@ describe('Custom emojis', () => {
 			const world = await createWorld([{ name: 'wave', uri: 'https://remote.test/emojis/wave', originalUrl: image, publicUrl: 'https://remote.test/files/public.png', ...stored }]);
 			expect(await world.receive(tag('wave', url, fields))).toEqual([{ name: 'wave', publicUrl: url }]);
 			expect(world.stored()).toEqual([{ name: 'wave', host: 'remote.test', uri: 'https://remote.test/emojis/wave', originalUrl: url, publicUrl: url }]);
+		});
+		it('are left out without an image on the web', async () => {
+			const world = await createWorld([{ name: 'wave', uri: 'https://remote.test/emojis/wave', originalUrl: image, publicUrl: image }]);
+			expect(await world.receive(tag('new', 'data:image/png;base64,AA=='), tag('wave', 'data:image/png;base64,AA=='))).toEqual([{ name: 'wave', publicUrl: image }]);
+			expect(world.stored()).toEqual([{ name: 'wave', host: 'remote.test', uri: 'https://remote.test/emojis/wave', originalUrl: image, publicUrl: image }]);
 		});
 	});
 });
