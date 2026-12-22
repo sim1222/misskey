@@ -17634,6 +17634,146 @@
     },
     "runtimeErrors": []
   },
+  "write federation-in notes and renotes with the followers collection in cc": {
+    "observation": {
+      "fetched": {
+        "followers": {
+          "status": 200,
+          "stored": {
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "followersOfAnotherActor": {
+          "status": 200,
+          "stored": {
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:fedinccviewer>"
+            ]
+          }
+        },
+        "followersToUser": {
+          "status": 200,
+          "stored": {
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:fedinccviewer>"
+            ]
+          }
+        },
+        "homeWithFollowers": {
+          "status": 200,
+          "stored": {
+            "visibility": "home",
+            "visibleUserIds": []
+          }
+        },
+        "publicWithFollowers": {
+          "status": 200,
+          "stored": {
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "userInCc": {
+          "status": 200,
+          "stored": {
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:fedinccviewer>"
+            ]
+          }
+        },
+        "userOnly": {
+          "status": 200,
+          "stored": {
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:fedinccviewer>"
+            ]
+          }
+        }
+      },
+      "received": {
+        "followers": {
+          "visibility": "specified",
+          "visibleUserIds": []
+        },
+        "followersOfAnotherActor": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "followersToUser": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "homeWithFollowers": {
+          "visibility": "home",
+          "visibleUserIds": []
+        },
+        "publicWithFollowers": {
+          "visibility": "public",
+          "visibleUserIds": []
+        },
+        "userInCc": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "userOnly": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        }
+      },
+      "renotes": {
+        "followers": {
+          "visibility": "specified",
+          "visibleUserIds": []
+        },
+        "followersOfAnotherActor": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "followersToUser": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "homeWithFollowers": {
+          "visibility": "home",
+          "visibleUserIds": []
+        },
+        "publicWithFollowers": {
+          "visibility": "public",
+          "visibleUserIds": []
+        },
+        "userInCc": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "userOnly": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write federation-in Update applies only to a Question owned by the sending actor": {
     "observation": {
       "afterOwned": [
