@@ -255,18 +255,25 @@ describe('Resolving what one activity refers to', () => {
 	describe('an activity that refers to many objects', () => {
 		const strangers = (count: number) => range(count).map(index => world.person(`stranger${index}`));
 
-		it.each([255, 256, 257, 300])('fetches all of %i unknown recipients', async count => {
+		it.each([[255, 255], [256, 256], [257, 256], [300, 256]])('of %i unknown recipients fetches %i', async (count, fetched) => {
 			await world.receive(world.create('note', { to: strangers(count) }));
-			expect(world.stored(noteUri('note'))!.visibleUserIds).toHaveLength(count);
-			expect(world.requests).toHaveLength(count);
+			expect(world.names(world.stored(noteUri('note'))!.visibleUserIds)).toEqual(range(fetched).map(index => `stranger${index}`));
+			expect(world.requests).toHaveLength(fetched);
 		});
 
-		it('fetches the only recipient of a direct note after 256 other objects', async () => {
+		it('still finds recipients it knows once the limit is used up', async () => {
+			const known = world.person('known');
+			await world.receive(world.create('first', { cc: [known] }));
+			await world.receive(world.create('second', { to: [...strangers(300), known] }));
+			expect(world.names(world.stored(noteUri('second'))!.visibleUserIds)).toEqual([...range(256).map(index => `stranger${index}`), 'known']);
+		});
+
+		it('does not make a direct note public when the limit leaves its only recipient unresolved', async () => {
 			const direct = world.note('direct', world.sender.uri, { to: [world.person('confidant')] });
 			await world.receive(world.create('note', { cc: strangers(255), inReplyTo: direct }));
 			expect(world.stored(noteUri('note'))!.replyId).toBe(world.stored(direct)!.id);
 			expect(world.stored(direct)!.visibility).toBe('specified');
-			expect(world.names(world.stored(direct)!.visibleUserIds)).toEqual(['confidant']);
+			expect(world.stored(direct)!.visibleUserIds).toEqual([]);
 		});
 
 		it('leaves the next activity unaffected', async () => {
@@ -275,79 +282,88 @@ describe('Resolving what one activity refers to', () => {
 			expect(world.stored(noteUri('second'))!.mentions).toHaveLength(100);
 		});
 
-		it('fetches all of 300 unknown recipients of an Announce, its target and its author', async () => {
+		it('counts the target of an Announce and its author together with the recipients', async () => {
 			const target = world.note('target', world.person('author'));
 			await world.receive({ type: 'Announce', id: noteUri('announce'), actor: world.sender.uri, object: target, to: [PUBLIC], cc: strangers(300) } as unknown as IObject);
 			expect(world.stored(noteUri('announce'))).toMatchObject({ visibility: 'public', renoteId: world.stored(target)!.id });
-			expect(world.requests).toHaveLength(302);
+			expect(world.requests).toHaveLength(256);
 		});
 
-		it('fetches all of 300 mentioned users', async () => {
+		it('fetches 256 of 300 mentioned users', async () => {
 			await world.receive(world.create('note', { tag: strangers(300).map(mention) }));
-			expect(world.stored(noteUri('note'))!.mentions).toHaveLength(300);
-			expect(world.requests).toHaveLength(300);
+			expect(world.stored(noteUri('note'))!.mentions).toHaveLength(256);
+			expect(world.requests).toHaveLength(256);
 		});
 
-		it.each([256, 257])('fetches a thread of %i notes', async length => {
-			const parent = publishChain(world, length, 'inReplyTo', () => world.sender.uri);
-			const note = await world.service(ApNoteService).resolveNote(parent);
-			expect(note).toMatchObject({ uri: parent });
-			expect(world.noteCount()).toBe(length);
+		it.each(['inReplyTo', 'quoteUrl'] as const)('follows %s through 256 notes', async link => {
+			const last = publishChain(world, 256, link, () => world.sender.uri);
+			await expect(world.service(ApNoteService).resolveNote(last)).resolves.toMatchObject({ uri: last });
+			expect(world.noteCount()).toBe(256);
 		});
 
-		it('fetches a chain of 300 quotes', async () => {
-			const note = await world.service(ApNoteService).resolveNote(publishChain(world, 300, 'quoteUrl', () => world.sender.uri));
-			expect(note).toMatchObject({ uri: noteUri('chain300') });
-			expect(world.noteCount()).toBe(300);
+		it.each([
+			['inReplyTo', 'too many objects to resolve for one activity'], ['quoteUrl', 'quote resolve failed'],
+		] as const)('stores no part of a chain of 257 notes linked by %s', async (link, reason) => {
+			const failure = await world.service(ApNoteService).resolveNote(publishChain(world, 257, link, () => world.sender.uri)).catch(error => error);
+			expect(failure instanceof Error ? failure.message : failure).toBe(reason);
+			expect(world.noteCount()).toBe(0);
+			expect(world.requests).toHaveLength(256);
 		});
 
-		it('follows pinned notes from user to user', async () => {
+		it('follows pinned notes from user to user up to a limit of their own', async () => {
 			// Each user pins a note that mentions the next one, which costs three requests per user.
 			for (const index of range(300)) {
 				const pinned = world.note(`pin${index}`, world.userUri(`link${index}`), index < 300 ? { tag: [mention(world.userUri(`link${index + 1}`))] } : {});
 				world.personWithPins(`link${index}`, [pinned]);
 			}
-			await world.receive(world.create('note', { cc: [world.userUri('link1')] }));
+			await world.receive(world.create('note', { cc: [world.userUri('link1'), ...strangers(300)] }));
 			expect(world.stored(noteUri('note'))).not.toBeNull();
-			expect(world.requests).toHaveLength(900);
+			// The note's own participants get all of theirs: 256 users, and 256 objects that the first one's pinned note leads to.
+			expect(strangers(255).filter(uri => !world.requests.includes(uri))).toEqual([]);
+			expect(world.requests).toHaveLength(512);
 		});
 
-		it('stores the pinned notes of 60 new users', async () => {
+		it('leaves out the pinned notes that exceed their limit, but no user', async () => {
 			const members = range(60).map(member => `member${member}`);
 			await world.receive(world.create('note', { cc: members.map(name => world.personWithPins(name, range(5).map(pin => world.note(`${name}-pin${pin}`, world.userUri(name))))) }));
-			expect(members.filter(name => world.pinCount(name) === 5)).toHaveLength(60);
-			expect(world.requests).toHaveLength(420);
+			expect(world.names()).toEqual(expect.arrayContaining(members));
+			// Six objects each, the featured collection and five notes.
+			expect(members.filter(name => world.pinCount(name) === 5)).toEqual(members.slice(0, 42));
+			expect(members.filter(name => world.pinCount(name) === 0)).toEqual(members.slice(42));
+			expect(world.requests).toHaveLength(60 + 256);
 		});
 
-		it('fetches every item of a featured collection of 300 URIs', async () => {
+		it('stops at the limit within a featured collection of 300 URIs', async () => {
 			world.person('collector', { featured: `${origin}/users/collector/pins` });
 			world.documents.set(`${origin}/users/collector/pins`, { '@context': AS, type: 'OrderedCollection', orderedItems: range(300).map(index => world.note(`item${index}`, world.userUri('collector'))) });
 			await world.receive(world.create('note', { cc: [world.userUri('collector')] }));
 			expect(world.stored(noteUri('note'))).not.toBeNull();
-			expect(world.requests).toHaveLength(302);
+			expect(world.requests).toHaveLength(1 + 256);
 		});
 
-		it('fetches what the audience, the mentions, the thread and the quote refer to', async () => {
-			const [recipients, mentioned] = ['recipient', 'mentioned'].map(role => range(100).map(index => world.person(`${role}${index}`)));
-			const parent = publishChain(world, 100, 'inReplyTo', () => world.sender.uri);
-			const quoted = world.note('quoted', world.person('quotee'));
-			await world.receive(world.create('note', { cc: recipients, tag: mentioned.map(mention), inReplyTo: parent, quoteUrl: quoted }));
-			expect(world.stored(noteUri('note'))).toMatchObject({ replyId: world.stored(parent)!.id, renoteId: world.stored(quoted)!.id });
-			expect(world.requests).toHaveLength(302);
+		// 80 recipients, 80 mentioned users, a thread, the quoted note and its author.
+		it.each([[94, 256, true], [95, 256, false]])('counts participants, a thread of %i notes and a quote together', async (length, fetched, stored) => {
+			const [recipients, mentioned] = ['recipient', 'mentioned'].map(role => range(80).map(index => world.person(`${role}${index}`)));
+			const inReplyTo = publishChain(world, length, 'inReplyTo', () => world.sender.uri);
+			const quoteUrl = world.note('quoted', world.person('quotee'));
+			const { object } = world.create('note', { cc: recipients, tag: mentioned.map(mention), inReplyTo, quoteUrl }) as unknown as { object: IObject };
+			await world.service(ApNoteService).createNote(object).catch(() => null);
+			expect(world.stored(noteUri('note')) != null).toBe(stored);
+			expect(world.requests).toHaveLength(fetched);
 		});
 
-		it('performs each activity of a collection with a resolver of its own', async () => {
+		it('counts the activities of a collection together', async () => {
 			const items = range(4).map(index => world.create(`note${index}`, { cc: range(100).map(number => world.person(`stranger${index}-${number}`)) }));
 			await world.receive({ type: 'Collection', items } as unknown as IObject);
 			expect(world.noteCount()).toBe(4);
-			expect(world.requests).toHaveLength(400);
+			expect(world.requests).toHaveLength(256);
 		});
 
-		it('fetches the featured collection for every profile Update in a collection', async () => {
+		it('counts the featured collection of every profile Update in a collection', async () => {
 			world.personWithPins('sender', []);
 			const object = world.documents.get(world.sender.uri);
 			await world.receive({ type: 'Collection', items: range(300).map(index => ({ type: 'Update', id: `${origin}/activities/${index}`, actor: world.sender.uri, object })) } as unknown as IObject);
-			expect(world.requests).toHaveLength(300);
+			expect(world.requests).toHaveLength(256);
 			expect(new Set(world.requests)).toEqual(new Set([world.sender.featured]));
 		});
 
@@ -360,12 +376,13 @@ describe('Resolving what one activity refers to', () => {
 
 		it.each([
 			'Accept', 'Reject', 'Undo', 'Update', 'Create', 'Announce', 'Add', 'Remove',
-		])('fetches the object of every %s in a collection', async type => {
-			const items = range(300).map(index => ({
-				type, id: `${origin}/activities/${index}`, actor: world.sender.uri, object: `${origin}/missing/${index}`, target: world.sender.featured,
-			}));
-			await world.receive({ type: 'Collection', items } as unknown as IObject);
-			expect(world.requests).toHaveLength(300);
+		])('counts the object of every %s in a collection', async type => {
+			const activity = (index: number, activityType = 'Accept') => ({
+				type: activityType, id: `${origin}/activities/${index}`, actor: world.sender.uri, object: `${origin}/missing/${index}`, target: world.sender.featured,
+			});
+			await world.receive({ type: 'Collection', items: [activity(0, type), ...range(300).map(index => activity(index))] } as unknown as IObject);
+			expect(world.requests).toContain(`${origin}/missing/0`);
+			expect(world.requests).toHaveLength(256);
 		});
 	});
 });

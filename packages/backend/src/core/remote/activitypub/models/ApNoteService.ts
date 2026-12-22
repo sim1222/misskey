@@ -140,13 +140,14 @@ export class ApNoteService {
 			throw new Error('actor has been suspended');
 		}
 	
-		const noteAudience = await this.apAudienceService.parseAudience(actor, note.to, note.cc);
+		const noteAudience = await this.apAudienceService.parseAudience(actor, note.to, note.cc, resolver);
 		let visibility = noteAudience.visibility;
 		const visibleUsers = noteAudience.visibleUsers;
 	
 		// Audience (to, cc) が指定されてなかった場合
 		if (visibility === 'specified' && visibleUsers.length === 0) {
-			if (typeof value === 'string') {	// 入力がstringならばresolverでGETが発生している
+			// Recipients that the limit left unresolved must not turn a direct note into a public one.
+			if (typeof value === 'string' && !resolver.isExhausted()) {	// 入力がstringならばresolverでGETが発生している
 				// こちらから匿名GET出来たものならばpublic
 				visibility = 'public';
 			}
@@ -154,7 +155,7 @@ export class ApNoteService {
 	
 		let isMessaging = note._misskey_talk && visibility === 'specified';
 	
-		const apMentions = await this.apMentionService.extractApMentions(note.tag);
+		const apMentions = await this.apMentionService.extractApMentions(note.tag, resolver);
 		const apHashtags = await extractApHashtags(note.tag);
 	
 		// 添付ファイル
@@ -208,7 +209,7 @@ export class ApNoteService {
 			}> => {
 				if (typeof uri !== 'string' || !uri.match(/^https?:/)) return { status: 'permerror' };
 				try {
-					const res = await this.resolveNote(uri);
+					const res = await this.resolveNote(uri, resolver.fork());
 					if (res) {
 						return {
 							status: 'ok',

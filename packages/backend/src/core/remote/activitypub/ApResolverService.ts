@@ -24,6 +24,12 @@ export class ApResolverInaccessibleError extends Error {
 	}
 }
 
+/** How many objects may be resolved by URI for one activity. */
+const resolutionLimit = 256;
+
+/** Objects resolved so far, counted together by the resolvers that share it. */
+type ResolutionCount = { resolved: number };
+
 @Injectable()
 export class ApResolverService {
 	constructor(
@@ -73,6 +79,11 @@ export class ApResolverService {
 	}
 }
 
+/**
+ * Resolves each URI at most once, and no more than `resolutionLimit` of them. To keep all the work
+ * for one activity within the limit, pass its resolver or a fork of it on instead of creating
+ * another one.
+ */
 export class Resolver {
 	private history: Set<string>;
 	private user?: ILocalUser;
@@ -93,9 +104,53 @@ export class Resolver {
 		private apDbResolverService: ApDbResolverService,
 		private noteEntityService: NoteEntityService,
 		viewer?: { id: User['id'] },
+		private count: ResolutionCount = { resolved: 0 },
+		private optionalCount: ResolutionCount = { resolved: 0 },
 	) {
 		this.history = new Set();
 		this.viewer = viewer;
+	}
+
+	/**
+	 * Create a resolver with an empty history that counts toward the same limit, for objects that
+	 * may legitimately name a URI this resolver has already seen.
+	 */
+	public fork(): Resolver {
+		return this.forkWith(this.count);
+	}
+
+	/**
+	 * Like fork(), for objects the activity can do without. They count toward a second limit that
+	 * all of them share, so that they cannot use up what the activity itself needs.
+	 */
+	public forkOptional(): Resolver {
+		return this.forkWith(this.optionalCount);
+	}
+
+	private forkWith(count: ResolutionCount): Resolver {
+		return new Resolver(
+			this.config,
+			this.usersRepository,
+			this.notesRepository,
+			this.pollsRepository,
+			this.noteReactionsRepository,
+			this.utilityService,
+			this.instanceActorService,
+			this.metaService,
+			this.apRequestService,
+			this.httpRequestService,
+			this.apRendererService,
+			this.apDbResolverService,
+			this.noteEntityService,
+			this.viewer,
+			count,
+			this.optionalCount,
+		);
+	}
+
+	/** Whether the limit is used up. An object missing from a result may then be one that was not tried. */
+	public isExhausted(): boolean {
+		return this.count.resolved >= resolutionLimit;
 	}
 
 	public getHistory(): string[] {
@@ -134,6 +189,11 @@ export class Resolver {
 			throw new Error('cannot resolve already resolved one');
 		}
 
+		if (this.isExhausted()) {
+			throw new Error('too many objects to resolve for one activity');
+		}
+
+		this.count.resolved++;
 		this.history.add(value);
 
 		const host = this.utilityService.extractDbHost(value);

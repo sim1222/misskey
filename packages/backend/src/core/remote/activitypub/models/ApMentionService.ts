@@ -6,8 +6,8 @@ import type { Config } from '@/config.js';
 import { toArray, unique } from '@/misc/prelude/array.js';
 import type { CacheableUser } from '@/models/entities/User.js';
 import { isMention } from '../type.js';
-import { ApResolverService } from '../ApResolverService.js';
 import { ApPersonService } from './ApPersonService.js';
+import type { Resolver } from '../ApResolverService.js';
 import type { IObject, IApMention } from '../type.js';
 
 @Injectable()
@@ -16,19 +16,18 @@ export class ApMentionService {
 		@Inject(DI.config)
 		private config: Config,
 
-		private apResolverService: ApResolverService,
 		private apPersonService: ApPersonService,
 	) {
 	}
 
-	public async extractApMentions(tags: IObject | IObject[] | null | undefined) {
+	public async extractApMentions(tags: IObject | IObject[] | null | undefined, resolver: Resolver) {
 		const hrefs = unique(this.extractApMentionObjects(tags).map(x => x.href as string));
 	
-		const resolver = this.apResolverService.createResolver();
+		const mentionResolver = resolver.fork();
 	
 		const limit = promiseLimit<CacheableUser | null>(2);
 		const mentionedUsers = (await Promise.all(
-			hrefs.map(x => limit(() => this.apPersonService.resolvePerson(x, resolver).catch(() => null))),
+			hrefs.map(x => limit(() => this.apPersonService.resolvePerson(x, mentionResolver).catch(() => null))),
 		)).filter((x): x is CacheableUser => x != null);
 	
 		return mentionedUsers;

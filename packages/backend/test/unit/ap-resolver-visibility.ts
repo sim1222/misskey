@@ -202,6 +202,13 @@ describe('local ActivityPub resolution visibility', () => {
 		await expect(asStranger.resolver.resolve(localUrl('notes', 'specified'))).rejects.toBeInstanceOf(ApResolverInaccessibleError);
 	});
 
+	it('applies the visibility rules of a resolver to its forks', async () => {
+		const note = makeNote('followers', { visibility: 'followers' });
+		const { resolver } = createHarness({ notes: { followers: note }, viewer: { id: stranger } });
+		await expect(resolver.fork().resolve(localUrl('notes', 'followers'))).rejects.toBeInstanceOf(ApResolverInaccessibleError);
+		await expect(resolver.forkOptional().resolve(localUrl('notes', 'followers'))).rejects.toBeInstanceOf(ApResolverInaccessibleError);
+	});
+
 	it('applies the visibility rules to local-only notes without a separate bypass', async () => {
 		const pub = makeNote('local-public', { localOnly: true });
 		const asStranger = createHarness({ notes: { 'local-public': pub }, viewer: { id: stranger } });

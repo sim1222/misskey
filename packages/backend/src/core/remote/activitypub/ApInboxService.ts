@@ -86,12 +86,12 @@ export class ApInboxService {
 	}
 	
 	public async performActivity(actor: CacheableRemoteUser, activity: IObject) {
+		const resolver = this.apResolverService.createResolver();
 		if (isCollectionOrOrderedCollection(activity)) {
-			const resolver = this.apResolverService.createResolver();
 			for (const item of toArray(isCollection(activity) ? activity.items : activity.orderedItems)) {
 				const act = await resolver.resolve(item);
 				try {
-					await this.performOneActivity(actor, act);
+					await this.performOneActivity(actor, act, resolver.fork());
 				} catch (err) {
 					if (err instanceof Error || typeof err === 'string') {
 						this.logger.error(err);
@@ -99,7 +99,7 @@ export class ApInboxService {
 				}
 			}
 		} else {
-			await this.performOneActivity(actor, activity);
+			await this.performOneActivity(actor, activity, resolver);
 		}
 
 		// ついでにリモートユーザーの情報が古かったら更新しておく
@@ -112,33 +112,33 @@ export class ApInboxService {
 		}
 	}
 
-	public async performOneActivity(actor: CacheableRemoteUser, activity: IObject): Promise<void> {
+	public async performOneActivity(actor: CacheableRemoteUser, activity: IObject, resolver: Resolver): Promise<void> {
 		if (actor.isSuspended) return;
 
 		if (isCreate(activity)) {
-			await this.create(actor, activity);
+			await this.create(actor, activity, resolver);
 		} else if (isDelete(activity)) {
 			await this.delete(actor, activity);
 		} else if (isUpdate(activity)) {
-			await this.update(actor, activity);
+			await this.update(actor, activity, resolver);
 		} else if (isRead(activity)) {
 			await this.read(actor, activity);
 		} else if (isFollow(activity)) {
 			await this.follow(actor, activity);
 		} else if (isAccept(activity)) {
-			await this.accept(actor, activity);
+			await this.accept(actor, activity, resolver);
 		} else if (isReject(activity)) {
-			await this.reject(actor, activity);
+			await this.reject(actor, activity, resolver);
 		} else if (isAdd(activity)) {
-			await this.add(actor, activity).catch(err => this.logger.error(err));
+			await this.add(actor, activity, resolver).catch(err => this.logger.error(err));
 		} else if (isRemove(activity)) {
-			await this.remove(actor, activity).catch(err => this.logger.error(err));
+			await this.remove(actor, activity, resolver).catch(err => this.logger.error(err));
 		} else if (isAnnounce(activity)) {
-			await this.announce(actor, activity);
+			await this.announce(actor, activity, resolver);
 		} else if (isLike(activity)) {
 			await this.like(actor, activity);
 		} else if (isUndo(activity)) {
-			await this.undo(actor, activity);
+			await this.undo(actor, activity, resolver);
 		} else if (isBlock(activity)) {
 			await this.block(actor, activity);
 		} else if (isFlag(activity)) {
@@ -202,12 +202,10 @@ export class ApInboxService {
 		return `ok: mark as read (${message.userId} => ${message.recipientId} ${message.id})`;
 	}
 
-	private async accept(actor: CacheableRemoteUser, activity: IAccept): Promise<string> {
+	private async accept(actor: CacheableRemoteUser, activity: IAccept, resolver: Resolver): Promise<string> {
 		const uri = activity.id ?? activity;
 
 		this.logger.info(`Accept: ${uri}`);
-	
-		const resolver = this.apResolverService.createResolver();
 	
 		const object = await resolver.resolve(activity.object).catch(err => {
 			this.logger.error(`Resolution failed: ${err}`);
@@ -242,7 +240,7 @@ export class ApInboxService {
 		return 'ok';
 	}
 
-	private async add(actor: CacheableRemoteUser, activity: IAdd): Promise<void> {
+	private async add(actor: CacheableRemoteUser, activity: IAdd, resolver: Resolver): Promise<void> {
 		if ('actor' in activity && actor.uri !== activity.actor) {
 			throw new Error('invalid actor');
 		}
@@ -252,7 +250,7 @@ export class ApInboxService {
 		}
 	
 		if (activity.target === actor.featured) {
-			const note = await this.apNoteService.resolveNote(activity.object);
+			const note = await this.apNoteService.resolveNote(activity.object, resolver);
 			if (note == null) throw new Error('note not found');
 			await this.notePiningService.addPinned(actor, note.id);
 			return;
@@ -261,17 +259,17 @@ export class ApInboxService {
 		throw new Error(`unknown target: ${activity.target}`);
 	}
 
-	private async announce(actor: CacheableRemoteUser, activity: IAnnounce): Promise<void> {
+	private async announce(actor: CacheableRemoteUser, activity: IAnnounce, resolver: Resolver): Promise<void> {
 		const uri = getApId(activity);
 
 		this.logger.info(`Announce: ${uri}`);
 
 		const targetUri = getApId(activity.object);
 
-		this.announceNote(actor, activity, targetUri);
+		this.announceNote(actor, activity, targetUri, resolver);
 	}
 
-	private async announceNote(actor: CacheableRemoteUser, activity: IAnnounce, targetUri: string): Promise<void> {
+	private async announceNote(actor: CacheableRemoteUser, activity: IAnnounce, targetUri: string, resolver: Resolver): Promise<void> {
 		const uri = getApId(activity);
 
 		if (actor.isSuspended) {
@@ -294,7 +292,7 @@ export class ApInboxService {
 			// Announce対象をresolve
 			let renote;
 			try {
-				renote = await this.apNoteService.resolveNote(targetUri);
+				renote = await this.apNoteService.resolveNote(targetUri, resolver);
 				if (renote == null) throw new Error('announce target is null');
 			} catch (err) {
 				// 対象が4xxならスキップ
@@ -316,7 +314,7 @@ export class ApInboxService {
 
 			this.logger.info(`Creating the (Re)Note: ${uri}`);
 
-			const activityAudience = await this.apAudienceService.parseAudience(actor, activity.to, activity.cc);
+			const activityAudience = await this.apAudienceService.parseAudience(actor, activity.to, activity.cc, resolver);
 
 			await this.noteCreateService.create(actor, {
 				createdAt: activity.published ? new Date(activity.published) : null,
@@ -347,7 +345,7 @@ export class ApInboxService {
 		return 'ok';
 	}
 
-	private async create(actor: CacheableRemoteUser, activity: ICreate): Promise<void> {
+	private async create(actor: CacheableRemoteUser, activity: ICreate, resolver: Resolver): Promise<void> {
 		const uri = getApId(activity);
 
 		this.logger.info(`Create: ${uri}`);
@@ -367,8 +365,6 @@ export class ApInboxService {
 		if (typeof activity.object === 'object' && !activity.object.attributedTo) {
 			activity.object.attributedTo = activity.actor;
 		}
-
-		const resolver = this.apResolverService.createResolver();
 
 		const object = await resolver.resolve(activity.object).catch(e => {
 			this.logger.error(`Resolution failed: ${e}`);
@@ -534,12 +530,10 @@ export class ApInboxService {
 		return 'ok';
 	}
 
-	private async reject(actor: CacheableRemoteUser, activity: IReject): Promise<string> {
+	private async reject(actor: CacheableRemoteUser, activity: IReject, resolver: Resolver): Promise<string> {
 		const uri = activity.id ?? activity;
 
 		this.logger.info(`Reject: ${uri}`);
-
-		const resolver = this.apResolverService.createResolver();
 
 		const object = await resolver.resolve(activity.object).catch(e => {
 			this.logger.error(`Resolution failed: ${e}`);
@@ -574,7 +568,7 @@ export class ApInboxService {
 		return 'ok';
 	}
 
-	private async remove(actor: CacheableRemoteUser, activity: IRemove): Promise<void> {
+	private async remove(actor: CacheableRemoteUser, activity: IRemove, resolver: Resolver): Promise<void> {
 		if ('actor' in activity && actor.uri !== activity.actor) {
 			throw new Error('invalid actor');
 		}
@@ -584,7 +578,7 @@ export class ApInboxService {
 		}
 	
 		if (activity.target === actor.featured) {
-			const note = await this.apNoteService.resolveNote(activity.object);
+			const note = await this.apNoteService.resolveNote(activity.object, resolver);
 			if (note == null) throw new Error('note not found');
 			await this.notePiningService.removePinned(actor, note.id);
 			return;
@@ -593,7 +587,7 @@ export class ApInboxService {
 		throw new Error(`unknown target: ${activity.target}`);
 	}
 
-	private async undo(actor: CacheableRemoteUser, activity: IUndo): Promise<string> {
+	private async undo(actor: CacheableRemoteUser, activity: IUndo, resolver: Resolver): Promise<string> {
 		if ('actor' in activity && actor.uri !== activity.actor) {
 			throw new Error('invalid actor');
 		}
@@ -601,8 +595,6 @@ export class ApInboxService {
 		const uri = activity.id ?? activity;
 	
 		this.logger.info(`Undo: ${uri}`);
-	
-		const resolver = this.apResolverService.createResolver();
 	
 		const object = await resolver.resolve(activity.object).catch(e => {
 			this.logger.error(`Resolution failed: ${e}`);
@@ -713,14 +705,12 @@ export class ApInboxService {
 		return 'ok';
 	}
 
-	private async update(actor: CacheableRemoteUser, activity: IUpdate): Promise<string> {
+	private async update(actor: CacheableRemoteUser, activity: IUpdate, resolver: Resolver): Promise<string> {
 		if ('actor' in activity && actor.uri !== activity.actor) {
 			return 'skip: invalid actor';
 		}
 	
 		this.logger.debug('Update');
-	
-		const resolver = this.apResolverService.createResolver();
 	
 		const object = await resolver.resolve(activity.object).catch(e => {
 			this.logger.error(`Resolution failed: ${e}`);
