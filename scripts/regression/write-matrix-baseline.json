@@ -17575,6 +17575,78 @@
       }
     ]
   },
+  "write federation-in a note brings in its unknown thread, quote, participants and their pinned notes": {
+    "observation": {
+      "inbox": {
+        "status": 202,
+        "worker": {
+          "result": "ok",
+          "status": "completed"
+        }
+      },
+      "pins": [
+        "<loopback>/wm-fedin/notes/refs-pinned"
+      ],
+      "requests": [
+        "/wm-fedin/notes/refs-parent",
+        "/wm-fedin/notes/refs-pinned",
+        "/wm-fedin/notes/refs-quoted",
+        "/wm-fedin/notes/refs-root",
+        "/wm-fedin/users/wmfedinrefacquaintance",
+        "/wm-fedin/users/wmfedinrefauthor",
+        "/wm-fedin/users/wmfedinreffriend",
+        "/wm-fedin/users/wmfedinrefpinner",
+        "/wm-fedin/users/wmfedinrefpinner/featured",
+        "/wm-fedin/users/wmfedinrefquotee"
+      ],
+      "runtimeErrors": 0,
+      "stored": {
+        "note": {
+          "author": "wmfedinrefs",
+          "mentions": [
+            "wmfedinreffriend",
+            "wmfedinrefpinner"
+          ],
+          "quoteOf": "<loopback>/wm-fedin/notes/refs-quoted",
+          "replyTo": "<loopback>/wm-fedin/notes/refs-parent",
+          "visibility": "public"
+        },
+        "parent": {
+          "author": "wmfedinreffriend",
+          "mentions": [
+            "wmfedinrefauthor"
+          ],
+          "quoteOf": null,
+          "replyTo": "<loopback>/wm-fedin/notes/refs-root",
+          "visibility": "public"
+        },
+        "pinned": {
+          "author": "wmfedinrefpinner",
+          "mentions": [
+            "wmfedinrefacquaintance"
+          ],
+          "quoteOf": null,
+          "replyTo": null,
+          "visibility": "public"
+        },
+        "quoted": {
+          "author": "wmfedinrefquotee",
+          "mentions": [],
+          "quoteOf": null,
+          "replyTo": null,
+          "visibility": "public"
+        },
+        "root": {
+          "author": "wmfedinrefauthor",
+          "mentions": [],
+          "quoteOf": null,
+          "replyTo": null,
+          "visibility": "public"
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write federation-in content warnings and the text source of received notes": {
     "observation": {
       "emptySummary": {

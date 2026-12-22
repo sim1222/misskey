@@ -7,6 +7,7 @@ import type { Config } from '@/config.js';
 import { MetaService } from '@/core/MetaService.js';
 import { HttpRequestService } from '@/core/HttpRequestService.js';
 import { DI } from '@/di-symbols.js';
+import { StatusError } from '@/misc/status-error.js';
 import { UtilityService } from '@/core/UtilityService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { isCollectionOrOrderedCollection } from './type.js';
@@ -22,6 +23,43 @@ export class ApResolverInaccessibleError extends Error {
 		super('The requested object is not accessible to this user.');
 		this.name = 'ApResolverInaccessibleError';
 	}
+}
+
+/** How many objects may be resolved by URI for one activity. */
+const resolutionLimit = 256;
+
+/** Thrown for an object that was not tried because the limit is used up. */
+export class ResolutionLimitError extends Error {
+	constructor() {
+		super('too many objects to resolve for one activity');
+		this.name = 'ResolutionLimitError';
+	}
+}
+
+/**
+ * How often a URI may be tried for one activity while its failure looks temporary. A reply asks for
+ * the author of its parent this often: as a recipient, as a mention and as the author.
+ */
+const attemptLimit = 3;
+
+/** Objects resolved so far, counted together by the resolvers that share it. */
+type ResolutionCount = { resolved: number };
+
+/** What a resolver and all its forks share. */
+type SharedResolution = {
+	main: ResolutionCount;
+	optional: ResolutionCount;
+	failures: Map<string, { attempts: number; error: unknown }>;
+	/** By the URI they were resolved from, which need not be the one they are stored under. */
+	users: Map<string, Promise<User>>;
+};
+
+/**
+ * Whether trying again is pointless, unlike after a timeout, a server error or a rate limit, or a 401
+ * from a server that could not get our key to check the signature.
+ */
+function isPermanent(error: unknown): boolean {
+	return error instanceof StatusError && error.isClientError && ![401, 408, 429].includes(error.statusCode);
 }
 
 @Injectable()
@@ -73,6 +111,12 @@ export class ApResolverService {
 	}
 }
 
+/**
+ * Resolves each URI at most once, and no more than `resolutionLimit` of them. To keep all the work
+ * for one activity within the limit, pass its resolver or a fork of it on instead of creating
+ * another one. Forks also share failures: once a URI has failed for good, each of them throws the
+ * same error without another request, and without counting it again.
+ */
 export class Resolver {
 	private history: Set<string>;
 	private user?: ILocalUser;
@@ -93,9 +137,49 @@ export class Resolver {
 		private apDbResolverService: ApDbResolverService,
 		private noteEntityService: NoteEntityService,
 		viewer?: { id: User['id'] },
+		private shared: SharedResolution = { main: { resolved: 0 }, optional: { resolved: 0 }, failures: new Map(), users: new Map() },
+		private count: ResolutionCount = shared.main,
 	) {
 		this.history = new Set();
 		this.viewer = viewer;
+	}
+
+	/**
+	 * Create a resolver with an empty history that counts toward the same limit, for objects that
+	 * may legitimately name a URI this resolver has already seen.
+	 */
+	public fork(): Resolver {
+		return this.forkWith(this.count);
+	}
+
+	/**
+	 * Like fork(), for objects the activity can do without: the images and pinned notes of users.
+	 * They count toward a second limit that all of them share, so that they cannot use up what the
+	 * activity itself needs.
+	 */
+	public forkOptional(): Resolver {
+		return this.forkWith(this.shared.optional);
+	}
+
+	private forkWith(count: ResolutionCount): Resolver {
+		return new Resolver(
+			this.config,
+			this.usersRepository,
+			this.notesRepository,
+			this.pollsRepository,
+			this.noteReactionsRepository,
+			this.utilityService,
+			this.instanceActorService,
+			this.metaService,
+			this.apRequestService,
+			this.httpRequestService,
+			this.apRendererService,
+			this.apDbResolverService,
+			this.noteEntityService,
+			this.viewer,
+			this.shared,
+			count,
+		);
 	}
 
 	public getHistory(): string[] {
@@ -137,15 +221,50 @@ export class Resolver {
 		this.history.add(value);
 
 		const host = this.utilityService.extractDbHost(value);
-		if (this.utilityService.isSelfHost(host)) {
-			return await this.resolveLocal(value);
-		}
-
-		const meta = await this.metaService.fetch();
-		if (meta.blockedHosts.includes(host)) {
+		const isLocal = this.utilityService.isSelfHost(host);
+		if (!isLocal && (await this.metaService.fetch()).blockedHosts.includes(host)) {
 			throw new Error('Instance is blocked');
 		}
 
+		const failure = this.shared.failures.get(value);
+		if (failure && (failure.attempts >= attemptLimit || isPermanent(failure.error))) {
+			throw failure.error;
+		}
+
+		if (this.count.resolved >= resolutionLimit) {
+			throw new ResolutionLimitError();
+		}
+
+		this.count.resolved++;
+
+		try {
+			return isLocal ? await this.resolveLocal(value) : await this.resolveRemote(value);
+		} catch (error) {
+			const attempts = (this.shared.failures.get(value)?.attempts ?? 0) + 1;
+			this.shared.failures.set(value, { attempts, error });
+			throw error;
+		}
+	}
+
+	/**
+	 * Resolve the URI of a user and create the user from the object. A fork that asks for the same URI
+	 * later gets the same outcome without another request: the user, or the reason why there is none.
+	 */
+	public async createUserOnce(uri: string, create: (object: IObject) => Promise<User>): Promise<User> {
+		const known = this.shared.users.get(uri);
+		if (known && !this.history.has(uri)) {
+			this.history.add(uri);
+			return await known;
+		}
+
+		const user = create(await this.resolve(uri));
+		// Creating a user can lead back to the same URI, so an unfinished one must not be waited for.
+		await user.catch(() => {});
+		this.shared.users.set(uri, user);
+		return await user;
+	}
+
+	private async resolveRemote(value: string): Promise<IObject> {
 		if (this.config.signToActivityPubGet && !this.user) {
 			this.user = await this.instanceActorService.getInstanceActor();
 		}

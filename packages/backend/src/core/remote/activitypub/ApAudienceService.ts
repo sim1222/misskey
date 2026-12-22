@@ -5,6 +5,7 @@ import { DI } from '@/di-symbols.js';
 import type { CacheableRemoteUser, CacheableUser } from '@/models/entities/User.js';
 import { concat, toArray, toSingle, unique } from '@/misc/prelude/array.js';
 import { getApId, getApIds, getApType, isAccept, isActor, isAdd, isAnnounce, isBlock, isCollection, isCollectionOrOrderedCollection, isCreate, isDelete, isFlag, isFollow, isLike, isPost, isRead, isReject, isRemove, isTombstone, isUndo, isUpdate, validActor, validPost } from './type.js';
+import { ResolutionLimitError } from './ApResolverService.js';
 import { ApPersonService } from './models/ApPersonService.js';
 import type { ApObject } from './type.js';
 import type { Resolver } from './ApResolverService.js';
@@ -15,6 +16,8 @@ type AudienceInfo = {
 	visibility: Visibility,
 	mentionedUsers: CacheableUser[],
 	visibleUsers: CacheableUser[],
+	/** Whether the limit of the resolver left somebody out. */
+	incomplete: boolean,
 };
 
 @Injectable()
@@ -24,15 +27,19 @@ export class ApAudienceService {
 	) {
 	}
 
-	public async parseAudience(actor: CacheableRemoteUser, to?: ApObject, cc?: ApObject, resolver?: Resolver): Promise<AudienceInfo> {
+	public async parseAudience(actor: CacheableRemoteUser, to: ApObject | undefined, cc: ApObject | undefined, resolver: Resolver): Promise<AudienceInfo> {
 		const toGroups = this.groupingAudience(getApIds(to), actor);
 		const ccGroups = this.groupingAudience(getApIds(cc), actor);
 	
 		const others = unique(concat([toGroups.other, ccGroups.other]));
 	
+		let incomplete = false;
 		const limit = promiseLimit<CacheableUser | null>(2);
 		const mentionedUsers = (await Promise.all(
-			others.map(id => limit(() => this.apPersonService.resolvePerson(id, resolver).catch(() => null))),
+			others.map(id => limit(() => this.apPersonService.resolvePerson(id, resolver.fork()).catch(err => {
+				if (err instanceof ResolutionLimitError) incomplete = true;
+				return null;
+			}))),
 		)).filter((x): x is CacheableUser => x != null);
 	
 		if (toGroups.public.length > 0) {
@@ -40,6 +47,7 @@ export class ApAudienceService {
 				visibility: 'public',
 				mentionedUsers,
 				visibleUsers: [],
+				incomplete,
 			};
 		}
 	
@@ -48,6 +56,7 @@ export class ApAudienceService {
 				visibility: 'home',
 				mentionedUsers,
 				visibleUsers: [],
+				incomplete,
 			};
 		}
 	
@@ -56,6 +65,7 @@ export class ApAudienceService {
 				visibility: 'followers',
 				mentionedUsers,
 				visibleUsers: [],
+				incomplete,
 			};
 		}
 	
@@ -63,6 +73,7 @@ export class ApAudienceService {
 			visibility: 'specified',
 			mentionedUsers,
 			visibleUsers: mentionedUsers,
+			incomplete,
 		};
 	}
 	

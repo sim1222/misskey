@@ -9,8 +9,8 @@ import { truncate } from '@/misc/truncate.js';
 import { DB_MAX_IMAGE_COMMENT_LENGTH } from '@/misc/hard-limits.js';
 import { DriveService } from '@/core/DriveService.js';
 import type Logger from '@/logger.js';
-import { ApResolverService } from '../ApResolverService.js';
 import { ApLoggerService } from '../ApLoggerService.js';
+import type { Resolver } from '../ApResolverService.js';
 
 @Injectable()
 export class ApImageService {
@@ -24,7 +24,6 @@ export class ApImageService {
 		private driveFilesRepository: DriveFilesRepository,
 
 		private metaService: MetaService,
-		private apResolverService: ApResolverService,
 		private driveService: DriveService,
 		private apLoggerService: ApLoggerService,
 	) {
@@ -34,13 +33,13 @@ export class ApImageService {
 	/**
 	 * Imageを作成します。
 	 */
-	public async createImage(actor: CacheableRemoteUser, value: any): Promise<DriveFile> {
+	public async createImage(actor: CacheableRemoteUser, value: any, resolver: Resolver): Promise<DriveFile> {
 		// 投稿者が凍結されていたらスキップ
 		if (actor.isSuspended) {
 			throw new Error('actor has been suspended');
 		}
 
-		const image = await this.apResolverService.createResolver().resolve(value) as any;
+		const image = await resolver.resolve(value) as any;
 
 		if (image.url == null) {
 			throw new Error('invalid image: url not privided');
@@ -81,10 +80,10 @@ export class ApImageService {
 	 * Misskeyに対象のImageが登録されていればそれを返し、そうでなければ
 	 * リモートサーバーからフェッチしてMisskeyに登録しそれを返します。
 	 */
-	public async resolveImage(actor: CacheableRemoteUser, value: any): Promise<DriveFile> {
+	public async resolveImage(actor: CacheableRemoteUser, value: any, resolver: Resolver): Promise<DriveFile> {
 		// TODO
 
 		// リモートサーバーからフェッチしてきて登録
-		return await this.createImage(actor, value);
+		return await this.createImage(actor, value, resolver);
 	}
 }

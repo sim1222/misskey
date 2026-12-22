@@ -262,8 +262,10 @@ export class ApPersonService implements OnModuleInit {
 
 		if (resolver == null) resolver = this.apResolverService.createResolver();
 
-		const object = await resolver.resolve(uri) as any;
+		return await resolver.createUserOnce(uri, object => this.createPersonFrom(object, uri, resolver));
+	}
 
+	private async createPersonFrom(object: any, uri: string, resolver: Resolver): Promise<User> {
 		const person = this.validateActor(object, uri);
 
 		this.logger.info(`Creating the Person: ${person.id}`);
@@ -362,7 +364,7 @@ export class ApPersonService implements OnModuleInit {
 		].map(img =>
 			img == null
 				? Promise.resolve(null)
-				: this.apImageService.resolveImage(user!, img).catch(() => null),
+				: this.apImageService.resolveImage(user!, img, resolver.forkOptional()).catch(() => null),
 		));
 
 		const avatarId = avatar ? avatar.id : null;
@@ -390,7 +392,7 @@ export class ApPersonService implements OnModuleInit {
 	});
 	//#endregion
 
-	await this.updateFeatured(user!.id).catch(err => this.logger.error(err));
+	await this.updateFeatured(user!.id, resolver).catch(err => this.logger.error(err));
 
 	return user!;
 	}
@@ -433,7 +435,7 @@ export class ApPersonService implements OnModuleInit {
 		].map(img =>
 			img == null
 				? Promise.resolve(null)
-				: this.apImageService.resolveImage(exist, img).catch(() => null),
+				: this.apImageService.resolveImage(exist, img, resolver.forkOptional()).catch(() => null),
 		));
 
 		// カスタム絵文字取得
@@ -504,7 +506,7 @@ export class ApPersonService implements OnModuleInit {
 			followerSharedInbox: person.sharedInbox ?? (person.endpoints ? person.endpoints.sharedInbox : undefined),
 		});
 
-		await this.updateFeatured(exist.id).catch(err => this.logger.error(err));
+		await this.updateFeatured(exist.id, resolver).catch(err => this.logger.error(err));
 	}
 
 	/**
@@ -552,14 +554,14 @@ export class ApPersonService implements OnModuleInit {
 		return { fields, services };
 	}
 
-	public async updateFeatured(userId: User['id']) {
+	public async updateFeatured(userId: User['id'], parentResolver: Resolver) {
 		const user = await this.usersRepository.findOneByOrFail({ id: userId });
 		if (!this.userEntityService.isRemoteUser(user)) return;
 		if (!user.featured) return;
 
 		this.logger.info(`Updating the featured: ${user.uri}`);
 
-		const resolver = this.apResolverService.createResolver();
+		const resolver = parentResolver.forkOptional();
 
 		// Resolve to (Ordered)Collection Object
 		const collection = await resolver.resolveCollection(user.featured);
