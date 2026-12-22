@@ -79,6 +79,9 @@ export class ApiServerService {
 			limits: {
 				fileSize: this.config.maxFileSize ?? 262144000,
 				files: 1,
+				// An endpoint reads six short values besides the file. These together hold as much as a JSON body may.
+				fields: 16,
+				fieldSize: 65536,
 			},
 			// busboy 1.x reads header parameters without a charset, such as a raw
 			// filename, as latin1 by default; busboy 0.x read them as UTF-8.
