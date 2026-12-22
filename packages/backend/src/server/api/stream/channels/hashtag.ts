@@ -23,9 +23,10 @@ class HashtagChannel extends Channel {
 	}
 
 	public async init(params: any) {
-		this.q = params.q;
+		if (params.q == null) return;
 
-		if (this.q == null) return;
+		// Normalized once here, because every note is compared with the conditions.
+		this.q = (params.q as string[][]).map(tags => tags.map(tag => normalizeForSearch(tag)));
 
 		// Subscribe stream
 		this.subscriber.on('notesStream', this.onNote);
@@ -33,7 +34,7 @@ class HashtagChannel extends Channel {
 
 	private async onNote(note: Packed<'Note'>) {
 		const noteTags = note.tags ? note.tags.map((t: string) => t.toLowerCase()) : [];
-		const matched = this.q.some(tags => tags.every(tag => noteTags.includes(normalizeForSearch(tag))));
+		const matched = this.q.some(tags => tags.every(tag => noteTags.includes(tag)));
 		if (!matched) return;
 
 		// Renoteなら再pack
