@@ -7,6 +7,7 @@ import type { Config } from '@/config.js';
 import { MetaService } from '@/core/MetaService.js';
 import { HttpRequestService } from '@/core/HttpRequestService.js';
 import { DI } from '@/di-symbols.js';
+import { StatusError } from '@/misc/status-error.js';
 import { UtilityService } from '@/core/UtilityService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { isCollectionOrOrderedCollection } from './type.js';
@@ -27,8 +28,26 @@ export class ApResolverInaccessibleError extends Error {
 /** How many objects may be resolved by URI for one activity. */
 const resolutionLimit = 256;
 
+/**
+ * How often a URI may be tried for one activity while its failure looks temporary. A reply asks for
+ * the author of its parent this often: as a recipient, as a mention and as the author.
+ */
+const attemptLimit = 3;
+
 /** Objects resolved so far, counted together by the resolvers that share it. */
 type ResolutionCount = { resolved: number };
+
+/** What a resolver and all its forks share. */
+type SharedResolution = {
+	main: ResolutionCount;
+	optional: ResolutionCount;
+	failures: Map<string, { attempts: number; error: unknown }>;
+};
+
+/** Whether trying again is pointless, unlike after a timeout, a server error or a rate limit. */
+function isPermanent(error: unknown): boolean {
+	return error instanceof StatusError && error.isClientError && error.statusCode !== 408 && error.statusCode !== 429;
+}
 
 @Injectable()
 export class ApResolverService {
@@ -82,7 +101,8 @@ export class ApResolverService {
 /**
  * Resolves each URI at most once, and no more than `resolutionLimit` of them. To keep all the work
  * for one activity within the limit, pass its resolver or a fork of it on instead of creating
- * another one.
+ * another one. Forks also share failures: once a URI has failed for good, each of them throws the
+ * same error without another request, and without counting it again.
  */
 export class Resolver {
 	private history: Set<string>;
@@ -104,8 +124,8 @@ export class Resolver {
 		private apDbResolverService: ApDbResolverService,
 		private noteEntityService: NoteEntityService,
 		viewer?: { id: User['id'] },
-		private count: ResolutionCount = { resolved: 0 },
-		private optionalCount: ResolutionCount = { resolved: 0 },
+		private shared: SharedResolution = { main: { resolved: 0 }, optional: { resolved: 0 }, failures: new Map() },
+		private count: ResolutionCount = shared.main,
 	) {
 		this.history = new Set();
 		this.viewer = viewer;
@@ -125,7 +145,7 @@ export class Resolver {
 	 * activity itself needs.
 	 */
 	public forkOptional(): Resolver {
-		return this.forkWith(this.optionalCount);
+		return this.forkWith(this.shared.optional);
 	}
 
 	private forkWith(count: ResolutionCount): Resolver {
@@ -144,8 +164,8 @@ export class Resolver {
 			this.apDbResolverService,
 			this.noteEntityService,
 			this.viewer,
+			this.shared,
 			count,
-			this.optionalCount,
 		);
 	}
 
@@ -190,23 +210,35 @@ export class Resolver {
 			throw new Error('cannot resolve already resolved one');
 		}
 
+		this.history.add(value);
+
+		const host = this.utilityService.extractDbHost(value);
+		const isLocal = this.utilityService.isSelfHost(host);
+		if (!isLocal && (await this.metaService.fetch()).blockedHosts.includes(host)) {
+			throw new Error('Instance is blocked');
+		}
+
+		const failure = this.shared.failures.get(value);
+		if (failure && (failure.attempts >= attemptLimit || isPermanent(failure.error))) {
+			throw failure.error;
+		}
+
 		if (this.isExhausted()) {
 			throw new Error('too many objects to resolve for one activity');
 		}
 
 		this.count.resolved++;
-		this.history.add(value);
 
-		const host = this.utilityService.extractDbHost(value);
-		if (this.utilityService.isSelfHost(host)) {
-			return await this.resolveLocal(value);
+		try {
+			return isLocal ? await this.resolveLocal(value) : await this.resolveRemote(value);
+		} catch (error) {
+			const attempts = (this.shared.failures.get(value)?.attempts ?? 0) + 1;
+			this.shared.failures.set(value, { attempts, error });
+			throw error;
 		}
+	}
 
-		const meta = await this.metaService.fetch();
-		if (meta.blockedHosts.includes(host)) {
-			throw new Error('Instance is blocked');
-		}
-
+	private async resolveRemote(value: string): Promise<IObject> {
 		if (this.config.signToActivityPubGet && !this.user) {
 			this.user = await this.instanceActorService.getInstanceActor();
 		}

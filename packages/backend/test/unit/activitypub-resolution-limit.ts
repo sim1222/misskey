@@ -26,6 +26,7 @@ import { ApMentionService } from '@/core/remote/activitypub/models/ApMentionServ
 import { ApNoteService } from '@/core/remote/activitypub/models/ApNoteService.js';
 import { ApPersonService } from '@/core/remote/activitypub/models/ApPersonService.js';
 import { ApQuestionService } from '@/core/remote/activitypub/models/ApQuestionService.js';
+import type { Resolver } from '@/core/remote/activitypub/ApResolverService.js';
 import type { IObject } from '@/core/remote/activitypub/type.js';
 
 const AS = 'https://www.w3.org/ns/activitystreams';
@@ -41,10 +42,11 @@ const mention = (href: string) => ({ type: 'Mention', href });
 /**
  * The ActivityPub services over an in-memory database and one remote server. `requests` lists the
  * URLs fetched from that server, in order, and `downloads` the files; it answers 404 for a document
- * nobody published.
+ * nobody published. The host blocked.test is blocked.
  */
 async function createWorld() {
 	const documents = new Map<string, Fields>();
+	const outages = new Map<string, { error: Error; times: number }>();
 	const requests: string[] = [];
 	const downloads: string[] = [];
 	const users: CacheableUser[] = [];
@@ -87,7 +89,7 @@ async function createWorld() {
 		{ provide: DI.instancesRepository, useValue: { increment: noop } },
 		...[DI.userProfilesRepository, DI.userPublickeysRepository, DI.followingsRepository].map(provide => ({ provide, useValue: { update: noop } })),
 		{ provide: AppLockService, useValue: { getApLock: async () => () => {} } },
-		{ provide: MetaService, useValue: { fetch: async () => ({ blockedHosts: [] }) } },
+		{ provide: MetaService, useValue: { fetch: async () => ({ blockedHosts: ['blocked.test'] }) } },
 		{ provide: ApLoggerService, useValue: { logger } },
 		{ provide: ApMfmService, useValue: { htmlToMfm: (html: string) => html } },
 		{ provide: UserCacheService, useValue: { uriPersonCache: new Cache(Infinity), userByIdCache: new Cache(Infinity) } },
@@ -101,6 +103,8 @@ async function createWorld() {
 			pending++;
 			await nextTurn();
 			pending--;
+			const outage = outages.get(url);
+			if (outage && outage.times-- > 0) throw outage.error;
 			const document = documents.get(url);
 			if (document == null) throw new StatusError('404 Not Found', 404, 'Not Found');
 			return { url, headers: new Headers({ 'content-type': 'application/activity+json' }), json: async () => structuredClone(document) };
@@ -139,6 +143,8 @@ async function createWorld() {
 	return {
 		documents, requests, downloads, person, image, note, userUri, sender,
 		service: module.get.bind(module) as typeof module.get,
+		/** Makes the next requests for a URI fail, all of them by default. */
+		interrupt(uri: string, error: Error, times = Infinity) { outages.set(uri, { error, times }); return uri; },
 		/** Publishes a user whose featured collection embeds these notes, as Mastodon and Misskey serve it. */
 		personWithPins(name: string, pinned: string[]) {
 			const featured = publish(`users/${name}/pins`, { type: 'OrderedCollection', orderedItems: pinned.map(uri => documents.get(uri) ?? { type: 'Note', id: uri }) });
@@ -164,9 +170,11 @@ async function createWorld() {
 }
 type World = Awaited<ReturnType<typeof createWorld>>;
 
+const answer = (status: number) => new StatusError(`${status}`, status);
+
 /** Publishes `length` notes, each a reply to (or a quote of) the one before, and returns the last. */
-function publishChain(world: World, length: number, link: 'inReplyTo' | 'quoteUrl', author: (index: number) => string) {
-	return range(length).reduce<string | undefined>((previous, index) => world.note(`chain${index}`, author(index), previous ? { [link]: previous } : {}), undefined)!;
+function publishChain(world: World, length: number, link: 'inReplyTo' | 'quoteUrl', author: (index: number) => string, fields: Fields = {}) {
+	return range(length).reduce<string | undefined>((previous, index) => world.note(`chain${index}`, author(index), { ...fields, ...(previous ? { [link]: previous } : {}) }), undefined)!;
 }
 
 describe('Resolving what one activity refers to', () => {
@@ -228,7 +236,7 @@ describe('Resolving what one activity refers to', () => {
 			await world.receive(world.create('note', { cc: [world.personWithPins('pinner', [gone])], inReplyTo: parent, quoteUrl: gone }));
 			expect(world.stored(parent)).toMatchObject({ renoteId: null });
 			expect(world.stored(noteUri('note'))).toMatchObject({ renoteId: null });
-			expect(world.requests.filter(url => url === gone)).toHaveLength(3);
+			expect(world.requests.filter(url => url === gone)).toHaveLength(1);
 		});
 
 		it('keeps every mention of 60 users who have five pinned notes each', async () => {
@@ -262,6 +270,14 @@ describe('Resolving what one activity refers to', () => {
 			expect(world.downloads).toHaveLength(6);
 		});
 
+		it.each([503, 429, 408])('is stored with its parent when the author of the parent first answers %i', async status => {
+			const author = world.interrupt(world.person('author'), answer(status), 1);
+			const parent = world.note('parent', author);
+			await world.receive(world.create('note', { cc: [author], tag: [mention(author)], inReplyTo: parent }));
+			expect(world.stored(noteUri('note'))).toMatchObject({ replyId: world.stored(parent)!.id, mentions: [world.user('author').id] });
+			expect(world.requests.filter(url => url === author)).toHaveLength(2);
+		});
+
 		it('has its audience resolved without a resolver too', async () => {
 			const recipients = [world.person('first'), world.person('second')];
 			const { visibility, visibleUsers } = await world.service(ApAudienceService).parseAudience(world.sender, recipients);
@@ -292,6 +308,24 @@ describe('Resolving what one activity refers to', () => {
 			expect(world.stored(noteUri('note'))!.replyId).toBe(world.stored(direct)!.id);
 			expect(world.stored(direct)!.visibility).toBe('specified');
 			expect(world.stored(direct)!.visibleUserIds).toEqual([]);
+		});
+
+		it.each([
+			['are gone', 1, (name: string) => `${origin}/users/${name}`],
+			['answer 410', 1, (name: string) => world.interrupt(`${origin}/users/${name}`, answer(410))],
+			['are unreachable', 3, (name: string) => world.interrupt(`${origin}/users/${name}`, new Error('connect ETIMEDOUT'))],
+			['are on a blocked host', 0, (name: string) => `https://blocked.test/users/${name}`],
+		])('keeps a thread of 200 notes whose participants %s, with %i request(s) for each', async (_, requests, participant) => {
+			for (const count of [1, 2, 5]) {
+				world = await createWorld();
+				const participants = range(count).map(index => participant(`absent${index}`));
+				const fields = { cc: participants, tag: participants.map(mention) };
+				const parent = publishChain(world, 200, 'inReplyTo', () => world.sender.uri, fields);
+				await world.receive(world.create('note', { ...fields, inReplyTo: parent }));
+				expect(world.stored(noteUri('note'))?.replyId).toBe(world.stored(parent)!.id);
+				expect(world.noteCount()).toBe(201);
+				expect(world.requests).toHaveLength(200 + count * requests);
+			}
 		});
 
 		it('leaves the next activity unaffected', async () => {
@@ -414,11 +448,15 @@ describe('Resolving what one activity refers to', () => {
 			expect(world.downloads).toEqual([]);
 		});
 
-		it('fetches an object again for each activity of a collection that names it', async () => {
-			const object = `${origin}/missing`;
-			const activity = (type: string) => ({ type, id: `${origin}/activities/${type}`, actor: world.sender.uri, object, target: world.sender.featured });
-			await world.receive({ type: 'Collection', items: ['Undo', 'Add', 'Remove'].map(activity) } as unknown as IObject);
-			expect(world.requests).toEqual([object, object, object]);
+		it('fetches an object again for each activity of a collection that names it, unless it is gone', async () => {
+			const activity = (type: string, object: string) => ({ type, id: `${origin}/activities/${type}`, actor: world.sender.uri, object, target: world.sender.featured });
+			const profile = world.personWithPins('sender', []);
+			await world.receive({ type: 'Collection', items: ['Update', 'Update'].map(type => activity(type, profile)) } as unknown as IObject);
+			expect(world.requests.filter(url => url === profile)).toHaveLength(2);
+
+			const gone = `${origin}/missing`;
+			await world.receive({ type: 'Collection', items: ['Undo', 'Add', 'Remove'].map(type => activity(type, gone)) } as unknown as IObject);
+			expect(world.requests.filter(url => url === gone)).toHaveLength(1);
 		});
 
 		it.each([
@@ -430,6 +468,64 @@ describe('Resolving what one activity refers to', () => {
 			await world.receive({ type: 'Collection', items: [activity(0, type), ...range(300).map(index => activity(index))] } as unknown as IObject);
 			expect(world.requests).toContain(`${origin}/missing/0`);
 			expect(world.requests).toHaveLength(256);
+		});
+	});
+
+	describe('a resolver and its forks', () => {
+		const published = (count: number, prefix = 'object') => range(count).map(index => world.image(`${prefix}${index}`));
+		const createResolver = () => world.service(ApResolverService).createResolver();
+		const resolveAll = async (resolver: Resolver, uris: string[]) => { for (const uri of uris) await resolver.resolve(uri); };
+
+		it.each([
+			['the first', 'the second', (resolver: Resolver) => [resolver.fork(), resolver.forkOptional()]],
+			['the second', 'the first', (resolver: Resolver) => [resolver.forkOptional(), resolver.fork()]],
+		])('share the error of an object that is gone, found under %s limit and needed under %s', async (_, __, forks) => {
+			const resolver = createResolver();
+			const [first, second] = forks(resolver);
+			const error = await first.resolve(`${origin}/gone`).catch(reason => reason);
+			expect(error).toMatchObject({ statusCode: 404, isClientError: true });
+			await expect(second.resolve(`${origin}/gone`)).rejects.toBe(error);
+			expect(world.requests).toHaveLength(1);
+			await resolveAll(second, published(256));
+		});
+
+		it('request an object again up to three times while its failure looks temporary', async () => {
+			const resolver = createResolver();
+			const errors = [answer(500), answer(429), new Error('connect ETIMEDOUT')];
+			for (const error of errors) {
+				world.interrupt(`${origin}/object`, error);
+				await expect(resolver.fork().resolve(`${origin}/object`)).rejects.toBe(error);
+			}
+			await expect(resolver.fork().resolve(`${origin}/object`)).rejects.toBe(errors[2]);
+			expect(world.requests).toHaveLength(3);
+			await resolveAll(resolver, published(253));
+			await expect(resolver.resolve(world.image('last'))).rejects.toThrow('too many objects');
+		});
+
+		it('count each of two simultaneous requests for an object that is gone', async () => {
+			const resolver = createResolver();
+			await Promise.allSettled([resolver.fork(), resolver.fork()].map(fork => fork.resolve(`${origin}/gone`)));
+			await expect(resolver.fork().resolve(`${origin}/gone`)).rejects.toMatchObject({ statusCode: 404 });
+			expect(world.requests).toHaveLength(2);
+			await resolveAll(resolver, published(254));
+			await expect(resolver.resolve(world.image('last'))).rejects.toThrow('too many objects');
+		});
+
+		it('do not share a refusal, which says nothing about the object', async () => {
+			const resolver = createResolver();
+			const [object, other] = [world.image('wanted'), world.image('other')];
+			await resolveAll(resolver.forkOptional(), published(256));
+			await expect(resolver.forkOptional().resolve(object)).rejects.toThrow('too many objects');
+			await expect(resolver.resolve(object)).resolves.toMatchObject({ id: object });
+			await resolver.resolve(other);
+			await expect(resolver.resolve(other)).rejects.toThrow('already resolved');
+			await expect(resolver.fork().resolve(other)).resolves.toMatchObject({ id: other });
+		});
+
+		it('do not count objects on blocked hosts', async () => {
+			const resolver = createResolver();
+			for (const index of range(300)) await expect(resolver.resolve(`https://blocked.test/${index}`)).rejects.toThrow('blocked');
+			await resolveAll(resolver, published(256));
 		});
 	});
 });
