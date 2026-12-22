@@ -147,7 +147,7 @@ export class ApNoteService {
 		// Audience (to, cc) が指定されてなかった場合
 		if (visibility === 'specified' && visibleUsers.length === 0) {
 			// Recipients that the limit left unresolved must not turn a direct note into a public one.
-			if (typeof value === 'string' && !resolver.isExhausted()) {	// 入力がstringならばresolverでGETが発生している
+			if (typeof value === 'string' && !noteAudience.incomplete) {	// 入力がstringならばresolverでGETが発生している
 				// こちらから匿名GET出来たものならばpublic
 				visibility = 'public';
 			}

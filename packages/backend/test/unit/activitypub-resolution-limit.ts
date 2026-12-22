@@ -347,6 +347,23 @@ describe('Resolving what one activity refers to', () => {
 			expect(world.pinCount('looped')).toBe(1);
 		});
 
+		it.each([
+			['names no audience', undefined],
+			['names a user who is gone', [`${origin}/users/gone`]],
+		])('does not change the visibility of a note that %s when it uses up the limit exactly', async (_, to) => {
+			const others = 256 - 1 - (to?.length ?? 0);
+			const parent = world.note('parent', world.sender.uri, { to });
+			await world.receive(world.create('note', { cc: strangers(others), inReplyTo: parent }));
+			expect(world.requests).toHaveLength(256);
+			expect(world.stored(parent)).toMatchObject({ visibility: 'public' });
+
+			// The same note where the limit plays no part.
+			world = await createWorld();
+			world.note('parent', world.sender.uri, { to });
+			await world.receive(world.create('note', { inReplyTo: parent }));
+			expect(world.stored(parent)).toMatchObject({ visibility: 'public' });
+		});
+
 		it('leaves the next activity unaffected', async () => {
 			await world.receive(world.create('first', { cc: strangers(300) }));
 			await world.receive(world.create('second', { tag: range(100).map(index => mention(world.person(`other${index}`))) }));

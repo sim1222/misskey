@@ -28,6 +28,14 @@ export class ApResolverInaccessibleError extends Error {
 /** How many objects may be resolved by URI for one activity. */
 const resolutionLimit = 256;
 
+/** Thrown for an object that was not tried because the limit is used up. */
+export class ResolutionLimitError extends Error {
+	constructor() {
+		super('too many objects to resolve for one activity');
+		this.name = 'ResolutionLimitError';
+	}
+}
+
 /**
  * How often a URI may be tried for one activity while its failure looks temporary. A reply asks for
  * the author of its parent this often: as a recipient, as a mention and as the author.
@@ -171,11 +179,6 @@ export class Resolver {
 		);
 	}
 
-	/** Whether the limit is used up. An object missing from a result may then be one that was not tried. */
-	public isExhausted(): boolean {
-		return this.count.resolved >= resolutionLimit;
-	}
-
 	public getHistory(): string[] {
 		return Array.from(this.history);
 	}
@@ -225,8 +228,8 @@ export class Resolver {
 			throw failure.error;
 		}
 
-		if (this.isExhausted()) {
-			throw new Error('too many objects to resolve for one activity');
+		if (this.count.resolved >= resolutionLimit) {
+			throw new ResolutionLimitError();
 		}
 
 		this.count.resolved++;
