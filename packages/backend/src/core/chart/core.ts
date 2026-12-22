@@ -412,6 +412,8 @@ export default abstract class Chart<T extends Schema> {
 
 			const queryForHour: Record<keyof RawRecord<T>, number | (() => string)> = {} as any;
 			const queryForDay: Record<keyof RawRecord<T>, number | (() => string)> = {} as any;
+			const itemsForHour: Record<string, string[]> = {};
+			const itemsForDay: Record<string, string[]> = {};
 			for (const [k, v] of Object.entries(finalDiffs)) {
 				if (typeof v === 'number') {
 					const name = columnPrefix + k.replaceAll('.', columnDot) as string & keyof Columns<T>;
@@ -421,11 +423,18 @@ export default abstract class Chart<T extends Schema> {
 					if (v < 0) queryForDay[name] = () => `"${name}" - ${Math.abs(v)}`;
 				} else if (Array.isArray(v) && v.length > 0) { // ユニークインクリメント
 					const tempColumnName = uniqueTempColumnPrefix + k.replaceAll('.', columnDot) as string & keyof TempColumnsForUnique<T>;
-					// TODO: item をSQLエスケープ
-					const itemsForHour = v.filter(item => !(logHour[tempColumnName] as unknown as string[]).includes(item)).map(item => `"${item}"`);
-					const itemsForDay = v.filter(item => !(logDay[tempColumnName] as unknown as string[]).includes(item)).map(item => `"${item}"`);
-					if (itemsForHour.length > 0) queryForHour[tempColumnName] = () => `array_cat("${tempColumnName}", '{${itemsForHour.join(',')}}'::varchar[])`;
-					if (itemsForDay.length > 0) queryForDay[tempColumnName] = () => `array_cat("${tempColumnName}", '{${itemsForDay.join(',')}}'::varchar[])`;
+					const newForHour = v.filter(item => !(logHour[tempColumnName] as unknown as string[]).includes(item));
+					const newForDay = v.filter(item => !(logDay[tempColumnName] as unknown as string[]).includes(item));
+					// The items are bound as one array parameter named after the column.
+					const append = (): string => `array_cat("${tempColumnName}", :${tempColumnName}::varchar[])`;
+					if (newForHour.length > 0) {
+						queryForHour[tempColumnName] = append;
+						itemsForHour[tempColumnName] = newForHour;
+					}
+					if (newForDay.length > 0) {
+						queryForDay[tempColumnName] = append;
+						itemsForDay[tempColumnName] = newForDay;
+					}
 				}
 			}
 
@@ -474,11 +483,13 @@ export default abstract class Chart<T extends Schema> {
 					.update()
 					.set(queryForHour as any)
 					.where('id = :id', { id: logHour.id })
+					.setParameters(itemsForHour)
 					.execute(),
 				this.repositoryForDay.createQueryBuilder()
 					.update()
 					.set(queryForDay as any)
 					.where('id = :id', { id: logDay.id })
+					.setParameters(itemsForDay)
 					.execute(),
 			]);
 
