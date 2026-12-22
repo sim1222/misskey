@@ -195,6 +195,7 @@ export class SigninApiService {
 			}
 
 			const securityKey = await this.userSecurityKeysRepository.findOneBy({
+				userId: user.id,
 				id: Buffer.from(
 					body.credentialId
 						.replace(/-/g, '+')
