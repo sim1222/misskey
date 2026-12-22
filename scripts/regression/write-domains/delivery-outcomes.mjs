@@ -580,6 +580,44 @@ async function forwardedArrays(ctx, kit) {
 	return results;
 }
 
+/**
+ * The featured collection of an updated actor, given as a URL or as an object.
+ * Compaction replaces the URL by an object when the sender's context declares
+ * the term as an IRI. Every update starts from a known collection.
+ */
+async function forwardedFeatured(ctx, kit) {
+	const relay = await kit.remote('featuredrelay');
+	const actor = await kit.remote('featuredsigner');
+	const path = '/wm-dout/featured/';
+	const collection = key => {
+		const id = `${ctx.loopback.origin}${path}${key}`;
+		const body = { id, type: 'OrderedCollection', totalItems: 0, orderedItems: [] };
+		ctx.loopback.route('GET', `${path}${key}`, { type: 'application/activity+json', body: { '@context': AS, ...body } });
+		return body;
+	};
+	const previous = collection('previous').id;
+	const cases = {
+		url: { featured: key => collection(key).id },
+		urlDeclaredAsIri: { iri: true, featured: key => collection(key).id },
+		object: { featured: collection },
+		null: { featured: () => null },
+		missing: {},
+	};
+	const results = {};
+	for (const [key, { featured, iri }] of Object.entries(cases)) {
+		let mark;
+		results[key] = await kit.onBothRoutes({ actor, relay }, async route => {
+			await ctx.sql('UPDATE "user" SET featured = $2 WHERE id = $1', [actor.id, previous]);
+			mark = ctx.loopback.requests.length;
+			return kit.personUpdate(actor, `featured-${key}-${route}`, featured ? { featured: featured(`${key}-${route}`) } : {}, { featuredIsIri: iri });
+		}, async () => ({
+			featured: (await ctx.sql('SELECT featured FROM "user" WHERE id = $1', [actor.id]))[0].featured,
+			fetched: ctx.loopback.requests.slice(mark).filter(entry => entry.path.startsWith(path)).map(entry => entry.path),
+		}));
+	}
+	return results;
+}
+
 async function webhookFailures(ctx, kit) {
 	const owner = await ctx.signup('douthookowner');
 	const origin = ctx.loopback.origin;
@@ -650,6 +688,7 @@ export default {
 			scenario('a renote of a note from a blocked host is not delivered', blockedRenote),
 			scenario('audiences of notes and renotes received directly and forwarded with an LD signature', forwardedAudiences),
 			scenario('attachments, poll choices and profile fields received directly and forwarded with an LD signature', forwardedArrays),
+			scenario('the featured collection of an actor updated directly and forwarded with an LD signature', forwardedFeatured),
 			scenario('webhook deliveries to failing and unreachable receivers', webhookFailures),
 		];
 	},

@@ -17014,6 +17014,83 @@
     },
     "runtimeErrors": []
   },
+  "write delivery-outcomes the featured collection of an actor updated directly and forwarded with an LD signature": {
+    "observation": {
+      "missing": {
+        "direct": {
+          "featured": "<loopback>/wm-dout/featured/previous",
+          "fetched": [
+            "/wm-dout/featured/previous"
+          ],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "<loopback>/wm-dout/featured/previous",
+          "fetched": [
+            "/wm-dout/featured/previous"
+          ],
+          "result": "ok"
+        }
+      },
+      "null": {
+        "direct": {
+          "featured": null,
+          "fetched": [],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "<loopback>/wm-dout/featured/previous",
+          "fetched": [
+            "/wm-dout/featured/previous"
+          ],
+          "result": "ok"
+        }
+      },
+      "object": {
+        "direct": {
+          "featured": "{\"id\":\"<loopback>/wm-dout/featured/object-direct\",\"type\":\"OrderedCollection\",\"totalItems\":0,\"orderedItems\":[]}",
+          "fetched": [],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "{\"id\":\"<loopback>/wm-dout/featured/object-forwarded\",\"type\":\"OrderedCollection\",\"orderedItems\":[],\"totalItems\":0}",
+          "fetched": [],
+          "result": "ok"
+        }
+      },
+      "url": {
+        "direct": {
+          "featured": "<loopback>/wm-dout/featured/url-direct",
+          "fetched": [
+            "/wm-dout/featured/url-direct"
+          ],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "<loopback>/wm-dout/featured/url-forwarded",
+          "fetched": [
+            "/wm-dout/featured/url-forwarded"
+          ],
+          "result": "ok"
+        }
+      },
+      "urlDeclaredAsIri": {
+        "direct": {
+          "featured": "<loopback>/wm-dout/featured/urlDeclaredAsIri-direct",
+          "fetched": [
+            "/wm-dout/featured/urlDeclaredAsIri-direct"
+          ],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "{\"id\":\"<loopback>/wm-dout/featured/urlDeclaredAsIri-forwarded\"}",
+          "fetched": [],
+          "result": "ok"
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write delivery-outcomes webhook deliveries to failing and unreachable receivers": {
     "observation": {
       "active": [
