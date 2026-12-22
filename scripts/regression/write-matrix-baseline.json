@@ -12546,6 +12546,91 @@
     },
     "runtimeErrors": []
   },
+  "write signin signin takes a security key registered by the same user": {
+    "observation": {
+      "passwordLess": {
+        "otherKey": {
+          "body": {
+            "error": {
+              "id": "66269679-aeaf-4474-862b-eb761197e046"
+            }
+          },
+          "history": [
+            {
+              "success": false
+            }
+          ],
+          "status": 403
+        },
+        "ownKey": {
+          "body": {
+            "i": "<generated-secret>",
+            "id": "<u:wm:sikeyfirst>"
+          },
+          "history": [
+            {
+              "success": true
+            }
+          ],
+          "status": 200
+        },
+        "unregisteredKey": {
+          "body": {
+            "error": {
+              "id": "66269679-aeaf-4474-862b-eb761197e046"
+            }
+          },
+          "history": [
+            {
+              "success": false
+            }
+          ],
+          "status": 403
+        }
+      },
+      "secondFactor": {
+        "otherKey": {
+          "body": {
+            "error": {
+              "id": "66269679-aeaf-4474-862b-eb761197e046"
+            }
+          },
+          "history": [
+            {
+              "success": false
+            }
+          ],
+          "status": 403
+        },
+        "ownKey": {
+          "body": {
+            "i": "<generated-secret>",
+            "id": "<u:wm:sikeyfirst>"
+          },
+          "history": [
+            {
+              "success": true
+            }
+          ],
+          "status": 200
+        },
+        "unregisteredKey": {
+          "body": {
+            "error": {
+              "id": "66269679-aeaf-4474-862b-eb761197e046"
+            }
+          },
+          "history": [
+            {
+              "success": false
+            }
+          ],
+          "status": 403
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write signin request-reset-password rate limit per IPv4 address and per IPv6 /64": {
     "observation": {
       "ipv4": [
