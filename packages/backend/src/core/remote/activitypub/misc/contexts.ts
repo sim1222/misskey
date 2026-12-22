@@ -525,7 +525,7 @@ export const CONTEXTS: Record<string, unknown> = {
 	'https://www.w3.org/ns/activitystreams': activitystreams,
 };
 
-// The context emitted by v12; also used to interpret verified forwarded activities.
+// The context emitted by v12.
 export const ACTIVITY_CONTEXT = [
 	'https://www.w3.org/ns/activitystreams',
 	'https://w3id.org/security/v1',
@@ -555,4 +555,15 @@ export const ACTIVITY_CONTEXT = [
 		// vcard
 		vcard: 'http://www.w3.org/2006/vcard/ns#',
 	},
+];
+
+// The context for reading verified forwarded activities. Compaction replaces an array of one element
+// by the element unless the property is a set, and the handlers read these properties as arrays.
+export const RECEIVED_ACTIVITY_CONTEXT = [
+	...ACTIVITY_CONTEXT,
+	{
+		attachment: { '@id': 'as:attachment', '@type': '@id', '@container': '@set' },
+		oneOf: { '@id': 'as:oneOf', '@type': '@id', '@container': '@set' },
+		anyOf: { '@id': 'as:anyOf', '@type': '@id', '@container': '@set' },
+	} as const,
 ];

@@ -16770,8 +16770,8 @@
             "result": "ok"
           },
           "forwarded": {
-            "files": null,
-            "result": "skip: invalid compacted LD-signature activity"
+            "files": 1,
+            "result": "ok"
           }
         },
         "2": {
@@ -16801,7 +16801,15 @@
             "stored": true
           },
           "forwarded": {
-            "poll": null,
+            "poll": {
+              "choices": [
+                "wm dout choice 1"
+              ],
+              "multiple": true,
+              "votes": [
+                0
+              ]
+            },
             "result": "ok",
             "stored": true
           }
@@ -16853,7 +16861,15 @@
             "stored": true
           },
           "forwarded": {
-            "poll": null,
+            "poll": {
+              "choices": [
+                "wm dout choice 1"
+              ],
+              "multiple": false,
+              "votes": [
+                0
+              ]
+            },
             "result": "ok",
             "stored": true
           }
@@ -16902,7 +16918,7 @@
           "forwarded": {
             "result": "ok",
             "votes": [
-              0
+              3
             ]
           }
         },
@@ -16932,7 +16948,7 @@
           "forwarded": {
             "result": "ok",
             "votes": [
-              0
+              3
             ]
           }
         },
@@ -16973,9 +16989,9 @@
           },
           "forwarded": {
             "fields": [
-              "wm dout direct 1 of 1"
+              "wm dout forwarded 1 of 1"
             ],
-            "result": "skip: invalid compacted LD-signature activity"
+            "result": "ok"
           }
         },
         "2": {

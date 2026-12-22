@@ -139,17 +139,8 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 
 	describe('arrays', () => {
 		const items = (count: number) => Array.from({ length: count }, (_, index) => ({ type: 'Note', name: `item ${index}` }));
-		it.each(['attachment', 'oneOf', 'anyOf'])('keeps %s with no or several elements', async property => {
-			for (const count of [0, 2]) {
-				perform.mockClear();
-				expect((await forwarded({ type: 'Create', object: { ...note, [property]: items(count) } })).object[property]).toEqual(items(count));
-			}
-		});
-		it('rejects a note with one attachment', async () => {
-			expect(await process(await sign({ type: 'Create', object: { ...note, attachment: items(1) } }))).toBe('skip: invalid compacted LD-signature activity');
-		});
-		it.each(['oneOf', 'anyOf'])('replaces %s with one element by the element', async property => {
-			expect((await forwarded({ type: 'Create', object: { ...note, [property]: items(1) } })).object[property]).toEqual(items(1)[0]);
+		it.each(['attachment', 'oneOf', 'anyOf'].flatMap(property => [0, 1, 2].map(count => ({ property, count }))))('keeps $property with $count elements', async ({ property, count }) => {
+			expect((await forwarded({ type: 'Create', object: { ...note, [property]: items(count) } })).object[property]).toEqual(items(count));
 		});
 	});
 });
