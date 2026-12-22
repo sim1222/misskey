@@ -82,6 +82,9 @@ describe('Validated boundaries and generated API contracts', () => {
 			// The old AbortController allowed six times the supplied timeout.
 			expect(await service.getJson(`http://127.0.0.1:${address.port}/within-legacy-deadline`, 'application/json', 50)).toEqual({});
 			await expect(service.getJson(`http://127.0.0.1:${address.port}/slow`, 'application/json', 10)).rejects.toMatchObject({ name: 'AbortError' });
+			const slow = { url: `http://127.0.0.1:${address.port}/slow`, method: 'GET', headers: {} };
+			await expect(service.getResponse({ ...slow, signal: AbortSignal.timeout(10) })).rejects.toMatchObject({ name: 'AbortError' });
+			expect((await service.getResponse({ ...slow, timeout: 10, signal: AbortSignal.timeout(5000) })).status).toBe(200);
 		} finally {
 			service.httpAgent.destroy();
 			service.httpsAgent.destroy();

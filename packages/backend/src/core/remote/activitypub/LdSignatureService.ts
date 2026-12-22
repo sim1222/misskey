@@ -1,9 +1,11 @@
 import * as crypto from 'node:crypto';
+import ContextResolver from 'jsonld/lib/ContextResolver.js';
 import rdfCanonize from 'rdf-canonize';
 import { Inject, Injectable } from '@nestjs/common';
 import { HttpRequestService } from '@/core/HttpRequestService.js';
 import { CONTEXTS, RECEIVED_ACTIVITY_CONTEXT } from './misc/contexts.js';
 import type { JsonLdDocument } from 'jsonld';
+import type { LdWorkLimit } from './LdWorkLimit.js';
 
 // RsaSignature2017 based from https://github.com/transmute-industries/RsaSignature2017
 
@@ -14,8 +16,22 @@ export class LdSignatureService {
 	) {
 	}
 
-	public use(): LdSignature {
-		return new LdSignature(this.httpRequestService);
+	/** @param limit For a received document. Without it the work is not limited. */
+	public use(limit?: LdWorkLimit): LdSignature {
+		return new LdSignature(this.httpRequestService, limit);
+	}
+}
+
+/** jsonld asks it for the contexts of a node or a term each time it applies them. */
+class LimitedContextResolver extends ContextResolver {
+	constructor(private limit: LdWorkLimit) {
+		super({ sharedCache: new Map() });
+	}
+
+	public override async resolve(request: object) {
+		const resolved = await super.resolve(request);
+		this.limit.addContexts(resolved.map(({ document }) => document));
+		return resolved;
 	}
 }
 
@@ -28,6 +44,7 @@ class LdSignature {
 
 	constructor(
 		private httpRequestService: HttpRequestService,
+		private limit?: LdWorkLimit,
 	) {
 	}
 
@@ -94,17 +111,19 @@ class LdSignature {
 	}
 
 	public async normalize(data: JsonLdDocument): Promise<string> {
+		this.limit?.check();
 		const dataset = await (await import('jsonld')).default.toRDF(data, {
-			documentLoader: this.getLoader(), safe: true, produceGeneralizedRdf: false,
+			...this.getContextOptions(), safe: true, produceGeneralizedRdf: false,
 		});
+		this.limit?.addQuads(dataset as Parameters<LdWorkLimit['addQuads']>[0]);
 		// jsonld 9 aliases URDNA2015 to RDFC-1.0, changing the bytes signed for tab-containing literals.
 		return rdfCanonize.canonize(dataset, {
-			algorithm: 'URDNA2015', format: 'application/n-quads', maxDeepIterations: 1000,
+			algorithm: 'URDNA2015', format: 'application/n-quads', maxDeepIterations: 1000, canonicalIdMap: this.limit?.canonicalIds(),
 		});
 	}
 
 	public async compact(data: JsonLdDocument): Promise<JsonLdDocument> {
-		return (await import('jsonld')).default.compact(data, RECEIVED_ACTIVITY_CONTEXT, { documentLoader: this.getLoader() });
+		return (await import('jsonld')).default.compact(data, RECEIVED_ACTIVITY_CONTEXT, this.getContextOptions());
 	}
 
 	public freeze(): void {
@@ -121,6 +140,10 @@ class LdSignature {
 				pending.push(child);
 			}
 		}
+	}
+
+	private getContextOptions() {
+		return { documentLoader: this.getLoader(), ...(this.limit && { contextResolver: new LimitedContextResolver(this.limit) }) };
 	}
 
 	private getLoader() {
@@ -143,8 +166,10 @@ class LdSignature {
 			if (cached) return structuredClone(await cached);
 			if (this.frozen) throw new Error('Uncached JSON-LD context after compaction');
 			if (this.documents.size >= 256) throw new Error('Too many JSON-LD contexts');
+			this.limit?.check();
 			const loading = this.fetchDocument(url).then(document => {
 				this.checkForForbiddenDirectives(document);
+				this.limit?.addFetched(document);
 				return { contextUrl: null, document, documentUrl: url };
 			});
 			this.documents.set(url, loading);
@@ -160,6 +185,7 @@ class LdSignature {
 				Accept: 'application/ld+json, application/json',
 			},
 			timeout: this.loderTimeout,
+			signal: this.limit?.signal,
 			size: 1024 * 1024,
 		}).then(res => {
 			if (!res.ok) {

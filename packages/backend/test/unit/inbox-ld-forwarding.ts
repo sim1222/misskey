@@ -29,8 +29,10 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 	const actor = 'https://signer.example/users/alice';
 	const user = { id: 'remote-user', uri: actor, host: 'signer.example' };
 	const perform = jest.fn().mockImplementation(async () => {});
+	/** What the contexts wait for before they arrive. */
+	let loading = Promise.resolve();
 	const contexts: Record<string, object> = { 'https://signer.example/context': { signer: 'https://signer.example/ns#', mood: 'signer:mood' } };
-	const logger = { debug: jest.fn(), createSubLogger: () => logger };
+	const logger = { debug: jest.fn(), warn: jest.fn(), createSubLogger: () => logger };
 	const module = Test.createTestingModule({ providers: [InboxProcessorService, LdSignatureService,
 		{ provide: DI.config, useValue: { url: 'https://local.example' } },
 		{ provide: DI.instancesRepository, useValue: { update: async () => {} } }, { provide: DI.driveFilesRepository, useValue: {} },
@@ -41,7 +43,8 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 		{ provide: FetchInstanceMetadataService, useValue: { fetchInstanceMetadata: async () => {} } },
 		{ provide: ApDbResolverService, useValue: { getAuthUserFromKeyId: async () => ({ user, key: { keyPem: keys.publicKey } }) } },
 		{ provide: ApPersonService, useValue: { resolvePerson: async () => user } },
-		{ provide: HttpRequestService, useValue: { getResponse: async ({ url }: { url: string }) => {
+		{ provide: HttpRequestService, useValue: { getResponse: async ({ url, signal }: { url: string; signal?: AbortSignal }) => {
+			await Promise.race([loading, new Promise((_, reject) => { signal?.addEventListener('abort', () => reject(signal.reason)); })]);
 			if (!(url in contexts)) throw new Error('Context unavailable');
 			return new Response(JSON.stringify({ '@context': contexts[url] }));
 		} } },
@@ -49,7 +52,7 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 		{ provide: InstanceChart, useValue: { requestReceived: () => {} } }, { provide: ApRequestChart, useValue: { inbox: () => {} } }, { provide: FederationChart, useValue: { inbox: () => {} } },
 	] }).compile();
 	afterAll(async () => { await (await module).close(); });
-	beforeEach(() => perform.mockClear());
+	beforeEach(() => { perform.mockClear(); logger.warn.mockClear(); loading = Promise.resolve(); });
 	const sign = async (activity: object) => (await module).get(LdSignatureService).use().signRsaSignature2017({
 		'@context': 'https://www.w3.org/ns/activitystreams', id: 'https://signer.example/activities/1', actor, ...activity,
 	}, keys.privateKey, `${actor}#key`);
@@ -176,6 +179,45 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 			const context = ['https://www.w3.org/ns/activitystreams', 'https://signer.example/context'];
 			const { object } = await forwarded({ '@context': context, type: 'Create', object: { ...note, mood: 'fine' } });
 			expect(object).toMatchObject({ content: 'original', 'https://signer.example/ns#mood': 'fine' });
+		});
+		it('mentioning 800 users is accepted when a term of its context has a context of its own', async () => {
+			const context = ['https://www.w3.org/ns/activitystreams', { Proof: { '@id': 'https://signer.example/ns#Proof', '@context': { value: 'https://signer.example/ns#value' } } }];
+			const { object } = await forwarded({ '@context': context, type: 'Create', object: { ...note, ...mentions(800) } });
+			expect(object).toMatchObject(mentions(800));
+		});
+	});
+
+	describe('the work on a post', () => {
+		const fetched = { '@context': ['https://www.w3.org/ns/activitystreams', 'https://signer.example/context'], type: 'Create', object: note };
+
+		it('is limited to 5,000 values', async () => {
+			const to = Array.from({ length: 5000 }, (_, index) => `https://peer.example/users/${index}`);
+			expect(await process({ ...await signed(), object: { ...note, to } })).toBe('skip: failed to compact LD-signature activity');
+			expect(perform).not.toHaveBeenCalled();
+			expect(logger.warn).toHaveBeenCalledWith('JSON-LD document with more than 5000 values activity=https://signer.example/activities/1');
+		});
+		it('is left for a retry when a context takes too long', async () => {
+			const activity = await sign(fetched);
+			loading = new Promise(() => {});
+			await expect(process(activity)).rejects.toMatchObject({ name: 'TimeoutError' });
+			loading = Promise.resolve();
+			expect(await process(activity)).toBe('ok');
+		}, 20_000);
+		it('is not limited in number while it is short', async () => {
+			const activity = await signed();
+			expect(await Promise.all(Array.from({ length: 40 }, () => process(activity)))).toEqual(Array.from({ length: 40 }, () => 'ok'));
+		});
+		it('takes long for eight posts at a time, and another one is left for a retry', async () => {
+			const activity = await sign(fetched);
+			let arrive = () => {};
+			loading = new Promise(resolve => { arrive = resolve; });
+			const running = Array.from({ length: 8 }, () => process(activity));
+			await expect(process(activity)).rejects.toThrow('8 long tasks are already running');
+			expect(await process(await signed())).toBe('ok');
+			arrive();
+			expect(await Promise.all(running)).toEqual(Array.from({ length: 8 }, () => 'ok'));
+			expect(await process(activity)).toBe('ok');
+			expect(logger.warn).not.toHaveBeenCalled();
 		});
 	});
 });
