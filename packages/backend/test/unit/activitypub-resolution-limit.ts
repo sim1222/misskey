@@ -283,13 +283,6 @@ describe('Resolving what one activity refers to', () => {
 			expect(world.stored(noteUri('note'))).toMatchObject({ replyId: world.stored(parent)!.id, mentions: [world.user('author').id] });
 			expect(world.requests.filter(url => url === author)).toHaveLength(2);
 		});
-
-		it('has its audience resolved without a resolver too', async () => {
-			const recipients = [world.person('first'), world.person('second')];
-			const { visibility, visibleUsers } = await world.service(ApAudienceService).parseAudience(world.sender, recipients);
-			expect(visibility).toBe('specified');
-			expect(visibleUsers.map(user => user.username)).toEqual(['first', 'second']);
-		});
 	});
 
 	describe('an activity that refers to many objects', () => {

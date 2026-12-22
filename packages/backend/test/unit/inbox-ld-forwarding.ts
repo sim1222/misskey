@@ -20,6 +20,7 @@ import ApRequestChart from '@/core/chart/charts/ap-request.js';
 import FederationChart from '@/core/chart/charts/federation.js';
 import { validateActivity } from '@/core/remote/activitypub/validate-activity.js';
 import type { CacheableRemoteUser } from '@/models/entities/User.js';
+import type { Resolver } from '@/core/remote/activitypub/ApResolverService.js';
 import type { IObject } from '@/core/remote/activitypub/type.js';
 
 describe('Forwarded LD-signed activities use only the verified meaning', () => {
@@ -96,8 +97,9 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 				return { uri };
 			},
 		} as unknown as ApPersonService);
+		const resolver = { fork: () => resolver } as unknown as Resolver;
 		const read = async ({ to, cc }: IObject) => {
-			const { visibility, visibleUsers } = await audience.parseAudience(user as unknown as CacheableRemoteUser, to, cc);
+			const { visibility, visibleUsers } = await audience.parseAudience(user as unknown as CacheableRemoteUser, to, cc, resolver);
 			return { visibility, visibleUsers: visibleUsers.map(({ uri }) => uri) };
 		};
 		const cases: { name: string; to: string[]; cc: string[]; expected: object }[] = [

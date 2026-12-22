@@ -27,7 +27,7 @@ export class ApAudienceService {
 	) {
 	}
 
-	public async parseAudience(actor: CacheableRemoteUser, to?: ApObject, cc?: ApObject, resolver?: Resolver): Promise<AudienceInfo> {
+	public async parseAudience(actor: CacheableRemoteUser, to: ApObject | undefined, cc: ApObject | undefined, resolver: Resolver): Promise<AudienceInfo> {
 		const toGroups = this.groupingAudience(getApIds(to), actor);
 		const ccGroups = this.groupingAudience(getApIds(cc), actor);
 	
@@ -36,7 +36,7 @@ export class ApAudienceService {
 		let incomplete = false;
 		const limit = promiseLimit<CacheableUser | null>(2);
 		const mentionedUsers = (await Promise.all(
-			others.map(id => limit(() => this.apPersonService.resolvePerson(id, resolver?.fork()).catch(err => {
+			others.map(id => limit(() => this.apPersonService.resolvePerson(id, resolver.fork()).catch(err => {
 				if (err instanceof ResolutionLimitError) incomplete = true;
 				return null;
 			}))),
