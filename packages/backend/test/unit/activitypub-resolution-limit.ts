@@ -1,4 +1,5 @@
 import { setImmediate as nextTurn } from 'node:timers/promises';
+import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { DI } from '@/di-symbols.js';
 import { StatusError } from '@/misc/status-error.js';
@@ -134,6 +135,7 @@ async function createWorld() {
 	};
 	const userUri = (name: string) => `${origin}/users/${name}`;
 	const person = (name: string, fields: Fields = {}) => publish(`users/${name}`, { type: 'Person', preferredUsername: name, inbox: `${origin}/inbox`, ...fields });
+	const collection = (path: string, orderedItems: unknown[]) => publish(path, { type: 'OrderedCollection', orderedItems });
 	const image = (name: string) => publish(`images/${name}`, { type: 'Image', url: `${origin}/files/${name}` });
 	const note = (name: string, author: string, fields: Fields = {}) => publish(`notes/${name}`, { type: 'Note', attributedTo: author, to: [PUBLIC], content: name, ...fields });
 
@@ -141,13 +143,13 @@ async function createWorld() {
 	users.push(sender);
 
 	return {
-		documents, requests, downloads, person, image, note, userUri, sender,
+		documents, requests, downloads, person, image, note, collection, userUri, sender,
 		service: module.get.bind(module) as typeof module.get,
 		/** Makes the next requests for a URI fail, all of them by default. */
 		interrupt(uri: string, error: Error, times = Infinity) { outages.set(uri, { error, times }); return uri; },
 		/** Publishes a user whose featured collection embeds these notes, as Mastodon and Misskey serve it. */
 		personWithPins(name: string, pinned: string[]) {
-			const featured = publish(`users/${name}/pins`, { type: 'OrderedCollection', orderedItems: pinned.map(uri => documents.get(uri) ?? { type: 'Note', id: uri }) });
+			const featured = collection(`users/${name}/pins`, pinned.map(uri => documents.get(uri) ?? { type: 'Note', id: uri }));
 			return person(name, { featured });
 		},
 		/** A Create by the sender of a note that is not published, so only what it refers to is fetched. */
@@ -181,6 +183,12 @@ describe('Resolving what one activity refers to', () => {
 	let world: World;
 	beforeEach(async () => { world = await createWorld(); });
 	const noteUri = (name: string) => `${origin}/notes/${name}`;
+	/** Publishes a user and returns another URI of theirs, under which they are never stored. */
+	const alias = (name: string) => {
+		const uri = `${origin}/@${name}`;
+		world.documents.set(uri, world.documents.get(world.person(name))!);
+		return uri;
+	};
 
 	describe('an ordinary note', () => {
 		it('brings in its participants, their pinned notes, its thread and its quote', async () => {
@@ -207,10 +215,8 @@ describe('Resolving what one activity refers to', () => {
 		});
 
 		it('keeps a participant whom both it and its parent name by an alias, in the audience and in a mention', async () => {
-			// The alias is not the stored URI, so every use of it fetches the user again.
-			const alias = `${origin}/@alias`;
-			world.documents.set(alias, world.documents.get(world.person('alias'))!);
-			const participants = { to: [alias], tag: [mention(alias)] };
+			const uri = alias('alias');
+			const participants = { to: [uri], tag: [mention(uri)] };
 			const parent = world.note('parent', world.sender.uri, participants);
 			await world.receive(world.create('note', { ...participants, inReplyTo: parent }));
 			for (const uri of [noteUri('note'), parent]) {
@@ -315,6 +321,9 @@ describe('Resolving what one activity refers to', () => {
 			['answer 410', 1, (name: string) => world.interrupt(`${origin}/users/${name}`, answer(410))],
 			['are unreachable', 3, (name: string) => world.interrupt(`${origin}/users/${name}`, new Error('connect ETIMEDOUT'))],
 			['are on a blocked host', 0, (name: string) => `https://blocked.test/users/${name}`],
+			['are named by an alias', 1, (name: string) => alias(name)],
+			['have the name of a user stored under another URI', 1, (name: string) => world.person(name, { preferredUsername: 'sender' })],
+			['are collections of followers', 1, (name: string) => world.collection(`users/${name}/followers`, [])],
 		])('keeps a thread of 200 notes whose participants %s, with %i request(s) for each', async (_, requests, participant) => {
 			for (const count of [1, 2, 5]) {
 				world = await createWorld();
@@ -326,6 +335,16 @@ describe('Resolving what one activity refers to', () => {
 				expect(world.noteCount()).toBe(201);
 				expect(world.requests).toHaveLength(200 + count * requests);
 			}
+		});
+
+		it('stores a user whose pinned note mentions them by the alias that led to them', async () => {
+			const uri = alias('looped');
+			const pinned = world.note('pinned', world.userUri('looped'), { tag: [mention(uri)] });
+			world.personWithPins('looped', [pinned]);
+			world.documents.set(uri, world.documents.get(world.userUri('looped'))!);
+			await world.receive(world.create('note', { to: [uri] }));
+			expect(world.names(world.stored(noteUri('note'))!.visibleUserIds)).toEqual(['looped']);
+			expect(world.pinCount('looped')).toBe(1);
 		});
 
 		it('leaves the next activity unaffected', async () => {
@@ -520,6 +539,19 @@ describe('Resolving what one activity refers to', () => {
 			await resolver.resolve(other);
 			await expect(resolver.resolve(other)).rejects.toThrow('already resolved');
 			await expect(resolver.fork().resolve(other)).resolves.toMatchObject({ id: other });
+		});
+
+		it('share a user created from a URI, but refuse one they have seen themselves', async () => {
+			const resolver = createResolver();
+			const uri = world.person('someone');
+			const user = new User({ id: 'someone' });
+			await expect(resolver.createUserOnce(uri, async () => user)).resolves.toBe(user);
+			const create = jest.fn<() => Promise<User>>();
+			const fork = resolver.fork();
+			await expect(fork.createUserOnce(uri, create)).resolves.toBe(user);
+			for (const seen of [resolver, fork]) await expect(seen.createUserOnce(uri, create)).rejects.toThrow('already resolved');
+			expect(create).not.toHaveBeenCalled();
+			expect(world.requests).toEqual([uri]);
 		});
 
 		it('do not count objects on blocked hosts', async () => {

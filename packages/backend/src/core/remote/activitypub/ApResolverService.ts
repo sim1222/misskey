@@ -42,6 +42,8 @@ type SharedResolution = {
 	main: ResolutionCount;
 	optional: ResolutionCount;
 	failures: Map<string, { attempts: number; error: unknown }>;
+	/** By the URI they were resolved from, which need not be the one they are stored under. */
+	users: Map<string, Promise<User>>;
 };
 
 /** Whether trying again is pointless, unlike after a timeout, a server error or a rate limit. */
@@ -124,7 +126,7 @@ export class Resolver {
 		private apDbResolverService: ApDbResolverService,
 		private noteEntityService: NoteEntityService,
 		viewer?: { id: User['id'] },
-		private shared: SharedResolution = { main: { resolved: 0 }, optional: { resolved: 0 }, failures: new Map() },
+		private shared: SharedResolution = { main: { resolved: 0 }, optional: { resolved: 0 }, failures: new Map(), users: new Map() },
 		private count: ResolutionCount = shared.main,
 	) {
 		this.history = new Set();
@@ -236,6 +238,24 @@ export class Resolver {
 			this.shared.failures.set(value, { attempts, error });
 			throw error;
 		}
+	}
+
+	/**
+	 * Resolve the URI of a user and create the user from the object. A fork that asks for the same URI
+	 * later gets the same outcome without another request: the user, or the reason why there is none.
+	 */
+	public async createUserOnce(uri: string, create: (object: IObject) => Promise<User>): Promise<User> {
+		const known = this.shared.users.get(uri);
+		if (known && !this.history.has(uri)) {
+			this.history.add(uri);
+			return await known;
+		}
+
+		const user = create(await this.resolve(uri));
+		// Creating a user can lead back to the same URI, so an unfinished one must not be waited for.
+		await user.catch(() => {});
+		this.shared.users.set(uri, user);
+		return await user;
 	}
 
 	private async resolveRemote(value: string): Promise<IObject> {

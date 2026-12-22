@@ -262,8 +262,10 @@ export class ApPersonService implements OnModuleInit {
 
 		if (resolver == null) resolver = this.apResolverService.createResolver();
 
-		const object = await resolver.resolve(uri) as any;
+		return await resolver.createUserOnce(uri, object => this.createPersonFrom(object, uri, resolver));
+	}
 
+	private async createPersonFrom(object: any, uri: string, resolver: Resolver): Promise<User> {
 		const person = this.validateActor(object, uri);
 
 		this.logger.info(`Creating the Person: ${person.id}`);
