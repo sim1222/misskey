@@ -167,7 +167,7 @@ export class ApNoteService {
 		note.attachment = Array.isArray(note.attachment) ? note.attachment : note.attachment ? [note.attachment] : [];
 		const files = note.attachment
 			.map(attach => attach.sensitive = note.sensitive)
-			? (await Promise.all(note.attachment.map(x => limit(() => this.apImageService.resolveImage(actor, x)) as Promise<DriveFile>)))
+			? (await Promise.all(note.attachment.map(x => limit(() => this.apImageService.resolveImage(actor, x, resolver.fork())) as Promise<DriveFile>)))
 				.filter(image => image != null)
 			: [];
 	

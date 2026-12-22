@@ -6,6 +6,7 @@ import { Cache } from '@/misc/cache.js';
 import { User } from '@/models/entities/User.js';
 import type { CacheableRemoteUser, CacheableUser } from '@/models/entities/User.js';
 import { AppLockService } from '@/core/AppLockService.js';
+import { DriveService } from '@/core/DriveService.js';
 import { HttpRequestService } from '@/core/HttpRequestService.js';
 import { MetaService } from '@/core/MetaService.js';
 import { NoteCreateService } from '@/core/NoteCreateService.js';
@@ -20,6 +21,7 @@ import { ApInboxService } from '@/core/remote/activitypub/ApInboxService.js';
 import { ApLoggerService } from '@/core/remote/activitypub/ApLoggerService.js';
 import { ApMfmService } from '@/core/remote/activitypub/ApMfmService.js';
 import { ApResolverService } from '@/core/remote/activitypub/ApResolverService.js';
+import { ApImageService } from '@/core/remote/activitypub/models/ApImageService.js';
 import { ApMentionService } from '@/core/remote/activitypub/models/ApMentionService.js';
 import { ApNoteService } from '@/core/remote/activitypub/models/ApNoteService.js';
 import { ApPersonService } from '@/core/remote/activitypub/models/ApPersonService.js';
@@ -38,11 +40,13 @@ const mention = (href: string) => ({ type: 'Mention', href });
 
 /**
  * The ActivityPub services over an in-memory database and one remote server. `requests` lists the
- * URLs fetched from that server, in order; it answers 404 for a document nobody published.
+ * URLs fetched from that server, in order, and `downloads` the files; it answers 404 for a document
+ * nobody published.
  */
 async function createWorld() {
 	const documents = new Map<string, Fields>();
 	const requests: string[] = [];
+	const downloads: string[] = [];
 	const users: CacheableUser[] = [];
 	const notes: StoredNote[] = [];
 	const pins: { userId: string; noteId: string }[] = [];
@@ -75,7 +79,7 @@ async function createWorld() {
 	const instances = { registerOrFetchInstanceDoc: async () => ({ id: 'instance', host: 'remote.test' }) };
 
 	const module = await Test.createTestingModule({ providers: [
-		ApInboxService, ApNoteService, ApPersonService, ApAudienceService, ApMentionService, ApQuestionService, ApResolverService, ApDbResolverService, UtilityService,
+		ApInboxService, ApNoteService, ApPersonService, ApAudienceService, ApMentionService, ApImageService, ApQuestionService, ApResolverService, ApDbResolverService, UtilityService,
 		{ provide: DI.config, useValue: { url: 'https://local.test', host: 'local.test', userAgent: 'test', signToActivityPubGet: false } },
 		{ provide: DI.db, useValue: { transaction: async (run: (manager: typeof entityManager) => Promise<void>) => { await run(entityManager); } } },
 		{ provide: DI.usersRepository, useValue: usersRepository },
@@ -90,6 +94,7 @@ async function createWorld() {
 		{ provide: UserEntityService, useValue: { isRemoteUser: (user: User) => user.host != null, isLocalUser: (user: User) => user.host == null } },
 		{ provide: NoteEntityService, useValue: { isVisibleForMe: async () => true } },
 		{ provide: NotePiningService, useValue: { addPinned: noop, removePinned: noop } },
+		{ provide: DriveService, useValue: { uploadFromUrl: async ({ url }: { url: string }) => { downloads.push(url); return { id: idService.genId(), url }; } } },
 		{ provide: 'IdService', useValue: idService },
 		{ provide: HttpRequestService, useValue: { getResponse: async ({ url }: { url: string }) => {
 			requests.push(url);
@@ -110,9 +115,9 @@ async function createWorld() {
 			return note;
 		} } },
 		// ApPersonService looks its dependencies up by name.
-		...[UtilityService, UserCacheService, UserEntityService, ApResolverService, ApNoteService, ApMfmService, ApLoggerService].map(useExisting => ({ provide: useExisting.name, useExisting })),
+		...[UtilityService, UserCacheService, UserEntityService, ApResolverService, ApNoteService, ApImageService, ApMfmService, ApLoggerService].map(useExisting => ({ provide: useExisting.name, useExisting })),
 		{ provide: 'FederatedInstanceService', useValue: instances },
-		...['GlobalEventService', 'FetchInstanceMetadataService', 'ApImageService', 'MfmService', 'HashtagService', 'UsersChart', 'InstanceChart'].map(provide => ({
+		...['GlobalEventService', 'FetchInstanceMetadataService', 'MfmService', 'HashtagService', 'UsersChart', 'InstanceChart'].map(provide => ({
 			provide, useValue: { publishInternalEvent() {}, fetchInstanceMetadata() {}, updateUsertags() {}, update() {}, newUser() {} },
 		})),
 	] }).useMocker(() => ({})).compile();
@@ -125,13 +130,14 @@ async function createWorld() {
 	};
 	const userUri = (name: string) => `${origin}/users/${name}`;
 	const person = (name: string, fields: Fields = {}) => publish(`users/${name}`, { type: 'Person', preferredUsername: name, inbox: `${origin}/inbox`, ...fields });
+	const image = (name: string) => publish(`images/${name}`, { type: 'Image', url: `${origin}/files/${name}` });
 	const note = (name: string, author: string, fields: Fields = {}) => publish(`notes/${name}`, { type: 'Note', attributedTo: author, to: [PUBLIC], content: name, ...fields });
 
 	const sender = new User({ id: 'sender', username: 'sender', usernameLower: 'sender', host: 'remote.test', uri: userUri('sender'), featured: `${userUri('sender')}/pins`, lastFetchedAt: new Date() }) as CacheableRemoteUser;
 	users.push(sender);
 
 	return {
-		documents, requests, person, note, userUri, sender,
+		documents, requests, downloads, person, image, note, userUri, sender,
 		service: module.get.bind(module) as typeof module.get,
 		/** Publishes a user whose featured collection embeds these notes, as Mastodon and Misskey serve it. */
 		personWithPins(name: string, pinned: string[]) {
@@ -148,6 +154,7 @@ async function createWorld() {
 			await module.get(ApInboxService).performActivity(sender, activity);
 			do await nextTurn(); while (pending > 0);
 		},
+		user: (name: string) => users.find(user => user.username === name)!,
 		stored: (uri: string) => notes.find(note => note.uri === uri) ?? null,
 		noteCount: () => notes.length,
 		/** The names of the stored users with these ids, or of all users this world discovered. */
@@ -242,6 +249,17 @@ describe('Resolving what one activity refers to', () => {
 			const parent = world.note('parent', world.sender.uri, { to: undefined });
 			await world.receive(world.create('note', { inReplyTo: parent }));
 			expect(world.stored(parent)).toMatchObject({ visibility: 'public', visibleUserIds: [] });
+		});
+
+		it('brings in the icon and banner of a user, embedded or named by URI', async () => {
+			const embedded = world.person('embedded', { icon: { type: 'Image', url: `${origin}/files/icon` }, image: { type: 'Image', url: `${origin}/files/banner` } });
+			const named = world.person('named', { icon: world.image('icon'), image: world.image('banner') });
+			const same = world.person('same', { icon: world.image('both'), image: world.image('both') });
+			await world.receive(world.create('note', { cc: [embedded, named, same] }));
+			for (const name of ['embedded', 'named', 'same']) {
+				expect(world.user(name)).toMatchObject({ avatarId: expect.any(String), bannerId: expect.any(String) });
+			}
+			expect(world.downloads).toHaveLength(6);
 		});
 
 		it('has its audience resolved without a resolver too', async () => {
@@ -365,6 +383,35 @@ describe('Resolving what one activity refers to', () => {
 			await world.receive({ type: 'Collection', items: range(300).map(index => ({ type: 'Update', id: `${origin}/activities/${index}`, actor: world.sender.uri, object })) } as unknown as IObject);
 			expect(world.requests).toHaveLength(256);
 			expect(new Set(world.requests)).toEqual(new Set([world.sender.featured]));
+		});
+
+		it('counts the icons and banners that profile Updates name by URI', async () => {
+			world.sender.featured = null;
+			const items = range(400).map(index => ({
+				type: 'Update', id: `${origin}/activities/${index}`, actor: world.sender.uri,
+				object: { type: 'Person', id: world.sender.uri, preferredUsername: 'sender', inbox: `${origin}/inbox`, icon: world.image(`icon${index}`), image: world.image(`banner${index}`) },
+			}));
+			const note = world.create('note', { cc: [world.person('friend')] });
+			await world.receive({ type: 'Collection', items: [...items, note] } as unknown as IObject);
+			expect(world.downloads).toHaveLength(256);
+			// The note does not lose its participant to them.
+			expect(world.requests).toHaveLength(256 + 1);
+			expect(world.names()).toEqual(['friend']);
+		});
+
+		it('leaves out the icons and banners that exceed the limit of pinned notes, but no user', async () => {
+			const members = range(200).map(member => `member${member}`);
+			await world.receive(world.create('note', { cc: members.map(name => world.person(name, { icon: world.image(`${name}-icon`), image: world.image(`${name}-banner`) })) }));
+			expect(world.names()).toEqual(expect.arrayContaining(members));
+			expect(members.filter(name => world.user(name).avatarId != null)).toEqual(members.slice(0, 128));
+			expect(world.requests).toHaveLength(200 + 256);
+		});
+
+		it('fetches nothing for attachments named by URI', async () => {
+			const { object } = world.create('note', { attachment: range(300).map(index => world.image(`attachment${index}`)) }) as unknown as { object: IObject };
+			await expect(world.service(ApNoteService).createNote(object)).rejects.toThrow(TypeError);
+			expect(world.requests).toEqual([]);
+			expect(world.downloads).toEqual([]);
 		});
 
 		it('fetches an object again for each activity of a collection that names it', async () => {

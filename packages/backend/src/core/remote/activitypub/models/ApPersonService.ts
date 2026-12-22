@@ -362,7 +362,7 @@ export class ApPersonService implements OnModuleInit {
 		].map(img =>
 			img == null
 				? Promise.resolve(null)
-				: this.apImageService.resolveImage(user!, img).catch(() => null),
+				: this.apImageService.resolveImage(user!, img, resolver.forkOptional()).catch(() => null),
 		));
 
 		const avatarId = avatar ? avatar.id : null;
@@ -433,7 +433,7 @@ export class ApPersonService implements OnModuleInit {
 		].map(img =>
 			img == null
 				? Promise.resolve(null)
-				: this.apImageService.resolveImage(exist, img).catch(() => null),
+				: this.apImageService.resolveImage(exist, img, resolver.forkOptional()).catch(() => null),
 		));
 
 		// カスタム絵文字取得

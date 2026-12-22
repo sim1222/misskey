@@ -120,8 +120,9 @@ export class Resolver {
 	}
 
 	/**
-	 * Like fork(), for objects the activity can do without. They count toward a second limit that
-	 * all of them share, so that they cannot use up what the activity itself needs.
+	 * Like fork(), for objects the activity can do without: the images and pinned notes of users.
+	 * They count toward a second limit that all of them share, so that they cannot use up what the
+	 * activity itself needs.
 	 */
 	public forkOptional(): Resolver {
 		return this.forkWith(this.optionalCount);
