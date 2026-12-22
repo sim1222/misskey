@@ -16441,6 +16441,328 @@
     },
     "runtimeErrors": []
   },
+  "write delivery-outcomes audiences of notes and renotes received directly and forwarded with an LD signature": {
+    "observation": {
+      "namedAs": {
+        "Public": {
+          "result": "ok",
+          "visibility": "public",
+          "visibleUserIds": []
+        },
+        "as#Public": {
+          "result": "ok",
+          "visibility": "public",
+          "visibleUserIds": []
+        },
+        "as:Public": {
+          "result": "ok",
+          "visibility": "specified",
+          "visibleUserIds": []
+        }
+      },
+      "note": {
+        "followers": {
+          "direct": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "followersMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "home": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "homeMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "homeToUser": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          }
+        },
+        "nobody": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          }
+        },
+        "public": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          }
+        },
+        "publicAndUser": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          }
+        },
+        "publicMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutmentioned>"
+            ]
+          }
+        },
+        "twoUsers": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>",
+              "<u:wm:doutmentioned>"
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>",
+              "<u:wm:doutmentioned>"
+            ]
+          }
+        },
+        "user": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          }
+        }
+      },
+      "renote": {
+        "followers": {
+          "direct": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "followersMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "home": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "homeMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "homeToUser": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          }
+        },
+        "nobody": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          }
+        },
+        "public": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          }
+        },
+        "publicAndUser": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          }
+        },
+        "publicMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutmentioned>"
+            ]
+          }
+        },
+        "twoUsers": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>",
+              "<u:wm:doutmentioned>"
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>",
+              "<u:wm:doutmentioned>"
+            ]
+          }
+        },
+        "user": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          }
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write delivery-outcomes webhook deliveries to failing and unreachable receivers": {
     "observation": {
       "active": [

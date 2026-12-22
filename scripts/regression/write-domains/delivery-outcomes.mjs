@@ -15,10 +15,11 @@ import { remoteActor } from '../remote-actor.mjs';
  * LD signature; unknown actors whose document answers 410 or 500, cannot be
  * reached or has no public key; inboxes answering 404, 410 and 500; how
  * blockedHosts matches a host with and without its port on the delivery and on
- * the inbox side; a renote of a note from a blocked host; and webhook
- * receivers answering 500 and 404 or not listening. Every user, remote actor,
- * host and loopback path is prefixed with "dout" so it cannot meet another
- * domain's fixtures.
+ * the inbox side; a renote of a note from a blocked host; what activities that a
+ * relay forwards with an LD signature store, compared with the same activities
+ * received from their actor; and webhook receivers answering 500 and 404 or not
+ * listening. Every user, remote actor, host and loopback path is prefixed with
+ * "dout" so it cannot meet another domain's fixtures.
  *
  * Peers are plain-HTTP loopback paths: the instance metadata fetch that follows
  * a successful exchange always uses https and fails quietly against them.
@@ -43,6 +44,15 @@ const removal = (actor, key, fields = {}) => ({
 	'@context': AS, id: `https://${hostOf(actor)}/activities/${key}`, type: 'Delete', actor: actor.uri,
 	object: { type: 'Tombstone', id: `https://${hostOf(actor)}/notes/wm-dout-none` }, ...fields,
 });
+/** A Create of the public note https://<actor host>/notes/wm-dout-<key>; `fields` extend or replace the note's, and `to` and `cc` the activity's too. */
+const creation = (actor, key, { to = [PUBLIC], cc = [], ...fields } = {}) => {
+	const uri = `https://${hostOf(actor)}/notes/wm-dout-${key}`;
+	const published = new Date(Date.now() - 5).toISOString();
+	return {
+		'@context': AS, id: `${uri}/activity`, type: 'Create', actor: actor.uri, published, to, cc,
+		object: { id: uri, type: 'Note', attributedTo: actor.uri, to, cc, content: `<p>wm dout ${key}</p>`, published, attachment: [], tag: [], ...fields },
+	};
+};
 /** A released job's outcome without its id and data. */
 const settledView = settled => settled ? {
 	status: settled.status,
@@ -248,6 +258,31 @@ function outcomeKit(ctx) {
 			const input = sha256(await canonical({ ...proof, '@context': 'https://w3id.org/identity/v1' })) + sha256(await canonical(activity));
 			return { ...activity, signature: { ...options, signatureValue: sign('sha256', Buffer.from(input), actor.privateKey).toString('base64') } };
 		},
+		/**
+		 * Sends the activity on both routes and returns `{ direct, forwarded }`:
+		 * posted by its actor, and signed by its actor with an LD signature and
+		 * posted by `relay`. Only a forwarded activity is replaced by its
+		 * compacted form before it is handled, so a difference between the two is
+		 * an effect of the compaction. `build(route)` returns the activity and
+		 * `observe(activity, result)` what it changed; `result` is the worker's.
+		 */
+		async onBothRoutes({ actor, relay }, build, observe) {
+			const views = {};
+			for (const route of ['direct', 'forwarded']) {
+				const activity = await build(route);
+				const send = route === 'direct' ? () => post(actor, activity) : async () => post(relay, await kit.ldSign(actor, activity));
+				const { worker } = await kit.received(send, activity.id);
+				const result = worker?.result ?? worker?.reason ?? null;
+				views[route] = { result, ...await observe(activity, result) };
+			}
+			return views;
+		},
+		/** The row of the note stored for `uri`; a note is stored after its accepted activity has settled. */
+		async storedNote(uri, result) {
+			const read = () => ctx.sql('SELECT id, visibility, "visibleUserIds", "fileIds" FROM note WHERE uri = $1', [uri]);
+			const [row] = (result === 'ok' ? await kit.until(read, rows => rows.length > 0) : await read()) ?? [];
+			return row ?? null;
+		},
 		/** Removes waiting, paused and delayed jobs of `queue` for which `predicate(job)` holds. */
 		async removeWhere(queue, predicate) {
 			const jobs = (await queue.getJobs(['delayed', 'waiting', 'paused'], 0, -1, true)).filter(job => job && predicate(job));
@@ -435,6 +470,52 @@ async function blockedRenote(ctx, kit) {
 	return { renote, renotes: await kit.count('note WHERE "renoteId" = $1 AND "userId" = $2', [note.id, renoter.id]) };
 }
 
+/** Every audience of a note and of a renote, received directly and forwarded; and other names of the public collection. */
+async function forwardedAudiences(ctx, kit) {
+	const mentioned = await ctx.signup('doutmentioned');
+	const addressed = await ctx.signup('doutaddressed');
+	const author = await ctx.signup('doutrenoted');
+	const relay = await kit.remote('audiencerelay');
+	const actor = await kit.remote('audiencesigner');
+	const followers = `${actor.uri}/followers`;
+	const userUri = user => `${ctx.f.base}/users/${user.id}`;
+	const { body: { createdNote } } = await kit.createNote(author, { text: 'wm dout renoted' }, 'renoted');
+
+	const audiences = {
+		public: { to: [PUBLIC], cc: [] },
+		publicMentioning: { to: [PUBLIC], cc: [followers, userUri(mentioned)] },
+		publicAndUser: { to: [userUri(addressed), PUBLIC], cc: [followers] },
+		home: { to: [followers], cc: [PUBLIC] },
+		homeMentioning: { to: [followers], cc: [PUBLIC, userUri(mentioned)] },
+		homeToUser: { to: [userUri(addressed)], cc: [PUBLIC] },
+		followers: { to: [followers], cc: [] },
+		followersMentioning: { to: [followers], cc: [userUri(mentioned)] },
+		user: { to: [userUri(addressed)], cc: [] },
+		twoUsers: { to: [userUri(addressed), userUri(mentioned)], cc: [] },
+		nobody: { to: [], cc: [] },
+	};
+	const announce = (key, audience) => ({
+		'@context': AS, id: `https://${hostOf(actor)}/renotes/wm-dout-${key}`, type: 'Announce', actor: actor.uri,
+		published: new Date(Date.now() - 5).toISOString(), ...audience, object: `${ctx.f.base}/notes/${createdNote.id}`,
+	});
+	const audienceOf = uri => async (activity, result) => {
+		const row = await kit.storedNote(uri(activity), result);
+		return { visibility: row?.visibility ?? null, visibleUserIds: row?.visibleUserIds ?? null };
+	};
+	const ofNote = audienceOf(activity => activity.object.id);
+	const results = { note: {}, renote: {}, namedAs: {} };
+	for (const [key, audience] of Object.entries(audiences)) {
+		results.note[key] = await kit.onBothRoutes({ actor, relay }, route => creation(actor, `${key}-${route}`, audience), ofNote);
+		results.renote[key] = await kit.onBothRoutes({ actor, relay }, route => announce(`${key}-${route}`, audience), audienceOf(activity => activity.id));
+	}
+	for (const [index, name] of ['as:Public', 'as#Public', 'Public'].entries()) {
+		const activity = creation(actor, `named-${index}`, { to: [name] });
+		const { worker } = await kit.received(() => post(actor, activity), activity.id);
+		results.namedAs[name] = { result: worker?.result ?? null, ...await ofNote(activity, worker?.result) };
+	}
+	return results;
+}
+
 async function webhookFailures(ctx, kit) {
 	const owner = await ctx.signup('douthookowner');
 	const origin = ctx.loopback.origin;
@@ -503,6 +584,7 @@ export default {
 			scenario('deliveries to inboxes answering 404, 410 and 500', failingInboxes),
 			scenario('blockedHosts matches deliveries with the port and inbox keyIds without it', blockedHostPorts),
 			scenario('a renote of a note from a blocked host is not delivered', blockedRenote),
+			scenario('audiences of notes and renotes received directly and forwarded with an LD signature', forwardedAudiences),
 			scenario('webhook deliveries to failing and unreachable receivers', webhookFailures),
 		];
 	},

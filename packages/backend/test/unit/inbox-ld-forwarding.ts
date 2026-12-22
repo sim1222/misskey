@@ -14,10 +14,13 @@ import { ApPersonService } from '@/core/remote/activitypub/models/ApPersonServic
 import { ApDbResolverService } from '@/core/remote/activitypub/ApDbResolverService.js';
 import { LdSignatureService } from '@/core/remote/activitypub/LdSignatureService.js';
 import { ApInboxService } from '@/core/remote/activitypub/ApInboxService.js';
+import { ApAudienceService } from '@/core/remote/activitypub/ApAudienceService.js';
 import InstanceChart from '@/core/chart/charts/instance.js';
 import ApRequestChart from '@/core/chart/charts/ap-request.js';
 import FederationChart from '@/core/chart/charts/federation.js';
 import { validateActivity } from '@/core/remote/activitypub/validate-activity.js';
+import type { CacheableRemoteUser } from '@/models/entities/User.js';
+import type { IObject } from '@/core/remote/activitypub/type.js';
 
 describe('Forwarded LD-signed activities use only the verified meaning', () => {
 	const keys = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
@@ -41,10 +44,11 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 	] }).compile();
 	afterAll(async () => { await (await module).close(); });
 	beforeEach(() => perform.mockClear());
-	const signed = async () => (await module).get(LdSignatureService).use().signRsaSignature2017({
-		'@context': 'https://www.w3.org/ns/activitystreams', type: 'Create', id: 'https://signer.example/activities/1', actor,
-		object: { type: 'Note', id: 'https://signer.example/notes/1', attributedTo: actor, content: 'original' },
+	const sign = async (activity: object) => (await module).get(LdSignatureService).use().signRsaSignature2017({
+		'@context': 'https://www.w3.org/ns/activitystreams', id: 'https://signer.example/activities/1', actor, ...activity,
 	}, keys.privateKey, `${actor}#key`);
+	const note = { type: 'Note', id: 'https://signer.example/notes/1', attributedTo: actor, content: 'original' };
+	const signed = () => sign({ type: 'Create', object: note });
 	async function process(activity: unknown) {
 		if (!validateActivity(activity)) throw new Error('Test activity must pass the inbox wire schema');
 		return (await module).get(InboxProcessorService).process({ data: { activity, signature: {
@@ -75,5 +79,58 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 	it('rejects a compacted object which has lost its ActivityPub type', async () => {
 		const activity = await signed(); activity['@context'] = ['https://www.w3.org/ns/activitystreams', { type: 'https://untrusted.example/type' }];
 		expect(await process(activity)).toBe('skip: invalid compacted LD-signature activity'); expect(perform).not.toHaveBeenCalled();
+	});
+
+	describe('audience', () => {
+		const PUBLIC = 'https://www.w3.org/ns/activitystreams#Public';
+		const followers = `${actor}/followers`;
+		const bob = 'https://local.example/users/bob';
+		const carol = 'https://local.example/users/carol';
+		const audience = new ApAudienceService({
+			resolvePerson: async (uri: string) => {
+				if (uri !== bob && uri !== carol) throw new Error(`Unknown person ${uri}`);
+				return { uri };
+			},
+		} as unknown as ApPersonService);
+		const read = async ({ to, cc }: IObject) => {
+			const { visibility, visibleUsers } = await audience.parseAudience(user as unknown as CacheableRemoteUser, to, cc);
+			return { visibility, visibleUsers: visibleUsers.map(({ uri }) => uri) };
+		};
+		const forwarded = async (activity: object) => {
+			expect(await process(await sign(activity))).toBe('ok');
+			return perform.mock.calls[0][1] as IObject & { object: IObject };
+		};
+		// `asForwarded` is what the compacted form is read as where it differs from the sent form.
+		const cases: { name: string; to: string[]; cc: string[]; asSent: object; asForwarded?: object }[] = [
+			{ name: 'public', to: [PUBLIC], cc: [], asSent: { visibility: 'public', visibleUsers: [] }, asForwarded: { visibility: 'specified', visibleUsers: [] } },
+			{ name: 'public, mentioning a user', to: [PUBLIC], cc: [followers, bob], asSent: { visibility: 'public', visibleUsers: [] }, asForwarded: { visibility: 'specified', visibleUsers: [bob] } },
+			{ name: 'public, addressed to a user as well', to: [bob, PUBLIC], cc: [followers], asSent: { visibility: 'public', visibleUsers: [] }, asForwarded: { visibility: 'specified', visibleUsers: [bob] } },
+			{ name: 'home', to: [followers], cc: [PUBLIC], asSent: { visibility: 'home', visibleUsers: [] }, asForwarded: { visibility: 'followers', visibleUsers: [] } },
+			{ name: 'home, mentioning a user', to: [followers], cc: [PUBLIC, bob], asSent: { visibility: 'home', visibleUsers: [] }, asForwarded: { visibility: 'followers', visibleUsers: [] } },
+			{ name: 'home, addressed to a user only', to: [bob], cc: [PUBLIC], asSent: { visibility: 'home', visibleUsers: [] }, asForwarded: { visibility: 'specified', visibleUsers: [bob] } },
+			{ name: 'followers', to: [followers], cc: [], asSent: { visibility: 'followers', visibleUsers: [] } },
+			{ name: 'followers, mentioning a user', to: [followers], cc: [bob], asSent: { visibility: 'followers', visibleUsers: [] } },
+			{ name: 'one user', to: [bob], cc: [], asSent: { visibility: 'specified', visibleUsers: [bob] } },
+			{ name: 'two users', to: [bob, carol], cc: [], asSent: { visibility: 'specified', visibleUsers: [bob, carol] } },
+			{ name: 'nobody', to: [], cc: [], asSent: { visibility: 'specified', visibleUsers: [] } },
+		];
+		it.each(cases)('of a forwarded note: $name', async ({ to, cc, asSent, asForwarded = asSent }) => {
+			expect(await read({ type: 'Note', to, cc })).toEqual(asSent);
+			const activity = await forwarded({ type: 'Create', to, cc, object: { ...note, to, cc } });
+			expect(await read(activity)).toEqual(asForwarded);
+			expect(await read(activity.object)).toEqual(asForwarded);
+		});
+		it.each(cases)('of a forwarded renote: $name', async ({ to, cc, asSent, asForwarded = asSent }) => {
+			expect(await read(await forwarded({ type: 'Announce', to, cc, object: 'https://local.example/notes/1' }))).toEqual(asForwarded);
+		});
+		it('names the public collection by its compact IRI', async () => {
+			expect(await forwarded({ type: 'Create', to: [PUBLIC], cc: [PUBLIC, bob], object: note })).toMatchObject({ to: 'as:Public', cc: ['as:Public', bob] });
+		});
+		it.each([
+			[PUBLIC, 'public'], ['as#Public', 'public'], ['Public', 'public'], ['as:Public', 'specified'],
+			['https://other.example/ns#Public', 'specified'], ['as:Followers', 'specified'], ['as:public', 'specified'],
+		])('reads the recipient %s as %s', async (recipient, visibility) => {
+			expect(await read({ type: 'Note', to: [recipient] })).toEqual({ visibility, visibleUsers: [] });
+		});
 	});
 });
