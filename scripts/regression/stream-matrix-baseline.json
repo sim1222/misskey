@@ -6766,12 +6766,6 @@
   "unhandled runtime errors": [
     {
       "kind": "unhandledRejection",
-      "message": "user not found",
-      "name": "AuthenticationError",
-      "origin": "server/api/AuthenticateService.js"
-    },
-    {
-      "kind": "unhandledRejection",
       "message": "Cannot read properties of undefined (reading 'id')",
       "name": "TypeError",
       "origin": "server/api/stream/channels/user-list.js"
@@ -6874,8 +6868,8 @@
   },
   "stream handshake invalid token": {
     "opened": false,
-    "status": null,
-    "timedOut": true
+    "status": 403,
+    "timedOut": false
   },
   "stream handshake ping pong": {
     "pong": true

@@ -306,7 +306,7 @@ try {
 	});
 	o.record('stream handshake suspended token', await handshake(users.suspended.token));
 	await f.idle();
-	// An unknown token: whatever arrives within the timeout is pinned as v12 behavior.
+	// An unknown token is refused with the status the API has for it.
 	o.record('stream handshake invalid token', await handshake('0000000000000000'));
 	await f.idle();
 

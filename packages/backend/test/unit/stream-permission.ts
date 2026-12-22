@@ -4,6 +4,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { WebSocket } from 'ws';
 import { StreamingApiServerService } from '@/server/api/StreamingApiServerService.js';
+import { AuthenticationError } from '@/server/api/AuthenticateService.js';
 
 const user = { id: 'streamer', isSuspended: false };
 
@@ -14,13 +15,18 @@ const tokens = new Map<string, { permission: string[] } | null>([
 	['without-permissions', { permission: [] }],
 ]);
 
+const failure = new Error('The database is away');
+const loggedErrors: unknown[] = [];
+
 function streamingService(): StreamingApiServerService {
 	const repository = { find: async () => [], findOneBy: async () => null };
 	const authenticateService = {
 		authenticate: async (token: string | null) => {
 			if (token == null) return [null, null];
+			if (token === 'failing') throw failure;
 			const accessToken = tokens.get(token);
-			return accessToken === undefined ? [null, null] : [user, accessToken];
+			if (accessToken === undefined) throw new AuthenticationError('user not found');
+			return [user, accessToken];
 		},
 	};
 	return new StreamingApiServerService(
@@ -37,6 +43,7 @@ function streamingService(): StreamingApiServerService {
 		authenticateService as never,
 		{ getChannelService: () => ({}) } as never,
 		{} as never,
+		{ logger: { error: (error: unknown) => loggedErrors.push(error) } } as never,
 	);
 }
 
@@ -92,5 +99,19 @@ describe('Streaming API access token boundary', () => {
 
 	it('refuses an application token without account read access', async () => {
 		expect(await handshake('without-permissions')).toEqual({ opened: false, status: 400 });
+	});
+
+	it('refuses a token of no one like the API does', async () => {
+		expect(await handshake('unknown')).toEqual({ opened: false, status: 403 });
+	});
+
+	it('refuses a request with more than one token', async () => {
+		expect(await handshake('native&i=native')).toEqual({ opened: false, status: 400 });
+		expect(loggedErrors).toEqual([]);
+	});
+
+	it('answers and logs a failure of the authentication itself', async () => {
+		expect(await handshake('failing')).toEqual({ opened: false, status: 500 });
+		expect(loggedErrors).toEqual([failure]);
 	});
 });
