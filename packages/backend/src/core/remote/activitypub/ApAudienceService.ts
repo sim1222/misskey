@@ -51,7 +51,7 @@ export class ApAudienceService {
 			};
 		}
 	
-		if (toGroups.followers.length > 0) {
+		if (toGroups.followers.length > 0 || ccGroups.followers.length > 0) {
 			return {
 				visibility: 'followers',
 				mentionedUsers,
@@ -92,6 +92,7 @@ export class ApAudienceService {
 		return [
 			'https://www.w3.org/ns/activitystreams#Public',
 			'as#Public',
+			'as:Public',
 			'Public',
 		].includes(id);
 	}

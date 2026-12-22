@@ -15,10 +15,11 @@ import { remoteActor } from '../remote-actor.mjs';
  * LD signature; unknown actors whose document answers 410 or 500, cannot be
  * reached or has no public key; inboxes answering 404, 410 and 500; how
  * blockedHosts matches a host with and without its port on the delivery and on
- * the inbox side; a renote of a note from a blocked host; and webhook
- * receivers answering 500 and 404 or not listening. Every user, remote actor,
- * host and loopback path is prefixed with "dout" so it cannot meet another
- * domain's fixtures.
+ * the inbox side; a renote of a note from a blocked host; what activities that a
+ * relay forwards with an LD signature store, compared with the same activities
+ * received from their actor; and webhook receivers answering 500 and 404 or not
+ * listening. Every user, remote actor, host and loopback path is prefixed with
+ * "dout" so it cannot meet another domain's fixtures.
  *
  * Peers are plain-HTTP loopback paths: the instance metadata fetch that follows
  * a successful exchange always uses https and fails quietly against them.
@@ -43,6 +44,15 @@ const removal = (actor, key, fields = {}) => ({
 	'@context': AS, id: `https://${hostOf(actor)}/activities/${key}`, type: 'Delete', actor: actor.uri,
 	object: { type: 'Tombstone', id: `https://${hostOf(actor)}/notes/wm-dout-none` }, ...fields,
 });
+/** A Create of the public note https://<actor host>/notes/wm-dout-<key>; `fields` extend or replace the note's, and `to` and `cc` the activity's too. */
+const creation = (actor, key, { to = [PUBLIC], cc = [], ...fields } = {}) => {
+	const uri = `https://${hostOf(actor)}/notes/wm-dout-${key}`;
+	const published = new Date(Date.now() - 5).toISOString();
+	return {
+		'@context': AS, id: `${uri}/activity`, type: 'Create', actor: actor.uri, published, to, cc,
+		object: { id: uri, type: 'Note', attributedTo: actor.uri, to, cc, content: `<p>wm dout ${key}</p>`, published, attachment: [], tag: [], ...fields },
+	};
+};
 /** A released job's outcome without its id and data. */
 const settledView = settled => settled ? {
 	status: settled.status,
@@ -248,6 +258,43 @@ function outcomeKit(ctx) {
 			const input = sha256(await canonical({ ...proof, '@context': 'https://w3id.org/identity/v1' })) + sha256(await canonical(activity));
 			return { ...activity, signature: { ...options, signatureValue: sign('sha256', Buffer.from(input), actor.privateKey).toString('base64') } };
 		},
+		/**
+		 * Sends the activity on both routes and returns `{ direct, forwarded }`:
+		 * posted by its actor, and signed by its actor with an LD signature and
+		 * posted by `relay`. Only a forwarded activity is replaced by its
+		 * compacted form before it is handled, so a difference between the two is
+		 * an effect of the compaction. `build(route)` returns the activity and
+		 * `observe(activity, result)` what it changed; `result` is the worker's.
+		 */
+		async onBothRoutes({ actor, relay }, build, observe) {
+			const views = {};
+			for (const route of ['direct', 'forwarded']) {
+				const activity = await build(route);
+				const send = route === 'direct' ? () => post(actor, activity) : async () => post(relay, await kit.ldSign(actor, activity));
+				const { worker } = await kit.received(send, activity.id);
+				const result = worker?.result ?? worker?.reason ?? null;
+				views[route] = { result, ...await observe(activity, result) };
+			}
+			return views;
+		},
+		/** The row of the note stored for `uri`; a note is stored after its accepted activity has settled. */
+		async storedNote(uri, result) {
+			const read = () => ctx.sql('SELECT id, visibility, "visibleUserIds", "fileIds" FROM note WHERE uri = $1', [uri]);
+			const [row] = (result === 'ok' ? await kit.until(read, rows => rows.length > 0) : await read()) ?? [];
+			return row ?? null;
+		},
+		/** An Update of the registered actor's own Person. `featuredIsIri` declares `featured` as an IRI in the context, as Mastodon does. */
+		personUpdate(actor, key, fields = {}, { featuredIsIri = false } = {}) {
+			const inbox = `${ctx.loopback.origin}${acceptPath}`;
+			return {
+				'@context': [AS, 'https://w3id.org/security/v1', {
+					toot: 'http://joinmastodon.org/ns#', featured: featuredIsIri ? { '@id': 'toot:featured', '@type': '@id' } : 'toot:featured',
+					schema: 'http://schema.org#', PropertyValue: 'schema:PropertyValue', value: 'schema:value',
+				}],
+				id: `https://${hostOf(actor)}/activities/wm-dout-${key}`, type: 'Update', actor: actor.uri,
+				object: { id: actor.uri, type: 'Person', preferredUsername: new URL(actor.uri).pathname.split('/').pop(), inbox, endpoints: { sharedInbox: inbox }, ...fields },
+			};
+		},
 		/** Removes waiting, paused and delayed jobs of `queue` for which `predicate(job)` holds. */
 		async removeWhere(queue, predicate) {
 			const jobs = (await queue.getJobs(['delayed', 'waiting', 'paused'], 0, -1, true)).filter(job => job && predicate(job));
@@ -435,6 +482,142 @@ async function blockedRenote(ctx, kit) {
 	return { renote, renotes: await kit.count('note WHERE "renoteId" = $1 AND "userId" = $2', [note.id, renoter.id]) };
 }
 
+/** Every audience of a note and of a renote, received directly and forwarded; and other names of the public collection. */
+async function forwardedAudiences(ctx, kit) {
+	const mentioned = await ctx.signup('doutmentioned');
+	const addressed = await ctx.signup('doutaddressed');
+	const author = await ctx.signup('doutrenoted');
+	const relay = await kit.remote('audiencerelay');
+	const actor = await kit.remote('audiencesigner');
+	const followers = `${actor.uri}/followers`;
+	const userUri = user => `${ctx.f.base}/users/${user.id}`;
+	const { body: { createdNote } } = await kit.createNote(author, { text: 'wm dout renoted' }, 'renoted');
+
+	const audiences = {
+		public: { to: [PUBLIC], cc: [] },
+		publicMentioning: { to: [PUBLIC], cc: [followers, userUri(mentioned)] },
+		publicAndUser: { to: [userUri(addressed), PUBLIC], cc: [followers] },
+		home: { to: [followers], cc: [PUBLIC] },
+		homeMentioning: { to: [followers], cc: [PUBLIC, userUri(mentioned)] },
+		homeToUser: { to: [userUri(addressed)], cc: [PUBLIC] },
+		followers: { to: [followers], cc: [] },
+		followersMentioning: { to: [followers], cc: [userUri(mentioned)] },
+		user: { to: [userUri(addressed)], cc: [] },
+		twoUsers: { to: [userUri(addressed), userUri(mentioned)], cc: [] },
+		nobody: { to: [], cc: [] },
+	};
+	const announce = (key, audience) => ({
+		'@context': AS, id: `https://${hostOf(actor)}/renotes/wm-dout-${key}`, type: 'Announce', actor: actor.uri,
+		published: new Date(Date.now() - 5).toISOString(), ...audience, object: `${ctx.f.base}/notes/${createdNote.id}`,
+	});
+	const audienceOf = uri => async (activity, result) => {
+		const row = await kit.storedNote(uri(activity), result);
+		return { visibility: row?.visibility ?? null, visibleUserIds: row?.visibleUserIds ?? null };
+	};
+	const ofNote = audienceOf(activity => activity.object.id);
+	const results = { note: {}, renote: {}, namedAs: {} };
+	for (const [key, audience] of Object.entries(audiences)) {
+		results.note[key] = await kit.onBothRoutes({ actor, relay }, route => creation(actor, `${key}-${route}`, audience), ofNote);
+		results.renote[key] = await kit.onBothRoutes({ actor, relay }, route => announce(`${key}-${route}`, audience), audienceOf(activity => activity.id));
+	}
+	for (const [index, name] of ['as:Public', 'as#Public', 'Public'].entries()) {
+		const activity = creation(actor, `named-${index}`, { to: [name] });
+		const { worker } = await kit.received(() => post(actor, activity), activity.id);
+		results.namedAs[name] = { result: worker?.result ?? null, ...await ofNote(activity, worker?.result) };
+	}
+	return results;
+}
+
+/**
+ * Attachments, poll choices and profile fields by their number: compaction
+ * replaces an array of one element by the element.
+ */
+async function forwardedArrays(ctx, kit) {
+	const relay = await kit.remote('arrayrelay');
+	const actor = await kit.remote('arraysigner');
+	const both = (build, observe) => kit.onBothRoutes({ actor, relay }, build, observe);
+	const numbered = (count, item) => Array.from({ length: count }, (_, index) => item(index + 1));
+	for (const n of [1, 2]) ctx.loopback.route('GET', `/wm-dout/files/${n}.png`, { type: 'image/png', body: ctx.uniquePng(`wm dout file ${n}`) });
+	const attachments = count => numbered(count, n => ({ type: 'Document', mediaType: 'image/png', url: `${ctx.loopback.origin}/wm-dout/files/${n}.png`, name: null }));
+	const choices = (count, votes) => numbered(count, n => ({ type: 'Note', name: `wm dout choice ${n}`, replies: { type: 'Collection', totalItems: votes * n } }));
+	const pollOf = async uri => (await ctx.sql('SELECT p.choices, p.votes, p.multiple FROM poll p JOIN note n ON n.id = p."noteId" WHERE n.uri = $1', [uri]))[0] ?? null;
+
+	const results = { noteAttachments: {}, pollChoices: {}, pollUpdates: {}, profileFields: {} };
+	try {
+		// Stored as links, so that no remote file is left.
+		await ctx.withMeta({ cacheRemoteFiles: false }, async () => {
+			for (const count of [0, 1, 2]) {
+				results.noteAttachments[count] = await both(route => creation(actor, `files-${count}-${route}`, { attachment: attachments(count) }), async (activity, result) => {
+					const row = await kit.storedNote(activity.object.id, result);
+					return { files: row?.fileIds.length ?? null };
+				});
+			}
+		});
+	} finally {
+		await kit.must('admin/delete-all-files-of-a-user', { userId: actor.id }, ctx.seed.users.admin);
+	}
+	for (const key of ['oneOf', 'anyOf']) {
+		for (const count of [1, 2]) {
+			const question = route => creation(actor, `${key}-${count}-${route}`, { type: 'Question', [key]: choices(count, 0) });
+			results.pollChoices[`${key} ${count}`] = await both(question, async (activity, result) => {
+				const row = await kit.storedNote(activity.object.id, result);
+				return { stored: row != null, poll: row && await pollOf(activity.object.id) };
+			});
+			results.pollUpdates[`${key} ${count}`] = await both(async route => {
+				const create = question(`updated-${route}`);
+				await kit.received(() => post(actor, create), create.id);
+				assert.ok(await kit.storedNote(create.object.id, 'ok'), 'the poll is stored before it is updated');
+				return { '@context': AS, id: `${create.object.id}/update`, type: 'Update', actor: actor.uri, object: { ...create.object, [key]: choices(count, 3) } };
+			}, async activity => ({ votes: (await pollOf(activity.object.id))?.votes ?? null }));
+		}
+	}
+	// A dropped update leaves the fields of the update before it.
+	for (const count of [2, 1, 0]) {
+		results.profileFields[count] = await both(route => kit.personUpdate(actor, `fields-${count}-${route}`, {
+			attachment: numbered(count, n => ({ type: 'PropertyValue', name: `wm dout ${route} ${n} of ${count}`, value: `value ${n}` })),
+		}), async () => ({ fields: (await ctx.sql('SELECT fields FROM user_profile WHERE "userId" = $1', [actor.id]))[0].fields.map(field => field.name) }));
+	}
+	return results;
+}
+
+/**
+ * The featured collection of an updated actor, given as a URL or as an object.
+ * Compaction replaces the URL by an object when the sender's context declares
+ * the term as an IRI. Every update starts from a known collection.
+ */
+async function forwardedFeatured(ctx, kit) {
+	const relay = await kit.remote('featuredrelay');
+	const actor = await kit.remote('featuredsigner');
+	const path = '/wm-dout/featured/';
+	const collection = key => {
+		const id = `${ctx.loopback.origin}${path}${key}`;
+		const body = { id, type: 'OrderedCollection', totalItems: 0, orderedItems: [] };
+		ctx.loopback.route('GET', `${path}${key}`, { type: 'application/activity+json', body: { '@context': AS, ...body } });
+		return body;
+	};
+	const previous = collection('previous').id;
+	const cases = {
+		url: { featured: key => collection(key).id },
+		urlDeclaredAsIri: { iri: true, featured: key => collection(key).id },
+		object: { featured: collection },
+		null: { featured: () => null },
+		missing: {},
+	};
+	const results = {};
+	for (const [key, { featured, iri }] of Object.entries(cases)) {
+		let mark;
+		results[key] = await kit.onBothRoutes({ actor, relay }, async route => {
+			await ctx.sql('UPDATE "user" SET featured = $2 WHERE id = $1', [actor.id, previous]);
+			mark = ctx.loopback.requests.length;
+			return kit.personUpdate(actor, `featured-${key}-${route}`, featured ? { featured: featured(`${key}-${route}`) } : {}, { featuredIsIri: iri });
+		}, async () => ({
+			featured: (await ctx.sql('SELECT featured FROM "user" WHERE id = $1', [actor.id]))[0].featured,
+			fetched: ctx.loopback.requests.slice(mark).filter(entry => entry.path.startsWith(path)).map(entry => entry.path),
+		}));
+	}
+	return results;
+}
+
 async function webhookFailures(ctx, kit) {
 	const owner = await ctx.signup('douthookowner');
 	const origin = ctx.loopback.origin;
@@ -503,6 +686,9 @@ export default {
 			scenario('deliveries to inboxes answering 404, 410 and 500', failingInboxes),
 			scenario('blockedHosts matches deliveries with the port and inbox keyIds without it', blockedHostPorts),
 			scenario('a renote of a note from a blocked host is not delivered', blockedRenote),
+			scenario('audiences of notes and renotes received directly and forwarded with an LD signature', forwardedAudiences),
+			scenario('attachments, poll choices and profile fields received directly and forwarded with an LD signature', forwardedArrays),
+			scenario('the featured collection of an actor updated directly and forwarded with an LD signature', forwardedFeatured),
 			scenario('webhook deliveries to failing and unreachable receivers', webhookFailures),
 		];
 	},

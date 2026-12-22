@@ -12,7 +12,8 @@ import { remoteActor } from '../remote-actor.mjs';
  * quotes that resolve, are missing, are not URLs or cannot be fetched; content
  * warnings and the text source precedence; custom emoji updates; attachments
  * stored as links (cacheRemoteFiles off); notes and actor documents that name
- * another actor or host; notes without an audience.
+ * another actor or host; notes without an audience, and notes and renotes
+ * with the followers collection in cc.
  * Then how the inbox reads HTTP signatures: algorithms, signed header sets,
  * (created)/(expires), key formats and sizes, Date skew and x-date.
  *
@@ -564,21 +565,22 @@ async function foreignIdentities(ctx, kit) {
 	return { notes: noteResults, actors: actorResults };
 }
 
+/** A Create of a Note at https://<actor host>/notes/wm-fedin-<key> in which only `audience` names recipients. */
+const addressedNote = (actor, key, audience) => {
+	const uri = `https://${hostOf(actor)}/notes/wm-fedin-${key}`;
+	const published = recently();
+	return {
+		'@context': AS, id: `${uri}/activity`, type: 'Create', actor: actor.uri, published, ...audience,
+		object: { id: uri, type: 'Note', attributedTo: actor.uri, content: `<p>wm fedin ${key}</p>`, published, attachment: [], tag: [], ...audience },
+	};
+};
+
 async function emptyAudience(ctx, kit) {
 	const author = await kit.remote('audience');
-	const host = hostOf(author);
-	const bare = (key, audience) => {
-		const uri = `https://${host}/notes/wm-fedin-${key}`;
-		const published = recently();
-		return {
-			'@context': AS, id: `${uri}/activity`, type: 'Create', actor: author.uri, published, ...audience,
-			object: { id: uri, type: 'Note', attributedTo: author.uri, content: `<p>wm fedin ${key}</p>`, published, attachment: [], tag: [], ...audience },
-		};
-	};
 	const view = note => note ? { visibility: note.visibility, visibleUsers: note.visibleUserIds.length } : null;
 	const received = {};
 	for (const [key, audience] of Object.entries({ withoutAudience: {}, emptyAudience: { to: [], cc: [] } })) {
-		const activity = bare(`audience-${key}`, audience);
+		const activity = addressedNote(author, `audience-${key}`, audience);
 		const inbox = await kit.inbox(author, activity);
 		received[key] = { inbox, stored: view(await kit.created(activity.object.id)) };
 	}
@@ -602,6 +604,49 @@ async function emptyAudience(ctx, kit) {
 			stored: view(fetched),
 		},
 	};
+}
+
+/** The actor's followers collection in cc: received notes and renotes, and notes fetched by URI. */
+async function followersInCc(ctx, kit) {
+	const viewer = await ctx.signup('fedinccviewer');
+	const user = `${ctx.f.base}/users/${viewer.id}`;
+	const renoted = await kit.postNote(viewer, { text: 'wm fedin cc renoted' }, 'cc-renoted');
+	const author = await kit.remote('ccaudience');
+	const peer = kit.servedActor('wmfedinccpeer');
+	const view = note => note ? { visibility: note.visibility, visibleUserIds: note.visibleUserIds } : null;
+	const audiences = {
+		followers: followers => ({ to: [], cc: [followers] }),
+		followersToUser: followers => ({ to: [user], cc: [followers] }),
+		publicWithFollowers: followers => ({ to: [PUBLIC], cc: [followers] }),
+		homeWithFollowers: followers => ({ to: [user], cc: [PUBLIC, followers] }),
+		// Not the sender's own collection.
+		followersOfAnotherActor: () => ({ to: [user], cc: [`${ctx.loopback.origin}/wm-fedin/users/another/followers`] }),
+		userOnly: () => ({ to: [user], cc: [] }),
+		userInCc: () => ({ to: [], cc: [user] }),
+	};
+	const results = { received: {}, renotes: {}, fetched: {} };
+	for (const [key, audience] of Object.entries(audiences)) {
+		const create = addressedNote(author, `cc-${key}`, audience(`${author.uri}/followers`));
+		await kit.inbox(author, create);
+		results.received[key] = view(await kit.created(create.object.id));
+
+		const announce = {
+			'@context': AS, id: `https://${hostOf(author)}/renotes/wm-fedin-cc-${key}`, type: 'Announce', actor: author.uri, published: recently(),
+			...audience(`${author.uri}/followers`), object: `${ctx.f.base}/notes/${renoted}`,
+		};
+		await kit.inbox(author, announce);
+		results.renotes[key] = view(await kit.created(announce.id));
+
+		const path = `/wm-fedin/notes/cc-${key}`;
+		const uri = `${ctx.loopback.origin}${path}`;
+		ctx.loopback.route('GET', path, {
+			type: 'application/activity+json',
+			body: { '@context': AS, id: uri, type: 'Note', attributedTo: peer.uri, content: `<p>wm fedin fetched ${key}</p>`, published: recently(), attachment: [], tag: [], ...audience(`${peer.uri}/followers`) },
+		});
+		const { status } = await ctx.call('ap/show', { uri }, viewer);
+		results.fetched[key] = { status, stored: view(await kit.noteAt(uri)) };
+	}
+	return results;
 }
 
 /** Sends a Delete of a note that was never stored, signed as `options` say; records header names, never values. */
@@ -729,6 +774,7 @@ export default {
 			scenario('attachments are stored as links when remote files are not cached', linkedAttachments),
 			scenario('notes and actor documents naming another actor or host', foreignIdentities),
 			scenario('notes without an audience', emptyAudience),
+			scenario('notes and renotes with the followers collection in cc', followersInCc),
 			scenario('Update applies only to a Question owned by the sending actor', pollUpdates),
 			scenario('HTTP signature algorithms and signed header sets', signatureParameters),
 			scenario('HTTP signature key formats and sizes', signatureKeys),

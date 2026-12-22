@@ -2,7 +2,7 @@ import * as crypto from 'node:crypto';
 import rdfCanonize from 'rdf-canonize';
 import { Inject, Injectable } from '@nestjs/common';
 import { HttpRequestService } from '@/core/HttpRequestService.js';
-import { ACTIVITY_CONTEXT, CONTEXTS } from './misc/contexts.js';
+import { CONTEXTS, RECEIVED_ACTIVITY_CONTEXT } from './misc/contexts.js';
 import type { JsonLdDocument } from 'jsonld';
 
 // RsaSignature2017 based from https://github.com/transmute-industries/RsaSignature2017
@@ -104,7 +104,7 @@ class LdSignature {
 	}
 
 	public async compact(data: JsonLdDocument): Promise<JsonLdDocument> {
-		return (await import('jsonld')).default.compact(data, ACTIVITY_CONTEXT, { documentLoader: this.getLoader() });
+		return (await import('jsonld')).default.compact(data, RECEIVED_ACTIVITY_CONTEXT, { documentLoader: this.getLoader() });
 	}
 
 	public freeze(): void {

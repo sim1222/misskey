@@ -16441,6 +16441,662 @@
     },
     "runtimeErrors": []
   },
+  "write delivery-outcomes audiences of notes and renotes received directly and forwarded with an LD signature": {
+    "observation": {
+      "namedAs": {
+        "Public": {
+          "result": "ok",
+          "visibility": "public",
+          "visibleUserIds": []
+        },
+        "as#Public": {
+          "result": "ok",
+          "visibility": "public",
+          "visibleUserIds": []
+        },
+        "as:Public": {
+          "result": "ok",
+          "visibility": "public",
+          "visibleUserIds": []
+        }
+      },
+      "note": {
+        "followers": {
+          "direct": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "followersMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "home": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          }
+        },
+        "homeMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          }
+        },
+        "homeToUser": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          }
+        },
+        "nobody": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          }
+        },
+        "public": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "publicAndUser": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "publicMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "twoUsers": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>",
+              "<u:wm:doutmentioned>"
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>",
+              "<u:wm:doutmentioned>"
+            ]
+          }
+        },
+        "user": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          }
+        }
+      },
+      "renote": {
+        "followers": {
+          "direct": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "followersMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "home": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          }
+        },
+        "homeMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          }
+        },
+        "homeToUser": {
+          "direct": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "home",
+            "visibleUserIds": []
+          }
+        },
+        "nobody": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": []
+          }
+        },
+        "public": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "publicAndUser": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "publicMentioning": {
+          "direct": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "twoUsers": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>",
+              "<u:wm:doutmentioned>"
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>",
+              "<u:wm:doutmentioned>"
+            ]
+          }
+        },
+        "user": {
+          "direct": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:doutaddressed>"
+            ]
+          }
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write delivery-outcomes attachments, poll choices and profile fields received directly and forwarded with an LD signature": {
+    "observation": {
+      "noteAttachments": {
+        "0": {
+          "direct": {
+            "files": 0,
+            "result": "ok"
+          },
+          "forwarded": {
+            "files": 0,
+            "result": "ok"
+          }
+        },
+        "1": {
+          "direct": {
+            "files": 1,
+            "result": "ok"
+          },
+          "forwarded": {
+            "files": 1,
+            "result": "ok"
+          }
+        },
+        "2": {
+          "direct": {
+            "files": 2,
+            "result": "ok"
+          },
+          "forwarded": {
+            "files": 2,
+            "result": "ok"
+          }
+        }
+      },
+      "pollChoices": {
+        "anyOf 1": {
+          "direct": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1"
+              ],
+              "multiple": true,
+              "votes": [
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          },
+          "forwarded": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1"
+              ],
+              "multiple": true,
+              "votes": [
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          }
+        },
+        "anyOf 2": {
+          "direct": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1",
+                "wm dout choice 2"
+              ],
+              "multiple": true,
+              "votes": [
+                0,
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          },
+          "forwarded": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1",
+                "wm dout choice 2"
+              ],
+              "multiple": true,
+              "votes": [
+                0,
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          }
+        },
+        "oneOf 1": {
+          "direct": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1"
+              ],
+              "multiple": false,
+              "votes": [
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          },
+          "forwarded": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1"
+              ],
+              "multiple": false,
+              "votes": [
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          }
+        },
+        "oneOf 2": {
+          "direct": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1",
+                "wm dout choice 2"
+              ],
+              "multiple": false,
+              "votes": [
+                0,
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          },
+          "forwarded": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1",
+                "wm dout choice 2"
+              ],
+              "multiple": false,
+              "votes": [
+                0,
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          }
+        }
+      },
+      "pollUpdates": {
+        "anyOf 1": {
+          "direct": {
+            "result": "ok",
+            "votes": [
+              3
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "votes": [
+              3
+            ]
+          }
+        },
+        "anyOf 2": {
+          "direct": {
+            "result": "ok",
+            "votes": [
+              3,
+              6
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "votes": [
+              3,
+              6
+            ]
+          }
+        },
+        "oneOf 1": {
+          "direct": {
+            "result": "ok",
+            "votes": [
+              3
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "votes": [
+              3
+            ]
+          }
+        },
+        "oneOf 2": {
+          "direct": {
+            "result": "ok",
+            "votes": [
+              3,
+              6
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "votes": [
+              3,
+              6
+            ]
+          }
+        }
+      },
+      "profileFields": {
+        "0": {
+          "direct": {
+            "fields": [],
+            "result": "ok"
+          },
+          "forwarded": {
+            "fields": [],
+            "result": "ok"
+          }
+        },
+        "1": {
+          "direct": {
+            "fields": [
+              "wm dout direct 1 of 1"
+            ],
+            "result": "ok"
+          },
+          "forwarded": {
+            "fields": [
+              "wm dout forwarded 1 of 1"
+            ],
+            "result": "ok"
+          }
+        },
+        "2": {
+          "direct": {
+            "fields": [
+              "wm dout direct 1 of 2",
+              "wm dout direct 2 of 2"
+            ],
+            "result": "ok"
+          },
+          "forwarded": {
+            "fields": [
+              "wm dout forwarded 1 of 2",
+              "wm dout forwarded 2 of 2"
+            ],
+            "result": "ok"
+          }
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write delivery-outcomes the featured collection of an actor updated directly and forwarded with an LD signature": {
+    "observation": {
+      "missing": {
+        "direct": {
+          "featured": "<loopback>/wm-dout/featured/previous",
+          "fetched": [
+            "/wm-dout/featured/previous"
+          ],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "<loopback>/wm-dout/featured/previous",
+          "fetched": [
+            "/wm-dout/featured/previous"
+          ],
+          "result": "ok"
+        }
+      },
+      "null": {
+        "direct": {
+          "featured": null,
+          "fetched": [],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "<loopback>/wm-dout/featured/previous",
+          "fetched": [
+            "/wm-dout/featured/previous"
+          ],
+          "result": "ok"
+        }
+      },
+      "object": {
+        "direct": {
+          "featured": "<loopback>/wm-dout/featured/object-direct",
+          "fetched": [
+            "/wm-dout/featured/object-direct"
+          ],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "<loopback>/wm-dout/featured/object-forwarded",
+          "fetched": [
+            "/wm-dout/featured/object-forwarded"
+          ],
+          "result": "ok"
+        }
+      },
+      "url": {
+        "direct": {
+          "featured": "<loopback>/wm-dout/featured/url-direct",
+          "fetched": [
+            "/wm-dout/featured/url-direct"
+          ],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "<loopback>/wm-dout/featured/url-forwarded",
+          "fetched": [
+            "/wm-dout/featured/url-forwarded"
+          ],
+          "result": "ok"
+        }
+      },
+      "urlDeclaredAsIri": {
+        "direct": {
+          "featured": "<loopback>/wm-dout/featured/urlDeclaredAsIri-direct",
+          "fetched": [
+            "/wm-dout/featured/urlDeclaredAsIri-direct"
+          ],
+          "result": "ok"
+        },
+        "forwarded": {
+          "featured": "<loopback>/wm-dout/featured/urlDeclaredAsIri-forwarded",
+          "fetched": [
+            "/wm-dout/featured/urlDeclaredAsIri-forwarded"
+          ],
+          "result": "ok"
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write delivery-outcomes webhook deliveries to failing and unreachable receivers": {
     "observation": {
       "active": [
@@ -17319,6 +17975,140 @@
         "stored": {
           "visibility": "specified",
           "visibleUsers": 0
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write federation-in notes and renotes with the followers collection in cc": {
+    "observation": {
+      "fetched": {
+        "followers": {
+          "status": 200,
+          "stored": {
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "followersOfAnotherActor": {
+          "status": 200,
+          "stored": {
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:fedinccviewer>"
+            ]
+          }
+        },
+        "followersToUser": {
+          "status": 200,
+          "stored": {
+            "visibility": "followers",
+            "visibleUserIds": []
+          }
+        },
+        "homeWithFollowers": {
+          "status": 200,
+          "stored": {
+            "visibility": "home",
+            "visibleUserIds": []
+          }
+        },
+        "publicWithFollowers": {
+          "status": 200,
+          "stored": {
+            "visibility": "public",
+            "visibleUserIds": []
+          }
+        },
+        "userInCc": {
+          "status": 200,
+          "stored": {
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:fedinccviewer>"
+            ]
+          }
+        },
+        "userOnly": {
+          "status": 200,
+          "stored": {
+            "visibility": "specified",
+            "visibleUserIds": [
+              "<u:wm:fedinccviewer>"
+            ]
+          }
+        }
+      },
+      "received": {
+        "followers": {
+          "visibility": "followers",
+          "visibleUserIds": []
+        },
+        "followersOfAnotherActor": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "followersToUser": {
+          "visibility": "followers",
+          "visibleUserIds": []
+        },
+        "homeWithFollowers": {
+          "visibility": "home",
+          "visibleUserIds": []
+        },
+        "publicWithFollowers": {
+          "visibility": "public",
+          "visibleUserIds": []
+        },
+        "userInCc": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "userOnly": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        }
+      },
+      "renotes": {
+        "followers": {
+          "visibility": "followers",
+          "visibleUserIds": []
+        },
+        "followersOfAnotherActor": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "followersToUser": {
+          "visibility": "followers",
+          "visibleUserIds": []
+        },
+        "homeWithFollowers": {
+          "visibility": "home",
+          "visibleUserIds": []
+        },
+        "publicWithFollowers": {
+          "visibility": "public",
+          "visibleUserIds": []
+        },
+        "userInCc": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
+        },
+        "userOnly": {
+          "visibility": "specified",
+          "visibleUserIds": [
+            "<u:wm:fedinccviewer>"
+          ]
         }
       }
     },
