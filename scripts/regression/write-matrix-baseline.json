@@ -16751,6 +16751,253 @@
     },
     "runtimeErrors": []
   },
+  "write delivery-outcomes attachments, poll choices and profile fields received directly and forwarded with an LD signature": {
+    "observation": {
+      "noteAttachments": {
+        "0": {
+          "direct": {
+            "files": 0,
+            "result": "ok"
+          },
+          "forwarded": {
+            "files": 0,
+            "result": "ok"
+          }
+        },
+        "1": {
+          "direct": {
+            "files": 1,
+            "result": "ok"
+          },
+          "forwarded": {
+            "files": null,
+            "result": "skip: invalid compacted LD-signature activity"
+          }
+        },
+        "2": {
+          "direct": {
+            "files": 2,
+            "result": "ok"
+          },
+          "forwarded": {
+            "files": 2,
+            "result": "ok"
+          }
+        }
+      },
+      "pollChoices": {
+        "anyOf 1": {
+          "direct": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1"
+              ],
+              "multiple": true,
+              "votes": [
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          },
+          "forwarded": {
+            "poll": null,
+            "result": "ok",
+            "stored": true
+          }
+        },
+        "anyOf 2": {
+          "direct": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1",
+                "wm dout choice 2"
+              ],
+              "multiple": true,
+              "votes": [
+                0,
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          },
+          "forwarded": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1",
+                "wm dout choice 2"
+              ],
+              "multiple": true,
+              "votes": [
+                0,
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          }
+        },
+        "oneOf 1": {
+          "direct": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1"
+              ],
+              "multiple": false,
+              "votes": [
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          },
+          "forwarded": {
+            "poll": null,
+            "result": "ok",
+            "stored": true
+          }
+        },
+        "oneOf 2": {
+          "direct": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1",
+                "wm dout choice 2"
+              ],
+              "multiple": false,
+              "votes": [
+                0,
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          },
+          "forwarded": {
+            "poll": {
+              "choices": [
+                "wm dout choice 1",
+                "wm dout choice 2"
+              ],
+              "multiple": false,
+              "votes": [
+                0,
+                0
+              ]
+            },
+            "result": "ok",
+            "stored": true
+          }
+        }
+      },
+      "pollUpdates": {
+        "anyOf 1": {
+          "direct": {
+            "result": "ok",
+            "votes": [
+              3
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "votes": [
+              0
+            ]
+          }
+        },
+        "anyOf 2": {
+          "direct": {
+            "result": "ok",
+            "votes": [
+              3,
+              6
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "votes": [
+              3,
+              6
+            ]
+          }
+        },
+        "oneOf 1": {
+          "direct": {
+            "result": "ok",
+            "votes": [
+              3
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "votes": [
+              0
+            ]
+          }
+        },
+        "oneOf 2": {
+          "direct": {
+            "result": "ok",
+            "votes": [
+              3,
+              6
+            ]
+          },
+          "forwarded": {
+            "result": "ok",
+            "votes": [
+              3,
+              6
+            ]
+          }
+        }
+      },
+      "profileFields": {
+        "0": {
+          "direct": {
+            "fields": [],
+            "result": "ok"
+          },
+          "forwarded": {
+            "fields": [],
+            "result": "ok"
+          }
+        },
+        "1": {
+          "direct": {
+            "fields": [
+              "wm dout direct 1 of 1"
+            ],
+            "result": "ok"
+          },
+          "forwarded": {
+            "fields": [
+              "wm dout direct 1 of 1"
+            ],
+            "result": "skip: invalid compacted LD-signature activity"
+          }
+        },
+        "2": {
+          "direct": {
+            "fields": [
+              "wm dout direct 1 of 2",
+              "wm dout direct 2 of 2"
+            ],
+            "result": "ok"
+          },
+          "forwarded": {
+            "fields": [
+              "wm dout forwarded 1 of 2",
+              "wm dout forwarded 2 of 2"
+            ],
+            "result": "ok"
+          }
+        }
+      }
+    },
+    "runtimeErrors": []
+  },
   "write delivery-outcomes webhook deliveries to failing and unreachable receivers": {
     "observation": {
       "active": [

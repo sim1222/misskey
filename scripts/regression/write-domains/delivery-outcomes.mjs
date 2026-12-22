@@ -283,6 +283,18 @@ function outcomeKit(ctx) {
 			const [row] = (result === 'ok' ? await kit.until(read, rows => rows.length > 0) : await read()) ?? [];
 			return row ?? null;
 		},
+		/** An Update of the registered actor's own Person. `featuredIsIri` declares `featured` as an IRI in the context, as Mastodon does. */
+		personUpdate(actor, key, fields = {}, { featuredIsIri = false } = {}) {
+			const inbox = `${ctx.loopback.origin}${acceptPath}`;
+			return {
+				'@context': [AS, 'https://w3id.org/security/v1', {
+					toot: 'http://joinmastodon.org/ns#', featured: featuredIsIri ? { '@id': 'toot:featured', '@type': '@id' } : 'toot:featured',
+					schema: 'http://schema.org#', PropertyValue: 'schema:PropertyValue', value: 'schema:value',
+				}],
+				id: `https://${hostOf(actor)}/activities/wm-dout-${key}`, type: 'Update', actor: actor.uri,
+				object: { id: actor.uri, type: 'Person', preferredUsername: new URL(actor.uri).pathname.split('/').pop(), inbox, endpoints: { sharedInbox: inbox }, ...fields },
+			};
+		},
 		/** Removes waiting, paused and delayed jobs of `queue` for which `predicate(job)` holds. */
 		async removeWhere(queue, predicate) {
 			const jobs = (await queue.getJobs(['delayed', 'waiting', 'paused'], 0, -1, true)).filter(job => job && predicate(job));
@@ -516,6 +528,58 @@ async function forwardedAudiences(ctx, kit) {
 	return results;
 }
 
+/**
+ * Attachments, poll choices and profile fields by their number: compaction
+ * replaces an array of one element by the element.
+ */
+async function forwardedArrays(ctx, kit) {
+	const relay = await kit.remote('arrayrelay');
+	const actor = await kit.remote('arraysigner');
+	const both = (build, observe) => kit.onBothRoutes({ actor, relay }, build, observe);
+	const numbered = (count, item) => Array.from({ length: count }, (_, index) => item(index + 1));
+	for (const n of [1, 2]) ctx.loopback.route('GET', `/wm-dout/files/${n}.png`, { type: 'image/png', body: ctx.uniquePng(`wm dout file ${n}`) });
+	const attachments = count => numbered(count, n => ({ type: 'Document', mediaType: 'image/png', url: `${ctx.loopback.origin}/wm-dout/files/${n}.png`, name: null }));
+	const choices = (count, votes) => numbered(count, n => ({ type: 'Note', name: `wm dout choice ${n}`, replies: { type: 'Collection', totalItems: votes * n } }));
+	const pollOf = async uri => (await ctx.sql('SELECT p.choices, p.votes, p.multiple FROM poll p JOIN note n ON n.id = p."noteId" WHERE n.uri = $1', [uri]))[0] ?? null;
+
+	const results = { noteAttachments: {}, pollChoices: {}, pollUpdates: {}, profileFields: {} };
+	try {
+		// Stored as links, so that no remote file is left.
+		await ctx.withMeta({ cacheRemoteFiles: false }, async () => {
+			for (const count of [0, 1, 2]) {
+				results.noteAttachments[count] = await both(route => creation(actor, `files-${count}-${route}`, { attachment: attachments(count) }), async (activity, result) => {
+					const row = await kit.storedNote(activity.object.id, result);
+					return { files: row?.fileIds.length ?? null };
+				});
+			}
+		});
+	} finally {
+		await kit.must('admin/delete-all-files-of-a-user', { userId: actor.id }, ctx.seed.users.admin);
+	}
+	for (const key of ['oneOf', 'anyOf']) {
+		for (const count of [1, 2]) {
+			const question = route => creation(actor, `${key}-${count}-${route}`, { type: 'Question', [key]: choices(count, 0) });
+			results.pollChoices[`${key} ${count}`] = await both(question, async (activity, result) => {
+				const row = await kit.storedNote(activity.object.id, result);
+				return { stored: row != null, poll: row && await pollOf(activity.object.id) };
+			});
+			results.pollUpdates[`${key} ${count}`] = await both(async route => {
+				const create = question(`updated-${route}`);
+				await kit.received(() => post(actor, create), create.id);
+				assert.ok(await kit.storedNote(create.object.id, 'ok'), 'the poll is stored before it is updated');
+				return { '@context': AS, id: `${create.object.id}/update`, type: 'Update', actor: actor.uri, object: { ...create.object, [key]: choices(count, 3) } };
+			}, async activity => ({ votes: (await pollOf(activity.object.id))?.votes ?? null }));
+		}
+	}
+	// A dropped update leaves the fields of the update before it.
+	for (const count of [2, 1, 0]) {
+		results.profileFields[count] = await both(route => kit.personUpdate(actor, `fields-${count}-${route}`, {
+			attachment: numbered(count, n => ({ type: 'PropertyValue', name: `wm dout ${route} ${n} of ${count}`, value: `value ${n}` })),
+		}), async () => ({ fields: (await ctx.sql('SELECT fields FROM user_profile WHERE "userId" = $1', [actor.id]))[0].fields.map(field => field.name) }));
+	}
+	return results;
+}
+
 async function webhookFailures(ctx, kit) {
 	const owner = await ctx.signup('douthookowner');
 	const origin = ctx.loopback.origin;
@@ -585,6 +649,7 @@ export default {
 			scenario('blockedHosts matches deliveries with the port and inbox keyIds without it', blockedHostPorts),
 			scenario('a renote of a note from a blocked host is not delivered', blockedRenote),
 			scenario('audiences of notes and renotes received directly and forwarded with an LD signature', forwardedAudiences),
+			scenario('attachments, poll choices and profile fields received directly and forwarded with an LD signature', forwardedArrays),
 			scenario('webhook deliveries to failing and unreachable receivers', webhookFailures),
 		];
 	},

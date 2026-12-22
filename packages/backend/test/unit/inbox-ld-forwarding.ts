@@ -56,6 +56,10 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 			params: { keyId: `${actor}#key`, algorithm: 'rsa-sha256', headers: ['date'], signature: Buffer.alloc(256).toString('base64') },
 		} } });
 	}
+	const forwarded = async (activity: object) => {
+		expect(await process(await sign(activity))).toBe('ok');
+		return perform.mock.calls[0][1] as IObject & { object: IObject & Record<string, unknown> };
+	};
 	it('preserves valid forwarded activities', async () => {
 		expect(await process(await signed())).toBe('ok');
 		expect(perform).toHaveBeenCalledWith(user, expect.objectContaining({ actor, object: expect.objectContaining({ content: 'original' }) }));
@@ -96,10 +100,6 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 			const { visibility, visibleUsers } = await audience.parseAudience(user as unknown as CacheableRemoteUser, to, cc);
 			return { visibility, visibleUsers: visibleUsers.map(({ uri }) => uri) };
 		};
-		const forwarded = async (activity: object) => {
-			expect(await process(await sign(activity))).toBe('ok');
-			return perform.mock.calls[0][1] as IObject & { object: IObject };
-		};
 		const cases: { name: string; to: string[]; cc: string[]; expected: object }[] = [
 			{ name: 'public', to: [PUBLIC], cc: [], expected: { visibility: 'public', visibleUsers: [] } },
 			{ name: 'public, mentioning a user', to: [PUBLIC], cc: [followers, bob], expected: { visibility: 'public', visibleUsers: [] } },
@@ -134,6 +134,22 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 			['https://other.example/ns#Public', 'specified'], ['as:Followers', 'specified'], ['as:public', 'specified'],
 		])('reads the recipient %s as %s', async (recipient, visibility) => {
 			expect(await read({ type: 'Note', to: [recipient] })).toEqual({ visibility, visibleUsers: [] });
+		});
+	});
+
+	describe('arrays', () => {
+		const items = (count: number) => Array.from({ length: count }, (_, index) => ({ type: 'Note', name: `item ${index}` }));
+		it.each(['attachment', 'oneOf', 'anyOf'])('keeps %s with no or several elements', async property => {
+			for (const count of [0, 2]) {
+				perform.mockClear();
+				expect((await forwarded({ type: 'Create', object: { ...note, [property]: items(count) } })).object[property]).toEqual(items(count));
+			}
+		});
+		it('rejects a note with one attachment', async () => {
+			expect(await process(await sign({ type: 'Create', object: { ...note, attachment: items(1) } }))).toBe('skip: invalid compacted LD-signature activity');
+		});
+		it.each(['oneOf', 'anyOf'])('replaces %s with one element by the element', async property => {
+			expect((await forwarded({ type: 'Create', object: { ...note, [property]: items(1) } })).object[property]).toEqual(items(1)[0]);
 		});
 	});
 });
