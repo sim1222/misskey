@@ -485,6 +485,7 @@ const specs = ({ users, notes, admin }) => {
 			[hosts.relay, fields({ usersCount: 0, caughtAt: '2003-01-02T00:00:00.000Z', lastCommunicatedAt: '2004-01-03T00:00:00.000Z', isSuspended: true, isNotResponding: true })],
 		].map(([host, verify]) => ({ endpoint: 'federation/show-instance', label: `of ${host}`, params: { host }, viewers: [null], ...single, verify })),
 		{ endpoint: 'federation/show-instance', label: 'of unknown.example.invalid', params: { host: 'unknown.example.invalid' }, viewers: [null], ...single, status: 204 },
+		{ endpoint: 'federation/show-instance', label: 'of a host over 253 characters', params: { host: `${'日本語.'.repeat(64)}example.invalid` }, viewers: [null], ...single, status: 204 },
 		{
 			// limit=100 ranks every host. Exact other* counts depend on every domain's follows, so only their type is checked.
 			endpoint: 'federation/stats', params: { limit: 100 }, viewers: [null], ...single, shape: true,

@@ -288,6 +288,7 @@ const specs = ({ users }) => {
 		{ endpoint: 'users/followers', label: 'of hidden forbidden', params: { userId: id('hidden') }, viewers: [as('fan'), null], status: 400, verify: errorCode('FORBIDDEN') },
 		{ endpoint: 'users/followers', label: 'of dormant by username', params: { username: 'MXUSDORMANT', host: null }, viewers: [null], paging: 'id' },
 		{ endpoint: 'users/followers', label: 'of unknown username', params: { username: 'mxusnobody', host: null }, viewers: [null], status: 400, verify: errorCode('NO_SUCH_USER') },
+		{ endpoint: 'users/followers', label: 'of a host over 253 characters', params: { username: 'mxremote', host: `${'日本語.'.repeat(64)}example.invalid` }, viewers: [null], status: 400, verify: errorCode('NO_SUCH_USER') },
 		{ endpoint: 'users/following', label: 'of fan', params: { userId: id('fan') }, viewers: [as('fan'), as('pend'), null], paging: 'id' },
 		{ endpoint: 'users/following', label: 'of ffl', params: { userId: id('ffl') }, viewers: [as('fan')], paging: 'id' },
 		{ endpoint: 'users/following', label: 'of ffl forbidden', params: { userId: id('ffl') }, viewers: [as('pend'), null], status: 400, verify: errorCode('FORBIDDEN') },
