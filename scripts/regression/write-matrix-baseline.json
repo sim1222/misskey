@@ -16456,7 +16456,7 @@
         },
         "as:Public": {
           "result": "ok",
-          "visibility": "specified",
+          "visibility": "public",
           "visibleUserIds": []
         }
       },
@@ -16493,7 +16493,7 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "followers",
+            "visibility": "home",
             "visibleUserIds": []
           }
         },
@@ -16505,7 +16505,7 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "followers",
+            "visibility": "home",
             "visibleUserIds": []
           }
         },
@@ -16517,10 +16517,8 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "specified",
-            "visibleUserIds": [
-              "<u:wm:doutaddressed>"
-            ]
+            "visibility": "home",
+            "visibleUserIds": []
           }
         },
         "nobody": {
@@ -16543,7 +16541,7 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "specified",
+            "visibility": "public",
             "visibleUserIds": []
           }
         },
@@ -16555,10 +16553,8 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "specified",
-            "visibleUserIds": [
-              "<u:wm:doutaddressed>"
-            ]
+            "visibility": "public",
+            "visibleUserIds": []
           }
         },
         "publicMentioning": {
@@ -16569,10 +16565,8 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "specified",
-            "visibleUserIds": [
-              "<u:wm:doutmentioned>"
-            ]
+            "visibility": "public",
+            "visibleUserIds": []
           }
         },
         "twoUsers": {
@@ -16643,7 +16637,7 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "followers",
+            "visibility": "home",
             "visibleUserIds": []
           }
         },
@@ -16655,7 +16649,7 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "followers",
+            "visibility": "home",
             "visibleUserIds": []
           }
         },
@@ -16667,10 +16661,8 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "specified",
-            "visibleUserIds": [
-              "<u:wm:doutaddressed>"
-            ]
+            "visibility": "home",
+            "visibleUserIds": []
           }
         },
         "nobody": {
@@ -16693,7 +16685,7 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "specified",
+            "visibility": "public",
             "visibleUserIds": []
           }
         },
@@ -16705,10 +16697,8 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "specified",
-            "visibleUserIds": [
-              "<u:wm:doutaddressed>"
-            ]
+            "visibility": "public",
+            "visibleUserIds": []
           }
         },
         "publicMentioning": {
@@ -16719,10 +16709,8 @@
           },
           "forwarded": {
             "result": "ok",
-            "visibility": "specified",
-            "visibleUserIds": [
-              "<u:wm:doutmentioned>"
-            ]
+            "visibility": "public",
+            "visibleUserIds": []
           }
         },
         "twoUsers": {

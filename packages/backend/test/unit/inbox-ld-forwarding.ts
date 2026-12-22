@@ -100,34 +100,33 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 			expect(await process(await sign(activity))).toBe('ok');
 			return perform.mock.calls[0][1] as IObject & { object: IObject };
 		};
-		// `asForwarded` is what the compacted form is read as where it differs from the sent form.
-		const cases: { name: string; to: string[]; cc: string[]; asSent: object; asForwarded?: object }[] = [
-			{ name: 'public', to: [PUBLIC], cc: [], asSent: { visibility: 'public', visibleUsers: [] }, asForwarded: { visibility: 'specified', visibleUsers: [] } },
-			{ name: 'public, mentioning a user', to: [PUBLIC], cc: [followers, bob], asSent: { visibility: 'public', visibleUsers: [] }, asForwarded: { visibility: 'specified', visibleUsers: [bob] } },
-			{ name: 'public, addressed to a user as well', to: [bob, PUBLIC], cc: [followers], asSent: { visibility: 'public', visibleUsers: [] }, asForwarded: { visibility: 'specified', visibleUsers: [bob] } },
-			{ name: 'home', to: [followers], cc: [PUBLIC], asSent: { visibility: 'home', visibleUsers: [] }, asForwarded: { visibility: 'followers', visibleUsers: [] } },
-			{ name: 'home, mentioning a user', to: [followers], cc: [PUBLIC, bob], asSent: { visibility: 'home', visibleUsers: [] }, asForwarded: { visibility: 'followers', visibleUsers: [] } },
-			{ name: 'home, addressed to a user only', to: [bob], cc: [PUBLIC], asSent: { visibility: 'home', visibleUsers: [] }, asForwarded: { visibility: 'specified', visibleUsers: [bob] } },
-			{ name: 'followers', to: [followers], cc: [], asSent: { visibility: 'followers', visibleUsers: [] } },
-			{ name: 'followers, mentioning a user', to: [followers], cc: [bob], asSent: { visibility: 'followers', visibleUsers: [] } },
-			{ name: 'one user', to: [bob], cc: [], asSent: { visibility: 'specified', visibleUsers: [bob] } },
-			{ name: 'two users', to: [bob, carol], cc: [], asSent: { visibility: 'specified', visibleUsers: [bob, carol] } },
-			{ name: 'nobody', to: [], cc: [], asSent: { visibility: 'specified', visibleUsers: [] } },
+		const cases: { name: string; to: string[]; cc: string[]; expected: object }[] = [
+			{ name: 'public', to: [PUBLIC], cc: [], expected: { visibility: 'public', visibleUsers: [] } },
+			{ name: 'public, mentioning a user', to: [PUBLIC], cc: [followers, bob], expected: { visibility: 'public', visibleUsers: [] } },
+			{ name: 'public, addressed to a user as well', to: [bob, PUBLIC], cc: [followers], expected: { visibility: 'public', visibleUsers: [] } },
+			{ name: 'home', to: [followers], cc: [PUBLIC], expected: { visibility: 'home', visibleUsers: [] } },
+			{ name: 'home, mentioning a user', to: [followers], cc: [PUBLIC, bob], expected: { visibility: 'home', visibleUsers: [] } },
+			{ name: 'home, addressed to a user only', to: [bob], cc: [PUBLIC], expected: { visibility: 'home', visibleUsers: [] } },
+			{ name: 'followers', to: [followers], cc: [], expected: { visibility: 'followers', visibleUsers: [] } },
+			{ name: 'followers, mentioning a user', to: [followers], cc: [bob], expected: { visibility: 'followers', visibleUsers: [] } },
+			{ name: 'one user', to: [bob], cc: [], expected: { visibility: 'specified', visibleUsers: [bob] } },
+			{ name: 'two users', to: [bob, carol], cc: [], expected: { visibility: 'specified', visibleUsers: [bob, carol] } },
+			{ name: 'nobody', to: [], cc: [], expected: { visibility: 'specified', visibleUsers: [] } },
 		];
-		it.each(cases)('of a forwarded note: $name', async ({ to, cc, asSent, asForwarded = asSent }) => {
-			expect(await read({ type: 'Note', to, cc })).toEqual(asSent);
+		it.each(cases)('of a forwarded note: $name', async ({ to, cc, expected }) => {
+			expect(await read({ type: 'Note', to, cc })).toEqual(expected);
 			const activity = await forwarded({ type: 'Create', to, cc, object: { ...note, to, cc } });
-			expect(await read(activity)).toEqual(asForwarded);
-			expect(await read(activity.object)).toEqual(asForwarded);
+			expect(await read(activity)).toEqual(expected);
+			expect(await read(activity.object)).toEqual(expected);
 		});
-		it.each(cases)('of a forwarded renote: $name', async ({ to, cc, asSent, asForwarded = asSent }) => {
-			expect(await read(await forwarded({ type: 'Announce', to, cc, object: 'https://local.example/notes/1' }))).toEqual(asForwarded);
+		it.each(cases)('of a forwarded renote: $name', async ({ to, cc, expected }) => {
+			expect(await read(await forwarded({ type: 'Announce', to, cc, object: 'https://local.example/notes/1' }))).toEqual(expected);
 		});
 		it('names the public collection by its compact IRI', async () => {
 			expect(await forwarded({ type: 'Create', to: [PUBLIC], cc: [PUBLIC, bob], object: note })).toMatchObject({ to: 'as:Public', cc: ['as:Public', bob] });
 		});
 		it.each([
-			[PUBLIC, 'public'], ['as#Public', 'public'], ['Public', 'public'], ['as:Public', 'specified'],
+			[PUBLIC, 'public'], ['as#Public', 'public'], ['Public', 'public'], ['as:Public', 'public'],
 			['https://other.example/ns#Public', 'specified'], ['as:Followers', 'specified'], ['as:public', 'specified'],
 		])('reads the recipient %s as %s', async (recipient, visibility) => {
 			expect(await read({ type: 'Note', to: [recipient] })).toEqual({ visibility, visibleUsers: [] });
