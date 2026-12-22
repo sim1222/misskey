@@ -17640,7 +17640,7 @@
         "followers": {
           "status": 200,
           "stored": {
-            "visibility": "public",
+            "visibility": "followers",
             "visibleUserIds": []
           }
         },
@@ -17656,10 +17656,8 @@
         "followersToUser": {
           "status": 200,
           "stored": {
-            "visibility": "specified",
-            "visibleUserIds": [
-              "<u:wm:fedinccviewer>"
-            ]
+            "visibility": "followers",
+            "visibleUserIds": []
           }
         },
         "homeWithFollowers": {
@@ -17697,7 +17695,7 @@
       },
       "received": {
         "followers": {
-          "visibility": "specified",
+          "visibility": "followers",
           "visibleUserIds": []
         },
         "followersOfAnotherActor": {
@@ -17707,10 +17705,8 @@
           ]
         },
         "followersToUser": {
-          "visibility": "specified",
-          "visibleUserIds": [
-            "<u:wm:fedinccviewer>"
-          ]
+          "visibility": "followers",
+          "visibleUserIds": []
         },
         "homeWithFollowers": {
           "visibility": "home",
@@ -17735,7 +17731,7 @@
       },
       "renotes": {
         "followers": {
-          "visibility": "specified",
+          "visibility": "followers",
           "visibleUserIds": []
         },
         "followersOfAnotherActor": {
@@ -17745,10 +17741,8 @@
           ]
         },
         "followersToUser": {
-          "visibility": "specified",
-          "visibleUserIds": [
-            "<u:wm:fedinccviewer>"
-          ]
+          "visibility": "followers",
+          "visibleUserIds": []
         },
         "homeWithFollowers": {
           "visibility": "home",
