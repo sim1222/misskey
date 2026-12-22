@@ -1,0 +1,371 @@
+import { setImmediate as nextTurn } from 'node:timers/promises';
+import { Test } from '@nestjs/testing';
+import { DI } from '@/di-symbols.js';
+import { StatusError } from '@/misc/status-error.js';
+import { Cache } from '@/misc/cache.js';
+import { User } from '@/models/entities/User.js';
+import type { CacheableRemoteUser, CacheableUser } from '@/models/entities/User.js';
+import { AppLockService } from '@/core/AppLockService.js';
+import { HttpRequestService } from '@/core/HttpRequestService.js';
+import { MetaService } from '@/core/MetaService.js';
+import { NoteCreateService } from '@/core/NoteCreateService.js';
+import { NotePiningService } from '@/core/NotePiningService.js';
+import { UserCacheService } from '@/core/UserCacheService.js';
+import { UtilityService } from '@/core/UtilityService.js';
+import { UserEntityService } from '@/core/entities/UserEntityService.js';
+import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
+import { ApAudienceService } from '@/core/remote/activitypub/ApAudienceService.js';
+import { ApDbResolverService } from '@/core/remote/activitypub/ApDbResolverService.js';
+import { ApInboxService } from '@/core/remote/activitypub/ApInboxService.js';
+import { ApLoggerService } from '@/core/remote/activitypub/ApLoggerService.js';
+import { ApMfmService } from '@/core/remote/activitypub/ApMfmService.js';
+import { ApResolverService } from '@/core/remote/activitypub/ApResolverService.js';
+import { ApMentionService } from '@/core/remote/activitypub/models/ApMentionService.js';
+import { ApNoteService } from '@/core/remote/activitypub/models/ApNoteService.js';
+import { ApPersonService } from '@/core/remote/activitypub/models/ApPersonService.js';
+import { ApQuestionService } from '@/core/remote/activitypub/models/ApQuestionService.js';
+import type { IObject } from '@/core/remote/activitypub/type.js';
+
+const AS = 'https://www.w3.org/ns/activitystreams';
+const PUBLIC = `${AS}#Public`;
+const origin = 'https://remote.test';
+
+type StoredNote = { id: string; uri: string; userId: string; visibility: string; visibleUserIds: string[]; mentions: string[]; replyId: string | null; renoteId: string | null };
+type Fields = Record<string, unknown>;
+
+const range = (length: number) => Array.from({ length }, (_, index) => index + 1);
+const mention = (href: string) => ({ type: 'Mention', href });
+
+/**
+ * The ActivityPub services over an in-memory database and one remote server. `requests` lists the
+ * URLs fetched from that server, in order; it answers 404 for a document nobody published.
+ */
+async function createWorld() {
+	const documents = new Map<string, Fields>();
+	const requests: string[] = [];
+	const users: CacheableUser[] = [];
+	const notes: StoredNote[] = [];
+	const pins: { userId: string; noteId: string }[] = [];
+	let serial = 0;
+	let pending = 0;
+
+	const findUser = async (where: { id?: string; uri?: string }) => users.find(user => where.id != null ? user.id === where.id : user.uri === where.uri) ?? null;
+	const usersRepository = {
+		findOneBy: findUser,
+		findOneByOrFail: async (where: { id: string }) => {
+			const user = await findUser(where);
+			if (user == null) throw new Error(`no user ${where.id}`);
+			return user;
+		},
+		update: async (id: string, values: Partial<User>) => { Object.assign((await findUser({ id }))!, values); },
+	};
+	const entityManager = {
+		save: async (entity: unknown) => {
+			if (!(entity instanceof User)) return entity;
+			if (users.some(user => user.usernameLower === entity.usernameLower && user.host === entity.host)) throw new Error('duplicate key value violates unique constraint');
+			users.push(entity as CacheableUser);
+			return entity;
+		},
+		delete: async (_: unknown, { userId }: { userId: string }) => { pins.splice(0, pins.length, ...pins.filter(pin => pin.userId !== userId)); },
+		insert: async (_: unknown, pin: { userId: string; noteId: string }) => { pins.push(pin); },
+	};
+	const logger = { debug() {}, info() {}, warn() {}, error() {} };
+	const noop = async () => {};
+	const idService = { genId: () => `id${++serial}` };
+	const instances = { registerOrFetchInstanceDoc: async () => ({ id: 'instance', host: 'remote.test' }) };
+
+	const module = await Test.createTestingModule({ providers: [
+		ApInboxService, ApNoteService, ApPersonService, ApAudienceService, ApMentionService, ApQuestionService, ApResolverService, ApDbResolverService, UtilityService,
+		{ provide: DI.config, useValue: { url: 'https://local.test', host: 'local.test', userAgent: 'test', signToActivityPubGet: false } },
+		{ provide: DI.db, useValue: { transaction: async (run: (manager: typeof entityManager) => Promise<void>) => { await run(entityManager); } } },
+		{ provide: DI.usersRepository, useValue: usersRepository },
+		{ provide: DI.notesRepository, useValue: { findOneBy: async ({ uri }: { uri: string }) => notes.find(note => note.uri === uri) ?? null } },
+		{ provide: DI.instancesRepository, useValue: { increment: noop } },
+		...[DI.userProfilesRepository, DI.userPublickeysRepository, DI.followingsRepository].map(provide => ({ provide, useValue: { update: noop } })),
+		{ provide: AppLockService, useValue: { getApLock: async () => () => {} } },
+		{ provide: MetaService, useValue: { fetch: async () => ({ blockedHosts: [] }) } },
+		{ provide: ApLoggerService, useValue: { logger } },
+		{ provide: ApMfmService, useValue: { htmlToMfm: (html: string) => html } },
+		{ provide: UserCacheService, useValue: { uriPersonCache: new Cache(Infinity), userByIdCache: new Cache(Infinity) } },
+		{ provide: UserEntityService, useValue: { isRemoteUser: (user: User) => user.host != null, isLocalUser: (user: User) => user.host == null } },
+		{ provide: NoteEntityService, useValue: { isVisibleForMe: async () => true } },
+		{ provide: NotePiningService, useValue: { addPinned: noop, removePinned: noop } },
+		{ provide: 'IdService', useValue: idService },
+		{ provide: HttpRequestService, useValue: { getResponse: async ({ url }: { url: string }) => {
+			requests.push(url);
+			pending++;
+			await nextTurn();
+			pending--;
+			const document = documents.get(url);
+			if (document == null) throw new StatusError('404 Not Found', 404, 'Not Found');
+			return { url, headers: new Headers({ 'content-type': 'application/activity+json' }), json: async () => structuredClone(document) };
+		} } },
+		{ provide: NoteCreateService, useValue: { create: async (author: CacheableUser, data: Fields & { reply?: StoredNote | null; renote?: StoredNote | null; visibleUsers?: User[]; apMentions?: User[] }) => {
+			const note = {
+				id: idService.genId(), uri: data.uri as string, userId: author.id, visibility: data.visibility as string,
+				visibleUserIds: (data.visibleUsers ?? []).map(user => user.id), mentions: (data.apMentions ?? []).map(user => user.id),
+				replyId: data.reply?.id ?? null, renoteId: data.renote?.id ?? null,
+			};
+			notes.push(note);
+			return note;
+		} } },
+		// ApPersonService looks its dependencies up by name.
+		...[UtilityService, UserCacheService, UserEntityService, ApResolverService, ApNoteService, ApMfmService, ApLoggerService].map(useExisting => ({ provide: useExisting.name, useExisting })),
+		{ provide: 'FederatedInstanceService', useValue: instances },
+		...['GlobalEventService', 'FetchInstanceMetadataService', 'ApImageService', 'MfmService', 'HashtagService', 'UsersChart', 'InstanceChart'].map(provide => ({
+			provide, useValue: { publishInternalEvent() {}, fetchInstanceMetadata() {}, updateUsertags() {}, update() {}, newUser() {} },
+		})),
+	] }).useMocker(() => ({})).compile();
+	await module.init();
+
+	const publish = (path: string, fields: Fields): string => {
+		const id = `${origin}/${path}`;
+		documents.set(id, { '@context': AS, id, ...fields });
+		return id;
+	};
+	const userUri = (name: string) => `${origin}/users/${name}`;
+	const person = (name: string, fields: Fields = {}) => publish(`users/${name}`, { type: 'Person', preferredUsername: name, inbox: `${origin}/inbox`, ...fields });
+	const note = (name: string, author: string, fields: Fields = {}) => publish(`notes/${name}`, { type: 'Note', attributedTo: author, to: [PUBLIC], content: name, ...fields });
+
+	const sender = new User({ id: 'sender', username: 'sender', usernameLower: 'sender', host: 'remote.test', uri: userUri('sender'), featured: `${userUri('sender')}/pins`, lastFetchedAt: new Date() }) as CacheableRemoteUser;
+	users.push(sender);
+
+	return {
+		documents, requests, person, note, userUri, sender,
+		service: module.get.bind(module) as typeof module.get,
+		/** Publishes a user whose featured collection embeds these notes, as Mastodon and Misskey serve it. */
+		personWithPins(name: string, pinned: string[]) {
+			const featured = publish(`users/${name}/pins`, { type: 'OrderedCollection', orderedItems: pinned.map(uri => documents.get(uri) ?? { type: 'Note', id: uri }) });
+			return person(name, { featured });
+		},
+		/** A Create by the sender of a note that is not published, so only what it refers to is fetched. */
+		create(name: string, fields: Fields = {}) {
+			const object = { type: 'Note', id: `${origin}/notes/${name}`, attributedTo: sender.uri, to: [PUBLIC], content: name, ...fields };
+			return { type: 'Create', id: `${object.id}/activity`, actor: sender.uri, object } as unknown as IObject;
+		},
+		/** Performs an activity and waits for the work that its handler does not wait for. */
+		async receive(activity: IObject) {
+			await module.get(ApInboxService).performActivity(sender, activity);
+			do await nextTurn(); while (pending > 0);
+		},
+		stored: (uri: string) => notes.find(note => note.uri === uri) ?? null,
+		noteCount: () => notes.length,
+		/** The names of the stored users with these ids, or of all users this world discovered. */
+		names: (ids = users.filter(user => user !== sender).map(user => user.id)) => ids.map(id => users.find(user => user.id === id)!.username),
+		pinCount: (name: string) => pins.filter(pin => pin.userId === users.find(user => user.username === name)?.id).length,
+	};
+}
+type World = Awaited<ReturnType<typeof createWorld>>;
+
+/** Publishes `length` notes, each a reply to (or a quote of) the one before, and returns the last. */
+function publishChain(world: World, length: number, link: 'inReplyTo' | 'quoteUrl', author: (index: number) => string) {
+	return range(length).reduce<string | undefined>((previous, index) => world.note(`chain${index}`, author(index), previous ? { [link]: previous } : {}), undefined)!;
+}
+
+describe('Resolving what one activity refers to', () => {
+	let world: World;
+	beforeEach(async () => { world = await createWorld(); });
+	const noteUri = (name: string) => `${origin}/notes/${name}`;
+
+	describe('an ordinary note', () => {
+		it('brings in its participants, their pinned notes, its thread and its quote', async () => {
+			const friend = world.person('friend');
+			const root = world.note('root', world.person('author'));
+			const parent = world.note('parent', friend, { inReplyTo: root });
+			const quoted = world.note('quoted', world.person('quotee'));
+			const pinned = world.note('pinned', world.userUri('pinner'), { tag: [mention(world.person('acquaintance'))] });
+			const pinner = world.personWithPins('pinner', [pinned]);
+
+			await world.receive(world.create('note', { cc: [friend, pinner], tag: [mention(friend), mention(pinner)], inReplyTo: parent, quoteUrl: quoted }));
+
+			const note = world.stored(noteUri('note'))!;
+			expect(world.names(note.mentions)).toEqual(['friend', 'pinner']);
+			expect(note.replyId).toBe(world.stored(parent)!.id);
+			expect(world.stored(parent)!.replyId).toBe(world.stored(root)!.id);
+			expect(note.renoteId).toBe(world.stored(quoted)!.id);
+			expect(world.names(world.stored(pinned)!.mentions)).toEqual(['acquaintance']);
+			expect(world.pinCount('pinner')).toBe(1);
+			expect(world.requests.map(url => url.slice(origin.length)).sort()).toEqual([
+				'/notes/parent', '/notes/pinned', '/notes/quoted', '/notes/root', '/users/acquaintance',
+				'/users/author', '/users/friend', '/users/pinner', '/users/pinner/pins', '/users/quotee',
+			]);
+		});
+
+		it('keeps a participant whom both it and its parent name by an alias, in the audience and in a mention', async () => {
+			// The alias is not the stored URI, so every use of it fetches the user again.
+			const alias = `${origin}/@alias`;
+			world.documents.set(alias, world.documents.get(world.person('alias'))!);
+			const participants = { to: [alias], tag: [mention(alias)] };
+			const parent = world.note('parent', world.sender.uri, participants);
+			await world.receive(world.create('note', { ...participants, inReplyTo: parent }));
+			for (const uri of [noteUri('note'), parent]) {
+				expect(world.names(world.stored(uri)!.visibleUserIds)).toEqual(['alias']);
+				expect(world.names(world.stored(uri)!.mentions)).toEqual(['alias']);
+			}
+		});
+
+		it('keeps a recipient whom another recipient mentions in a pinned note at the same time', async () => {
+			const slow = world.personWithPins('slow', [world.note('slow-pin', world.userUri('slow'))]);
+			const shared = world.person('shared');
+			const pinned = world.note('pinned', world.userUri('pinner'), { tag: [mention(shared)] });
+			await world.receive(world.create('note', { to: [slow, world.personWithPins('pinner', [pinned]), shared] }));
+			expect(world.names(world.stored(noteUri('note'))!.visibleUserIds)).toEqual(['slow', 'pinner', 'shared']);
+			expect(world.names(world.stored(pinned)!.mentions)).toEqual(['shared']);
+			// Both of them asked for the same user before either had stored it.
+			expect(world.requests.filter(url => url === shared)).toHaveLength(2);
+		});
+
+		it('is stored without its quote when the quoted note is gone, even if its parent quotes it and a participant pins it', async () => {
+			const gone = noteUri('gone');
+			const parent = world.note('parent', world.sender.uri, { quoteUrl: gone });
+			await world.receive(world.create('note', { cc: [world.personWithPins('pinner', [gone])], inReplyTo: parent, quoteUrl: gone }));
+			expect(world.stored(parent)).toMatchObject({ renoteId: null });
+			expect(world.stored(noteUri('note'))).toMatchObject({ renoteId: null });
+			expect(world.requests.filter(url => url === gone)).toHaveLength(3);
+		});
+
+		it('keeps every mention of 60 users who have five pinned notes each', async () => {
+			const members = range(60).map(member => world.personWithPins(`member${member}`, range(5).map(pin => world.note(`pin${member}-${pin}`, world.userUri(`member${member}`)))));
+			await world.receive(world.create('note', { cc: members, tag: members.map(mention) }));
+			expect(world.names(world.stored(noteUri('note'))!.mentions)).toEqual(range(60).map(member => `member${member}`));
+		});
+
+		it('keeps a thread of 150 notes by 50 users who have five pinned notes each', async () => {
+			const authors = range(50).map(author => world.personWithPins(`author${author}`, range(5).map(pin => world.note(`pin${author}-${pin}`, world.userUri(`author${author}`)))));
+			const parent = publishChain(world, 150, 'inReplyTo', index => authors[index % authors.length]);
+			await world.receive(world.create('note', { inReplyTo: parent }));
+			expect(world.stored(noteUri('note'))!.replyId).toBe(world.stored(parent)!.id);
+			expect(range(150).filter(index => world.stored(noteUri(`chain${index}`)) == null)).toEqual([]);
+		});
+
+		it('is public when it was fetched and names no audience', async () => {
+			const parent = world.note('parent', world.sender.uri, { to: undefined });
+			await world.receive(world.create('note', { inReplyTo: parent }));
+			expect(world.stored(parent)).toMatchObject({ visibility: 'public', visibleUserIds: [] });
+		});
+
+		it('has its audience resolved without a resolver too', async () => {
+			const recipients = [world.person('first'), world.person('second')];
+			const { visibility, visibleUsers } = await world.service(ApAudienceService).parseAudience(world.sender, recipients);
+			expect(visibility).toBe('specified');
+			expect(visibleUsers.map(user => user.username)).toEqual(['first', 'second']);
+		});
+	});
+
+	describe('an activity that refers to many objects', () => {
+		const strangers = (count: number) => range(count).map(index => world.person(`stranger${index}`));
+
+		it.each([255, 256, 257, 300])('fetches all of %i unknown recipients', async count => {
+			await world.receive(world.create('note', { to: strangers(count) }));
+			expect(world.stored(noteUri('note'))!.visibleUserIds).toHaveLength(count);
+			expect(world.requests).toHaveLength(count);
+		});
+
+		it('fetches the only recipient of a direct note after 256 other objects', async () => {
+			const direct = world.note('direct', world.sender.uri, { to: [world.person('confidant')] });
+			await world.receive(world.create('note', { cc: strangers(255), inReplyTo: direct }));
+			expect(world.stored(noteUri('note'))!.replyId).toBe(world.stored(direct)!.id);
+			expect(world.stored(direct)!.visibility).toBe('specified');
+			expect(world.names(world.stored(direct)!.visibleUserIds)).toEqual(['confidant']);
+		});
+
+		it('leaves the next activity unaffected', async () => {
+			await world.receive(world.create('first', { cc: strangers(300) }));
+			await world.receive(world.create('second', { tag: range(100).map(index => mention(world.person(`other${index}`))) }));
+			expect(world.stored(noteUri('second'))!.mentions).toHaveLength(100);
+		});
+
+		it('fetches all of 300 unknown recipients of an Announce, its target and its author', async () => {
+			const target = world.note('target', world.person('author'));
+			await world.receive({ type: 'Announce', id: noteUri('announce'), actor: world.sender.uri, object: target, to: [PUBLIC], cc: strangers(300) } as unknown as IObject);
+			expect(world.stored(noteUri('announce'))).toMatchObject({ visibility: 'public', renoteId: world.stored(target)!.id });
+			expect(world.requests).toHaveLength(302);
+		});
+
+		it('fetches all of 300 mentioned users', async () => {
+			await world.receive(world.create('note', { tag: strangers(300).map(mention) }));
+			expect(world.stored(noteUri('note'))!.mentions).toHaveLength(300);
+			expect(world.requests).toHaveLength(300);
+		});
+
+		it.each([256, 257])('fetches a thread of %i notes', async length => {
+			const parent = publishChain(world, length, 'inReplyTo', () => world.sender.uri);
+			const note = await world.service(ApNoteService).resolveNote(parent);
+			expect(note).toMatchObject({ uri: parent });
+			expect(world.noteCount()).toBe(length);
+		});
+
+		it('fetches a chain of 300 quotes', async () => {
+			const note = await world.service(ApNoteService).resolveNote(publishChain(world, 300, 'quoteUrl', () => world.sender.uri));
+			expect(note).toMatchObject({ uri: noteUri('chain300') });
+			expect(world.noteCount()).toBe(300);
+		});
+
+		it('follows pinned notes from user to user', async () => {
+			// Each user pins a note that mentions the next one, which costs three requests per user.
+			for (const index of range(300)) {
+				const pinned = world.note(`pin${index}`, world.userUri(`link${index}`), index < 300 ? { tag: [mention(world.userUri(`link${index + 1}`))] } : {});
+				world.personWithPins(`link${index}`, [pinned]);
+			}
+			await world.receive(world.create('note', { cc: [world.userUri('link1')] }));
+			expect(world.stored(noteUri('note'))).not.toBeNull();
+			expect(world.requests).toHaveLength(900);
+		});
+
+		it('stores the pinned notes of 60 new users', async () => {
+			const members = range(60).map(member => `member${member}`);
+			await world.receive(world.create('note', { cc: members.map(name => world.personWithPins(name, range(5).map(pin => world.note(`${name}-pin${pin}`, world.userUri(name))))) }));
+			expect(members.filter(name => world.pinCount(name) === 5)).toHaveLength(60);
+			expect(world.requests).toHaveLength(420);
+		});
+
+		it('fetches every item of a featured collection of 300 URIs', async () => {
+			world.person('collector', { featured: `${origin}/users/collector/pins` });
+			world.documents.set(`${origin}/users/collector/pins`, { '@context': AS, type: 'OrderedCollection', orderedItems: range(300).map(index => world.note(`item${index}`, world.userUri('collector'))) });
+			await world.receive(world.create('note', { cc: [world.userUri('collector')] }));
+			expect(world.stored(noteUri('note'))).not.toBeNull();
+			expect(world.requests).toHaveLength(302);
+		});
+
+		it('fetches what the audience, the mentions, the thread and the quote refer to', async () => {
+			const [recipients, mentioned] = ['recipient', 'mentioned'].map(role => range(100).map(index => world.person(`${role}${index}`)));
+			const parent = publishChain(world, 100, 'inReplyTo', () => world.sender.uri);
+			const quoted = world.note('quoted', world.person('quotee'));
+			await world.receive(world.create('note', { cc: recipients, tag: mentioned.map(mention), inReplyTo: parent, quoteUrl: quoted }));
+			expect(world.stored(noteUri('note'))).toMatchObject({ replyId: world.stored(parent)!.id, renoteId: world.stored(quoted)!.id });
+			expect(world.requests).toHaveLength(302);
+		});
+
+		it('performs each activity of a collection with a resolver of its own', async () => {
+			const items = range(4).map(index => world.create(`note${index}`, { cc: range(100).map(number => world.person(`stranger${index}-${number}`)) }));
+			await world.receive({ type: 'Collection', items } as unknown as IObject);
+			expect(world.noteCount()).toBe(4);
+			expect(world.requests).toHaveLength(400);
+		});
+
+		it('fetches the featured collection for every profile Update in a collection', async () => {
+			world.personWithPins('sender', []);
+			const object = world.documents.get(world.sender.uri);
+			await world.receive({ type: 'Collection', items: range(300).map(index => ({ type: 'Update', id: `${origin}/activities/${index}`, actor: world.sender.uri, object })) } as unknown as IObject);
+			expect(world.requests).toHaveLength(300);
+			expect(new Set(world.requests)).toEqual(new Set([world.sender.featured]));
+		});
+
+		it('fetches an object again for each activity of a collection that names it', async () => {
+			const object = `${origin}/missing`;
+			const activity = (type: string) => ({ type, id: `${origin}/activities/${type}`, actor: world.sender.uri, object, target: world.sender.featured });
+			await world.receive({ type: 'Collection', items: ['Undo', 'Add', 'Remove'].map(activity) } as unknown as IObject);
+			expect(world.requests).toEqual([object, object, object]);
+		});
+
+		it.each([
+			'Accept', 'Reject', 'Undo', 'Update', 'Create', 'Announce', 'Add', 'Remove',
+		])('fetches the object of every %s in a collection', async type => {
+			const items = range(300).map(index => ({
+				type, id: `${origin}/activities/${index}`, actor: world.sender.uri, object: `${origin}/missing/${index}`, target: world.sender.featured,
+			}));
+			await world.receive({ type: 'Collection', items } as unknown as IObject);
+			expect(world.requests).toHaveLength(300);
+		});
+	});
+});

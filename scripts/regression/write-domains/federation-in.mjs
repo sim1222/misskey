@@ -9,7 +9,8 @@ import { remoteActor } from '../remote-actor.mjs';
  * follow requests in both directions and its Undo; Undo of an Announce; Delete
  * with a string object for a note and for the actor itself; remote messaging
  * (Create, Delete, and Read of a local URI that carries the fixture's port);
- * quotes that resolve, are missing, are not URLs or cannot be fetched; content
+ * quotes that resolve, are missing, are not URLs or cannot be fetched; a note
+ * whose thread, quote, participants and their pinned notes are unknown; content
  * warnings and the text source precedence; custom emoji updates; attachments
  * stored as links (cacheRemoteFiles off); notes and actor documents that name
  * another actor or host; notes without an audience, and notes and renotes
@@ -92,9 +93,10 @@ function federationKit(ctx) {
 		/**
 		 * Serves the actor document of an unknown actor at /wm-fedin/users/<name>
 		 * on the loopback server; `id` and `publicKeyId` replace the document's
-		 * own. Returns the actor's URI, keyId and private key.
+		 * own and `featured` adds its featured collection. Returns the actor's
+		 * URI, keyId and private key.
 		 */
-		servedActor(name, { id, publicKeyId } = {}) {
+		servedActor(name, { id, publicKeyId, featured } = {}) {
 			const path = `/wm-fedin/users/${name}`;
 			const uri = `${ctx.loopback.origin}${path}`;
 			const { publicKey, privateKey } = rsaKeys(2048);
@@ -105,6 +107,7 @@ function federationKit(ctx) {
 					'@context': [AS, 'https://w3id.org/security/v1'], id: id ?? uri, type: 'Person', preferredUsername: name, name: `wm fedin ${name}`,
 					inbox, endpoints: { sharedInbox: inbox },
 					publicKey: { id: publicKeyId ?? `${uri}#main-key`, owner: uri, publicKeyPem: publicKey },
+					...(featured ? { featured } : {}),
 				},
 			});
 			return { uri, keyId: `${uri}#main-key`, privateKey };
@@ -424,6 +427,49 @@ async function quotes(ctx, kit) {
 		fetchedAuthor: peerUser ?? null,
 		requests: ctx.loopback.requests.slice(mark).filter(entry => entry.path.startsWith('/wm-fedin/') && entry.method === 'GET')
 			.map(entry => ({ path: entry.path, status: entry.status })),
+	};
+}
+
+async function referencedObjects(ctx, kit) {
+	const sender = await kit.remote('refs');
+	const origin = ctx.loopback.origin;
+	const serve = (path, body) => {
+		ctx.loopback.route('GET', path, { type: 'application/activity+json', body: { '@context': AS, id: `${origin}${path}`, ...body } });
+		return `${origin}${path}`;
+	};
+	const note = (key, author, fields = {}) => serve(`/wm-fedin/notes/refs-${key}`, {
+		type: 'Note', attributedTo: author.uri, to: [PUBLIC], cc: [], content: `<p>wm fedin refs ${key}</p>`, published: recently(), attachment: [], tag: [], ...fields,
+	});
+	const mention = actor => ({ type: 'Mention', href: actor.uri, name: `@${actor.uri.split('/').pop()}` });
+	const friend = kit.servedActor('wmfedinreffriend');
+	const root = note('root', kit.servedActor('wmfedinrefauthor'));
+	const parent = note('parent', friend, { inReplyTo: root });
+	const quoted = note('quoted', kit.servedActor('wmfedinrefquotee'));
+	const featured = `${origin}/wm-fedin/users/wmfedinrefpinner/featured`;
+	const pinner = kit.servedActor('wmfedinrefpinner', { featured });
+	const pinned = note('pinned', pinner, { tag: [mention(kit.servedActor('wmfedinrefacquaintance'))] });
+	serve(new URL(featured).pathname, { type: 'OrderedCollection', totalItems: 1, orderedItems: [{ id: pinned, type: 'Note', attributedTo: pinner.uri }] });
+
+	const mark = ctx.loopback.requests.length;
+	const errorMark = await ctx.runtimeErrors.snapshot();
+	const activity = kit.noteActivity(sender, 'refs', { cc: [friend.uri, pinner.uri], tag: [mention(friend), mention(pinner)], inReplyTo: parent, quoteUrl: quoted });
+	const inbox = await kit.inbox(sender, activity);
+	await kit.created(activity.object.id, undefined, 15000);
+	const uris = { note: activity.object.id, parent, root, quoted, pinned };
+	const stored = {};
+	for (const [key, uri] of Object.entries(uris)) {
+		const [row] = await ctx.sql(`SELECT n.visibility, a.username AS author, p.uri AS "replyTo", q.uri AS "quoteOf",
+			ARRAY(SELECT m.username FROM "user" m WHERE m.id = ANY(n.mentions) ORDER BY m.username) AS mentions
+			FROM note n JOIN "user" a ON a.id = n."userId" LEFT JOIN note p ON p.id = n."replyId" LEFT JOIN note q ON q.id = n."renoteId" WHERE n.uri = $1`, [uri]);
+		stored[key] = row ?? null;
+	}
+	return {
+		inbox,
+		stored,
+		pins: (await ctx.sql('SELECT n.uri FROM user_note_pining p JOIN note n ON n.id = p."noteId" JOIN "user" u ON u.id = p."userId" WHERE u.uri = $1', [pinner.uri])).map(row => row.uri),
+		// Participants are resolved two at a time, so only the set of requests is fixed.
+		requests: ctx.loopback.requests.slice(mark).filter(entry => entry.path.startsWith('/wm-fedin/') && entry.method === 'GET').map(entry => entry.path).sort(),
+		runtimeErrors: (await ctx.runtimeErrors.since(errorMark)).length,
 	};
 }
 
@@ -769,6 +815,7 @@ export default {
 			scenario('Delete with a string object removes a note or the actor', stringDeletes),
 			scenario('remote messaging: Create, Delete and Read of a local URI with a port', remoteMessaging),
 			scenario('quotes that resolve, are missing, are not URLs or are unavailable', quotes),
+			scenario('a note brings in its unknown thread, quote, participants and their pinned notes', referencedObjects),
 			scenario('content warnings and the text source of received notes', contentVariants),
 			scenario('custom emoji tags update the stored emoji', emojiUpdates),
 			scenario('attachments are stored as links when remote files are not cached', linkedAttachments),
