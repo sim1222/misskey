@@ -276,7 +276,7 @@ describe('Resolving what one activity refers to', () => {
 			expect(world.downloads).toHaveLength(6);
 		});
 
-		it.each([503, 429, 408])('is stored with its parent when the author of the parent first answers %i', async status => {
+		it.each([503, 429, 408, 401])('is stored with its parent when the author of the parent first answers %i', async status => {
 			const author = world.interrupt(world.person('author'), answer(status), 1);
 			const parent = world.note('parent', author);
 			await world.receive(world.create('note', { cc: [author], tag: [mention(author)], inReplyTo: parent }));
@@ -312,6 +312,7 @@ describe('Resolving what one activity refers to', () => {
 		it.each([
 			['are gone', 1, (name: string) => `${origin}/users/${name}`],
 			['answer 410', 1, (name: string) => world.interrupt(`${origin}/users/${name}`, answer(410))],
+			['always answer 401', 3, (name: string) => world.interrupt(`${origin}/users/${name}`, answer(401))],
 			['are unreachable', 3, (name: string) => world.interrupt(`${origin}/users/${name}`, new Error('connect ETIMEDOUT'))],
 			['are on a blocked host', 0, (name: string) => `https://blocked.test/users/${name}`],
 			['are named by an alias', 1, (name: string) => alias(name)],

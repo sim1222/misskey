@@ -54,9 +54,12 @@ type SharedResolution = {
 	users: Map<string, Promise<User>>;
 };
 
-/** Whether trying again is pointless, unlike after a timeout, a server error or a rate limit. */
+/**
+ * Whether trying again is pointless, unlike after a timeout, a server error or a rate limit, or a 401
+ * from a server that could not get our key to check the signature.
+ */
 function isPermanent(error: unknown): boolean {
-	return error instanceof StatusError && error.isClientError && error.statusCode !== 408 && error.statusCode !== 429;
+	return error instanceof StatusError && error.isClientError && ![401, 408, 429].includes(error.statusCode);
 }
 
 @Injectable()
