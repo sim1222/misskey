@@ -450,9 +450,28 @@ describe('Chart', () => {
 				},
 			});
 		});
+
+		it('Keeps the group as it is', async () => {
+			const group = 'a\'b"c\\d{e},f:id';
+			await testGroupedChart.increment(group);
+			await testGroupedChart.save();
+			await testGroupedChart.increment(group);
+			await testGroupedChart.save();
+
+			for (const [entity, span] of [[TestGroupedChartEntity.hour, 'hour'], [TestGroupedChartEntity.day, 'day']] as const) {
+				const rows = await db!.getRepository(entity).find();
+				assert.deepStrictEqual(rows.map(row => row.group), [group]);
+
+				const chart = await testGroupedChart.getChart(span, 1, null, group);
+				assert.deepStrictEqual(chart, { foo: { dec: [0], inc: [2], total: [2] } });
+			}
+		});
 	});
 
 	describe('Unique increment', () => {
+		const storedItems = (entity: typeof TestUniqueChartEntity.hour, column = 'unique_temp___foo') =>
+			db!.getRepository(entity).find().then(rows => rows.map(row => row[column]));
+
 		it('Can updates', async () => {
 			await testUniqueChart.uniqueIncrement('alice');
 			await testUniqueChart.uniqueIncrement('alice');
@@ -469,6 +488,33 @@ describe('Chart', () => {
 			assert.deepStrictEqual(chartDays, {
 				foo: [2, 0, 0],
 			});
+		});
+
+		it('Stores the items in the order they were added', async () => {
+			for (const item of ['9abcdefghi', 'example.com', 'example.com', 'xn--eckwd4c7c.example:8443', '[2001:db8::1]:3000']) await testUniqueChart.uniqueIncrement(item);
+			await testUniqueChart.save();
+			for (const item of ['example.com', 'a_b.example']) await testUniqueChart.uniqueIncrement(item);
+			await testUniqueChart.save();
+
+			for (const [entity, span] of [[TestUniqueChartEntity.hour, 'hour'], [TestUniqueChartEntity.day, 'day']] as const) {
+				assert.deepStrictEqual(await storedItems(entity), [['9abcdefghi', 'example.com', 'example.com', 'xn--eckwd4c7c.example:8443', '[2001:db8::1]:3000', 'a_b.example']]);
+				assert.deepStrictEqual(await testUniqueChart.getChart(span, 1, null), { foo: [5] });
+			}
+		});
+
+		it('Adds an item once to the hour and once to the day', async () => {
+			await testUniqueChart.uniqueIncrement('alice');
+			await testUniqueChart.save();
+
+			clock.tick('01:00:00');
+
+			for (const item of ['alice', 'bob']) await testUniqueChart.uniqueIncrement(item);
+			await testUniqueChart.save();
+
+			assert.deepStrictEqual(await storedItems(TestUniqueChartEntity.hour), [['alice'], ['alice', 'bob']]);
+			assert.deepStrictEqual(await storedItems(TestUniqueChartEntity.day), [['alice', 'bob']]);
+			assert.deepStrictEqual(await testUniqueChart.getChart('hour', 2, null), { foo: [2, 1] });
+			assert.deepStrictEqual(await testUniqueChart.getChart('day', 1, null), { foo: [2] });
 		});
 
 		describe('Intersection', () => {
