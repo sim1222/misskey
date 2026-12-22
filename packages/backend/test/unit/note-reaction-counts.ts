@@ -117,6 +117,17 @@ describe('The reaction counts of a note', () => {
 		await expectReaction(host, ':blob:', key);
 	});
 
+	it.each([
+		[null, ':id:'],
+		['remote.example', ':id@remote.example:'],
+	])('count :id: from a user of %s under %s', async (host, key) => {
+		await expectReaction(host, ':id:', key);
+	});
+
+	it.each(['a\'b', 'a"b', 'a\\b', 'a{b}', 'a,b'])('count :blob: from a user of %s under its own key', async host => {
+		await expectReaction(host, ':blob:', `:blob@${host}:`);
+	});
+
 	it('stay when a user repeats a reaction, and move when the user changes it', async () => {
 		const { note, first } = await setup(null, 'blob');
 		await service.create(first, note, ':blob:');
