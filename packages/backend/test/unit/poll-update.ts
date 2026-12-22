@@ -32,7 +32,8 @@ async function deliverUpdate(fields: Partial<Note> = {}) {
 		mentionedRemoteUsers: JSON.stringify(mentions.filter(isRemote).map(({ uri }) => ({ uri }))), ...fields,
 	} as unknown as Note;
 	const deliveries: { activity: Update; to: string }[] = [];
-	const findUsers = async ({ id }: { id: string | { value: string[] } }) => users.filter(candidate => typeof id === 'string' ? candidate.id === id : id.value.includes(candidate.id));
+	const findUsers = async ({ id, host }: { id: string | { value: unknown[] }; host?: object }) => users.filter(candidate =>
+		(typeof id === 'string' ? candidate.id === id : id.value.includes(candidate.id)) && (host == null || isRemote(candidate)));
 	const module = await Test.createTestingModule({ providers: [
 		PollService, ApDeliverManagerService, ApRendererService,
 		{ provide: DI.config, useValue: { url: 'https://local.test' } },
@@ -63,6 +64,11 @@ describe('The update of a local poll', () => {
 	});
 	it.each(['home', 'followers'] as const)('reaches the followers of a poll for %s', async visibility => {
 		expect((await deliverUpdate({ visibility })).recipients).toContain('https://followers.test/inbox');
+	});
+	it('reaches whom a public poll mentions, replies to and quotes', async () => {
+		const { deliveries, recipients } = await deliverUpdate({ mentions: ['mentioned', 'local'], replyId: 'reply', replyUserId: 'replied', renoteId: 'renote', renoteUserId: 'quoted' });
+		expect(recipients).toEqual(['https://followers.test/inbox', 'https://mentioned.test/users/mentioned/inbox', 'https://quoted.test/users/quoted/inbox', 'https://replied.test/users/replied/inbox', 'relays']);
+		for (const { activity } of deliveries) expect(activity).toMatchObject({ to: [PUBLIC], cc: [followers, 'https://mentioned.test/users/mentioned'] });
 	});
 	it('is not delivered for the poll of a remote user', async () => {
 		expect((await deliverUpdate({ userId: 'mentioned' })).recipients).toEqual([]);

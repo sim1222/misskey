@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Not } from 'typeorm';
+import { In, IsNull, Not } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type { NotesRepository, UsersRepository, BlockingsRepository, PollsRepository, PollVotesRepository } from '@/models/index.js';
 import type { Note } from '@/models/entities/Note.js';
 import { RelayService } from '@/core/RelayService.js';
-import type { CacheableUser } from '@/models/entities/User.js';
+import type { CacheableUser, IRemoteUser } from '@/models/entities/User.js';
 import { IdService } from '@/core/IdService.js';
 import { GlobalEventService } from '@/core/GlobalEventService.js';
 import { CreateNotificationService } from '@/core/CreateNotificationService.js';
@@ -99,6 +99,7 @@ export class PollService {
 		});
 	}
 
+	/** Delivers the votes to the audience that the note had when it was created. */
 	public async deliverQuestionUpdate(noteId: Note['id']) {
 		const note = await this.notesRepository.findOneBy({ id: noteId });
 		if (note == null) throw new Error('note not found');
@@ -106,10 +107,21 @@ export class PollService {
 		const user = await this.usersRepository.findOneBy({ id: note.userId });
 		if (user == null) throw new Error('note not found');
 	
-		if (this.userEntityService.isLocalUser(user)) {
-			const content = this.apRendererService.renderActivity(this.apRendererService.renderUpdate(await this.apRendererService.renderNote(note, false), user));
-			this.apDeliverManagerService.deliverToFollowers(user, content);
-			this.relayService.deliverToRelays(user, content);
-		}
+		if (!this.userEntityService.isLocalUser(user) || note.localOnly) return;
+	
+		const question = await this.apRendererService.renderNote(note, false);
+		const update = { ...this.apRendererService.renderUpdate(question, user), to: question.to, cc: question.cc };
+		const content = this.apRendererService.renderActivity(update);
+	
+		const manager = this.apDeliverManagerService.createDeliverManager(user, content);
+		const addressees = await this.usersRepository.findBy({
+			id: In([...note.mentions, note.replyUserId, note.renoteUserId]),
+			host: Not(IsNull()),
+		}) as IRemoteUser[];
+		for (const addressee of addressees) manager.addDirectRecipe(addressee);
+		if (note.visibility !== 'specified') manager.addFollowersRecipe();
+		manager.execute();
+	
+		if (note.visibility === 'public') this.relayService.deliverToRelays(user, content);
 	}
 }

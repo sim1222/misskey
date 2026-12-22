@@ -20442,6 +20442,9 @@
           {
             "content": {
               "actor": "<instance>/users/<u:wm:fopoll>",
+              "cc": [
+                "<instance>/users/<u:wm:fopoll>/followers"
+              ],
               "id": "<instance>/users/<u:wm:fopoll>#updates/<epoch>",
               "object": {
                 "_misskey_content": "wm fedout local poll",
@@ -20496,6 +20499,9 @@
           {
             "content": {
               "actor": "<instance>/users/<u:wm:fopoll>",
+              "cc": [
+                "<instance>/users/<u:wm:fopoll>/followers"
+              ],
               "id": "<instance>/users/<u:wm:fopoll>#updates/<epoch>",
               "object": {
                 "_misskey_content": "wm fedout local poll",
@@ -20550,6 +20556,9 @@
           {
             "content": {
               "actor": "<instance>/users/<u:wm:fopoll>",
+              "cc": [
+                "<instance>/users/<u:wm:fopoll>/followers"
+              ],
               "id": "<instance>/users/<u:wm:fopoll>#updates/<epoch>",
               "object": {
                 "_misskey_content": "wm fedout local poll",
