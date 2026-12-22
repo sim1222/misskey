@@ -17048,13 +17048,17 @@
       },
       "object": {
         "direct": {
-          "featured": "{\"id\":\"<loopback>/wm-dout/featured/object-direct\",\"type\":\"OrderedCollection\",\"totalItems\":0,\"orderedItems\":[]}",
-          "fetched": [],
+          "featured": "<loopback>/wm-dout/featured/object-direct",
+          "fetched": [
+            "/wm-dout/featured/object-direct"
+          ],
           "result": "ok"
         },
         "forwarded": {
-          "featured": "{\"id\":\"<loopback>/wm-dout/featured/object-forwarded\",\"type\":\"OrderedCollection\",\"orderedItems\":[],\"totalItems\":0}",
-          "fetched": [],
+          "featured": "<loopback>/wm-dout/featured/object-forwarded",
+          "fetched": [
+            "/wm-dout/featured/object-forwarded"
+          ],
           "result": "ok"
         }
       },
@@ -17083,8 +17087,10 @@
           "result": "ok"
         },
         "forwarded": {
-          "featured": "{\"id\":\"<loopback>/wm-dout/featured/urlDeclaredAsIri-forwarded\"}",
-          "fetched": [],
+          "featured": "<loopback>/wm-dout/featured/urlDeclaredAsIri-forwarded",
+          "fetched": [
+            "/wm-dout/featured/urlDeclaredAsIri-forwarded"
+          ],
           "result": "ok"
         }
       }

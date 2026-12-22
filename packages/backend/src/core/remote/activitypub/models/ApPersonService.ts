@@ -455,7 +455,8 @@ export class ApPersonService implements OnModuleInit {
 			inbox: person.inbox,
 			sharedInbox: person.sharedInbox ?? (person.endpoints ? person.endpoints.sharedInbox : undefined),
 			followersUri: person.followers ? getApId(person.followers) : undefined,
-			featured: person.featured,
+			// A missing value keeps the stored URL, and null clears it.
+			featured: person.featured && getApId(person.featured),
 			emojis: emojiNames,
 			name: truncate(person.name, nameLength),
 			tags,
