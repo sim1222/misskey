@@ -1,6 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { jest } from '@jest/globals';
+import { Response } from 'node-fetch';
 import { DI } from '@/di-symbols.js';
 import { InboxProcessorService } from '@/queue/processors/InboxProcessorService.js';
 import { QueueLoggerService } from '@/queue/QueueLoggerService.js';
@@ -28,6 +29,7 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 	const actor = 'https://signer.example/users/alice';
 	const user = { id: 'remote-user', uri: actor, host: 'signer.example' };
 	const perform = jest.fn().mockImplementation(async () => {});
+	const contexts: Record<string, object> = { 'https://signer.example/context': { signer: 'https://signer.example/ns#', mood: 'signer:mood' } };
 	const logger = { debug: jest.fn(), createSubLogger: () => logger };
 	const module = Test.createTestingModule({ providers: [InboxProcessorService, LdSignatureService,
 		{ provide: DI.config, useValue: { url: 'https://local.example' } },
@@ -39,7 +41,10 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 		{ provide: FetchInstanceMetadataService, useValue: { fetchInstanceMetadata: async () => {} } },
 		{ provide: ApDbResolverService, useValue: { getAuthUserFromKeyId: async () => ({ user, key: { keyPem: keys.publicKey } }) } },
 		{ provide: ApPersonService, useValue: { resolvePerson: async () => user } },
-		{ provide: HttpRequestService, useValue: { getResponse: async () => { throw new Error('Context unavailable'); } } },
+		{ provide: HttpRequestService, useValue: { getResponse: async ({ url }: { url: string }) => {
+			if (!(url in contexts)) throw new Error('Context unavailable');
+			return new Response(JSON.stringify({ '@context': contexts[url] }));
+		} } },
 		{ provide: QueueLoggerService, useValue: { logger } }, { provide: ApRequestService, useValue: {} },
 		{ provide: InstanceChart, useValue: { requestReceived: () => {} } }, { provide: ApRequestChart, useValue: { inbox: () => {} } }, { provide: FederationChart, useValue: { inbox: () => {} } },
 	] }).compile();
@@ -143,6 +148,34 @@ describe('Forwarded LD-signed activities use only the verified meaning', () => {
 		const items = (count: number) => Array.from({ length: count }, (_, index) => ({ type: 'Note', name: `item ${index}` }));
 		it.each(['attachment', 'oneOf', 'anyOf'].flatMap(property => [0, 1, 2].map(count => ({ property, count }))))('keeps $property with $count elements', async ({ property, count }) => {
 			expect((await forwarded({ type: 'Create', object: { ...note, [property]: items(count) } })).object[property]).toEqual(items(count));
+		});
+	});
+
+	describe('an ordinary post', () => {
+		const range = (length: number) => Array.from({ length }, (_, index) => index + 1);
+		const mentioned = (count: number) => range(count).map(index => `https://peer${index}.example/users/member`);
+		const mentions = (count: number) => ({
+			cc: mentioned(count),
+			tag: mentioned(count).map((href, index) => ({ type: 'Mention', href, name: `@member@peer${index + 1}.example` })),
+		});
+		const image = { type: 'Document', mediaType: 'image/png', url: 'https://signer.example/files/1.png', name: 'image' };
+		const emoji = { type: 'Emoji', id: 'https://signer.example/emojis/wave', name: ':wave:', icon: { type: 'Image', mediaType: 'image/png', url: 'https://signer.example/files/wave.png' } };
+		const mastodon = ['https://www.w3.org/ns/activitystreams', { toot: 'http://joinmastodon.org/ns#', Emoji: 'toot:Emoji' }];
+		it.each<[string, object]>([
+			['mentioning 20 users', mentions(20)],
+			['mentioning 100 users', mentions(100)],
+			['mentioning 500 users', mentions(500)],
+			['with a poll of 20 choices', { type: 'Question', endTime: '2030-01-01T00:00:00Z', oneOf: range(20).map(index => ({ type: 'Note', name: `choice ${index}`, replies: { type: 'Collection', totalItems: index } })) }],
+			['with 16 equal attachments', { attachment: range(16).map(() => image) }],
+			['with 30 custom emojis', { tag: range(30).map(index => ({ ...emoji, id: `${emoji.id}${index}`, name: `:wave${index}:` })) }],
+		])('%s is accepted as it was signed', async (_, fields) => {
+			const { object } = await forwarded({ '@context': mastodon, type: 'Create', object: { ...note, ...fields } });
+			expect(object).toMatchObject({ content: 'original', ...fields });
+		});
+		it('whose context has to be fetched is accepted', async () => {
+			const context = ['https://www.w3.org/ns/activitystreams', 'https://signer.example/context'];
+			const { object } = await forwarded({ '@context': context, type: 'Create', object: { ...note, mood: 'fine' } });
+			expect(object).toMatchObject({ content: 'original', 'https://signer.example/ns#mood': 'fine' });
 		});
 	});
 });
