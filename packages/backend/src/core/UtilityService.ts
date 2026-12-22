@@ -4,6 +4,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DI } from '@/di-symbols.js';
 import type { Config } from '@/config.js';
 
+/** The length of the longest host name. */
+const maxHostLength = 253;
+
 @Injectable()
 export class UtilityService {
 	constructor(
@@ -27,11 +30,12 @@ export class UtilityService {
 	}
 
 	public toPuny(host: string): string {
-		return punycode.toASCII(host.toLowerCase());
+		const lowercased = host.toLowerCase();
+		// No user or instance is stored under a longer host, in either form.
+		return host.length > maxHostLength ? lowercased : punycode.toASCII(lowercased);
 	}
 
 	public toPunyNullable(host: string | null | undefined): string | null {
-		if (host == null) return null;
-		return punycode.toASCII(host.toLowerCase());
+		return host == null ? null : this.toPuny(host);
 	}
 }
