@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
 import * as mfm from 'mfm-js';
 import { MfmService } from '@/core/MfmService.js';
 import type { Config } from '@/config.js';
@@ -246,5 +247,92 @@ describe('MfmService golden vectors', () => {
 		expect(Object.keys(golden.fromHtml)).toEqual(fromHtmlCases.map(c => c.name));
 		// The reference names the recording commit and is not compared.
 		expect(actual).toEqual({ dependencies: golden.dependencies, toHtml: golden.toHtml, fromHtml: golden.fromHtml });
+	});
+});
+
+describe('MfmService.toHtml escaping parity with JSDOM', () => {
+	function jsdomEscapeText(text: string): string {
+		const { window } = new JSDOM('');
+		const el = window.document.createElement('span');
+		el.textContent = text;
+		return el.innerHTML;
+	}
+
+	function jsdomEscapeHref(href: string, text: string, attrs: Record<string, string> = {}): string {
+		const { window } = new JSDOM('');
+		const a = window.document.createElement('a');
+		a.href = href;
+		for (const [k, v] of Object.entries(attrs)) a.setAttribute(k, v);
+		a.textContent = text;
+		return a.outerHTML;
+	}
+
+	it('matches JSDOM text escaping for NBSP and HTML special characters', () => {
+		const sample = 'a\u00A0b & <c> "d" \'e\'';
+		const nodes: mfm.MfmNode[] = [
+			{ type: 'text', props: { text: `line1\r\n${sample}\rline3\nline4` } },
+			{ type: 'blockCode', props: { code: sample, lang: null } },
+			{ type: 'inlineCode', props: { code: sample } },
+			{ type: 'mathInline', props: { formula: sample } },
+			{ type: 'mathBlock', props: { formula: sample } },
+			{ type: 'emojiCode', props: { name: 'a\u00A0<&>"b' } },
+			{ type: 'unicodeEmoji', props: { emoji: '\u00A0<&>' } },
+		];
+		const escaped = jsdomEscapeText(sample);
+		const expected = [
+			`<p><span>line1<br>${escaped}<br>line3<br>line4</span>`,
+			`<pre><code>${escaped}</code></pre>`,
+			`<code>${escaped}</code>`,
+			`<code>${escaped}</code>`,
+			`<code>${escaped}</code>`,
+			`\u200B:${jsdomEscapeText('a\u00A0<&>"b')}:\u200B`,
+			`${jsdomEscapeText('\u00A0<&>')}</p>`,
+		].join('');
+		expect(service.toHtml(nodes)).toBe(expected);
+	});
+
+	it('matches JSDOM attribute escaping for quotes, ampersands, and NBSP', () => {
+		const special = 'https://example.com/a?x=1&y="2"&z=\u00A0<3>';
+		const nodes: mfm.MfmNode[] = [
+			{ type: 'hashtag', props: { hashtag: 'a&"\u00A0<>b' } },
+			{ type: 'link', props: { silent: false, url: special }, children: [{ type: 'text', props: { text: 'l&\u00A0<>' } }] },
+			{ type: 'url', props: { url: special } },
+			{ type: 'mention', props: { username: 'eve', host: 'remote.example', acct: '@eve@remote.example' } },
+			{ type: 'mention', props: { username: 'frank', host: 'remote.example', acct: '@frank@remote.example' } },
+			{ type: 'search', props: { query: 'q&"\u00A0<>', content: 'c&"\u00A0<>' } },
+		];
+		const specialRemoteUsers: IMentionedRemoteUsers = [
+			{ username: 'eve', host: 'remote.example', uri: 'https://remote.example/uri', url: special },
+			{ username: 'frank', host: 'remote.example', uri: special },
+		];
+		const expected = [
+			'<p>',
+			jsdomEscapeHref('https://misskey.example/tags/a&"\u00A0<>b', '#a&"\u00A0<>b', { rel: 'tag' }),
+			jsdomEscapeHref(special, '', {}).replace('</a>', `<span>${jsdomEscapeText('l&\u00A0<>')}</span></a>`),
+			jsdomEscapeHref(special, special),
+			jsdomEscapeHref(special, '@eve@remote.example', { class: 'u-url mention' }),
+			jsdomEscapeHref(special, '@frank@remote.example', { class: 'u-url mention' }),
+			jsdomEscapeHref('https://www.google.com/search?q=q&"\u00A0<>', 'c&"\u00A0<>'),
+			'</p>',
+		].join('');
+		expect(service.toHtml(nodes, specialRemoteUsers)).toBe(expected);
+	});
+
+	it('handles null, empty, and nested formatting nodes', () => {
+		expect(service.toHtml(null)).toBeNull();
+		expect(service.toHtml([])).toBe('<p></p>');
+		const nodes: mfm.MfmNode[] = [
+			{ type: 'bold', children: [{ type: 'text', props: { text: 'a' } }] },
+			{ type: 'small', children: [{ type: 'text', props: { text: 'b' } }] },
+			{ type: 'strike', children: [{ type: 'text', props: { text: 'c' } }] },
+			{ type: 'italic', children: [{ type: 'text', props: { text: 'd' } }] },
+			{ type: 'fn', props: { name: 'x2', args: {} }, children: [{ type: 'text', props: { text: 'e' } }] },
+			{ type: 'center', children: [{ type: 'text', props: { text: 'f' } }] },
+			{ type: 'quote', children: [{ type: 'text', props: { text: 'g' } }] },
+			{ type: 'plain', children: [{ type: 'text', props: { text: 'h' } }] },
+		];
+		expect(service.toHtml(nodes)).toBe(
+			'<p><b><span>a</span></b><small><span>b</span></small><del><span>c</span></del><i><span>d</span></i><i><span>e</span></i><div><span>f</span></div><blockquote><span>g</span></blockquote><span><span>h</span></span></p>',
+		);
 	});
 });
