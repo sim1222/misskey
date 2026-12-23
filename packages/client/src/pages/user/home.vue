@@ -108,7 +108,7 @@
 </template>
 
 <script lang="ts" setup>
-import { defineAsyncComponent, computed, onMounted, onUnmounted, ref } from 'vue';
+import { defineAsyncComponent, computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import calcAge from 's-age';
 import * as misskey from '@/misskey';
 import XUserTimeline from './index.timeline.vue';
@@ -120,7 +120,7 @@ import MkRemoteCaution from '@/components/MkRemoteCaution.vue';
 
 import MkInfo from '@/components/MkInfo.vue';
 import MkEmoji from '@/components/global/MkEmoji.vue';
-import { getScrollPosition } from '@/scripts/scroll';
+import { getScrollContainer, getScrollPosition } from '@/scripts/scroll';
 import { getUserMenu } from '@/scripts/get-user-menu';
 import number from '@/filters/number';
 import { userPage } from '@/filters/user';
@@ -140,6 +140,8 @@ const props = withDefaults(defineProps<{
 const router = useRouter();
 
 let parallaxAnimationId = ref<null | number>(null);
+let lastTop: number | null = null;
+let scrollTarget: Element | Window | null = null;
 let narrow = ref<null | boolean>(null);
 let rootEl = ref<null | HTMLElement>(null);
 let bannerEl = ref<null | HTMLElement>(null);
@@ -159,33 +161,55 @@ function menu(ev: MouseEvent) {
 	os.popupMenu(getUserMenu(props.user, router), ev.currentTarget ?? ev.target);
 }
 
-function parallaxLoop() {
-	parallaxAnimationId.value = window.requestAnimationFrame(parallaxLoop);
-	parallax();
-}
-
 function parallax() {
 	const banner = bannerEl.value;
 	if (banner == null) return;
 
 	const top = getScrollPosition(rootEl.value);
 
-	if (top < 0) return;
+	if (top < 0 || top === lastTop) return;
 
+	lastTop = top;
 	const z = 1.75; // 奥行き(小さいほど奥)
 	const pos = -(top / z);
 	banner.style.backgroundPosition = `center calc(50% - ${pos}px)`;
 }
 
+function scheduleParallax() {
+	if (parallaxAnimationId.value != null) return;
+	parallaxAnimationId.value = window.requestAnimationFrame(() => {
+		parallaxAnimationId.value = null;
+		parallax();
+	});
+}
+
+watch(bannerEl, (el) => {
+	if (el != null) {
+		lastTop = null;
+		parallax();
+	}
+});
+
 onMounted(() => {
-	window.requestAnimationFrame(parallaxLoop);
+	parallax();
+	scrollTarget = getScrollContainer(rootEl.value) ?? window;
+	scrollTarget.addEventListener('scroll', scheduleParallax, { passive: true });
+	if (scrollTarget !== window) {
+		window.addEventListener('scroll', scheduleParallax, { passive: true });
+	}
 	narrow.value = rootEl.value!.clientWidth < 1000;
 });
 
 onUnmounted(() => {
-	if (parallaxAnimationId.value) {
+	if (parallaxAnimationId.value != null) {
 		window.cancelAnimationFrame(parallaxAnimationId.value);
+		parallaxAnimationId.value = null;
 	}
+	scrollTarget?.removeEventListener('scroll', scheduleParallax);
+	if (scrollTarget != null && scrollTarget !== window) {
+		window.removeEventListener('scroll', scheduleParallax);
+	}
+	scrollTarget = null;
 });
 </script>
 
