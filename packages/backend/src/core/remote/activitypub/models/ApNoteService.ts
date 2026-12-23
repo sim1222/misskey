@@ -33,6 +33,8 @@ import { ApImageService } from './ApImageService.js';
 import type { Resolver } from '../ApResolverService.js';
 import type { IObject, IPost } from '../type.js';
 
+const isHttpUrl = (url: unknown): url is string => typeof url === 'string' && URL.canParse(url) && ['http:', 'https:'].includes(new URL(url).protocol);
+
 @Injectable()
 export class ApNoteService {
 	private logger: Logger;
@@ -128,7 +130,7 @@ export class ApNoteService {
 	
 		const note: IPost = object;
 	
-		this.logger.debug(`Note fetched: ${JSON.stringify(note, null, 2)}`);
+		this.logger.debug(() => `Note fetched: ${JSON.stringify(note, null, 2)}`);
 	
 		this.logger.info(`Creating the Note: ${note.id}`);
 	
@@ -353,7 +355,7 @@ export class ApNoteService {
 	
 		const eomjiTags = toArray(tags).filter(isEmoji);
 	
-		return await Promise.all(eomjiTags.map(async tag => {
+		const emojis = await Promise.all(eomjiTags.map(async tag => {
 			const name = tag.name!.replace(/^:/, '').replace(/:$/, '');
 			tag.icon = toSingle(tag.icon);
 	
@@ -361,6 +363,9 @@ export class ApNoteService {
 				host,
 				name,
 			});
+	
+			// Without an image that can be shown, only an emoji that is already registered is used.
+			if (!isHttpUrl(tag.icon!.url)) return exists;
 	
 			if (exists) {
 				if ((tag.updated != null && exists.updatedAt == null)
@@ -400,5 +405,7 @@ export class ApNoteService {
 				aliases: [],
 			} as Partial<Emoji>).then(x => this.emojisRepository.findOneByOrFail(x.identifiers[0]));
 		}));
+	
+		return emojis.filter(emoji => emoji != null);
 	}
 }

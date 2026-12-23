@@ -8,11 +8,18 @@ import type { Config } from '@/config.js';
 import { NoteReadService } from '@/core/NoteReadService.js';
 import { GlobalEventService } from '@/core/GlobalEventService.js';
 import { NotificationService } from '@/core/NotificationService.js';
-import { AuthenticateService } from './AuthenticateService.js';
+import { AuthenticateService, AuthenticationError } from './AuthenticateService.js';
+import { ApiLoggerService } from './ApiLoggerService.js';
 import MainStreamConnection from './stream/index.js';
 import { ChannelsService } from './stream/ChannelsService.js';
 import type { ParsedUrlQuery } from 'querystring';
 import type * as http from 'node:http';
+
+/** Answers the request with an HTTP status and closes its connection, whether or not the client closes it too. */
+function refuse(request: websocket.request, status: number): void {
+	request.reject(status);
+	request.socket.destroySoon();
+}
 
 @Injectable()
 export class StreamingApiServerService {
@@ -46,6 +53,7 @@ export class StreamingApiServerService {
 		private authenticateService: AuthenticateService,
 		private channelsService: ChannelsService,
 		private notificationService: NotificationService,
+		private apiLoggerService: ApiLoggerService,
 	) {
 	}
 
@@ -56,15 +64,29 @@ export class StreamingApiServerService {
 		});
 
 		ws.on('request', async (request) => {
-			const q = request.resourceURL.query as ParsedUrlQuery;
+			// Until the request is accepted, nothing else listens for the errors of its socket.
+			request.socket.on('error', () => {});
 
-			// TODO: トークンが間違ってるなどしてauthenticateに失敗したら
-			// コネクション切断するなりエラーメッセージ返すなりする
-			// (現状はエラーがキャッチされておらずサーバーのログに流れて邪魔なので)
-			const [user, miapp] = await this.authenticateService.authenticate(q.i as string);
+			const { i: token } = request.resourceURL.query as ParsedUrlQuery;
+			if (Array.isArray(token)) {
+				refuse(request, 400);
+				return;
+			}
+
+			const authentication = await this.authenticateService.authenticate(token ?? null).catch(err => {
+				if (err instanceof AuthenticationError) {
+					refuse(request, 403);
+				} else {
+					this.apiLoggerService.logger.error(err);
+					refuse(request, 500);
+				}
+				return null;
+			});
+			if (authentication == null) return;
+			const [user, miapp] = authentication;
 
 			if (user?.isSuspended) {
-				request.reject(400);
+				refuse(request, 400);
 				return;
 			}
 
@@ -72,11 +94,13 @@ export class StreamingApiServerService {
 			// application was granted account read access; native tokens carry the
 			// user's own authority and are not restricted here.
 			if (miapp != null && !miapp.permission.includes('read:account')) {
-				request.reject(400);
+				refuse(request, 400);
 				return;
 			}
 
 			const connection = request.accept();
+			// Accepting drops that listener, and the connection adds its own only once the handshake is written.
+			request.socket.on('error', () => {});
 
 			const ev = new EventEmitter();
 

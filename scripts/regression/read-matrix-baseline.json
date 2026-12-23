@@ -115847,6 +115847,11 @@
     "rows": "69dd69561d682d2d",
     "status": 400
   },
+  "users/followers of a host over 253 characters as anonymous flags default queries": 1,
+  "users/followers of a host over 253 characters as anonymous default": {
+    "rows": "69dd69561d682d2d",
+    "status": 400
+  },
   "users/following of fan as users:fan flags default queries": 20,
   "users/following of fan as users:fan flags default sql": [
     "SELECT \"DriveFile\".\"id\" AS \"DriveFile_id\", \"DriveFile\".\"createdAt\" AS \"DriveFile_createdAt\", \"DriveFile\".\"userId\" AS \"DriveFile_userId\", \"DriveFile\".\"userHost\" AS \"DriveFile_userHost\", \"DriveFile\".\"md5\" AS \"DriveFile_md5\", \"DriveFile\".\"name\" AS \"DriveFile_name\", \"DriveFile\".\"type\" AS \"DriveFile_type\", \"DriveFile\".\"size\" AS \"DriveFile_size\", \"DriveFile\".\"comment\" AS \"DriveFile_comment\", \"DriveFile\".\"blurhash\" AS \"DriveFile_blurhash\", \"DriveFile\".\"properties\" AS \"DriveFile_properties\", \"DriveFile\".\"storedInternal\" AS \"DriveFile_storedInternal\", \"DriveFile\".\"url\" AS \"DriveFile_url\", \"DriveFile\".\"thumbnailUrl\" AS \"DriveFile_thumbnailUrl\", \"DriveFile\".\"webpublicUrl\" AS \"DriveFile_webpublicUrl\", \"DriveFile\".\"webpublicType\" AS \"DriveFile_webpublicType\", \"DriveFile\".\"accessKey\" AS \"DriveFile_accessKey\", \"DriveFile\".\"thumbnailAccessKey\" AS \"DriveFile_thumbnailAccessKey\", \"DriveFile\".\"webpublicAccessKey\" AS \"DriveFile_webpublicAccessKey\", \"DriveFile\".\"uri\" AS \"DriveFile_uri\", \"DriveFile\".\"src\" AS \"DriveFile_src\", \"DriveFile\".\"folderId\" AS \"DriveFile_folderId\", \"DriveFile\".\"isSensitive\" AS \"DriveFile_isSensitive\", \"DriveFile\".\"maybeSensitive\" AS \"DriveFile_maybeSensitive\", \"DriveFile\".\"maybePorn\" AS \"DriveFile_maybePorn\", \"DriveFile\".\"isLink\" AS \"DriveFile_isLink\", \"DriveFile\".\"requestHeaders\" AS \"DriveFile_requestHeaders\", \"DriveFile\".\"requestIp\" AS \"DriveFile_requestIp\" FROM \"drive_file\" \"DriveFile\" WHERE ((\"DriveFile\".\"id\" = $1)) LIMIT 1",
@@ -148396,6 +148401,11 @@
   },
   "federation/show-instance of unknown.example.invalid as anonymous flags default queries": 1,
   "federation/show-instance of unknown.example.invalid as anonymous default": {
+    "rows": "74234e98afe7498f",
+    "status": 204
+  },
+  "federation/show-instance of a host over 253 characters as anonymous flags default queries": 1,
+  "federation/show-instance of a host over 253 characters as anonymous default": {
     "rows": "74234e98afe7498f",
     "status": 204
   },

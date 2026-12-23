@@ -24,6 +24,7 @@ import type { UserKeypair } from '@/models/entities/UserKeypair.js';
 import type { UsersRepository, UserProfilesRepository, NotesRepository, DriveFilesRepository, EmojisRepository, PollsRepository } from '@/models/index.js';
 import { LdSignatureService } from './LdSignatureService.js';
 import { ApMfmService } from './ApMfmService.js';
+import { isPublishedNote } from './published-note.js';
 import type { IActivity, IPost, IObject, IFlag, ILike, IActor } from './type.js';
 import type { IIdentifier } from './models/identifier.js';
 
@@ -297,7 +298,7 @@ export class ApRendererService {
 					if (inReplyToNote.uri) {
 						inReplyTo = inReplyToNote.uri;
 					} else {
-						if (dive) {
+						if (dive && isPublishedNote(inReplyToNote)) {
 							inReplyTo = await this.renderNote(inReplyToNote, false);
 						} else {
 							inReplyTo = `${this.config.url}/notes/${inReplyToNote.id}`;

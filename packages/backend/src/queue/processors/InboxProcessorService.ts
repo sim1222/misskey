@@ -15,7 +15,7 @@ import type { Instance } from '@/models/entities/Instance.js';
 import InstanceChart from '@/core/chart/charts/instance.js';
 import ApRequestChart from '@/core/chart/charts/ap-request.js';
 import FederationChart from '@/core/chart/charts/federation.js';
-import { getApId } from '@/core/remote/activitypub/type.js';
+import { getApId, type InboxActivity } from '@/core/remote/activitypub/type.js';
 import { validateActivity } from '@/core/remote/activitypub/validate-activity.js';
 import type { CacheableRemoteUser } from '@/models/entities/User.js';
 import type { UserPublickey } from '@/models/entities/UserPublickey.js';
@@ -24,15 +24,26 @@ import { StatusError } from '@/misc/status-error.js';
 import { UtilityService } from '@/core/UtilityService.js';
 import { ApPersonService } from '@/core/remote/activitypub/models/ApPersonService.js';
 import { LdSignatureService } from '@/core/remote/activitypub/LdSignatureService.js';
+import { LdWorkLimit, type LdWorkLimits } from '@/core/remote/activitypub/LdWorkLimit.js';
 import { ApInboxService } from '@/core/remote/activitypub/ApInboxService.js';
+import { LongTaskLimit } from '../LongTaskLimit.js';
 import { QueueLoggerService } from '../QueueLoggerService.js';
 import type Bull from 'bull';
 import type { DeliverJobData, InboxJobData } from '../types.js';
+
+// A post needs about 100 values, as many steps and 5,000 applied terms, with context strings of up to 70 characters.
+// One that mentions 800 users needs 4,900 values and 4,000 steps, and a poll of 800 choices 4,900 values and 11,200 steps.
+const LD_WORK_LIMITS: LdWorkLimits = {
+	values: 5000, contextString: 256, derivedCharacters: 256, appliedTerms: 500_000, copiedTerms: 4_000_000, idCharacters: 128 * 1024 * 1024,
+	pathSegments: 15_000, fetchedCharacters: 2 * 1024 * 1024,
+	quadCharacters: 8 * 1024 * 1024, canonicalizationSteps: 12_000, totalMs: 12_000,
+};
 
 // ユーザーのinboxにアクティビティが届いた時の処理
 @Injectable()
 export class InboxProcessorService {
 	private logger: Logger;
+	private ldVerifications: LongTaskLimit;
 
 	constructor(
 		@Inject(DI.config)
@@ -59,6 +70,8 @@ export class InboxProcessorService {
 		private queueLoggerService: QueueLoggerService,
 	) {
 		this.logger = this.queueLoggerService.logger.createSubLogger('inbox');
+		// Verifications that wait for a context or canonicalize for long leave half of the inbox jobs to other activities.
+		this.ldVerifications = new LongTaskLimit(Math.max(1, Math.floor((this.config.inboxJobConcurrency ?? 16) / 2)), 250);
 	}
 
 	public async process(job: Pick<Bull.Job<InboxJobData>, 'data'>): Promise<string> {
@@ -66,9 +79,8 @@ export class InboxProcessorService {
 		let activity = job.data.activity;
 
 		//#region Log
-		const info = Object.assign({}, activity) as any;
-		delete info['@context'];
-		this.logger.debug(JSON.stringify(info, null, 2));
+		// Indenting a deeply nested activity makes it thousands of times longer.
+		this.logger.debug(() => JSON.stringify({ ...activity, '@context': undefined }, null, 2));
 		//#endregion
 
 		const host = this.utilityService.toPuny(new URL(signature.keyId).hostname);
@@ -142,24 +154,12 @@ export class InboxProcessorService {
 				if (authUser.key == null) {
 					return 'skip: LD-SignatureのユーザーはpublicKeyを持っていませんでした';
 				}
+				const { keyPem } = authUser.key;
 
 				// LD-Signature検証
-				const ldSignature = this.ldSignatureService.use();
-				const proof = activity.signature;
-				const { signature: _proof, ...unsigned } = activity;
-				try {
-					const compacted = await ldSignature.compact(unsigned);
-					ldSignature.checkForForbiddenDirectives(compacted);
-					if (!validateActivity(compacted)) return 'skip: invalid compacted LD-signature activity';
-					activity = { ...compacted, signature: proof };
-					ldSignature.freeze();
-				} catch {
-					return 'skip: failed to compact LD-signature activity';
-				}
-				const verified = await ldSignature.verifyRsaSignature2017(activity, authUser.key.keyPem).catch(() => false);
-				if (!verified) {
-					return 'skip: LD-Signatureの検証に失敗しました';
-				}
+				const signed = await this.ldVerifications.run(stop => this.readSigned(activity, keyPem, stop));
+				if (typeof signed === 'string') return signed;
+				activity = signed;
 
 				// もう一度actorチェック
 				if (authUser.user.uri !== activity.actor) {
@@ -203,5 +203,33 @@ export class InboxProcessorService {
 		// アクティビティを処理
 		await this.apInboxService.performActivity(authUser.user, activity);
 		return 'ok';
+	}
+
+	/** The activity as its LD signature covers it, or why it is skipped. */
+	private async readSigned(activity: InboxActivity, keyPem: string, stop: AbortSignal): Promise<InboxActivity | string> {
+		const limit = new LdWorkLimit(LD_WORK_LIMITS, stop);
+		const ldSignature = this.ldSignatureService.use(limit);
+		const { signature: proof, ...unsigned } = activity;
+		const skip = (reason: string): string => {
+			if (limit.exceeded) this.logger.warn(`${limit.exceeded.message} activity=${activity.id}`);
+			// Fails the job, which is then retried: the document can pass once its context arrives or the server is less busy.
+			else limit.signal.throwIfAborted();
+			return `skip: ${reason}`;
+		};
+
+		let signed: InboxActivity;
+		try {
+			limit.addDocument(activity);
+			const compacted = await ldSignature.compact(unsigned);
+			ldSignature.checkForForbiddenDirectives(compacted);
+			if (!validateActivity(compacted)) return skip('invalid compacted LD-signature activity');
+			signed = { ...compacted, signature: proof };
+			ldSignature.freeze();
+		} catch {
+			return skip('failed to compact LD-signature activity');
+		}
+
+		const verified = await ldSignature.verifyRsaSignature2017(signed, keyPem).catch(() => false);
+		return verified ? signed : skip('LD-Signatureの検証に失敗しました');
 	}
 }

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LdSignatureService } from '@/core/remote/activitypub/LdSignatureService.js';
+import { LdWorkLimit } from '@/core/remote/activitypub/LdWorkLimit.js';
 import { ACTIVITY_CONTEXT } from '@/core/remote/activitypub/misc/contexts.js';
 import type { HttpRequestService } from '@/core/HttpRequestService.js';
 
@@ -158,7 +159,7 @@ const httpRequestService = {
 		throw new Error('Unexpected external context request');
 	},
 } as unknown as HttpRequestService;
-const ld = () => new LdSignatureService(httpRequestService).use();
+const ld = (limit?: LdWorkLimit) => new LdSignatureService(httpRequestService).use(limit);
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -279,6 +280,11 @@ describe('LD-signature fixed vectors', () => {
 		const { verifyData, signatureValue } = vectors()[c.name];
 		expect(verify('sha256', Buffer.from(verifyData), publicKeyPem, Buffer.from(signatureValue, 'base64'))).toBe(true);
 		expect(await ld().verifyRsaSignature2017(signedVector(c, signatureValue), publicKeyPem)).toBe(true);
+	});
+
+	it.each(signCases)('derives the same verify data for $name under a work limit', async c => {
+		const limit = new LdWorkLimit({ values: 5000, contextString: 256, derivedCharacters: 256, appliedTerms: 500_000, copiedTerms: 4_000_000, idCharacters: 128 * 1024 * 1024, pathSegments: 15_000, fetchedCharacters: 2 * 1024 * 1024, quadCharacters: 8 * 1024 * 1024, canonicalizationSteps: 12_000, totalMs: 60_000 }, new AbortController().signal);
+		expect(await ld(limit).createVerifyData(documents[c.document], options[c.options])).toBe(vectors()[c.name].verifyData);
 	});
 
 	const tampered = signCases.find(c => c.name === 'unicode note')!;

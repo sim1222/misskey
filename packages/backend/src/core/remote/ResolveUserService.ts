@@ -46,6 +46,8 @@ export class ResolveUserService {
 		}
 	
 		host = this.utilityService.toPuny(host);
+		// A host that is too long stays unconverted, and a URL parser could take it for another host.
+		if (/[^\0-\x7f]/.test(host)) throw new Error('user not found');
 	
 		if (this.config.host === host) {
 			this.logger.info(`return local user: ${usernameLower}`);

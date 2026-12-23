@@ -12,6 +12,7 @@ import { DI } from '@/di-symbols.js';
 import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import endpoints from './endpoints.js';
 import { ApiCallService } from './ApiCallService.js';
+import { removeUpload } from './remove-upload.js';
 import { SignupApiService } from './SignupApiService.js';
 import { SigninApiService } from './SigninApiService.js';
 import { GithubServerService } from './integration/GithubServerService.js';
@@ -78,6 +79,9 @@ export class ApiServerService {
 			limits: {
 				fileSize: this.config.maxFileSize ?? 262144000,
 				files: 1,
+				// An endpoint reads six short values besides the file. These together hold as much as a JSON body may.
+				fields: 16,
+				fieldSize: 65536,
 			},
 			// busboy 1.x reads header parameters without a charset, such as a raw
 			// filename, as latin1 by default; busboy 0.x read them as UTF-8.
@@ -93,7 +97,7 @@ export class ApiServerService {
 		 */
 		for (const endpoint of endpoints) {
 			if (endpoint.meta.requireFile) {
-				router.post(`/${endpoint.name}`, upload.single('file'), this.apiCallService.handleRequest.bind(this.apiCallService, endpoint, handlers[endpoint.name]));
+				router.post(`/${endpoint.name}`, upload.single('file'), removeUpload, this.apiCallService.handleRequest.bind(this.apiCallService, endpoint, handlers[endpoint.name]));
 			} else {
 				// 後方互換性のため
 				if (endpoint.name.includes('-')) {

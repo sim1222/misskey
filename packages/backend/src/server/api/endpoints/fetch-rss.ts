@@ -1,11 +1,9 @@
-import Parser from 'rss-parser';
 import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { Config } from '@/config.js';
 import { DI } from '@/di-symbols.js';
 import { HttpRequestService } from '@/core/HttpRequestService.js';
-
-const rssParser = new Parser();
+import { parseFeed } from '@/misc/parse-feed.js';
 
 export const meta = {
 	tags: ['meta'],
@@ -45,7 +43,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 
 			const text = await res.text();
 
-			return rssParser.parseString(text);
+			return parseFeed(text);
 		});
 	}
 }

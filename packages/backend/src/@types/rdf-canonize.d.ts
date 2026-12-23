@@ -3,5 +3,6 @@ declare module 'rdf-canonize' {
 		algorithm: 'URDNA2015';
 		format: 'application/n-quads';
 		maxDeepIterations: number;
+		canonicalIdMap?: Map<string, string>;
 	}): Promise<string>;
 }

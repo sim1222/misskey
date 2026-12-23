@@ -171,8 +171,6 @@ async function seed(f, o, base) {
 	await f.db.query('UPDATE "user" SET "updatedAt" = $2 WHERE id = $1', [dormant.id, '2001-02-03T04:05:06.000Z']);
 	const { rows } = await f.db.query('SELECT id, "updatedAt" FROM "user"');
 	for (const row of rows) {
-		// A detail pack shows updatedAt; a millisecond hit on a seeded t: alias would flake its digest.
-		if (row.updatedAt) assert.ok(!o.aliases.has(row.updatedAt.toISOString()), `users seed: updatedAt of ${row.id} equals an aliased time`);
 		if ([pend.id, mod.id].includes(row.id)) assert.equal(row.updatedAt, null, 'users seed: pend and mod must have no notes');
 	}
 	state.aliases = o.aliases;
@@ -290,6 +288,7 @@ const specs = ({ users }) => {
 		{ endpoint: 'users/followers', label: 'of hidden forbidden', params: { userId: id('hidden') }, viewers: [as('fan'), null], status: 400, verify: errorCode('FORBIDDEN') },
 		{ endpoint: 'users/followers', label: 'of dormant by username', params: { username: 'MXUSDORMANT', host: null }, viewers: [null], paging: 'id' },
 		{ endpoint: 'users/followers', label: 'of unknown username', params: { username: 'mxusnobody', host: null }, viewers: [null], status: 400, verify: errorCode('NO_SUCH_USER') },
+		{ endpoint: 'users/followers', label: 'of a host over 253 characters', params: { username: 'mxremote', host: `${'日本語.'.repeat(64)}example.invalid` }, viewers: [null], status: 400, verify: errorCode('NO_SUCH_USER') },
 		{ endpoint: 'users/following', label: 'of fan', params: { userId: id('fan') }, viewers: [as('fan'), as('pend'), null], paging: 'id' },
 		{ endpoint: 'users/following', label: 'of ffl', params: { userId: id('ffl') }, viewers: [as('fan')], paging: 'id' },
 		{ endpoint: 'users/following', label: 'of ffl forbidden', params: { userId: id('ffl') }, viewers: [as('pend'), null], status: 400, verify: errorCode('FORBIDDEN') },

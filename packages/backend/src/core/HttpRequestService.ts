@@ -132,6 +132,8 @@ export class HttpRequestService {
 		body?: string,
 		headers: Record<string, string>,
 		timeout?: number,
+		/** Aborts the request instead of `timeout`. */
+		signal?: AbortSignal,
 		size?: number,
 	}): Promise<Response> {
 		if (!['http:', 'https:'].includes(new globalThis.URL(args.url).protocol)) throw new Error('Unsupported outbound URL protocol');
@@ -145,7 +147,7 @@ export class HttpRequestService {
 			agent: (url) => this.getAgentByUrl(url),
 			// node-fetch 3 ignores its former `timeout` option. Preserve the
 			// existing AbortController deadline, including the legacy multiplier.
-			signal: AbortSignal.timeout(timeout * 6),
+			signal: args.signal ?? AbortSignal.timeout(timeout * 6),
 		});
 
 		if (!res.ok) {
