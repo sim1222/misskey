@@ -8,6 +8,7 @@ import type { OnApplicationShutdown } from '@nestjs/common';
 const ev = new Xev();
 
 const interval = 2000;
+const ifaceCacheTtlMs = 60_000;
 
 const roundCpu = (num: number) => Math.round(num * 1000) / 1000;
 const round = (num: number) => Math.round(num * 10) / 10;
@@ -15,9 +16,24 @@ const round = (num: number) => Math.round(num * 10) / 10;
 @Injectable()
 export class ServerStatsService implements OnApplicationShutdown {
 	private intervalId: ReturnType<typeof setInterval>;
+	private cachedIface: string | null = null;
+	private cachedIfaceAt = 0;
 
 	constructor(
 	) {
+	}
+
+	private async defaultNetworkInterface(): Promise<string> {
+		const now = Date.now();
+		if (this.cachedIface != null && now - this.cachedIfaceAt < ifaceCacheTtlMs) {
+			return this.cachedIface;
+		}
+		const iface = await si.networkInterfaceDefault();
+		if (iface) {
+			this.cachedIface = iface;
+			this.cachedIfaceAt = now;
+		}
+		return iface;
 	}
 
 	/**
@@ -33,7 +49,7 @@ export class ServerStatsService implements OnApplicationShutdown {
 		const tick = async () => {
 			const cpu = await cpuUsage();
 			const memStats = await mem();
-			const netStats = await net();
+			const netStats = await net(await this.defaultNetworkInterface());
 			const fsStats = await fs();
 
 			const stats = {
@@ -91,8 +107,7 @@ async function mem() {
 }
 
 // NETWORK STAT
-async function net() {
-	const iface = await si.networkInterfaceDefault();
+async function net(iface: string) {
 	const data = await si.networkStats(iface);
 	return data[0];
 }
