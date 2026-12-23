@@ -4762,10 +4762,10 @@ install-artifact-from-github@^1.8.1:
   resolved "https://registry.yarnpkg.com/install-artifact-from-github/-/install-artifact-from-github-1.8.1.tgz#c3f001ca8b44592fb06de592e1bb67f09b72d10e"
   integrity sha512-lV8dRlR/3i6Tk4X9agaqhMRY6ScVU3YOuKse0VRnP9+rUWfImeCjo1TeAefXEauNVF3a8QgOb6jW3CZJetVopw==
 
-ioredis@6.1.1:
-  version "6.1.1"
-  resolved "https://registry.yarnpkg.com/ioredis/-/ioredis-6.1.1.tgz#51031d821d8848dd49f2cdcd8cc4da5c1a064663"
-  integrity sha512-aLLXoW/hhTysX3B2DFhVRZSaJ2J58xWDh7Z96Eyvph8sYQI7TBTzQ2emR7dqdHO+2+JpfVJut5zaXHYFJQRhVQ==
+ioredis@6.2.0:
+  version "6.2.0"
+  resolved "https://registry.yarnpkg.com/ioredis/-/ioredis-6.2.0.tgz#50862664c7532e7f4a1d2c9768785152884098ec"
+  integrity sha512-83CkI1bvtxX/Cw02kXUpLe4vrc5UX1N4q3iQawwXTiM2/+G0zSzkvUrTxn8fW4dCuWe5yDOd/HoYfmGLtk4Nfg==
   dependencies:
     "@ioredis/commands" "2.4.0"
     debug "4.4.3"
