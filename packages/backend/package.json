@@ -17,8 +17,8 @@
 		"summaly/koa": "2.16.4"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "3.1189.0",
-		"@aws-sdk/lib-storage": "3.1189.0",
+		"@aws-sdk/client-s3": "3.1193.0",
+		"@aws-sdk/lib-storage": "3.1193.0",
 		"@bull-board/api": "9.14.0",
 		"@bull-board/koa": "9.14.0",
 		"@discordapp/twemoji": "17.0.3",
