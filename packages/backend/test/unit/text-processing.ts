@@ -22,6 +22,66 @@ describe('normalizeForSearch', () => {
 	});
 });
 
+// The client reads the same text with its own build of the parser. When the two disagree, a note notifies,
+// links and shows custom emojis differently from what its author saw, so these readings must not drift.
+describe('note text syntax', () => {
+	type Reading = string | [type: string, value: string | null];
+	const read = (text: string): Reading[] => mfm.parse(text).map((node): Reading => {
+		switch (node.type) {
+			case 'text': return node.props.text;
+			case 'emojiCode': return ['emojiCode', node.props.name];
+			case 'unicodeEmoji': return ['unicodeEmoji', node.props.emoji];
+			case 'mention': return ['mention', node.props.acct];
+			case 'hashtag': return ['hashtag', node.props.hashtag];
+			case 'url': return ['url', node.props.url];
+			case 'search': return ['search', node.props.query];
+			default: return [node.type, null];
+		}
+	});
+
+	it.each<[string, Reading[]]>([
+		[':cat:', [['emojiCode', 'cat']]],
+		[':cat: hello', [['emojiCode', 'cat'], ' hello']],
+		[':cat:hello', [['emojiCode', 'cat'], 'hello']],
+		[':cat:123', [['emojiCode', 'cat'], '123']],
+		['hello:cat:', ['hello', ['emojiCode', 'cat']]],
+		['v:arrow:v', ['v', ['emojiCode', 'arrow'], 'v']],
+		['猫:cat:です', ['猫', ['emojiCode', 'cat'], 'です']],
+		[':cat::dog:', [['emojiCode', 'cat'], ['emojiCode', 'dog']]],
+		[':cat:cat:', [['emojiCode', 'cat'], 'cat:']],
+		['12:30:45', ['12', ['emojiCode', '30'], '45']],
+	])('reads the colon codes of %j', (text, expected) => {
+		expect(read(text)).toEqual(expected);
+	});
+
+	it.each<[string, Reading[]]>([
+		['@alice.', [['mention', '@alice'], '.']],
+		['@alice.@bob', [['mention', '@alice'], '.', ['mention', '@bob']]],
+		['@alice.b', [['mention', '@alice'], '.b']],
+		['@a.b@example.com', [['mention', '@a'], '.b@example.com']],
+		['@alice@example.com.', [['mention', '@alice@example.com'], '.']],
+		['@alice.https://example.com', [['mention', '@alice'], '.', ['url', 'https://example.com']]],
+		['a@example.com', ['a@example.com']],
+	])('reads the mentions of %j', (text, expected) => {
+		expect(read(text)).toEqual(expected);
+	});
+
+	it.each<[string, Reading[]]>([
+		['\u{1F36E}', [['unicodeEmoji', '\u{1F36E}']]],
+		['\u{1F468}\u200D\u{1F469}\u200D\u{1F467}', [['unicodeEmoji', '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}']]],
+		['\u2764\uFE0F', [['unicodeEmoji', '\u2764\uFE0F']]],
+		['\u{1FAE8}', ['\u{1FAE8}']],
+	])('reads the unicode emojis of %j', (text, expected) => {
+		expect(read(text)).toEqual(expected);
+	});
+
+	it.each([
+		':cat:hello', '@a.b@example.com', '@alice.@bob', '猫:cat:です **b** $[x2 a] `c`', '<center>\na\n</center>', '> q\na',
+	])('writes %j back unchanged', text => {
+		expect(mfm.toString(mfm.parse(text))).toBe(text);
+	});
+});
+
 describe('extractHashtags', () => {
 	it('removes exact duplicates but keeps different letter cases', () => {
 		expect(extractHashtags(mfm.parse('#a #a #A'))).toEqual(['a', 'A']);
