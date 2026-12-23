@@ -8,8 +8,9 @@ import { assertion, attestationKey, credential, registration } from '../webauthn
  * against the rate limit, password and TOTP code combinations, the TOTP steps
  * signin and i/2fa/done take, security keys registered with packed and
  * fido-u2f attestations (with each refusal on the way) and used to sign in,
- * and the rate limits of request-reset-password (per IPv4 address and per
- * IPv6 /64) and notes/reactions/delete (per user, three seconds apart).
+ * the keys signin takes for a user, and the rate limits of
+ * request-reset-password (per IPv4 address and per IPv6 /64) and
+ * notes/reactions/delete (per user, three seconds apart).
  *
  * TOTP codes come from totp.mjs, not from the library the application checks
  * them with; each set of codes is sent within one 30-second step and gets a
@@ -304,6 +305,44 @@ export default {
 					},
 					challengesLeft: await count(ctx, 'attestation_challenge WHERE "userId" = $1 AND NOT "registrationChallenge"', [user.id]),
 				};
+			},
+		}, {
+			name: 'signin takes a security key registered by the same user',
+			run: async () => {
+				const register = async (name, seed) => {
+					const owner = await ctx.signup(name);
+					await enableTotp(ctx, owner);
+					const { challengeId, challenge } = await ctx.tools.call('i/2fa/register-key', { password: owner.password }, owner);
+					ctx.alias(challengeId, `si:key-challenge/${name}`);
+					ctx.alias(challenge, `si:key-challenge/${name}:value`);
+					const key = credential(seed);
+					ctx.alias(key.id.toString('hex'), `si:key/${name}`);
+					await ctx.tools.call('i/2fa/key-done', { password: owner.password, name: 'wm si owner', challengeId, ...registration({ rpId, origin: ctx.f.base, challenge, credential: key }) }, owner);
+					return { user: owner, key };
+				};
+				const first = await register('sikeyfirst', 'wm-signin-first');
+				const second = await register('sikeysecond', 'wm-signin-second');
+				const { username, password } = first.user;
+				let challenges = 0;
+				const withKey = async (key, sent) => {
+					const response = await ctx.call('signin', { username, password: sent }, null, { headers: forwardedFor(freshAddress()) });
+					if (response.status !== 200) return { challenge: outcome(response, ctx) };
+					const { challenge, challengeId } = response.body;
+					const label = `si:owner-challenge/${++challenges}`;
+					ctx.alias(challengeId, label);
+					ctx.alias(challenge, `${label}:value`);
+					return signin(ctx, first.user, { username, password: sent, challengeId, ...assertion({ rpId, origin: ctx.f.base, challenge, credential: key }) });
+				};
+				const attempts = async sent => ({
+					ownKey: await withKey(first.key, sent),
+					otherKey: await withKey(second.key, sent),
+					unregisteredKey: await withKey(credential('wm-signin-owner-unregistered'), sent),
+				});
+				const secondFactor = await attempts(password);
+				await ctx.tools.call('i/2fa/password-less', { value: true }, first.user);
+				const passwordLess = await attempts('wrong');
+				for (const { otherKey, unregisteredKey } of [secondFactor, passwordLess]) assert.deepEqual(otherKey, unregisteredKey);
+				return { secondFactor, passwordLess };
 			},
 		}, {
 			name: 'request-reset-password rate limit per IPv4 address and per IPv6 /64',

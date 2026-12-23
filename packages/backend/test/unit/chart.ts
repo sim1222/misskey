@@ -517,6 +517,46 @@ describe('Chart', () => {
 			assert.deepStrictEqual(await testUniqueChart.getChart('day', 1, null), { foo: [2] });
 		});
 
+		describe('Items with any characters', () => {
+			const items = [
+				'a\'b', 'a\'\'b', '\'', 'a"b', '"', 'a\\b', '\\', 'a\\\'b', 'a{b}', '{}', 'a,b', ',', '"},{"',
+				'NULL', '', ' a b ', 'a:id', ':id', 'a::text', '$1', '%_', '日本語', '🍣', 'a\nb',
+			];
+
+			it('Stores each of them as one item', async () => {
+				for (const item of items) await testUniqueChart.uniqueIncrement(item);
+				await testUniqueChart.save();
+				// The stored items must be recognized when they come again.
+				for (const item of [...items, 'last']) await testUniqueChart.uniqueIncrement(item);
+				await testUniqueChart.save();
+
+				for (const [entity, span] of [[TestUniqueChartEntity.hour, 'hour'], [TestUniqueChartEntity.day, 'day']] as const) {
+					assert.deepStrictEqual(await storedItems(entity), [[...items, 'last']]);
+					assert.deepStrictEqual(await testUniqueChart.getChart(span, 1, null), { foo: [items.length + 1] });
+				}
+			});
+
+			it.each(items)('Stores %j on its own', async item => {
+				await testUniqueChart.uniqueIncrement(item);
+				await testUniqueChart.save();
+
+				assert.deepStrictEqual(await storedItems(TestUniqueChartEntity.hour), [[item]]);
+				assert.deepStrictEqual(await storedItems(TestUniqueChartEntity.day), [[item]]);
+			});
+
+			it('Keeps the items of two counters apart', async () => {
+				for (const item of items) await testIntersectionChart.addA(item);
+				for (const item of ['only b', ...items.slice(0, 5)]) await testIntersectionChart.addB(item);
+				await testIntersectionChart.save();
+
+				for (const [entity, span] of [[TestIntersectionChartEntity.hour, 'hour'], [TestIntersectionChartEntity.day, 'day']] as const) {
+					assert.deepStrictEqual(await storedItems(entity, 'unique_temp___a'), [items]);
+					assert.deepStrictEqual(await storedItems(entity, 'unique_temp___b'), [['only b', ...items.slice(0, 5)]]);
+					assert.deepStrictEqual(await testIntersectionChart.getChart(span, 1, null), { a: [items.length], b: [6], aAndB: [5] });
+				}
+			});
+		});
+
 		describe('Intersection', () => {
 			it('条件が満たされていない場合はカウントされない', async () => {
 				await testIntersectionChart.addA('alice');
