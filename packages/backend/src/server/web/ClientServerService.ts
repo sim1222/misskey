@@ -9,7 +9,6 @@ import Router from '@koa/router';
 import { send } from '@koa/send';
 import favicon from 'koa-favicon';
 import views from '@ladjs/koa-views';
-import sharp from 'sharp';
 import { createBullBoard } from '@bull-board/api';
 import { BullAdapter } from '@bull-board/api/bullAdapter';
 import { KoaAdapter } from '@bull-board/koa';
@@ -30,6 +29,7 @@ import { ChannelEntityService } from '@/core/entities/ChannelEntityService.js';
 import type { ChannelsRepository, ClipsRepository, GalleryPostsRepository, NotesRepository, PagesRepository, UserProfilesRepository, UsersRepository } from '@/models/index.js';
 import { FeedService } from './FeedService.js';
 import { UrlPreviewService } from './UrlPreviewService.js';
+import { createBoundedAsyncCache, renderTwemojiBadge } from './twemoji-badge.js';
 
 const _filename = fileURLToPath(import.meta.url);
 const _dirname = dirname(_filename);
@@ -42,6 +42,8 @@ const swAssets = `${_dirname}/../../../../../built/_sw_dist_/`;
 
 @Injectable()
 export class ClientServerService {
+	private readonly twemojiBadgeCache = createBoundedAsyncCache<Buffer>(512);
+
 	constructor(
 		@Inject(DI.config)
 		private config: Config,
@@ -184,6 +186,7 @@ export class ClientServerService {
 		app.use(views(_dirname + '/views', {
 			extension: 'pug',
 			options: {
+				cache: true,
 				version: this.config.version,
 				getClientEntry: () => process.env.NODE_ENV === 'production' ?
 					this.config.clientEntry :
@@ -259,34 +262,10 @@ export class ClientServerService {
 				return;
 			}
 
-			const mask = await sharp(
-				`${_dirname}/../../../node_modules/@discordapp/twemoji/dist/svg/${path.replace('.png', '')}.svg`,
-				{ density: 1000 },
-			)
-				.resize(488, 488)
-				.greyscale()
-				.normalise()
-				.linear(1.75, -(128 * 1.75) + 128) // 1.75x contrast
-				.flatten({ background: '#000' })
-				.extend({
-					top: 12,
-					bottom: 12,
-					left: 12,
-					right: 12,
-					background: '#000',
-				})
-				.toColorspace('b-w')
-				.png()
-				.toBuffer();
-
-			const buffer = await sharp({
-				create: { width: 512, height: 512, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
-			})
-				.pipelineColorspace('b-w')
-				.boolean(mask, 'eor')
-				.resize(96, 96)
-				.png()
-				.toBuffer();
+			const buffer = await this.twemojiBadgeCache.getOrCreate(
+				path,
+				() => renderTwemojiBadge(`${_dirname}/../../../node_modules/@discordapp/twemoji/dist/svg`, path),
+			);
 
 			ctx.set('Content-Security-Policy', 'default-src \'none\'; style-src \'unsafe-inline\'');
 			ctx.set('Cache-Control', 'max-age=2592000');
