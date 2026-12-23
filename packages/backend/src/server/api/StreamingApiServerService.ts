@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import * as websocket from 'websocket';
 import { DI } from '@/di-symbols.js';
@@ -12,6 +12,7 @@ import { AuthenticateService, AuthenticationError } from './AuthenticateService.
 import { ApiLoggerService } from './ApiLoggerService.js';
 import MainStreamConnection from './stream/index.js';
 import { ChannelsService } from './stream/ChannelsService.js';
+import { StreamRedisDispatcher } from './stream/StreamRedisDispatcher.js';
 import type { ParsedUrlQuery } from 'querystring';
 import type * as http from 'node:http';
 
@@ -22,7 +23,12 @@ function refuse(request: websocket.request, status: number): void {
 }
 
 @Injectable()
-export class StreamingApiServerService {
+export class StreamingApiServerService implements OnApplicationShutdown {
+	private readonly dispatcher = new StreamRedisDispatcher();
+	private readonly onRedisMessage = (_: string, data: string): void => {
+		this.dispatcher.dispatch(data);
+	};
+
 	constructor(
 		@Inject(DI.config)
 		private config: Config,
@@ -55,6 +61,11 @@ export class StreamingApiServerService {
 		private notificationService: NotificationService,
 		private apiLoggerService: ApiLoggerService,
 	) {
+		this.redisSubscriber.on('message', this.onRedisMessage);
+	}
+
+	public onApplicationShutdown() {
+		this.redisSubscriber.off('message', this.onRedisMessage);
 	}
 
 	public attachStreamingApi(server: http.Server) {
@@ -103,13 +114,7 @@ export class StreamingApiServerService {
 			request.socket.on('error', () => {});
 
 			const ev = new EventEmitter();
-
-			async function onRedisMessage(_: string, data: string): Promise<void> {
-				const parsed = JSON.parse(data);
-				ev.emit(parsed.channel, parsed.message);
-			}
-
-			this.redisSubscriber.on('message', onRedisMessage);
+			const unregister = this.dispatcher.register(ev);
 
 			const main = new MainStreamConnection(
 				this.followingsRepository,
@@ -136,9 +141,9 @@ export class StreamingApiServerService {
 			}
 
 			connection.once('close', () => {
+				unregister();
 				ev.removeAllListeners();
 				main.dispose();
-				this.redisSubscriber.off('message', onRedisMessage);
 				if (intervalId) clearInterval(intervalId);
 			});
 
