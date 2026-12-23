@@ -63,7 +63,7 @@
 	},
 	"devDependencies": {
 		"@types/gulp": "4.0.18",
-		"@typescript-eslint/parser": "8.75.0",
+		"@typescript-eslint/parser": "8.76.0",
 		"cross-env": "10.1.0",
 		"cypress": "16.5.1",
 		"playwright-core": "1.66.0",
