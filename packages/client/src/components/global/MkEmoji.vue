@@ -11,7 +11,7 @@ import { computed } from 'vue';
 import { getStaticImageUrl } from '@/scripts/get-static-image-url';
 import { char2filePath } from '@/scripts/twemoji-base';
 import { defaultStore } from '@/store';
-import { instance } from '@/instance';
+import { emojisByName } from '@/instance';
 
 const props = defineProps<{
 	emoji: string;
@@ -24,8 +24,14 @@ const props = defineProps<{
 const isCustom = computed(() => props.emoji.startsWith(':'));
 const char = computed(() => isCustom.value ? null : props.emoji);
 const useOsNativeEmojis = computed(() => defaultStore.state.useOsNativeEmojis && !props.isReaction);
-const ce = computed(() => props.customEmojis ?? instance.emojis ?? []);
-const customEmoji = computed(() => isCustom.value ? ce.value.find(x => x.name === props.emoji.substr(1, props.emoji.length - 2)) : null);
+const customEmoji = computed(() => {
+	if (!isCustom.value) return null;
+	const name = props.emoji.slice(1, -1);
+	if (props.customEmojis != null) {
+		return props.customEmojis.find(x => x.name === name);
+	}
+	return emojisByName.value.get(name);
+});
 const imageSrc = defaultStore.state.disableShowingAnimatedImages
 	? getStaticImageUrl(customEmoji.value?.url)
 	: customEmoji.value?.url;
@@ -36,8 +42,6 @@ const url = char.value ?
 		defaultStore.state.mediaProxy + '?url=' + imageSrc
 		:
 		imageSrc;
-console.log(imageSrc);
-console.log(url);
 
 const alt = computed(() => customEmoji.value ? `:${customEmoji.value.name}:` : char.value);
 </script>

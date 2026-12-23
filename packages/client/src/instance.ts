@@ -22,6 +22,15 @@ export async function fetchInstance() {
 	localStorage.setItem('instance', JSON.stringify(instance));
 }
 
+export const emojisByName = computed(() => {
+	const map = new Map<string, NonNullable<Misskey.entities.InstanceMetadata['emojis']>[number]>();
+	if (instance.emojis == null) return map;
+	for (const emoji of instance.emojis) {
+		if (!map.has(emoji.name)) map.set(emoji.name, emoji);
+	}
+	return map;
+});
+
 export const emojiCategories = computed(() => {
 	if (instance.emojis == null) return [];
 	const categories = new Set<string | null>();
