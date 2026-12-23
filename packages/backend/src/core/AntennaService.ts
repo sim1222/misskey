@@ -15,6 +15,15 @@ import type { MutingsRepository, BlockingsRepository, NotesRepository, AntennaNo
 import { UtilityService } from './UtilityService.js';
 import type { OnApplicationShutdown } from '@nestjs/common';
 
+export type AntennaCheckContext = {
+	listUsers: Map<string, Set<User['id']>>;
+	groupUsers: Map<string, Set<User['id']>>;
+};
+
+function hasUser(users: User['id'][] | ReadonlySet<User['id']>, id: User['id']): boolean {
+	return Array.isArray(users) ? users.includes(id) : users.has(id);
+}
+
 @Injectable()
 export class AntennaService implements OnApplicationShutdown {
 	private antennasFetched: boolean;
@@ -132,9 +141,56 @@ export class AntennaService implements OnApplicationShutdown {
 	// NOTE: フォローしているユーザーのノート、リストのユーザーのノート、グループのユーザーのノート指定はパフォーマンス上の理由で無効になっている
 
 	/**
+	 * Preload list and group memberships once before checking a batch of antennas.
+	 */
+	public async createCheckContext(antennas: Antenna[]): Promise<AntennaCheckContext> {
+		const listUsers = new Map<string, Set<User['id']>>();
+		const groupUsers = new Map<string, Set<User['id']>>();
+
+		const listIds = new Set<string>();
+		const groupJoiningIds = new Set<string>();
+		for (const antenna of antennas) {
+			if (antenna.src === 'list' && antenna.userListId != null) {
+				listIds.add(antenna.userListId);
+			} else if (antenna.src === 'group' && antenna.userGroupJoiningId != null) {
+				groupJoiningIds.add(antenna.userGroupJoiningId);
+			}
+		}
+
+		if (listIds.size > 0) {
+			for (const listId of listIds) listUsers.set(listId, new Set());
+			const rows = await this.userListJoiningsRepository.find({
+				where: { userListId: In([...listIds]) },
+				select: { userListId: true, userId: true },
+			});
+			for (const row of rows) listUsers.get(row.userListId)!.add(row.userId);
+		}
+
+		if (groupJoiningIds.size > 0) {
+			const joinings = await this.userGroupJoiningsRepository.find({
+				where: { id: In([...groupJoiningIds]) },
+				select: { id: true, userGroupId: true },
+			});
+			const groupIds = new Set(joinings.map(j => j.userGroupId));
+			if (groupIds.size > 0) {
+				const membersByGroup = new Map<string, Set<User['id']>>();
+				for (const groupId of groupIds) membersByGroup.set(groupId, new Set());
+				const members = await this.userGroupJoiningsRepository.find({
+					where: { userGroupId: In([...groupIds]) },
+					select: { userGroupId: true, userId: true },
+				});
+				for (const member of members) membersByGroup.get(member.userGroupId)!.add(member.userId);
+				for (const joining of joinings) groupUsers.set(joining.id, membersByGroup.get(joining.userGroupId)!);
+			}
+		}
+
+		return { listUsers, groupUsers };
+	}
+
+	/**
 	 * noteUserFollowers / antennaUserFollowing はどちらか一方が指定されていればよい
 	 */
-	public async checkHitAntenna(antenna: Antenna, note: (Note | Packed<'Note'>), noteUser: { id: User['id']; username: string; host: string | null; }, noteUserFollowers?: User['id'][], antennaUserFollowing?: User['id'][]): Promise<boolean> {
+	public async checkHitAntenna(antenna: Antenna, note: (Note | Packed<'Note'>), noteUser: { id: User['id']; username: string; host: string | null; }, noteUserFollowers?: User['id'][], antennaUserFollowing?: User['id'][] | ReadonlySet<User['id']>, context?: AntennaCheckContext): Promise<boolean> {
 		if (note.visibility === 'specified') return false;
 	
 		// アンテナ作成者がノート作成者にブロックされていたらスキップ
@@ -143,28 +199,38 @@ export class AntennaService implements OnApplicationShutdown {
 	
 		if (note.visibility === 'followers') {
 			if (noteUserFollowers && !noteUserFollowers.includes(antenna.userId)) return false;
-			if (antennaUserFollowing && !antennaUserFollowing.includes(note.userId)) return false;
+			if (antennaUserFollowing && !hasUser(antennaUserFollowing, note.userId)) return false;
 		}
 	
 		if (!antenna.withReplies && note.replyId != null) return false;
 	
 		if (antenna.src === 'home') {
 			if (noteUserFollowers && !noteUserFollowers.includes(antenna.userId)) return false;
-			if (antennaUserFollowing && !antennaUserFollowing.includes(note.userId)) return false;
+			if (antennaUserFollowing && !hasUser(antennaUserFollowing, note.userId)) return false;
 		} else if (antenna.src === 'list') {
-			const listUsers = (await this.userListJoiningsRepository.findBy({
-				userListId: antenna.userListId!,
-			})).map(x => x.userId);
-	
-			if (!listUsers.includes(note.userId)) return false;
+			const cached = context?.listUsers.get(antenna.userListId!);
+			if (cached) {
+				if (!cached.has(note.userId)) return false;
+			} else {
+				const listUsers = (await this.userListJoiningsRepository.findBy({
+					userListId: antenna.userListId!,
+				})).map(x => x.userId);
+
+				if (!listUsers.includes(note.userId)) return false;
+			}
 		} else if (antenna.src === 'group') {
-			const joining = await this.userGroupJoiningsRepository.findOneByOrFail({ id: antenna.userGroupJoiningId! });
-	
-			const groupUsers = (await this.userGroupJoiningsRepository.findBy({
-				userGroupId: joining.userGroupId,
-			})).map(x => x.userId);
-	
-			if (!groupUsers.includes(note.userId)) return false;
+			const cached = context?.groupUsers.get(antenna.userGroupJoiningId!);
+			if (cached) {
+				if (!cached.has(note.userId)) return false;
+			} else {
+				const joining = await this.userGroupJoiningsRepository.findOneByOrFail({ id: antenna.userGroupJoiningId! });
+
+				const groupUsers = (await this.userGroupJoiningsRepository.findBy({
+					userGroupId: joining.userGroupId,
+				})).map(x => x.userId);
+
+				if (!groupUsers.includes(note.userId)) return false;
+			}
 		} else if (antenna.src === 'users') {
 			const accts = antenna.users.map(x => {
 				const { username, host } = Acct.parse(x);
@@ -216,6 +282,17 @@ export class AntennaService implements OnApplicationShutdown {
 		// TODO: eval expression
 	
 		return true;
+	}
+
+	/** Return the subset of antenna IDs that still have at least one unread note. */
+	public async findUnreadAntennaIds(antennaIds: Antenna['id'][]): Promise<Set<Antenna['id']>> {
+		if (antennaIds.length === 0) return new Set();
+		const rows = await this.antennaNotesRepository.createQueryBuilder('antenna_note')
+			.select('DISTINCT antenna_note.antennaId', 'antennaId')
+			.where('antenna_note.antennaId IN (:...antennaIds)', { antennaIds })
+			.andWhere('antenna_note.read = false')
+			.getRawMany<{ antennaId: Antenna['id'] }>();
+		return new Set(rows.map(r => r.antennaId));
 	}
 
 	/** Whether any of the antennas has a note its owner has not read. */

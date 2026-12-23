@@ -329,4 +329,53 @@ describe('NoteReadService.read', () => {
 		expect(harness.noteUnreadsRepository.delete).toHaveBeenCalledTimes(1);
 		harness.antennaHarness.service.onApplicationShutdown();
 	});
+
+	it('covers batched antenna context hits, misses, and fallback paths', async () => {
+		const harness = createAntennaHarness({
+			listJoinings: [{ userListId: 'list1', userId: 'u-listed' }],
+			groupJoinings: [
+				{ id: 'gj-owner', userGroupId: 'g1', userId: 'owner' },
+				{ id: 'gj-member', userGroupId: 'g1', userId: 'u-grouped' },
+			],
+		});
+		const userOf = (id: string) => ({ id, username: id, host: null });
+		const antennas = [
+			makeAntenna({ id: 'a-list', userId: 'owner', src: 'list', userListId: 'list1' }),
+			makeAntenna({ id: 'a-list-null', userId: 'owner', src: 'list', userListId: null }),
+			makeAntenna({ id: 'a-group', userId: 'owner', src: 'group', userGroupJoiningId: 'gj-owner' }),
+			makeAntenna({ id: 'a-group-miss', userId: 'owner', src: 'group', userGroupJoiningId: 'gj-missing' }),
+			makeAntenna({ id: 'a-group-null', userId: 'owner', src: 'group', userGroupJoiningId: null }),
+			makeAntenna({ id: 'a-all', userId: 'owner', src: 'all' }),
+		];
+
+		const context = await harness.service.createCheckContext(antennas);
+		expect(harness.userListJoiningsRepository.find).toHaveBeenCalledTimes(1);
+		expect(harness.userGroupJoiningsRepository.find).toHaveBeenCalledTimes(2);
+
+		// Uses preloaded Sets without querying findBy or findOneByOrFail
+		expect(await harness.service.checkHitAntenna(antennas[0], makeNote({ id: 'n1', userId: 'u-listed' }), userOf('u-listed'), undefined, new Set(['u-listed']), context)).toBe(true);
+		expect(await harness.service.checkHitAntenna(antennas[0], makeNote({ id: 'n2', userId: 'u-other' }), userOf('u-other'), undefined, new Set(), context)).toBe(false);
+		expect(await harness.service.checkHitAntenna(antennas[2], makeNote({ id: 'n3', userId: 'u-grouped' }), userOf('u-grouped'), undefined, new Set(), context)).toBe(true);
+		expect(await harness.service.checkHitAntenna(antennas[2], makeNote({ id: 'n4', userId: 'u-other' }), userOf('u-other'), undefined, new Set(), context)).toBe(false);
+		expect(harness.userListJoiningsRepository.findBy).not.toHaveBeenCalled();
+		expect(harness.userGroupJoiningsRepository.findBy).not.toHaveBeenCalled();
+
+		// Missing group joining stays absent from context and preserves throw semantics
+		await expect(harness.service.checkHitAntenna(antennas[3], makeNote({ id: 'n5', userId: 'u1' }), userOf('u1'), undefined, new Set(), context)).rejects.toThrow('Missing userGroupJoining gj-missing');
+
+		// Context with only missing group joining skips second group membership query
+		const missingOnlyContext = await harness.service.createCheckContext([antennas[3]]);
+		expect(missingOnlyContext.groupUsers.size).toBe(0);
+
+		// Empty unread lookup returns empty set without querying
+		expect(await harness.service.findUnreadAntennaIds([])).toEqual(new Set());
+		expect(harness.antennaNotesRepository.createQueryBuilder).not.toHaveBeenCalled();
+
+		// Set-based antennaUserFollowing for home and followers visibility
+		const home = makeAntenna({ id: 'a-home', userId: 'owner', src: 'home' });
+		expect(await harness.service.checkHitAntenna(home, makeNote({ id: 'n6', userId: 'u1', visibility: 'followers' }), userOf('u1'), undefined, new Set(['u1']))).toBe(true);
+		expect(await harness.service.checkHitAntenna(home, makeNote({ id: 'n7', userId: 'u2', visibility: 'followers' }), userOf('u2'), undefined, new Set(['u1']))).toBe(false);
+
+		harness.service.onApplicationShutdown();
+	});
 });

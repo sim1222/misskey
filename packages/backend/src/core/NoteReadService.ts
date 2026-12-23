@@ -102,20 +102,25 @@ export class NoteReadService {
 			followingChannels: Set<Channel['id']>;
 		},
 	): Promise<void> {
-		const following = info?.following ? info.following : new Set<string>((await this.followingsRepository.find({
-			where: {
-				followerId: userId,
-			},
-			select: { followeeId: true },
-		})).map(x => x.followeeId));
-		const followingChannels = info?.followingChannels ? info.followingChannels : new Set<string>((await this.channelFollowingsRepository.find({
-			where: {
-				followerId: userId,
-			},
-			select: { followeeId: true },
-		})).map(x => x.followeeId));
-	
+		if (notes.length === 0) return;
+
 		const myAntennas = (await this.antennaService.getAntennas()).filter(a => a.userId === userId);
+		const needsFollowing = myAntennas.length > 0 && notes.some(n => n.user != null);
+		const following = info?.following ?? (needsFollowing ? new Set<string>((await this.followingsRepository.find({
+			where: {
+				followerId: userId,
+			},
+			select: { followeeId: true },
+		})).map(x => x.followeeId)) : new Set<string>());
+		const needsFollowingChannels = notes.some(n => n.channelId != null);
+		const followingChannels = info?.followingChannels ?? (needsFollowingChannels ? new Set<string>((await this.channelFollowingsRepository.find({
+			where: {
+				followerId: userId,
+			},
+			select: { followeeId: true },
+		})).map(x => x.followeeId)) : new Set<string>());
+		const antennaContext = myAntennas.length > 0 ? await this.antennaService.createCheckContext(myAntennas) : undefined;
+
 		const readMentions: (Note | Packed<'Note'>)[] = [];
 		const readSpecifiedNotes: (Note | Packed<'Note'>)[] = [];
 		const readChannelNotes: (Note | Packed<'Note'>)[] = [];
@@ -134,8 +139,9 @@ export class NoteReadService {
 	
 			if (note.user != null) { // たぶんnullになることは無いはずだけど一応
 				for (const antenna of myAntennas) {
-					if (await this.antennaService.checkHitAntenna(antenna, note, note.user, undefined, Array.from(following))) {
+					if (await this.antennaService.checkHitAntenna(antenna, note, note.user, undefined, following, antennaContext)) {
 						readAntennaNotes.push(note);
+						break;
 					}
 				}
 			}
@@ -186,16 +192,17 @@ export class NoteReadService {
 		}
 	
 		if (readAntennaNotes.length > 0) {
+			const myAntennaIds = myAntennas.map(a => a.id);
 			await this.antennaNotesRepository.update({
-				antennaId: In(myAntennas.map(a => a.id)),
+				antennaId: In(myAntennaIds),
 				noteId: In(readAntennaNotes.map(n => n.id)),
 			}, {
 				read: true,
 			});
-	
-			// TODO: まとめてクエリしたい
+
+			const unreadAntennaIds = await this.antennaService.findUnreadAntennaIds(myAntennaIds);
 			for (const antenna of myAntennas) {
-				if (!await this.antennaService.hasUnreadNote([antenna.id])) {
+				if (!unreadAntennaIds.has(antenna.id)) {
 					this.globalEventServie.publishMainStream(userId, 'readAntenna', antenna);
 				}
 			}
