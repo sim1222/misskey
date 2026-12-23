@@ -90,10 +90,6 @@ import type { BlockDraft } from '@/scripts/hpml/block';
 import type { Variable } from '@/scripts/hpml/expr';
 import type { entities } from '@/misskey';
 import { defineAsyncComponent, computed, provide, watch, ref } from 'vue';
-import 'prismjs';
-
-import 'prismjs/components/prism-clike';
-import 'prismjs/components/prism-javascript';
 import 'prismjs/themes/prism-okaidia.css';
 import 'vue-prism-editor/dist/prismeditor.min.css';
 import { v4 as uuid } from 'uuid';
