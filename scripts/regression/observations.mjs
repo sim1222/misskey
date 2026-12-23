@@ -31,6 +31,8 @@ export function normalizeHashedAssets(value) {
 	return value;
 }
 
+const timestamp = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
+
 export class Observations {
 	/**
 	 * `settle` runs after every request and before the call returns. v12
@@ -69,13 +71,15 @@ export class Observations {
 	normalize(value, key = '') {
 		if (value instanceof Date) return '<timestamp>';
 		if (typeof value === 'string') {
+			// These are written within milliseconds of an aliased createdAt, so an equal time means nothing.
+			if (['updatedAt', 'lastFetchedAt'].includes(key) && timestamp.test(value)) return '<timestamp>';
 			if (this.aliases.has(value)) return this.aliases.get(value);
 			if (key === 'qr' && value.startsWith('data:image/png;base64,')) return '<generated-authenticator-qr>';
 			if (['token', 'i', 'password', 'publicKey', 'publicKeyPem', 'privateKey', 'secret', 'salt', 'accessToken', 'hash', 'accessKey', 'thumbnailAccessKey', 'webpublicAccessKey'].includes(key) && value.length) {
 				this.alias(value, 'generated-secret');
 				return '<generated-secret>';
 			}
-			if (/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)) return '<timestamp>';
+			if (timestamp.test(value)) return '<timestamp>';
 			if ((key === 'id' || key.endsWith('Id')) && /^[a-z0-9]{10,24}$/.test(value)) {
 				this.alias(value, `id-${this.aliases.size}`);
 				return this.aliases.get(value);

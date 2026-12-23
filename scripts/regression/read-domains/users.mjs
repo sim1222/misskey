@@ -171,8 +171,6 @@ async function seed(f, o, base) {
 	await f.db.query('UPDATE "user" SET "updatedAt" = $2 WHERE id = $1', [dormant.id, '2001-02-03T04:05:06.000Z']);
 	const { rows } = await f.db.query('SELECT id, "updatedAt" FROM "user"');
 	for (const row of rows) {
-		// A detail pack shows updatedAt; a millisecond hit on a seeded t: alias would flake its digest.
-		if (row.updatedAt) assert.ok(!o.aliases.has(row.updatedAt.toISOString()), `users seed: updatedAt of ${row.id} equals an aliased time`);
 		if ([pend.id, mod.id].includes(row.id)) assert.equal(row.updatedAt, null, 'users seed: pend and mod must have no notes');
 	}
 	state.aliases = o.aliases;
