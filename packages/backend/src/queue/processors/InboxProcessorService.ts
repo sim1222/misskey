@@ -79,9 +79,8 @@ export class InboxProcessorService {
 		let activity = job.data.activity;
 
 		//#region Log
-		const info = Object.assign({}, activity) as any;
-		delete info['@context'];
-		this.logger.debug(JSON.stringify(info, null, 2));
+		// Indenting a deeply nested activity makes it thousands of times longer.
+		this.logger.debug(() => JSON.stringify({ ...activity, '@context': undefined }, null, 2));
 		//#endregion
 
 		const host = this.utilityService.toPuny(new URL(signature.keyId).hostname);

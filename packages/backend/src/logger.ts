@@ -98,9 +98,10 @@ export default class Logger {
 		this.log('success', message, data, important);
 	}
 
-	public debug(message: string, data?: Record<string, unknown> | null, important = false): void { // デバッグ用に使う(開発者に必要だが利用者に不要な情報)
+	/** @param message A function for one that takes long to build: it is called only when debug messages are logged. */
+	public debug(message: string | (() => string), data?: Record<string, unknown> | null, important = false): void { // デバッグ用に使う(開発者に必要だが利用者に不要な情報)
 		if (process.env.NODE_ENV !== 'production' || envOption.verbose) {
-			this.log('debug', message, data, important);
+			this.log('debug', typeof message === 'function' ? message() : message, data, important);
 		}
 	}
 

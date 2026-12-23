@@ -130,7 +130,7 @@ export class ApNoteService {
 	
 		const note: IPost = object;
 	
-		this.logger.debug(`Note fetched: ${JSON.stringify(note, null, 2)}`);
+		this.logger.debug(() => `Note fetched: ${JSON.stringify(note, null, 2)}`);
 	
 		this.logger.info(`Creating the Note: ${note.id}`);
 	
