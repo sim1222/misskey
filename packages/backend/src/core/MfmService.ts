@@ -1,16 +1,36 @@
 import { URL } from 'node:url';
 import { Inject, Injectable } from '@nestjs/common';
-import { JSDOM } from 'jsdom';
 import { defaultTreeAdapter as treeAdapter, parseFragment, type DefaultTreeAdapterTypes as TreeAdapter } from 'parse5';
 import { DI } from '@/di-symbols.js';
 import type { UsersRepository } from '@/models/index.js';
 import type { Config } from '@/config.js';
-import { intersperse } from '@/misc/prelude/array.js';
 import type { IMentionedRemoteUsers } from '@/models/entities/Note.js';
 import type * as mfm from 'mfm-js';
 
 const urlRegex = /^https?:\/\/[\w\/:%#@$&?!()\[\]~.,=+\-]+/;
 const urlRegexFull = /^https?:\/\/[\w\/:%#@$&?!()\[\]~.,=+\-]+$/;
+
+const textEscapeMap: Record<string, string> = {
+	'&': '&amp;',
+	'\u00A0': '&nbsp;',
+	'<': '&lt;',
+	'>': '&gt;',
+};
+const attrEscapeMap: Record<string, string> = {
+	'&': '&amp;',
+	'\u00A0': '&nbsp;',
+	'"': '&quot;',
+	'<': '&lt;',
+	'>': '&gt;',
+};
+
+function escapeText(value: string): string {
+	return value.replace(/[&\u00A0<>]/g, ch => textEscapeMap[ch]);
+}
+
+function escapeAttr(value: string): string {
+	return value.replace(/[&\u00A0"<>]/g, ch => attrEscapeMap[ch]);
+}
 
 @Injectable()
 export class MfmService {
@@ -229,153 +249,74 @@ export class MfmService {
 		if (nodes == null) {
 			return null;
 		}
-	
-		const { window } = new JSDOM('');
-	
-		const doc = window.document;
-	
-		function appendChildren(children: mfm.MfmNode[], targetElement: any): void {
-			if (children) {
-				for (const child of children.map(x => (handlers as any)[x.type](x))) targetElement.appendChild(child);
+
+		const baseUrl = this.config.url;
+
+		function renderNodes(children: mfm.MfmNode[]): string {
+			let out = '';
+			for (const child of children) {
+				out += (handlers as any)[child.type](child);
 			}
+			return out;
 		}
-	
-		const handlers: { [K in mfm.MfmNode['type']]: (node: mfm.NodeType<K>) => any } = {
-			bold: (node) => {
-				const el = doc.createElement('b');
-				appendChildren(node.children, el);
-				return el;
-			},
-	
-			small: (node) => {
-				const el = doc.createElement('small');
-				appendChildren(node.children, el);
-				return el;
-			},
-	
-			strike: (node) => {
-				const el = doc.createElement('del');
-				appendChildren(node.children, el);
-				return el;
-			},
-	
-			italic: (node) => {
-				const el = doc.createElement('i');
-				appendChildren(node.children, el);
-				return el;
-			},
-	
-			fn: (node) => {
-				const el = doc.createElement('i');
-				appendChildren(node.children, el);
-				return el;
-			},
-	
-			blockCode: (node) => {
-				const pre = doc.createElement('pre');
-				const inner = doc.createElement('code');
-				inner.textContent = node.props.code;
-				pre.appendChild(inner);
-				return pre;
-			},
-	
-			center: (node) => {
-				const el = doc.createElement('div');
-				appendChildren(node.children, el);
-				return el;
-			},
-	
-			emojiCode: (node) => {
-				return doc.createTextNode(`\u200B:${node.props.name}:\u200B`);
-			},
-	
-			unicodeEmoji: (node) => {
-				return doc.createTextNode(node.props.emoji);
-			},
-	
+
+		const handlers: { [K in mfm.MfmNode['type']]: (node: mfm.NodeType<K>) => string } = {
+			bold: (node) => `<b>${renderNodes(node.children)}</b>`,
+
+			small: (node) => `<small>${renderNodes(node.children)}</small>`,
+
+			strike: (node) => `<del>${renderNodes(node.children)}</del>`,
+
+			italic: (node) => `<i>${renderNodes(node.children)}</i>`,
+
+			fn: (node) => `<i>${renderNodes(node.children)}</i>`,
+
+			blockCode: (node) => `<pre><code>${escapeText(node.props.code)}</code></pre>`,
+
+			center: (node) => `<div>${renderNodes(node.children)}</div>`,
+
+			emojiCode: (node) => `\u200B:${escapeText(node.props.name)}:\u200B`,
+
+			unicodeEmoji: (node) => escapeText(node.props.emoji),
+
 			hashtag: (node) => {
-				const a = doc.createElement('a');
-				a.href = `${this.config.url}/tags/${node.props.hashtag}`;
-				a.textContent = `#${node.props.hashtag}`;
-				a.setAttribute('rel', 'tag');
-				return a;
+				const href = escapeAttr(`${baseUrl}/tags/${node.props.hashtag}`);
+				const text = escapeText(`#${node.props.hashtag}`);
+				return `<a href="${href}" rel="tag">${text}</a>`;
 			},
-	
-			inlineCode: (node) => {
-				const el = doc.createElement('code');
-				el.textContent = node.props.code;
-				return el;
-			},
-	
-			mathInline: (node) => {
-				const el = doc.createElement('code');
-				el.textContent = node.props.formula;
-				return el;
-			},
-	
-			mathBlock: (node) => {
-				const el = doc.createElement('code');
-				el.textContent = node.props.formula;
-				return el;
-			},
-	
-			link: (node) => {
-				const a = doc.createElement('a');
-				a.href = node.props.url;
-				appendChildren(node.children, a);
-				return a;
-			},
-	
+
+			inlineCode: (node) => `<code>${escapeText(node.props.code)}</code>`,
+
+			mathInline: (node) => `<code>${escapeText(node.props.formula)}</code>`,
+
+			mathBlock: (node) => `<code>${escapeText(node.props.formula)}</code>`,
+
+			link: (node) => `<a href="${escapeAttr(node.props.url)}">${renderNodes(node.children)}</a>`,
+
 			mention: (node) => {
-				const a = doc.createElement('a');
 				const { username, host, acct } = node.props;
 				const remoteUserInfo = mentionedRemoteUsers.find(remoteUser => remoteUser.username === username && remoteUser.host === host);
-				a.href = remoteUserInfo ? (remoteUserInfo.url ? remoteUserInfo.url : remoteUserInfo.uri) : `${this.config.url}/${acct}`;
-				a.className = 'u-url mention';
-				a.textContent = acct;
-				return a;
+				const href = remoteUserInfo ? (remoteUserInfo.url ? remoteUserInfo.url : remoteUserInfo.uri) : `${baseUrl}/${acct}`;
+				return `<a href="${escapeAttr(href)}" class="u-url mention">${escapeText(acct)}</a>`;
 			},
-	
-			quote: (node) => {
-				const el = doc.createElement('blockquote');
-				appendChildren(node.children, el);
-				return el;
-			},
-	
-			text: (node) => {
-				const el = doc.createElement('span');
-				const nodes = node.props.text.split(/\r\n|\r|\n/).map(x => doc.createTextNode(x));
-	
-				for (const x of intersperse<(typeof nodes)[number] | 'br'>('br', nodes)) {
-					el.appendChild(x === 'br' ? doc.createElement('br') : x);
-				}
-	
-				return el;
-			},
-	
+
+			quote: (node) => `<blockquote>${renderNodes(node.children)}</blockquote>`,
+
+			text: (node) => `<span>${node.props.text.split(/\r\n|\r|\n/).map(escapeText).join('<br>')}</span>`,
+
 			url: (node) => {
-				const a = doc.createElement('a');
-				a.href = node.props.url;
-				a.textContent = node.props.url;
-				return a;
+				const url = node.props.url;
+				return `<a href="${escapeAttr(url)}">${escapeText(url)}</a>`;
 			},
-	
+
 			search: (node) => {
-				const a = doc.createElement('a');
-				a.href = `https://www.google.com/search?q=${node.props.query}`;
-				a.textContent = node.props.content;
-				return a;
+				const href = escapeAttr(`https://www.google.com/search?q=${node.props.query}`);
+				return `<a href="${href}">${escapeText(node.props.content)}</a>`;
 			},
-	
-			plain: (node) => {
-				const el = doc.createElement('span');
-				appendChildren(node.children, el);
-				return el;
-			},
+
+			plain: (node) => `<span>${renderNodes(node.children)}</span>`,
 		};
-	
-		appendChildren(nodes, doc.body);
-	
-		return `<p>${doc.body.innerHTML}</p>`;
+
+		return `<p>${renderNodes(nodes)}</p>`;
 	}	
 }

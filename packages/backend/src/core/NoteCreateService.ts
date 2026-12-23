@@ -457,8 +457,10 @@ export class NoteCreateService {
 		});
 
 		// Antenna
-		for (const antenna of (await this.antennaService.getAntennas())) {
-			this.antennaService.checkHitAntenna(antenna, note, user).then(hit => {
+		const antennas = await this.antennaService.getAntennas();
+		const antennaContext = await this.antennaService.createCheckContext(antennas);
+		for (const antenna of antennas) {
+			this.antennaService.checkHitAntenna(antenna, note, user, undefined, undefined, antennaContext).then(hit => {
 				if (hit) {
 					this.antennaService.addNoteToAntenna(antenna, note, user);
 				}
