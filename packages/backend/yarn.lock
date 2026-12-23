@@ -1318,10 +1318,10 @@
   dependencies:
     "@tybys/wasm-util" "^0.10.3"
 
-"@nestjs/common@12.6.3":
-  version "12.6.3"
-  resolved "https://registry.yarnpkg.com/@nestjs/common/-/common-12.6.3.tgz#67c321d1ef6d82341770b7d5c942e9ff7a554967"
-  integrity sha512-JRVLUHcammshqrMzWBNRsGNkHUM6H7HG3dTlye60F67HogVJE3zKYs/6rtTljL68prerKqB0sinh6M9Ch8MyIQ==
+"@nestjs/common@12.7.3":
+  version "12.7.3"
+  resolved "https://registry.yarnpkg.com/@nestjs/common/-/common-12.7.3.tgz#41d532fe995bb46c708abd6e5fc29559ee0ad4f6"
+  integrity sha512-tCrm80KNTHXK06E9pbxdv3kK92+7JINoNvhWZKuxlo4aNeEARnWJGe2YjOdqvq8Ucq0h3PtaxZJX8wc9544Oqw==
   dependencies:
     uid "2.0.2"
     "@standard-schema/spec" "1.1.0"
@@ -1330,21 +1330,22 @@
     load-esm "1.0.3"
     tslib "2.9.1"
 
-"@nestjs/core@12.6.3":
-  version "12.6.3"
-  resolved "https://registry.yarnpkg.com/@nestjs/core/-/core-12.6.3.tgz#c44ce1fc99cc1a5b8ab62338ea3795c0b8a21047"
-  integrity sha512-q5wtXasSuBAlBbnNk542nvTZylTV5ew30hxNpzjbB4eA3kKjbHq+LBiNgSOjlin5gWE1f1C56Q8SI9qyU4XOKQ==
+"@nestjs/core@12.7.3":
+  version "12.7.3"
+  resolved "https://registry.yarnpkg.com/@nestjs/core/-/core-12.7.3.tgz#100445cda3f3a0d0562788ae4907d5d106551c5f"
+  integrity sha512-qIKieCf+WU9uGtAeTYZiHlhAxnlSnqwbXsxhRSeBRtG9pU6OIf8cQ3trJaUdmzs/vKvD+8NS/lEfZmj2CpEOQA==
   dependencies:
     uid "2.0.2"
+    "@standard-schema/spec" "1.1.0"
     fast-safe-stringify "2.1.1"
     iterare "1.2.1"
     path-to-regexp "8.4.2"
     tslib "2.9.1"
 
-"@nestjs/testing@12.6.3":
-  version "12.6.3"
-  resolved "https://registry.yarnpkg.com/@nestjs/testing/-/testing-12.6.3.tgz#3d0abdfc6766d1378a8b422db6ed2f38e5b412fa"
-  integrity sha512-nOdXJDZCoR7aH/3tBvuNS4VGPIAAIz5khNeQXHOLO6RBrvEg+wfx9fNyVZDog7UNtgWl1rb/CybyNvkaLpVeeA==
+"@nestjs/testing@12.7.3":
+  version "12.7.3"
+  resolved "https://registry.yarnpkg.com/@nestjs/testing/-/testing-12.7.3.tgz#7b10e186ac82bdbaa2fa9e75727e4bd37e5b0bba"
+  integrity sha512-dZDRdWl8EkHjSr2weTRD6Q4Z/olT+wPFxoPHTb/IjAVgxCxnJroQVYVQQlgOqgLlbzS9ZhRLQgzR1fYJ739mtw==
   dependencies:
     tslib "2.9.1"
 
