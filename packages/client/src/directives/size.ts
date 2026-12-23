@@ -2,13 +2,14 @@ import { Directive } from 'vue';
 
 type Value = { max?: number[]; min?: number[]; };
 
-//const observers = new Map<Element, ResizeObserver>();
-const mountings = new Map<Element, {
+type Mounting = {
 	value: Value;
-	resize: ResizeObserver;
-	intersection?: IntersectionObserver;
+	keyPrefix: string;
+	observingIntersection: boolean;
 	previousWidth: number;
-}>();
+};
+
+const mountings = new Map<Element, Mounting>();
 
 type ClassOrder = {
 	add: string[];
@@ -16,6 +17,46 @@ type ClassOrder = {
 };
 
 const cache = new Map<string, ClassOrder>();
+
+let sharedResizeObserver: ResizeObserver | null = null;
+let sharedIntersectionObserver: IntersectionObserver | null = null;
+
+function getResizeObserver(): ResizeObserver {
+	if (!sharedResizeObserver) {
+		sharedResizeObserver = new ResizeObserver(entries => {
+			for (const entry of entries) calc(entry.target);
+		});
+	}
+	return sharedResizeObserver;
+}
+
+function getIntersectionObserver(): IntersectionObserver {
+	if (!sharedIntersectionObserver) {
+		sharedIntersectionObserver = new IntersectionObserver(entries => {
+			for (const entry of entries) {
+				if (entry.isIntersecting) calc(entry.target);
+			}
+		});
+	}
+	return sharedIntersectionObserver;
+}
+
+function sameNumbers(a?: number[], b?: number[]): boolean {
+	if (a === b) return true;
+	if (!a || !b || a.length !== b.length) return false;
+	for (let i = 0; i < a.length; i++) {
+		if (a[i] !== b[i]) return false;
+	}
+	return true;
+}
+
+function sameValue(a: Value, b: Value): boolean {
+	return sameNumbers(a.max, b.max) && sameNumbers(a.min, b.min);
+}
+
+function getKeyPrefix(value: Value): string {
+	return `${value.max ? value.max.join(',') : ''}|${value.min ? value.min.join(',') : ''}`;
+}
 
 function getClassOrder(width: number, queue: Value): ClassOrder {
 	const getMaxClass = (v: number) => `max-width_${v}px`;
@@ -34,74 +75,70 @@ function getClassOrder(width: number, queue: Value): ClassOrder {
 }
 
 function applyClassOrder(el: Element, order: ClassOrder) {
-	el.classList.add(...order.add);
-	el.classList.remove(...order.remove);
-}
-
-function getOrderName(width: number, queue: Value): string {
-	return `${width}|${queue.max ? queue.max.join(',') : ''}|${queue.min ? queue.min.join(',') : ''}`;
+	if (order.add.length > 0) el.classList.add(...order.add);
+	if (order.remove.length > 0) el.classList.remove(...order.remove);
 }
 
 function calc(el: Element) {
 	const info = mountings.get(el);
+	if (!info) return;
 	const width = el.clientWidth;
 
-	if (!info || info.previousWidth === width) return;
+	if (info.previousWidth === width) return;
 
 	// アクティベート前などでsrcが描画されていない場合
 	if (!width) {
 		// IntersectionObserverで表示検出する
-		if (!info.intersection) {
-			info.intersection = new IntersectionObserver(entries => {
-				if (entries.some(entry => entry.isIntersecting)) calc(el);
-			});
+		if (!info.observingIntersection) {
+			info.observingIntersection = true;
+			getIntersectionObserver().observe(el);
 		}
-		info.intersection.observe(el);
 		return;
 	}
-	if (info.intersection) {
-		info.intersection.disconnect();
-		delete info.intersection;
+	if (info.observingIntersection) {
+		info.observingIntersection = false;
+		sharedIntersectionObserver?.unobserve(el);
 	}
 
-	mountings.set(el, Object.assign(info, { previousWidth: width }));
+	info.previousWidth = width;
 
-	const cached = cache.get(getOrderName(width, info.value));
+	const key = `${width}|${info.keyPrefix}`;
+	const cached = cache.get(key);
 	if (cached) {
 		applyClassOrder(el, cached);
 	} else {
 		const order = getClassOrder(width, info.value);
-		cache.set(getOrderName(width, info.value), order);
+		cache.set(key, order);
 		applyClassOrder(el, order);
 	}
 }
 
 export default {
 	mounted(src, binding, vn) {
-		const resize = new ResizeObserver((entries, observer) => {
-			calc(src);
-		});
-
 		mountings.set(src, {
 			value: binding.value,
-			resize,
+			keyPrefix: getKeyPrefix(binding.value),
+			observingIntersection: false,
 			previousWidth: 0,
 		});
 
 		calc(src);
-		resize.observe(src);
+		getResizeObserver().observe(src);
 	},
 
 	updated(src, binding, vn) {
-		mountings.set(src, Object.assign({}, mountings.get(src), { value: binding.value }));
+		const info = mountings.get(src);
+		if (!info || sameValue(info.value, binding.value)) return;
+		info.value = binding.value;
+		info.keyPrefix = getKeyPrefix(binding.value);
 		calc(src);
 	},
 
 	unmounted(src, binding, vn) {
 		const info = mountings.get(src);
 		if (!info) return;
-		info.resize.disconnect();
-		if (info.intersection) info.intersection.disconnect();
+		sharedResizeObserver?.unobserve(src);
+		if (info.observingIntersection) sharedIntersectionObserver?.unobserve(src);
 		mountings.delete(src);
 	}
 } as Directive<Element, Value>;
