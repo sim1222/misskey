@@ -24,7 +24,8 @@ describe('Updated content-processing dependencies', () => {
 		['<h1>title</h1><ul><li>item</li></ul><br>', '<h1>title</h1><ul><li>item</li></ul><br />'],
 		['<style>p{}</style><textarea>t</textarea><option>o</option>after', 'after'],
 		['<noscript>shown</noscript>', 'shown'],
-		['<option>a<noscript>b</option>c', 'c'],
+		['<option>a<noscript>b</option>c', ''],
+		['<option>a<noscript>b</noscript></option>c', 'c'],
 		['<div style="color:red" class="x">d</div>', '<div>d</div>'],
 	])('writes the report comment %j into the mail as %j', (comment, expected) => {
 		expect(sanitizeHtml(comment)).toBe(expected);
