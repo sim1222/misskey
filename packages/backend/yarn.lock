@@ -7552,10 +7552,10 @@ syslog-pro@1.0.0:
   dependencies:
     moment "^2.22.2"
 
-systeminformation@6.0.2:
-  version "6.0.2"
-  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-6.0.2.tgz#d17038d05f6280ed323e2f030531d30ee7aca7ad"
-  integrity sha512-Gf4gIen6xdwP+fQ+zCszeEGl36TJOa0TsxkjGL4VO4yzMnwI2OJnPLiiux2E4As4ZxrvbVKSy60Cq0uvDS1naQ==
+systeminformation@6.0.4:
+  version "6.0.4"
+  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-6.0.4.tgz#0f0e9ef449570ae0c4f305b35cf8763f0fec5e69"
+  integrity sha512-QpQyjF5qQqb9WZK6ZlXE3QB2T3kTkUw7+j8an981U0GFGLbf1bhH3GjmRjLBtkQG8Yav+Wg7eKaALqW/jcau6w==
 
 tagged-tag@^1.0.0:
   version "1.0.0"
