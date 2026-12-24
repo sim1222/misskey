@@ -8,3 +8,15 @@ The package is kept here so that an install needs neither another repository nor
 JavaScript, so the scripts and the development dependencies are left out of `package.json`.
 
 The package version must change whenever the runtime changes, so that Yarn cannot reuse an older copy from its cache.
+
+## Changes
+
+`changes.patch` is the difference in the TypeScript sources. The tree that is read from a text does not change.
+
+- `0.23.0-misskey-maintain.2`: the end of a range is kept for each position passed, and the nodes are made only for the
+  ranges that are used.
+
+## Building
+
+Check out `adba7ad3bfbd1779b46314f3eef52f301fd0d6c9` of `sim1222/mfm.js`, apply `changes.patch`, then run `npm ci --ignore-scripts && npx tsc` and copy `built` here. Without
+the patch the result is the original package.

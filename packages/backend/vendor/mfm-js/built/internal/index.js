@@ -9,6 +9,7 @@ function fullParser(input, opts) {
         fnNameList: opts.fnNameList,
         depth: 0,
         linkLabel: false,
+        ends: new Map(),
         trace: false,
     });
     return (0, util_1.mergeText)(result.value);

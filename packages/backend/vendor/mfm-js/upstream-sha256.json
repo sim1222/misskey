@@ -1,6 +1,10 @@
 {
   "package": "mfm-js@0.23.0",
   "modified": [
+    "built/internal/index.js",
+    "built/internal/parser.d.ts",
+    "built/internal/parser.js",
+    "built/internal/util.js",
     "package.json"
   ],
   "files": {

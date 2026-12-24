@@ -1584,7 +1584,7 @@ matter-js@0.20.0:
   integrity sha512-iC9fYR7zVT3HppNnsFsp9XOoQdQN2tUyfaKg4CHLH8bN+j6GT4Gw7IH2rP0tflAebrHFw730RR3DkVSZRX8hwA==
 
 "mfm-js@file:vendor/mfm-js":
-  version "0.23.0-misskey-maintain.1"
+  version "0.23.0-misskey-maintain.2"
   dependencies:
     twemoji-parser "14.0.0"
 

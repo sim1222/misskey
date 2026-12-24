@@ -12,7 +12,8 @@ function mergeText(nodes) {
         }
     }
     const flatten = nodes.flat(1);
-    for (const node of flatten) {
+    for (const item of flatten) {
+        const node = (typeof item === 'function') ? item() : item;
         if (typeof node === 'string') {
             storedChars.push(node);
         }

@@ -54,6 +54,13 @@ function seqOrText(parsers) {
         return P.success(latestIndex, accum);
     });
 }
+function trimEnd(text, chars) {
+    let end = text.length;
+    while (end > 0 && chars.includes(text.charAt(end - 1))) {
+        end--;
+    }
+    return text.slice(0, end);
+}
 const notLinkLabel = new P.Parser((_input, index, state) => {
     return (!state.linkLabel)
         ? P.success(index, null)
@@ -75,6 +82,41 @@ function nest(parser, fallback) {
         state.depth--;
         return result;
     });
+}
+function getEnds(parser, key, state, length) {
+    var _a, _b;
+    const endsByKey = (_a = state.ends.get(parser)) !== null && _a !== void 0 ? _a : [];
+    state.ends.set(parser, endsByKey);
+    return (_b = endsByKey[key]) !== null && _b !== void 0 ? _b : (endsByKey[key] = new Int32Array(length));
+}
+function until(stop, item) {
+    const element = P.seq([P.notMatch(stop), item], 1);
+    const elements = element.many(1);
+    const parser = new P.Parser((input, index, state) => {
+        const { depth, linkLabel } = state;
+        const ends = getEnds(parser, (item === P.char) ? 0 : depth * 2 + (linkLabel ? 1 : 0), state, input.length);
+        const passed = [];
+        let end = index;
+        while (end < input.length && ends[end] === 0) {
+            passed.push(end);
+            const result = element.handler(input, end, state);
+            if (!result.success) {
+                break;
+            }
+            end = result.index;
+        }
+        end = ends[end] || end;
+        for (const position of passed) {
+            ends[position] = end;
+        }
+        if (end === index) {
+            return P.failure();
+        }
+        return P.success(end, () => {
+            return elements.handler(input, index, Object.assign(Object.assign({}, state), { depth, linkLabel })).value;
+        });
+    });
+    return parser;
 }
 exports.language = P.createLanguage({
     fullParser: r => {
@@ -175,7 +217,7 @@ exports.language = P.createLanguage({
                 return P.failure();
             }
             const contentParser = nest(r.fullParser).many(0);
-            result = contentParser.handler(contents.join('\n'), 0, state);
+            result = contentParser.handler(contents.join('\n'), 0, Object.assign(Object.assign({}, state), { ends: new Map() }));
             if (!result.success) {
                 return result;
             }
@@ -190,14 +232,14 @@ exports.language = P.createLanguage({
             mark,
             P.seq([P.notMatch(newLine), P.char], 1).many(0),
             newLine,
-            P.seq([P.notMatch(P.seq([newLine, mark, P.lineEnd])), P.char], 1).many(1),
+            until(P.seq([newLine, mark, P.lineEnd]), P.char).text(),
             newLine,
             mark,
             P.lineEnd,
             newLine.option(),
         ]).map(result => {
             const lang = result[3].join('').trim();
-            const code = result[5].join('');
+            const code = result[5];
             return M.CODE_BLOCK(code, (lang.length > 0 ? lang : null));
         });
     },
@@ -209,13 +251,13 @@ exports.language = P.createLanguage({
             P.lineBegin,
             open,
             newLine.option(),
-            P.seq([P.notMatch(P.seq([newLine.option(), close])), P.char], 1).many(1),
+            until(P.seq([newLine.option(), close]), P.char).text(),
             newLine.option(),
             close,
             P.lineEnd,
             newLine.option(),
         ]).map(result => {
-            const formula = result[4].join('');
+            const formula = result[4];
             return M.MATH_BLOCK(formula);
         });
     },
@@ -227,37 +269,37 @@ exports.language = P.createLanguage({
             P.lineBegin,
             open,
             newLine.option(),
-            P.seq([P.notMatch(P.seq([newLine.option(), close])), nest(r.inline)], 1).many(1),
+            until(P.seq([newLine.option(), close]), nest(r.inline)),
             newLine.option(),
             close,
             P.lineEnd,
             newLine.option(),
         ]).map(result => {
-            return M.CENTER((0, util_1.mergeText)(result[4]));
+            return () => M.CENTER((0, util_1.mergeText)(result[4]()));
         });
     },
     big: r => {
         const mark = P.str('***');
         return seqOrText([
             mark,
-            P.seq([P.notMatch(mark), nest(r.inline)], 1).many(1),
+            until(mark, nest(r.inline)),
             mark,
         ]).map(result => {
             if (typeof result === 'string')
                 return result;
-            return M.FN('tada', {}, (0, util_1.mergeText)(result[1]));
+            return () => M.FN('tada', {}, (0, util_1.mergeText)(result[1]()));
         });
     },
     boldAsta: r => {
         const mark = P.str('**');
         return seqOrText([
             mark,
-            P.seq([P.notMatch(mark), nest(r.inline)], 1).many(1),
+            until(mark, nest(r.inline)),
             mark,
         ]).map(result => {
             if (typeof result === 'string')
                 return result;
-            return M.BOLD((0, util_1.mergeText)(result[1]));
+            return () => M.BOLD((0, util_1.mergeText)(result[1]()));
         });
     },
     boldTag: r => {
@@ -265,12 +307,12 @@ exports.language = P.createLanguage({
         const close = P.str('</b>');
         return seqOrText([
             open,
-            P.seq([P.notMatch(close), nest(r.inline)], 1).many(1),
+            until(close, nest(r.inline)),
             close,
         ]).map(result => {
             if (typeof result === 'string')
                 return result;
-            return M.BOLD((0, util_1.mergeText)(result[1]));
+            return () => M.BOLD((0, util_1.mergeText)(result[1]()));
         });
     },
     boldUnder: r => {
@@ -286,12 +328,12 @@ exports.language = P.createLanguage({
         const close = P.str('</small>');
         return seqOrText([
             open,
-            P.seq([P.notMatch(close), nest(r.inline)], 1).many(1),
+            until(close, nest(r.inline)),
             close,
         ]).map(result => {
             if (typeof result === 'string')
                 return result;
-            return M.SMALL((0, util_1.mergeText)(result[1]));
+            return () => M.SMALL((0, util_1.mergeText)(result[1]()));
         });
     },
     italicTag: r => {
@@ -299,12 +341,12 @@ exports.language = P.createLanguage({
         const close = P.str('</i>');
         return seqOrText([
             open,
-            P.seq([P.notMatch(close), nest(r.inline)], 1).many(1),
+            until(close, nest(r.inline)),
             close,
         ]).map(result => {
             if (typeof result === 'string')
                 return result;
-            return M.ITALIC((0, util_1.mergeText)(result[1]));
+            return () => M.ITALIC((0, util_1.mergeText)(result[1]()));
         });
     },
     italicAsta: r => {
@@ -319,8 +361,7 @@ exports.language = P.createLanguage({
             if (!result.success) {
                 return P.failure();
             }
-            const beforeStr = input.slice(0, index);
-            if (/[a-z0-9]$/i.test(beforeStr)) {
+            if (/[a-z0-9]/i.test(input.charAt(index - 1))) {
                 return P.failure();
             }
             return P.success(result.index, M.ITALIC((0, util_1.mergeText)(result.value[1])));
@@ -338,8 +379,7 @@ exports.language = P.createLanguage({
             if (!result.success) {
                 return P.failure();
             }
-            const beforeStr = input.slice(0, index);
-            if (/[a-z0-9]$/i.test(beforeStr)) {
+            if (/[a-z0-9]/i.test(input.charAt(index - 1))) {
                 return P.failure();
             }
             return P.success(result.index, M.ITALIC((0, util_1.mergeText)(result.value[1])));
@@ -350,24 +390,24 @@ exports.language = P.createLanguage({
         const close = P.str('</s>');
         return seqOrText([
             open,
-            P.seq([P.notMatch(close), nest(r.inline)], 1).many(1),
+            until(close, nest(r.inline)),
             close,
         ]).map(result => {
             if (typeof result === 'string')
                 return result;
-            return M.STRIKE((0, util_1.mergeText)(result[1]));
+            return () => M.STRIKE((0, util_1.mergeText)(result[1]()));
         });
     },
     strikeWave: r => {
         const mark = P.str('~~');
         return seqOrText([
             mark,
-            P.seq([P.notMatch(P.alt([mark, newLine])), nest(r.inline)], 1).many(1),
+            until(P.alt([mark, newLine]), nest(r.inline)),
             mark,
         ]).map(result => {
             if (typeof result === 'string')
                 return result;
-            return M.STRIKE((0, util_1.mergeText)(result[1]));
+            return () => M.STRIKE((0, util_1.mergeText)(result[1]()));
         });
     },
     unicodeEmoji: r => {
@@ -380,10 +420,7 @@ exports.language = P.createLanguage({
         return P.seq([
             open,
             newLine.option(),
-            P.seq([
-                P.notMatch(P.seq([newLine.option(), close])),
-                P.char,
-            ], 1).many(1).text(),
+            until(P.seq([newLine.option(), close]), P.char).text(),
             newLine.option(),
             close,
         ], 2).map(result => M.PLAIN(result));
@@ -427,7 +464,7 @@ exports.language = P.createLanguage({
             fnName,
             args.option(),
             P.str(' '),
-            P.seq([P.notMatch(fnClose), nest(r.inline)], 1).many(1),
+            until(fnClose, nest(r.inline)),
             fnClose,
         ]).map(result => {
             if (typeof result === 'string')
@@ -435,31 +472,25 @@ exports.language = P.createLanguage({
             const name = result[1];
             const args = result[2] || {};
             const content = result[4];
-            return M.FN(name, args, (0, util_1.mergeText)(content));
+            return () => M.FN(name, args, (0, util_1.mergeText)(content()));
         });
     },
     inlineCode: r => {
         const mark = P.str('`');
         return P.seq([
             mark,
-            P.seq([
-                P.notMatch(P.alt([mark, P.str('´'), newLine])),
-                P.char,
-            ], 1).many(1),
+            until(P.alt([mark, P.str('´'), newLine]), P.char).text(),
             mark,
-        ]).map(result => M.INLINE_CODE(result[1].join('')));
+        ]).map(result => M.INLINE_CODE(result[1]));
     },
     mathInline: r => {
         const open = P.str('\\(');
         const close = P.str('\\)');
         return P.seq([
             open,
-            P.seq([
-                P.notMatch(P.alt([close, newLine])),
-                P.char,
-            ], 1).many(1),
+            until(P.alt([close, newLine]), P.char).text(),
             close,
-        ]).map(result => M.MATH_INLINE(result[1].join('')));
+        ]).map(result => M.MATH_INLINE(result[1]));
     },
     mention: r => {
         const parser = P.seq([
@@ -472,13 +503,11 @@ exports.language = P.createLanguage({
             ], 1).option(),
         ]);
         return new P.Parser((input, index, state) => {
-            let result;
-            result = parser.handler(input, index, state);
+            const result = parser.handler(input, index, state);
             if (!result.success) {
                 return P.failure();
             }
-            const beforeStr = input.slice(0, index);
-            if (/[a-z0-9]$/i.test(beforeStr)) {
+            if (/[a-z0-9]/i.test(input.charAt(index - 1))) {
                 return P.failure();
             }
             let invalidMention = false;
@@ -487,9 +516,8 @@ exports.language = P.createLanguage({
             const hostname = result.value[3];
             let modifiedHost = hostname;
             if (hostname != null) {
-                result = /[.-]+$/.exec(hostname);
-                if (result != null) {
-                    modifiedHost = hostname.slice(0, (-1 * result[0].length));
+                modifiedHost = trimEnd(hostname, '.-');
+                if (modifiedHost !== hostname) {
                     if (modifiedHost.length === 0) {
                         invalidMention = true;
                         modifiedHost = null;
@@ -497,10 +525,9 @@ exports.language = P.createLanguage({
                 }
             }
             let modifiedName = username;
-            result = /-+$/.exec(username);
-            if (result != null) {
+            if (username.endsWith('-')) {
                 if (modifiedHost == null) {
-                    modifiedName = username.slice(0, (-1 * result[0].length));
+                    modifiedName = trimEnd(username, '-');
                 }
                 else {
                     invalidMention = true;
@@ -550,8 +577,7 @@ exports.language = P.createLanguage({
             if (!result.success) {
                 return P.failure();
             }
-            const beforeStr = input.slice(0, index);
-            if (/[a-z0-9]$/i.test(beforeStr)) {
+            if (/[a-z0-9]/i.test(input.charAt(index - 1))) {
                 return P.failure();
             }
             const resultIndex = result.index;
@@ -581,10 +607,7 @@ exports.language = P.createLanguage({
         return P.seq([
             notLinkLabel,
             P.alt([P.str('?['), P.str('[')]),
-            P.seq([
-                P.notMatch(P.alt([closeLabel, newLine])),
-                nest(labelInline),
-            ], 1).many(1),
+            until(P.alt([closeLabel, newLine]), nest(labelInline)),
             closeLabel,
             P.str('('),
             P.alt([r.urlAlt, r.url]),
@@ -592,8 +615,8 @@ exports.language = P.createLanguage({
         ]).map(result => {
             const silent = (result[1] === '?[');
             const label = result[2];
-            const url = result[5];
-            return M.LINK(silent, url.props.url, (0, util_1.mergeText)(label));
+            const url = result[5].props.url;
+            return () => M.LINK(silent, url, (0, util_1.mergeText)(label()));
         });
     },
     dlSite: r => {
@@ -628,8 +651,7 @@ exports.language = P.createLanguage({
             innerItem.many(1).text(),
         ]);
         return new P.Parser((input, index, state) => {
-            let result;
-            result = parser.handler(input, index, state);
+            const result = parser.handler(input, index, state);
             if (!result.success) {
                 return P.failure();
             }
@@ -637,10 +659,10 @@ exports.language = P.createLanguage({
             let modifiedIndex = resultIndex;
             const schema = result.value[1];
             let content = result.value[2];
-            result = /[.,]+$/.exec(content);
-            if (result != null) {
-                modifiedIndex -= result[0].length;
-                content = content.slice(0, (-1 * result[0].length));
+            const trimmed = trimEnd(content, '.,');
+            if (trimmed !== content) {
+                modifiedIndex -= content.length - trimmed.length;
+                content = trimmed;
                 if (content.length === 0) {
                     return P.success(resultIndex, input.slice(index, resultIndex));
                 }
@@ -655,7 +677,7 @@ exports.language = P.createLanguage({
             notLinkLabel,
             open,
             P.regexp(/https?:\/\//),
-            P.seq([P.notMatch(P.alt([close, space])), P.char], 1).many(1),
+            until(P.alt([close, space]), P.char),
             close,
         ]).text();
         return new P.Parser((input, index, state) => {

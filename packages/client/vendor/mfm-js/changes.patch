@@ -1,0 +1,448 @@
+diff --git a/src/internal/index.ts b/src/internal/index.ts
+index 86eb7d8..06e716f 100644
+--- a/src/internal/index.ts
++++ b/src/internal/index.ts
+@@ -14,6 +14,7 @@ export function fullParser(input: string, opts: FullParserOpts): M.MfmNode[] {
+ 		fnNameList: opts.fnNameList,
+ 		depth: 0,
+ 		linkLabel: false,
++		ends: new Map(),
+ 		trace: false,
+ 	}) as P.Success<any>;
+ 	return mergeText(result.value);
+diff --git a/src/internal/parser.ts b/src/internal/parser.ts
+index 60d615d..e7b15c5 100644
+--- a/src/internal/parser.ts
++++ b/src/internal/parser.ts
+@@ -36,6 +36,15 @@ function seqOrText(parsers: P.Parser<any>[]): P.Parser<any[] | string> {
+ 	});
+ }
+ 
++// not a regexp like /[.,]+$/, which starts again from every one of the chars
++function trimEnd(text: string, chars: string): string {
++	let end = text.length;
++	while (end > 0 && chars.includes(text.charAt(end - 1))) {
++		end--;
++	}
++	return text.slice(0, end);
++}
++
+ const notLinkLabel = new P.Parser((_input, index, state) => {
+ 	return (!state.linkLabel)
+ 		? P.success(index, null)
+@@ -62,6 +71,51 @@ function nest<T>(parser: P.Parser<T>, fallback?: P.Parser<string>): P.Parser<T |
+ 	});
+ }
+ 
++// the ends that a parser made by `until` has found in the current state, by position (0: not known yet)
++function getEnds(parser: P.Parser<any>, key: number, state: any, length: number): Int32Array {
++	const endsByKey: Int32Array[] = state.ends.get(parser) ?? [];
++	state.ends.set(parser, endsByKey);
++	return endsByKey[key] ??= new Int32Array(length);
++}
++
++/**
++ * Finds the same range as `P.seq([P.notMatch(stop), item], 1).many(1)`, and returns a function that reads its items.
++ *
++ * Reading on from one position in one state always ends at the same place. That place is kept for each position
++ * passed, so that the same range is not read again for every mark that is never closed. The items are read only when
++ * they become a node, because most of the ranges are tried in vain.
++*/
++function until(stop: P.Parser<any>, item: P.Parser<any>): P.Parser<() => any[]> {
++	const element = P.seq([P.notMatch(stop), item], 1);
++	const elements = element.many(1);
++	const parser: P.Parser<() => any[]> = new P.Parser((input, index, state) => {
++		const { depth, linkLabel } = state;
++		// a char is read in the same way in every state
++		const ends = getEnds(parser, (item === P.char) ? 0 : depth * 2 + (linkLabel ? 1 : 0), state, input.length);
++		const passed: number[] = [];
++		let end = index;
++		while (end < input.length && ends[end] === 0) {
++			passed.push(end);
++			const result = element.handler(input, end, state);
++			if (!result.success) {
++				break;
++			}
++			end = result.index;
++		}
++		end = ends[end] || end;
++		for (const position of passed) {
++			ends[position] = end;
++		}
++		if (end === index) {
++			return P.failure();
++		}
++		return P.success(end, () => {
++			return (elements.handler(input, index, { ...state, depth, linkLabel }) as P.Success<any[]>).value;
++		});
++	});
++	return parser;
++}
++
+ export const language = P.createLanguage({
+ 	fullParser: r => {
+ 		return r.full.many(0);
+@@ -216,9 +270,9 @@ export const language = P.createLanguage({
+ 			if (contents.length === 1 && contents[0].length === 0) {
+ 				return P.failure();
+ 			}
+-			// parse inner content
++			// parse inner content (it is another input, so the ends found in this one do not apply)
+ 			const contentParser = nest(r.fullParser).many(0);
+-			result = contentParser.handler(contents.join('\n'), 0, state);
++			result = contentParser.handler(contents.join('\n'), 0, { ...state, ends: new Map() });
+ 			if (!result.success) {
+ 				return result;
+ 			}
+@@ -234,14 +288,14 @@ export const language = P.createLanguage({
+ 			mark,
+ 			P.seq([P.notMatch(newLine), P.char], 1).many(0),
+ 			newLine,
+-			P.seq([P.notMatch(P.seq([newLine, mark, P.lineEnd])), P.char], 1).many(1),
++			until(P.seq([newLine, mark, P.lineEnd]), P.char).text(),
+ 			newLine,
+ 			mark,
+ 			P.lineEnd,
+ 			newLine.option(),
+ 		]).map(result => {
+ 			const lang = (result[3] as string[]).join('').trim();
+-			const code = (result[5] as string[]).join('');
++			const code = result[5];
+ 			return M.CODE_BLOCK(code, (lang.length > 0 ? lang : null));
+ 		});
+ 	},
+@@ -254,13 +308,13 @@ export const language = P.createLanguage({
+ 			P.lineBegin,
+ 			open,
+ 			newLine.option(),
+-			P.seq([P.notMatch(P.seq([newLine.option(), close])), P.char], 1).many(1),
++			until(P.seq([newLine.option(), close]), P.char).text(),
+ 			newLine.option(),
+ 			close,
+ 			P.lineEnd,
+ 			newLine.option(),
+ 		]).map(result => {
+-			const formula = (result[4] as string[]).join('');
++			const formula = result[4];
+ 			return M.MATH_BLOCK(formula);
+ 		});
+ 	},
+@@ -273,13 +327,13 @@ export const language = P.createLanguage({
+ 			P.lineBegin,
+ 			open,
+ 			newLine.option(),
+-			P.seq([P.notMatch(P.seq([newLine.option(), close])), nest(r.inline)], 1).many(1),
++			until(P.seq([newLine.option(), close]), nest(r.inline)),
+ 			newLine.option(),
+ 			close,
+ 			P.lineEnd,
+ 			newLine.option(),
+ 		]).map(result => {
+-			return M.CENTER(mergeText(result[4]));
++			return () => M.CENTER(mergeText(result[4]()));
+ 		});
+ 	},
+ 
+@@ -287,11 +341,11 @@ export const language = P.createLanguage({
+ 		const mark = P.str('***');
+ 		return seqOrText([
+ 			mark,
+-			P.seq([P.notMatch(mark), nest(r.inline)], 1).many(1),
++			until(mark, nest(r.inline)),
+ 			mark,
+ 		]).map(result => {
+ 			if (typeof result === 'string') return result;
+-			return M.FN('tada', {}, mergeText(result[1]));
++			return () => M.FN('tada', {}, mergeText(result[1]()));
+ 		});
+ 	},
+ 
+@@ -299,11 +353,11 @@ export const language = P.createLanguage({
+ 		const mark = P.str('**');
+ 		return seqOrText([
+ 			mark,
+-			P.seq([P.notMatch(mark), nest(r.inline)], 1).many(1),
++			until(mark, nest(r.inline)),
+ 			mark,
+ 		]).map(result => {
+ 			if (typeof result === 'string') return result;
+-			return M.BOLD(mergeText(result[1] as (M.MfmInline | string)[]));
++			return () => M.BOLD(mergeText(result[1]()));
+ 		});
+ 	},
+ 
+@@ -312,11 +366,11 @@ export const language = P.createLanguage({
+ 		const close = P.str('</b>');
+ 		return seqOrText([
+ 			open,
+-			P.seq([P.notMatch(close), nest(r.inline)], 1).many(1),
++			until(close, nest(r.inline)),
+ 			close,
+ 		]).map(result => {
+ 			if (typeof result === 'string') return result;
+-			return M.BOLD(mergeText(result[1] as (M.MfmInline | string)[]));
++			return () => M.BOLD(mergeText(result[1]()));
+ 		});
+ 	},
+ 
+@@ -334,11 +388,11 @@ export const language = P.createLanguage({
+ 		const close = P.str('</small>');
+ 		return seqOrText([
+ 			open,
+-			P.seq([P.notMatch(close), nest(r.inline)], 1).many(1),
++			until(close, nest(r.inline)),
+ 			close,
+ 		]).map(result => {
+ 			if (typeof result === 'string') return result;
+-			return M.SMALL(mergeText(result[1] as (M.MfmInline | string)[]));
++			return () => M.SMALL(mergeText(result[1]()));
+ 		});
+ 	},
+ 
+@@ -347,11 +401,11 @@ export const language = P.createLanguage({
+ 		const close = P.str('</i>');
+ 		return seqOrText([
+ 			open,
+-			P.seq([P.notMatch(close), nest(r.inline)], 1).many(1),
++			until(close, nest(r.inline)),
+ 			close,
+ 		]).map(result => {
+ 			if (typeof result === 'string') return result;
+-			return M.ITALIC(mergeText(result[1] as (M.MfmInline | string)[]));
++			return () => M.ITALIC(mergeText(result[1]()));
+ 		});
+ 	},
+ 
+@@ -368,8 +422,7 @@ export const language = P.createLanguage({
+ 				return P.failure();
+ 			}
+ 			// check before
+-			const beforeStr = input.slice(0, index);
+-			if (/[a-z0-9]$/i.test(beforeStr)) {
++			if (/[a-z0-9]/i.test(input.charAt(index - 1))) {
+ 				return P.failure();
+ 			}
+ 			return P.success(result.index, M.ITALIC(mergeText(result.value[1] as string[])));
+@@ -389,8 +442,7 @@ export const language = P.createLanguage({
+ 				return P.failure();
+ 			}
+ 			// check before
+-			const beforeStr = input.slice(0, index);
+-			if (/[a-z0-9]$/i.test(beforeStr)) {
++			if (/[a-z0-9]/i.test(input.charAt(index - 1))) {
+ 				return P.failure();
+ 			}
+ 			return P.success(result.index, M.ITALIC(mergeText(result.value[1] as string[])));
+@@ -402,11 +454,11 @@ export const language = P.createLanguage({
+ 		const close = P.str('</s>');
+ 		return seqOrText([
+ 			open,
+-			P.seq([P.notMatch(close), nest(r.inline)], 1).many(1),
++			until(close, nest(r.inline)),
+ 			close,
+ 		]).map(result => {
+ 			if (typeof result === 'string') return result;
+-			return M.STRIKE(mergeText(result[1] as (M.MfmInline | string)[]));
++			return () => M.STRIKE(mergeText(result[1]()));
+ 		});
+ 	},
+ 
+@@ -414,11 +466,11 @@ export const language = P.createLanguage({
+ 		const mark = P.str('~~');
+ 		return seqOrText([
+ 			mark,
+-			P.seq([P.notMatch(P.alt([mark, newLine])), nest(r.inline)], 1).many(1),
++			until(P.alt([mark, newLine]), nest(r.inline)),
+ 			mark,
+ 		]).map(result => {
+ 			if (typeof result === 'string') return result;
+-			return M.STRIKE(mergeText(result[1] as (M.MfmInline | string)[]));
++			return () => M.STRIKE(mergeText(result[1]()));
+ 		});
+ 	},
+ 
+@@ -433,10 +485,7 @@ export const language = P.createLanguage({
+ 		return P.seq([
+ 			open,
+ 			newLine.option(),
+-			P.seq([
+-				P.notMatch(P.seq([newLine.option(), close])),
+-				P.char,
+-			], 1).many(1).text(),
++			until(P.seq([newLine.option(), close]), P.char).text(),
+ 			newLine.option(),
+ 			close,
+ 		], 2).map(result => M.PLAIN(result));
+@@ -481,14 +530,14 @@ export const language = P.createLanguage({
+ 			fnName,
+ 			args.option(),
+ 			P.str(' '),
+-			P.seq([P.notMatch(fnClose), nest(r.inline)], 1).many(1),
++			until(fnClose, nest(r.inline)),
+ 			fnClose,
+ 		]).map(result => {
+ 			if (typeof result === 'string') return result;
+ 			const name = result[1];
+ 			const args = result[2] || {};
+ 			const content = result[4];
+-			return M.FN(name, args, mergeText(content));
++			return () => M.FN(name, args, mergeText(content()));
+ 		});
+ 	},
+ 
+@@ -496,12 +545,9 @@ export const language = P.createLanguage({
+ 		const mark = P.str('`');
+ 		return P.seq([
+ 			mark,
+-			P.seq([
+-				P.notMatch(P.alt([mark, P.str('´'), newLine])),
+-				P.char,
+-			], 1).many(1),
++			until(P.alt([mark, P.str('´'), newLine]), P.char).text(),
+ 			mark,
+-		]).map(result => M.INLINE_CODE(result[1].join('')));
++		]).map(result => M.INLINE_CODE(result[1]));
+ 	},
+ 
+ 	mathInline: r => {
+@@ -509,12 +555,9 @@ export const language = P.createLanguage({
+ 		const close = P.str('\\)');
+ 		return P.seq([
+ 			open,
+-			P.seq([
+-				P.notMatch(P.alt([close, newLine])),
+-				P.char,
+-			], 1).many(1),
++			until(P.alt([close, newLine]), P.char).text(),
+ 			close,
+-		]).map(result => M.MATH_INLINE(result[1].join('')));
++		]).map(result => M.MATH_INLINE(result[1]));
+ 	},
+ 
+ 	mention: r => {
+@@ -528,14 +571,12 @@ export const language = P.createLanguage({
+ 			], 1).option(),
+ 		]);
+ 		return new P.Parser<M.MfmMention | string>((input, index, state) => {
+-			let result;
+-			result = parser.handler(input, index, state);
++			const result = parser.handler(input, index, state);
+ 			if (!result.success) {
+ 				return P.failure();
+ 			}
+ 			// check before (not mention)
+-			const beforeStr = input.slice(0, index);
+-			if (/[a-z0-9]$/i.test(beforeStr)) {
++			if (/[a-z0-9]/i.test(input.charAt(index - 1))) {
+ 				return P.failure();
+ 			}
+ 			let invalidMention = false;
+@@ -545,9 +586,8 @@ export const language = P.createLanguage({
+ 			// remove [.-] of tail of hostname
+ 			let modifiedHost = hostname;
+ 			if (hostname != null) {
+-				result = /[.-]+$/.exec(hostname);
+-				if (result != null) {
+-					modifiedHost = hostname.slice(0, (-1 * result[0].length));
++				modifiedHost = trimEnd(hostname, '.-');
++				if (modifiedHost !== hostname) {
+ 					if (modifiedHost.length === 0) {
+ 						// disallow invalid char only hostname
+ 						invalidMention = true;
+@@ -557,10 +597,9 @@ export const language = P.createLanguage({
+ 			}
+ 			// remove "-" of tail of username
+ 			let modifiedName = username;
+-			result = /-+$/.exec(username);
+-			if (result != null) {
++			if (username.endsWith('-')) {
+ 				if (modifiedHost == null) {
+-					modifiedName = username.slice(0, (-1 * result[0].length));
++					modifiedName = trimEnd(username, '-');
+ 				} else {
+ 					// cannnot to remove tail of username if exist hostname
+ 					invalidMention = true;
+@@ -615,8 +654,7 @@ export const language = P.createLanguage({
+ 				return P.failure();
+ 			}
+ 			// check before
+-			const beforeStr = input.slice(0, index);
+-			if (/[a-z0-9]$/i.test(beforeStr)) {
++			if (/[a-z0-9]/i.test(input.charAt(index - 1))) {
+ 				return P.failure();
+ 			}
+ 			const resultIndex = result.index;
+@@ -649,10 +687,7 @@ export const language = P.createLanguage({
+ 		return P.seq([
+ 			notLinkLabel,
+ 			P.alt([P.str('?['), P.str('[')]),
+-			P.seq([
+-				P.notMatch(P.alt([closeLabel, newLine])),
+-				nest(labelInline),
+-			], 1).many(1),
++			until(P.alt([closeLabel, newLine]), nest(labelInline)),
+ 			closeLabel,
+ 			P.str('('),
+ 			P.alt([r.urlAlt, r.url]),
+@@ -660,8 +695,8 @@ export const language = P.createLanguage({
+ 		]).map(result => {
+ 			const silent = (result[1] === '?[');
+ 			const label = result[2];
+-			const url: M.MfmUrl = result[5];
+-			return M.LINK(silent, url.props.url, mergeText(label));
++			const url: string = result[5].props.url;
++			return () => M.LINK(silent, url, mergeText(label()));
+ 		});
+ 	},
+ 
+@@ -698,8 +733,7 @@ export const language = P.createLanguage({
+ 			innerItem.many(1).text(),
+ 		]);
+ 		return new P.Parser<M.MfmUrl | string>((input, index, state) => {
+-			let result;
+-			result = parser.handler(input, index, state);
++			const result = parser.handler(input, index, state);
+ 			if (!result.success) {
+ 				return P.failure();
+ 			}
+@@ -708,10 +742,10 @@ export const language = P.createLanguage({
+ 			const schema: string = result.value[1];
+ 			let content: string = result.value[2];
+ 			// remove the ".," at the right end
+-			result = /[.,]+$/.exec(content);
+-			if (result != null) {
+-				modifiedIndex -= result[0].length;
+-				content = content.slice(0, (-1 * result[0].length));
++			const trimmed = trimEnd(content, '.,');
++			if (trimmed !== content) {
++				modifiedIndex -= content.length - trimmed.length;
++				content = trimmed;
+ 				if (content.length === 0) {
+ 					return P.success(resultIndex, input.slice(index, resultIndex));
+ 				}
+@@ -727,7 +761,7 @@ export const language = P.createLanguage({
+ 			notLinkLabel,
+ 			open,
+ 			P.regexp(/https?:\/\//),
+-			P.seq([P.notMatch(P.alt([close, space])), P.char], 1).many(1),
++			until(P.alt([close, space]), P.char),
+ 			close,
+ 		]).text();
+ 		return new P.Parser((input, index, state) => {
+diff --git a/src/internal/util.ts b/src/internal/util.ts
+index 47bd02a..e626fab 100644
+--- a/src/internal/util.ts
++++ b/src/internal/util.ts
+@@ -14,8 +14,10 @@ export function mergeText<T extends MfmNode>(nodes: ((T extends MfmInline ? MfmI
+ 		}
+ 	}
+ 
+-	const flatten = nodes.flat(1) as (string | T)[];
+-	for (const node of flatten) {
++	const flatten = nodes.flat(1) as (string | T | (() => T))[];
++	for (const item of flatten) {
++		// a node that has children is given as a function that makes it
++		const node = (typeof item === 'function') ? item() : item;
+ 		if (typeof node === 'string') {
+ 			// Store the char.
+ 			storedChars.push(node);
