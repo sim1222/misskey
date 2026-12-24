@@ -1,6 +1,8 @@
 {
   "package": "mfm-js@0.23.0",
   "modified": [
+    "built/internal/core/index.d.ts",
+    "built/internal/core/index.js",
     "built/internal/index.js",
     "built/internal/parser.d.ts",
     "built/internal/parser.js",

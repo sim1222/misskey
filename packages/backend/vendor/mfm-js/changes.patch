@@ -1,3 +1,53 @@
+diff --git a/src/internal/core/index.ts b/src/internal/core/index.ts
+index 2241d50..1c1a1ca 100644
+--- a/src/internal/core/index.ts
++++ b/src/internal/core/index.ts
+@@ -29,6 +29,8 @@ export function failure(): Failure {
+ export class Parser<T> {
+ 	public name?: string;
+ 	public handler: ParserHandler<T>;
++	// the ascii characters the parser can start with (see `first`)
++	public firstChars?: string;
+ 
+ 	constructor(handler: ParserHandler<T>, name?: string) {
+ 		this.handler = (input, index, state) => {
+@@ -154,10 +156,17 @@ export function seq(parsers: Parser<any>[], select?: number): Parser<any> {
+ }
+ 
+ export function alt(parsers: Parser<any>[]): Parser<any> {
++	// the parsers to try at each ascii character, at any other character, and at the end of the input (NaN)
++	const candidates = new Map<number, Parser<any>[]>();
+ 	return new Parser((input, index, state) => {
+-		let result;
+-		for (let i = 0; i < parsers.length; i++) {
+-			result = parsers[i].handler(input, index, state);
++		const code = Math.min(input.charCodeAt(index), 0x80);
++		let tried = candidates.get(code);
++		if (tried == null) {
++			tried = parsers.filter(({ firstChars }) => firstChars == null || firstChars.includes(String.fromCharCode(code)));
++			candidates.set(code, tried);
++		}
++		for (const parser of tried) {
++			const result = parser.handler(input, index, state);
+ 			if (result.success) {
+ 				return result;
+ 			}
+@@ -166,6 +175,15 @@ export function alt(parsers: Parser<any>[]): Parser<any> {
+ 	});
+ }
+ 
++/**
++ * Declares that `parser` can only succeed at one of the ascii characters `chars`, so that `alt` skips it elsewhere.
++*/
++export function first<T>(chars: string, parser: Parser<T>): Parser<T> {
++	const declared = new Parser((input, index, state) => parser.handler(input, index, state));
++	declared.firstChars = chars;
++	return declared;
++}
++
+ function succeeded<T>(value: T): Parser<T> {
+ 	return new Parser((_input, index, _state) => {
+ 		return success(index, value);
 diff --git a/src/internal/index.ts b/src/internal/index.ts
 index 86eb7d8..06e716f 100644
 --- a/src/internal/index.ts
@@ -11,7 +61,7 @@ index 86eb7d8..06e716f 100644
  	}) as P.Success<any>;
  	return mergeText(result.value);
 diff --git a/src/internal/parser.ts b/src/internal/parser.ts
-index 3cca5ea..41a73f5 100644
+index 3cca5ea..5d52c5d 100644
 --- a/src/internal/parser.ts
 +++ b/src/internal/parser.ts
 @@ -36,6 +36,15 @@ function seqOrText(parsers: P.Parser<any>[]): P.Parser<any[] | string> {
@@ -82,6 +132,159 @@ index 3cca5ea..41a73f5 100644
  export const language = P.createLanguage({
  	fullParser: r => {
  		return r.full.many(0);
+@@ -76,53 +130,53 @@ export const language = P.createLanguage({
+ 			// Regexp
+ 			r.unicodeEmoji,
+ 			// "<center>" block
+-			r.centerTag,
++			P.first('\r\n<', r.centerTag),
+ 			// "<small>"
+-			r.smallTag,
++			P.first('<', r.smallTag),
+ 			// "<plain>"
+-			r.plainTag,
++			P.first('<', r.plainTag),
+ 			// "<b>"
+-			r.boldTag,
++			P.first('<', r.boldTag),
+ 			// "<i>"
+-			r.italicTag,
++			P.first('<', r.italicTag),
+ 			// "<s>"
+-			r.strikeTag,
++			P.first('<', r.strikeTag),
+ 			// "<http"
+-			r.urlAlt,
++			P.first('<', r.urlAlt),
+ 			// "***"
+-			r.big,
++			P.first('*', r.big),
+ 			// "**"
+-			r.boldAsta,
++			P.first('*', r.boldAsta),
+ 			// "*"
+-			r.italicAsta,
++			P.first('*', r.italicAsta),
+ 			// "__"
+-			r.boldUnder,
++			P.first('_', r.boldUnder),
+ 			// "_"
+-			r.italicUnder,
++			P.first('_', r.italicUnder),
+ 			// "```" block
+-			r.codeBlock,
++			P.first('\r\n`', r.codeBlock),
+ 			// "`"
+-			r.inlineCode,
++			P.first('`', r.inlineCode),
+ 			// ">" block
+-			r.quote,
++			P.first('\r\n>', r.quote),
+ 			// "\\[" block
+-			r.mathBlock,
++			P.first('\r\n\\', r.mathBlock),
+ 			// "\\("
+-			r.mathInline,
++			P.first('\\', r.mathInline),
+ 			// "~~"
+-			r.strikeWave,
++			P.first('~', r.strikeWave),
+ 			// "$[""
+-			r.fn,
++			P.first('$', r.fn),
+ 			// "@"
+-			r.mention,
++			P.first('@', r.mention),
+ 			// "#"
+-			r.hashtag,
++			P.first('#', r.hashtag),
+ 			// ":"
+-			r.emojiCode,
++			P.first(':', r.emojiCode),
+ 			// "?[" or "["
+-			r.link,
++			P.first('?[', r.link),
+ 			// http
+-			r.url,
++			P.first('h', r.url),
+ 			// block
+ 			r.search,
+ 			r.text,
+@@ -132,7 +186,7 @@ export const language = P.createLanguage({
+ 	simple: r => {
+ 		return P.alt([
+ 			r.unicodeEmoji, // Regexp
+-			r.emojiCode, // ":"
++			P.first(':', r.emojiCode), // ":"
+ 			r.text,
+ 		]);
+ 	},
+@@ -142,45 +196,45 @@ export const language = P.createLanguage({
+ 			// Regexp
+ 			r.unicodeEmoji,
+ 			// "<small>"
+-			r.smallTag,
++			P.first('<', r.smallTag),
+ 			// "<plain>"
+-			r.plainTag,
++			P.first('<', r.plainTag),
+ 			// "<b>"
+-			r.boldTag,
++			P.first('<', r.boldTag),
+ 			// "<i>"
+-			r.italicTag,
++			P.first('<', r.italicTag),
+ 			// "<s>"
+-			r.strikeTag,
++			P.first('<', r.strikeTag),
+ 			// <http
+-			r.urlAlt,
++			P.first('<', r.urlAlt),
+ 			// "***"
+-			r.big,
++			P.first('*', r.big),
+ 			// "**"
+-			r.boldAsta,
++			P.first('*', r.boldAsta),
+ 			// "*"
+-			r.italicAsta,
++			P.first('*', r.italicAsta),
+ 			// "__"
+-			r.boldUnder,
++			P.first('_', r.boldUnder),
+ 			// "_"
+-			r.italicUnder,
++			P.first('_', r.italicUnder),
+ 			// "`"
+-			r.inlineCode,
++			P.first('`', r.inlineCode),
+ 			// "\\("
+-			r.mathInline,
++			P.first('\\', r.mathInline),
+ 			// "~~"
+-			r.strikeWave,
++			P.first('~', r.strikeWave),
+ 			// "$[""
+-			r.fn,
++			P.first('$', r.fn),
+ 			// "@"
+-			r.mention,
++			P.first('@', r.mention),
+ 			// "#"
+-			r.hashtag,
++			P.first('#', r.hashtag),
+ 			// ":"
+-			r.emojiCode,
++			P.first(':', r.emojiCode),
+ 			// "?[" or "["
+-			r.link,
++			P.first('?[', r.link),
+ 			// http
+-			r.url,
++			P.first('h', r.url),
+ 			r.text,
+ 		]);
+ 	},
 @@ -212,9 +266,9 @@ export const language = P.createLanguage({
  			if (contents.length === 1 && contents[0].length === 0) {
  				return P.failure();

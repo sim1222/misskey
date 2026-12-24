@@ -17,6 +17,7 @@ The package version must change whenever the runtime changes, so that Yarn canno
 
 - `0.23.0-misskey-maintain.2`: the end of a range is kept for each position passed, and the nodes are made only for the
   ranges that are used.
+- `0.23.0-misskey-maintain.3`: only the syntax that can start at the current character is tried.
 
 ## Building
 

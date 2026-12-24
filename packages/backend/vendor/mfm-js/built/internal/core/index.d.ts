@@ -13,6 +13,7 @@ export declare function failure(): Failure;
 export declare class Parser<T> {
     name?: string;
     handler: ParserHandler<T>;
+    firstChars?: string;
     constructor(handler: ParserHandler<T>, name?: string);
     map<U>(fn: (value: T) => U): Parser<U>;
     text(): Parser<string>;
@@ -24,6 +25,7 @@ export declare function str<T extends string>(value: T): Parser<T>;
 export declare function regexp<T extends RegExp>(pattern: T): Parser<string>;
 export declare function seq(parsers: Parser<any>[], select?: number): Parser<any>;
 export declare function alt(parsers: Parser<any>[]): Parser<any>;
+export declare function first<T>(chars: string, parser: Parser<T>): Parser<T>;
 export declare function notMatch(parser: Parser<any>): Parser<null>;
 export declare const cr: Parser<"\r">;
 export declare const lf: Parser<"\n">;

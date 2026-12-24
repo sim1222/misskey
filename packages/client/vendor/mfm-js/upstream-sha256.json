@@ -1,6 +1,8 @@
 {
   "package": "sim1222/mfm.js#adba7ad3bfbd1779b46314f3eef52f301fd0d6c9",
   "modified": [
+    "built/internal/core/index.d.ts",
+    "built/internal/core/index.js",
     "built/internal/index.js",
     "built/internal/parser.d.ts",
     "built/internal/parser.js",

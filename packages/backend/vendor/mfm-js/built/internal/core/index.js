@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createLanguage = exports.lazy = exports.lineEnd = exports.lineBegin = exports.char = exports.newline = exports.crlf = exports.lf = exports.cr = exports.notMatch = exports.alt = exports.seq = exports.regexp = exports.str = exports.Parser = exports.failure = exports.success = void 0;
+exports.createLanguage = exports.lazy = exports.lineEnd = exports.lineBegin = exports.char = exports.newline = exports.crlf = exports.lf = exports.cr = exports.notMatch = exports.first = exports.alt = exports.seq = exports.regexp = exports.str = exports.Parser = exports.failure = exports.success = void 0;
 function success(index, value) {
     return {
         success: true,
@@ -134,10 +134,16 @@ function seq(parsers, select) {
 }
 exports.seq = seq;
 function alt(parsers) {
+    const candidates = new Map();
     return new Parser((input, index, state) => {
-        let result;
-        for (let i = 0; i < parsers.length; i++) {
-            result = parsers[i].handler(input, index, state);
+        const code = Math.min(input.charCodeAt(index), 0x80);
+        let tried = candidates.get(code);
+        if (tried == null) {
+            tried = parsers.filter(({ firstChars }) => firstChars == null || firstChars.includes(String.fromCharCode(code)));
+            candidates.set(code, tried);
+        }
+        for (const parser of tried) {
+            const result = parser.handler(input, index, state);
             if (result.success) {
                 return result;
             }
@@ -146,6 +152,12 @@ function alt(parsers) {
     });
 }
 exports.alt = alt;
+function first(chars, parser) {
+    const declared = new Parser((input, index, state) => parser.handler(input, index, state));
+    declared.firstChars = chars;
+    return declared;
+}
+exports.first = first;
 function succeeded(value) {
     return new Parser((_input, index, _state) => {
         return success(index, value);
