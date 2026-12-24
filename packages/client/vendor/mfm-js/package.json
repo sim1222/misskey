@@ -1,0 +1,16 @@
+{
+  "name": "mfm-js",
+  "version": "0.23.0-misskey-maintain.1",
+  "description": "An MFM parser implementation with TypeScript",
+  "main": "./built/index.js",
+  "types": "./built/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sim1222/mfm.js.git"
+  },
+  "author": "Marihachi",
+  "license": "MIT",
+  "dependencies": {
+    "twemoji-parser": "14.0.0"
+  }
+}

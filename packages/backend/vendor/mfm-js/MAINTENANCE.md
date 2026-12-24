@@ -1,0 +1,12 @@
+# mfm-js for the backend
+
+This is `mfm-js@0.23.0`, with its MIT license. `upstream-sha256.json` records the files of the npm package (with LF
+line endings) and lists the files that differ from them.
+
+The client has its own copy in `packages/client/vendor/mfm-js`, because it also reads DLsite product codes. The backend
+must not use that copy: it would add a node type to what the server reads and sends.
+
+The package is kept here so that an install needs neither another repository nor a build of it. It ships compiled
+JavaScript, so the scripts and the development dependencies are left out of `package.json`.
+
+The package version must change whenever the runtime changes, so that Yarn cannot reuse an older copy from its cache.

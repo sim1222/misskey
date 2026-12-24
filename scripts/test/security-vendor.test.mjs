@@ -21,3 +21,20 @@ test('summaly security fork retains the exact upstream parsers, plugins and enco
 	}
 	assert.ok(compared > 25, 'Missing upstream compatibility records');
 });
+
+for (const [workspace, upstream] of [['backend', 'mfm-js@0.23.0'], ['client', 'sim1222/mfm.js#adba7ad3bfbd1779b46314f3eef52f301fd0d6c9']]) {
+	test(`the ${workspace} copy of mfm-js changes only the files it lists`, async () => {
+		const directory = resolve(root, `packages/${workspace}/vendor/mfm-js`);
+		const manifest = JSON.parse(await readFile(resolve(directory, 'upstream-sha256.json'), 'utf8'));
+		assert.equal(manifest.package, upstream);
+		const changed = [];
+		for (const [path, expected] of Object.entries(manifest.files)) {
+			if (createHash('sha256').update(await readFile(resolve(directory, path))).digest('hex') !== expected) changed.push(path);
+		}
+		assert.deepEqual(changed, manifest.modified);
+		// Yarn copies the directory into node_modules, and keeps an older copy when the version stays the same.
+		for (const path of Object.keys(manifest.files)) {
+			assert.ok((await readFile(resolve(root, `packages/${workspace}/node_modules/mfm-js`, path))).equals(await readFile(resolve(directory, path))), `The installed ${path} is not the vendored one`);
+		}
+	});
+}
