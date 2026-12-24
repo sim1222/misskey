@@ -1,6 +1,6 @@
 <template>
 <div class="mrdgzndn">
-	<Mfm :key="text ?? undefined" :text="text" :is-note="false" :i="$i"/>
+	<Mfm :key="text ?? undefined" :text="text" :parsed-nodes="parsed" :is-note="false" :i="$i"/>
 	<MkUrlPreview v-for="url in urls" :key="url" :url="url" class="url"/>
 </div>
 </template>
@@ -32,12 +32,11 @@ export default defineComponent({
 		};
 	},
 	computed: {
+		parsed(): mfm.MfmNode[] | null {
+			return this.text ? mfm.parse(this.text) : null;
+		},
 		urls(): string[] {
-			if (this.text) {
-				return extractUrlFromMfm(mfm.parse(this.text));
-			} else {
-				return [];
-			}
+			return this.parsed ? extractUrlFromMfm(this.parsed) : [];
 		}
 	},
 	watch: {

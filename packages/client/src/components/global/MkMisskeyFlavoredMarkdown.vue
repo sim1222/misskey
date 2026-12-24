@@ -1,13 +1,15 @@
 <template>
-<MfmCore :text="text" :plain="plain" :nowrap="nowrap" :author="author" :i="i" :customEmojis="customEmojis" :isNote="isNote" class="havbbuyv" :class="{ nowrap }"/>
+<MfmCore :text="text" :parsedNodes="parsedNodes" :plain="plain" :nowrap="nowrap" :author="author" :i="i" :customEmojis="customEmojis" :isNote="isNote" class="havbbuyv" :class="{ nowrap }"/>
 </template>
 
 <script lang="ts" setup>
+import type { MfmNode } from 'mfm-js';
 import type { entities } from '@/misskey';
 import MfmCore from '@/components/mfm';
 
 withDefaults(defineProps<{
 	text: string | null | undefined;
+	parsedNodes?: MfmNode[] | null;
 	plain?: boolean;
 	nowrap?: boolean;
 	author?: entities.User | null;
@@ -15,6 +17,7 @@ withDefaults(defineProps<{
 	customEmojis?: { name: string; url: string | null }[];
 	isNote?: boolean;
 }>(), {
+	parsedNodes: null,
 	plain: false,
 	nowrap: false,
 	author: null,
