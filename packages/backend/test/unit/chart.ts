@@ -466,6 +466,61 @@ describe('Chart', () => {
 				assert.deepStrictEqual(chart, { foo: { dec: [0], inc: [2], total: [2] } });
 			}
 		});
+
+		describe.each([
+			['hour', 60 * 60 * 1000, TestGroupedChartEntity.hour],
+			['day', 24 * 60 * 60 * 1000, TestGroupedChartEntity.day],
+		] as const)('Last row of a group among rows of other groups (%s)', (span, step, entity) => {
+			/** Saves one increment for each of the listed groups, one list per consecutive span. */
+			const saveSpans = async (...spans: string[][]) => {
+				for (const [index, groups] of spans.entries()) {
+					if (index > 0) clock.tick(step);
+					for (const group of groups) await testGroupedChart.increment(group);
+					await testGroupedChart.save();
+				}
+			};
+
+			it('Can padding when the group has no row in the range', async () => {
+				await saveSpans(['alice', 'bob'], ['alice', 'bob'], ['bob'], ['bob'], ['bob'], ['bob', 'carol']);
+
+				assert.deepStrictEqual(await testGroupedChart.getChart(span, 3, null, 'alice'), {
+					foo: { dec: [0, 0, 0], inc: [0, 0, 0], total: [2, 2, 2] },
+				});
+				assert.deepStrictEqual(await testGroupedChart.getChart(span, 3, null, 'bob'), {
+					foo: { dec: [0, 0, 0], inc: [1, 1, 1], total: [6, 5, 4] },
+				});
+				assert.deepStrictEqual(await testGroupedChart.getChart(span, 3, null, 'dave'), {
+					foo: { dec: [0, 0, 0], inc: [0, 0, 0], total: [0, 0, 0] },
+				});
+			});
+
+			it('Can padding from the last row before the range', async () => {
+				await saveSpans(['alice', 'bob'], ['alice'], ['bob'], ['bob'], ['alice', 'bob'], ['bob']);
+
+				assert.deepStrictEqual(await testGroupedChart.getChart(span, 3, null, 'alice'), {
+					foo: { dec: [0, 0, 0], inc: [0, 1, 0], total: [3, 3, 2] },
+				});
+			});
+
+			it('Can padding from a row newer than the range', async () => {
+				const start = new Date();
+				await saveSpans(['bob'], ['bob'], ['alice', 'bob'], ['bob']);
+
+				assert.deepStrictEqual(await testGroupedChart.getChart(span, 1, start, 'alice'), {
+					foo: { dec: [0], inc: [0], total: [0] },
+				});
+			});
+
+			it('Accumulates from the last row of the group', async () => {
+				await saveSpans(['alice', 'bob'], ['bob'], ['bob'], ['bob', 'alice'], ['carol']);
+
+				const rows = await db!.getRepository(entity).find({ order: { date: 'ASC' } });
+				const totals = (group: string) => rows.filter(row => row.group === group).map(row => row.___foo_total);
+				assert.deepStrictEqual(totals('alice'), [1, 2]);
+				assert.deepStrictEqual(totals('bob'), [1, 2, 3, 4]);
+				assert.deepStrictEqual(totals('carol'), [1]);
+			});
+		});
 	});
 
 	describe('Unique increment', () => {
@@ -602,6 +657,39 @@ describe('Chart', () => {
 					aAndB: [1, 0, 0],
 				});
 			});
+		});
+	});
+
+	describe('Clean', () => {
+		it('Empties the items of the rows one to three days old and nothing else', async () => {
+			const entities = [TestIntersectionChartEntity.hour, TestIntersectionChartEntity.day];
+			const storedRows = () => Promise.all(entities.map(entity => db!.getRepository(entity).find({ order: { date: 'ASC' } })));
+			const now = () => Math.floor(Date.now() / 1000);
+			const day = 24 * 60 * 60;
+
+			// Rows with items of both counters, of one of them, and of the other.
+			const saves = [['a', 'b'], ['a'], ['b']];
+			for (let i = 0; i < 18; i++) {
+				if (saves[i % 3].includes('a')) await testIntersectionChart.addA(`a${i}`);
+				if (saves[i % 3].includes('b')) await testIntersectionChart.addB(`b${i}`);
+				await testIntersectionChart.save();
+				clock.tick('08:00:00');
+			}
+
+			// In the hour table, the second run meets rows that the first one emptied.
+			for (let run = 0; run < 2; run++) {
+				const before = await storedRows();
+				const inWindow = (row: typeof before[number][number]) => row.date > now() - (3 * day) && row.date < now() - day;
+				for (const rows of before) {
+					assert.ok(rows.some(row => inWindow(row) && row.unique_temp___a.length + row.unique_temp___b.length > 0));
+					assert.ok(rows.some(row => !inWindow(row) && row.unique_temp___a.length + row.unique_temp___b.length > 0));
+				}
+
+				await testIntersectionChart.clean();
+
+				assert.deepStrictEqual(await storedRows(), before.map(rows => rows.map(row => inWindow(row) ? { ...row, unique_temp___a: [], unique_temp___b: [] } : row)));
+				clock.tick('24:00:00');
+			}
 		});
 	});
 
