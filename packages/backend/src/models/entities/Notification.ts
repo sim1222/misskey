@@ -7,6 +7,8 @@ import { FollowRequest } from './FollowRequest.js';
 import { UserGroupInvitation } from './UserGroupInvitation.js';
 import { AccessToken } from './AccessToken.js';
 
+// Lists a recipient's notifications in id order.
+@Index('IDX_notification_notifieeId_id', ['notifieeId', 'id'])
 // Serves the unread-notification count and unreadOnly listing.
 @Index('IDX_notification_notifieeId_id_unread', ['notifieeId', 'id'], { where: '"isRead" = false' })
 @Entity()
@@ -23,7 +25,6 @@ export class Notification {
 	/**
 	 * 通知の受信者
 	 */
-	@Index()
 	@Column({
 		...id(),
 		comment: 'The ID of recipient user of the Notification.',

@@ -55856,11 +55856,6 @@
       "tablename": "notification"
     },
     {
-      "indexdef": "CREATE INDEX \"IDX_3c601b70a1066d2c8b517094cb\" ON public.notification USING btree (\"notifieeId\")",
-      "indexname": "IDX_3c601b70a1066d2c8b517094cb",
-      "tablename": "notification"
-    },
-    {
       "indexdef": "CREATE INDEX \"IDX_b11a5e627c41d4dc3170f1d370\" ON public.notification USING btree (\"createdAt\")",
       "indexname": "IDX_b11a5e627c41d4dc3170f1d370",
       "tablename": "notification"
@@ -55868,6 +55863,11 @@
     {
       "indexdef": "CREATE INDEX \"IDX_e22bf6bda77b6adc1fd9e75c8c\" ON public.notification USING btree (\"appAccessTokenId\")",
       "indexname": "IDX_e22bf6bda77b6adc1fd9e75c8c",
+      "tablename": "notification"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_notification_notifieeId_id\" ON public.notification USING btree (\"notifieeId\", id)",
+      "indexname": "IDX_notification_notifieeId_id",
       "tablename": "notification"
     },
     {

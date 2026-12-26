@@ -33,6 +33,9 @@ try {
 		                     ELSE 12 + floor(199980 * power(((i * 2654435761) % 1000003) / 1000003.0, 2))::bigint END AS ne
 		      FROM generate_series(1::bigint, 5000000::bigint) i) s`);
 	await q(`RESET session_replication_role`);
+	// The index has been in the schema since migration 1796880000000; start from the previous state.
+	await q(`CREATE INDEX "IDX_3c601b70a1066d2c8b517094cb" ON "notification" ("notifieeId")`);
+	await q(`DROP INDEX "IDX_notification_notifieeId_id"`);
 	await q(`VACUUM (ANALYZE) "user", user_profile, notification`);
 	console.timeEnd('load');
 	out.push('## notifications per user\n' + JSON.stringify(await q(`SELECT "notifieeId", count(*) FROM notification WHERE "notifieeId" = ANY($1) GROUP BY 1 ORDER BY 1`, [Object.values(users)])) + '\n');
