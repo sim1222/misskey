@@ -60,7 +60,7 @@ const expectations = domains.flatMap(domain => domain.expectations ?? []);
 // or uncounted specs) cannot be pinned; every endpoint listed here must pin at least one combination.
 const sqlEndpoints = new Set([
 	'notes/timeline', 'notes/local-timeline', 'notes/hybrid-timeline', 'notes/global-timeline', 'notes/user-list-timeline', 'channels/timeline',
-	'notes/show', 'notes/children', 'notes/conversation', 'notes/replies', 'notes/renotes', 'notes/reactions', 'notes/search', 'notes/search-by-tag',
+	'notes/show', 'notes/children', 'notes/conversation', 'notes/replies', 'notes/renotes', 'notes/reactions', 'notes/search', 'notes/search-by-tag', 'notes/mentions',
 	'users', 'users/notes', 'users/stats', 'users/followers', 'users/following', 'users/reactions', 'users/search',
 	'i', 'i/favorites', 'channels/featured', 'channels/followed', 'channels/owned', 'messaging/history', 'messaging/messages',
 	'hashtags/list', 'admin/show-users', 'admin/announcements/list',
