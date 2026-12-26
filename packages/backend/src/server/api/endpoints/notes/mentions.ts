@@ -64,13 +64,11 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 				.select('following.followeeId')
 				.where('following.followerId = :followerId', { followerId: me.id });
 
-			const addressedToMe = new Brackets(qb => { qb
-				.where(`'{"${me.id}"}' <@ note.mentions`)
-				.orWhere(`'{"${me.id}"}' <@ note.visibleUserIds`);
-			});
-
 			const query = this.queryService.makePaginationQuery(this.notesRepository.createQueryBuilder('note'), ps.sinceId, ps.untilId)
-				.andWhere(addressedToMe)
+				.andWhere(new Brackets(qb => { qb
+					.where(`'{"${me.id}"}' <@ note.mentions`)
+					.orWhere(`'{"${me.id}"}' <@ note.visibleUserIds`);
+				}))
 				.innerJoinAndSelect('note.user', 'user')
 				.leftJoinAndSelect('user.avatar', 'avatar')
 				.leftJoinAndSelect('user.banner', 'banner')
@@ -97,7 +95,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 				query.setParameters(followingQuery.getParameters());
 			}
 
-			const candidateIds = await this.findCandidateIds(me.id, addressedToMe);
+			const candidateIds = await this.findCandidateIds(me.id);
 			if (candidateIds) query.andWhere('note.id = ANY(:candidateIds)', { candidateIds });
 
 			const mentions = await query.take(ps.limit).getMany();
@@ -108,9 +106,16 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 		});
 	}
 
-	/** The ids of all notes that match the condition, or null when the reader is above candidateLimit. */
-	private async findCandidateIds(userId: User['id'], addressedToUser: Brackets): Promise<Note['id'][] | null> {
+	/** The ids of all notes addressed to the reader, or null when the reader is above candidateLimit. */
+	private async findCandidateIds(userId: User['id']): Promise<Note['id'][] | null> {
 		if (this.overLimitCache.get(userId)) return null;
+
+		// For a single id, <@ implies &&, so the result is the same. Both together lower the number of rows the planner
+		// expects, and with it the chance of JIT compilation and parallel workers for this short read.
+		const addressedToUser = new Brackets(qb => { qb
+			.where(`('{"${userId}"}' <@ note.mentions AND '{"${userId}"}' && note.mentions)`)
+			.orWhere(`('{"${userId}"}' <@ note.visibleUserIds AND '{"${userId}"}' && note.visibleUserIds)`);
+		});
 
 		// A materialized CTE is planned as if all of its rows were needed, so the outer LIMIT does not turn it into a
 		// sequential scan, and it still stops fetching notes at that LIMIT.
