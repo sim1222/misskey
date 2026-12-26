@@ -1,0 +1,37 @@
+{
+  "package": "sim1222/mfm.js#adba7ad3bfbd1779b46314f3eef52f301fd0d6c9",
+  "modified": [
+    "built/internal/core/index.d.ts",
+    "built/internal/core/index.js",
+    "built/internal/index.js",
+    "built/internal/parser.d.ts",
+    "built/internal/parser.js",
+    "built/internal/util.js",
+    "package.json"
+  ],
+  "files": {
+    "LICENSE": "860191c13d461ceb3574ec02dd0942e516ff5d863bc995734a1eac392dc69b77",
+    "README.md": "fc819404d0ef0ba9e0cfba17def3e8de85ab51400c2660af51c453abd4685257",
+    "built/api.d.ts": "b8435ff35233ce488da3c43fbb7eda59c018854ebabb21784b890850cc4a71d0",
+    "built/api.js": "2c3fe945a19922cc85bdaa169e49dc58838253f2a44becc25ff3ee7791bcc6ce",
+    "built/cli/misc/inputLine.d.ts": "f721fcfce999a01693f4e6bd456c344c722e6b3f1ba11df1990b687d2972145b",
+    "built/cli/misc/inputLine.js": "789e908ef78e57b23c776e65c9b7002b402469bb6256db7b5d3239194e35c88e",
+    "built/cli/parse.d.ts": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "built/cli/parse.js": "5972bb52b4cc3daf033f86240e2fc801b210a4b7906a77c476a5879ce720bf3b",
+    "built/cli/parseSimple.d.ts": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "built/cli/parseSimple.js": "19b413741fb174ee83532f34b3663401407a76525556c5ebe7ebd18982942fc8",
+    "built/index.d.ts": "8713d7667261aa0b8ef7ef3fc03ea03e4fa220469972a83ab9cde2e067221daf",
+    "built/index.js": "c6d7ba7db7de4ad60c1b00ef465fdffb1386f99e5846bec89cffb165ae7229f3",
+    "built/internal/core/index.d.ts": "bbbccf1496c130eb3f8d6af2498b3e0f5426f3a7dcb74afb26aca1ee55a88e5c",
+    "built/internal/core/index.js": "b8f5f93b1cdd4dd3b3b9b0e1736a9ba7a653eb5752891a7a87859295f6253ffd",
+    "built/internal/index.d.ts": "666229bf6412a8349e494dfb902bc57b2b63f70ad1ad46e81543b944d798f529",
+    "built/internal/index.js": "3ea9763aed9897e12ced2718ff134f3f0b5a56672efd0e7b1db78c82f3bebec8",
+    "built/internal/parser.d.ts": "3059035e60609ddc5e12c42e8f6493869ab7b75c0ab1cd37465cf84112949be7",
+    "built/internal/parser.js": "c950d2287d460e76331b0191eaac069a14966471c264eef1a989615c7599d2ef",
+    "built/internal/util.d.ts": "6fa6b8d917849ade621300e413c6e0bbc31b470de848b27705f1df3907936fb2",
+    "built/internal/util.js": "4fddb5901ff53769fda372b9b386a31b68234525356e9041cb3ad812bd8e3bbc",
+    "built/node.d.ts": "11e00f89aba1d40582908f4c81ecb39ed71077c32bfff7b0ba605305a7f3bedc",
+    "built/node.js": "c3760d0f5748dec58ec260db120ec183629174f96cc8a8fcdb22eddab4e24d61",
+    "package.json": "d7754f6bef36ad6ad8105c53b96a662ce80e3fada1f7094efdebefefc1d04dc9"
+  }
+}

@@ -29,6 +29,11 @@ export default defineComponent({
 			type: String as PropType<string | null | undefined>,
 			required: true,
 		},
+		// `text` read with `mfm.parse`, when the caller already has it
+		parsedNodes: {
+			type: Array as PropType<mfm.MfmNode[] | null>,
+			default: null,
+		},
 		plain: {
 			type: Boolean,
 			default: false,
@@ -58,7 +63,7 @@ export default defineComponent({
 	render() {
 		if (this.text == null || this.text === '') return;
 
-		const ast = (this.plain ? mfm.parseSimple : mfm.parse)(this.text);
+		const ast = this.parsedNodes ?? (this.plain ? mfm.parseSimple : mfm.parse)(this.text);
 
 		const validTime = (t: string | true | null | undefined) => {
 			if (typeof t !== 'string') return null;

@@ -8,6 +8,7 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 import net from 'node:net';
 import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { cbor as encodeCbor, coseKey } from './webauthn.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -60,6 +61,15 @@ export async function dependencyContracts(require) {
 	const json = value => JSON.parse(JSON.stringify(value));
 	const mfm = require('mfm-js');
 	results.mfm = json(mfmContract(mfm));
+	// One line per text, because the trees at the nesting limit are deep.
+	results.mfmCrossing = mfmCrossingTexts.map(text => ({ text, parse: JSON.stringify(mfm.parse(text)) }));
+	// The client reads notes with its own fork of mfm-js, which also knows DLsite product codes.
+	const mfmClient = createRequire(new URL('../../packages/client/package.json', import.meta.url))('mfm-js');
+	results.mfmClient = {
+		readsLikeTheBackend: isDeepStrictEqual(mfmContract(mfmClient), mfmContract(mfm)),
+		differentCrossingTexts: mfmCrossingTexts.filter(text => !isDeepStrictEqual(mfmClient.parse(text), mfm.parse(text))),
+		dlSite: ['RJ123456', 'rj12345 VJ1234', '[RJ123456](https://example.com/) **RJ123456', '#RJ123456'].map(text => ({ text, parse: JSON.stringify(mfmClient.parse(text)) })),
+	};
 	results.re2 = json(re2Contract(require('re2')));
 	// normalizeForSearch in packages/backend/src/misc/normalize-for-search.ts is `normalize('NFKC').toLowerCase()`.
 	// Escapes keep inputs that NFC would rewrite (U+212B, combining marks) intact in this file.
@@ -181,6 +191,21 @@ async function twemojiContract(require) {
 	}
 	return result;
 }
+
+// Syntax that crosses another one, is not closed, or is closed somewhere else at the nesting limit, and links without a host.
+const mfmCrossingTexts = [
+	'[[a] [b](https://example.com/)', '[@a [@a](https://example.com/) @a', '[**a](https://example.com/)**', '**a ~~b** c~~',
+	'<b>a <i>b\nc', '<b>a <i>b</b> c <i>d</i>', '$[x2 a $[x3 b] c', '<b>a <plain></b></plain> b</b>',
+	'<center>a</center>b\n<center>c</center>', '<center><plain></center></plain></center>', '```a\nb\n```c\n```d\ne\n```',
+	'\\[a\\]b\n\\[c\\]', '\\(a\n\\(b\\)', '`a´ `b`', '<plain>a\n<plain>b</plain>',
+	'<https://example.com/a <https://example.com/b>', '<https://example.com/a\n<https://example.com/b>', '[<https://example.com/a <https://example.com/b>](https://example.com/c)',
+	'> [a **b\n\n[c](https://example.com/) **d**', '> **a\n> > **a\n\n**a**',
+	'a@b 1#c Z*d* _e_f_', 'あ@b é#c ſ*d* -_e_', '@a-- @-a- @-- @a@b.c.- @a@.- @a-@b', 'https://example.com/c.,., https://., https://example.com/a..b.',
+	'[[[a](https://example.com/b [[c](https://example.com/b) d', '?[a [[b](https://example.com/(c', '[[a](https://example.com/b.) [<b>[a](https://example.com/b</b>',
+	'[a](https://.) ?[**b**](http://.,) [c](https://...', '<b>[a](https://...)</b> [b](https://.) [c](https://example.com/)', '[[a](https://.) b](https://example.com/)',
+	...[17, 18, 19, 20].flatMap(depth => ['<b><i><s></i></s></b>', '[<b><i>a</i></b>](https://example.com/)', '[**a [~~b** c~~](https://example.com/)', '#a(b(c)) https://example.com/(a(b))']
+		.map(text => '<small>'.repeat(depth) + text + '</small>'.repeat(depth))),
+];
 
 // mfm-js parses note text, CWs, poll choices and profile descriptions with `parse`, display names with
 // `parseSimple`, and re-serializes parsed text with `toString` when it rewrites cat speech.

@@ -1,7 +1,7 @@
 {
 	"reference": "0605262c71c1678446e5e26ce039f6b862f927ae",
 	"dependencies": {
-		"mfm-js": "0.23.0",
+		"mfm-js": "0.23.0-misskey-maintain.5",
 		"jsdom": "31.3.0",
 		"parse5": "8.1.1"
 	},

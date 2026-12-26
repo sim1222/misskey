@@ -364,8 +364,9 @@ export class ApRendererService {
 	
 		const summary = note.cw === '' ? String.fromCharCode(0x200B) : note.cw;
 	
+		// The content of a poll does not name the quoted note.
 		const content = this.apMfmService.getNoteHtml(Object.assign({}, note, {
-			text: apText,
+			text: poll ? text : apText,
 		}));
 	
 		const emojis = await this.getEmojis(note.emojis);
@@ -379,9 +380,6 @@ export class ApRendererService {
 	
 		const asPoll = poll ? {
 			type: 'Question' as const,
-			content: this.apMfmService.getNoteHtml(Object.assign({}, note, {
-				text: text,
-			})),
 			[poll.expiresAt && poll.expiresAt < new Date() ? 'closed' : 'endTime']: poll.expiresAt,
 			[poll.multiple ? 'anyOf' : 'oneOf']: poll.choices.map((text, i) => ({
 				type: 'Note',

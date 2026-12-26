@@ -7,7 +7,7 @@
 				<img src="/client-assets/remove.png" alt="Delete"/>
 			</button>
 			<div class="content">
-				<Mfm v-if="message.text" ref="text" class="text" :text="message.text" :i="$i"/>
+				<Mfm v-if="message.text" ref="text" class="text" :text="message.text" :parsed-nodes="parsed" :i="$i"/>
 				<div v-if="message.file" class="file">
 					<a :href="(message.file.url) ?? undefined" rel="noopener" target="_blank" :title="message.file.name">
 						<img v-if="message.file.type.split('/')[0] == 'image'" :src="(message.file.url) ?? undefined" :alt="message.file.name"/>
@@ -46,7 +46,8 @@ const props = defineProps<{
 }>();
 
 const isMe = computed(() => props.message.userId === $i?.id);
-const urls = computed(() => props.message.text ? extractUrlFromMfm(mfm.parse(props.message.text)) : []);
+const parsed = computed(() => props.message.text ? mfm.parse(props.message.text) : null);
+const urls = computed(() => parsed.value ? extractUrlFromMfm(parsed.value) : []);
 
 function del(): void {
 	os.api('messaging/messages/delete', {

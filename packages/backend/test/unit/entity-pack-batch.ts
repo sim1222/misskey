@@ -755,6 +755,22 @@ describe('NoteEntityService', () => {
 		};
 	}
 
+	it('makes cats speak like cats in the text of a note only', async () => {
+		const { service, userPack } = createService();
+		userPack.mockImplementation(async (src: string | User) => makePackedUser(typeof src === 'string' ? src : src.id, { isCat: src === 'cat' }));
+		const text = 'なんな <b>な</b> [な](https://nana.example) #なな `な` @nana $[tada nana]';
+		const note = (id: string, userId: string, overrides: Partial<Note> = {}) => makeNote(id, { userId, text, cw: 'な', ...overrides });
+		const spoken = 'にゃんにゃ **にゃ** [にゃ](https://nana.example) #なな `な` @nana $[tada nyanya]';
+
+		// The same note is packed for several viewers in a row, and another text may come between them.
+		const texts = [];
+		for (const packed of [note('n1', 'cat'), note('n1', 'cat'), note('n2', 'cat', { text: 'な' }), note('n1', 'cat'), note('n3', 'dog'), note('n4', 'cat', { text: '' }), note('n5', 'cat', { text: null })]) {
+			const { text, cw } = await service.pack(packed, { id: 'me' });
+			texts.push([text, cw]);
+		}
+		expect(texts).toEqual([[spoken, 'な'], [spoken, 'な'], ['にゃ', 'な'], [spoken, 'な'], [text, 'な'], ['', 'な'], [null, 'な']]);
+	});
+
 	it('handles packMany([]) and string-ID resolution including missing-ID fallback', async () => {
 		const n1 = makeNote('n1', { userId: 'u1' });
 		const nLate = makeNote('n_late', { userId: 'u2' });

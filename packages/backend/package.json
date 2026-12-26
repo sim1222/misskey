@@ -66,7 +66,7 @@
 		"koa-logger": "4.0.0",
 		"koa-mount": "4.2.0",
 		"koa-slow": "2.1.0",
-		"mfm-js": "0.23.0",
+		"mfm-js": "file:vendor/mfm-js",
 		"mime-types": "3.0.2",
 		"misskey-js": "0.0.14",
 		"ms": "3.0.0-canary.1",
