@@ -1,6 +1,6 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import promiseLimit from 'promise-limit';
-import { DataSource } from 'typeorm';
+import { DataSource, Raw } from 'typeorm';
 import { ModuleRef } from '@nestjs/core';
 import { DI } from '@/di-symbols.js';
 import type { FollowingsRepository, InstancesRepository, UserProfilesRepository, UserPublickeysRepository, UsersRepository } from '@/models/index.js';
@@ -500,10 +500,12 @@ export class ApPersonService implements OnModuleInit {
 		this.hashtagService.updateUsertags(exist, tags);
 
 		// 該当ユーザーが既にフォロワーになっていた場合はFollowingもアップデートする
+		// Rows that already have the value are left alone, which avoids needless writes and row locks.
 		await this.followingsRepository.update({
 			followerId: exist.id,
+			followerSharedInbox: Raw(column => `${column} IS DISTINCT FROM :sharedInbox`, { sharedInbox: updates.sharedInbox }),
 		}, {
-			followerSharedInbox: person.sharedInbox ?? (person.endpoints ? person.endpoints.sharedInbox : undefined),
+			followerSharedInbox: updates.sharedInbox,
 		});
 
 		await this.updateFeatured(exist.id, resolver).catch(err => this.logger.error(err));
