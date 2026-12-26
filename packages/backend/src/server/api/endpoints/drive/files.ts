@@ -52,7 +52,12 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 			if (ps.folderId) {
 				query.andWhere('file.folderId = :folderId', { folderId: ps.folderId });
 			} else {
-				query.andWhere('file.folderId IS NULL');
+				// Every row has folderId = NULL here, so ordering by it first does not change the order,
+				// but lets PostgreSQL read ("userId", "folderId", id) in order instead of walking the primary key.
+				const direction = ps.sinceId && !ps.untilId ? 'ASC' : 'DESC';
+				query.andWhere('file.folderId IS NULL')
+					.orderBy('file.folderId', direction)
+					.addOrderBy('file.id', direction);
 			}
 
 			if (ps.type) {
