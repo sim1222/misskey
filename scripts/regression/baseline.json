@@ -55626,11 +55626,6 @@
       "tablename": "note"
     },
     {
-      "indexdef": "CREATE INDEX \"IDX_5b87d9d19127bd5d92026017a7\" ON public.note USING btree (\"userId\")",
-      "indexname": "IDX_5b87d9d19127bd5d92026017a7",
-      "tablename": "note"
-    },
-    {
       "indexdef": "CREATE INDEX \"IDX_7125a826ab192eb27e11d358a5\" ON public.note USING btree (\"userHost\")",
       "indexname": "IDX_7125a826ab192eb27e11d358a5",
       "tablename": "note"
@@ -55688,6 +55683,11 @@
     {
       "indexdef": "CREATE INDEX \"IDX_note_replyUserId\" ON public.note USING btree (\"replyUserId\") WHERE (\"replyUserId\" IS NOT NULL)",
       "indexname": "IDX_note_replyUserId",
+      "tablename": "note"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_note_userId_id\" ON public.note USING btree (\"userId\", id)",
+      "indexname": "IDX_note_userId_id",
       "tablename": "note"
     },
     {
