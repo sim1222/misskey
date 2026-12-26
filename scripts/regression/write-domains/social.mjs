@@ -793,7 +793,8 @@ async function updateRemoteUser(ctx, kit) {
 	const remote = await remoteActor(ctx.f, { id: 'soremote05', instanceId: 'soremote06', username: 'wmupd', host: '127.0.0.1', template: ctx.seed.users.stranger.id, inbox: ctx.queues.inbox, uri, inboxUrl: `${origin}/social/inbox/upd` });
 	ctx.alias(remote.id, 'u:wm/upd');
 	ctx.alias('soremote06', 'instance:wm/upd');
-	ctx.loopback.route('GET', '/social/users/wmupd', {
+	let endpoints = { sharedInbox: `${origin}/social/inbox` };
+	ctx.loopback.route('GET', '/social/users/wmupd', () => ({
 		type: 'application/activity+json',
 		body: {
 			'@context': [AS, 'https://w3id.org/security/v1'],
@@ -804,15 +805,32 @@ async function updateRemoteUser(ctx, kit) {
 			url: `${origin}/social/@wmupd`,
 			manuallyApprovesFollowers: true, discoverable: false, isCat: true,
 			'vcard:bday': '2000-01-02', 'vcard:Address': 'wm city',
-			inbox: `${origin}/social/inbox/upd`, endpoints: { sharedInbox: `${origin}/social/inbox` },
+			inbox: `${origin}/social/inbox/upd`, endpoints,
 			publicKey: { id: `${uri}#main-key`, owner: uri, publicKeyPem: createPublicKey(remote.privateKey).export({ type: 'spki', format: 'pem' }) },
 		},
-	});
+	}));
+	// Each following row of the actor keeps a copy of its shared inbox: none yet, an outdated one and the current one.
+	// The last row belongs to another follower and must stay as it is.
+	const { followee, viewer, stranger } = ctx.seed.users;
+	const followings = [
+		['sofollow01', remote.id, followee.id, null],
+		['sofollow02', remote.id, viewer.id, `${origin}/social/inbox/old`],
+		['sofollow03', remote.id, stranger.id, `${origin}/social/inbox`],
+		['sofollow04', caller.id, remote.id, `${origin}/social/inbox/other`],
+	];
+	for (const row of followings) await ctx.sql('INSERT INTO following (id, "createdAt", "followerId", "followeeId", "followerSharedInbox") VALUES ($1, now(), $2, $3, $4)', row);
+	const followingIds = followings.map(([id]) => id);
+	const copies = async () => (await ctx.sql('SELECT "followerSharedInbox" FROM following WHERE id = ANY($1) ORDER BY id', [followingIds])).map(row => row.followerSharedInbox);
 	const update = userId => ctx.call('federation/update-remote-user', { userId }, caller).then(kit.outcome);
+	const currentRowVersion = async () => (await ctx.sql('SELECT xmin::text FROM following WHERE id=$1', ['sofollow03']))[0].xmin;
+	const versionBefore = await currentRowVersion();
 	const responses = { remote: await update(remote.id), localUser: await update(caller.id), unknown: await update(unknownId), unreachableRemote: await update(ctx.seed.users.remote.id) };
 	const shown = await kit.until(async () => (await ctx.call('users/show', { userId: remote.id }, caller)).body, body => body?.name === 'wm updated');
-	return {
+	const sharedInboxCopies = { updated: await copies() };
+	assert.equal(await currentRowVersion(), versionBefore, 'a copy that is already current is not rewritten');
+	const observation = {
 		responses,
+		sharedInboxCopies,
 		user: await ctx.sql('SELECT name, "isBot", "isCat", "isLocked", "isExplorable", tags, emojis, inbox, "sharedInbox", "followersUri", featured FROM "user" WHERE id=$1', [remote.id]),
 		profile: await ctx.sql('SELECT description, fields, url, birthday, location FROM user_profile WHERE "userId"=$1', [remote.id]),
 		keyIds: (await ctx.sql('SELECT "keyId" FROM user_publickey WHERE "userId"=$1', [remote.id])).map(row => row.keyId),
@@ -820,6 +838,13 @@ async function updateRemoteUser(ctx, kit) {
 		shown: pick(shown, ['name', 'isBot', 'isCat', 'isLocked', 'description', 'fields', 'url', 'birthday', 'location']),
 		requests: ctx.loopback.requests.filter(entry => entry.path === '/social/users/wmupd').map(entry => ({ method: entry.method, accept: entry.headers.accept ?? null, userAgent: maskVersion(entry.headers['user-agent']) })),
 	};
+	// Without a shared inbox the update of the copies has no values and fails (v12); null clears them.
+	for (const [name, value] of [['withoutEndpoints', undefined], ['nullSharedInbox', { sharedInbox: null }]]) {
+		endpoints = value;
+		sharedInboxCopies[name] = { response: await update(remote.id), copies: await copies() };
+	}
+	await ctx.sql('DELETE FROM following WHERE id = ANY($1)', [followingIds]);
+	return observation;
 }
 
 async function antennaRead(ctx, kit) {

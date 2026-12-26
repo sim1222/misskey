@@ -54516,8 +54516,8 @@
       "tablename": "__chart__federation"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_25a97c02003338124b2b75fdbc\" ON public.__chart__hashtag USING btree (date, \"group\")",
-      "indexname": "IDX_25a97c02003338124b2b75fdbc",
+      "indexdef": "CREATE INDEX \"IDX___chart__hashtag_group_date\" ON public.__chart__hashtag USING btree (\"group\", date)",
+      "indexname": "IDX___chart__hashtag_group_date",
       "tablename": "__chart__hashtag"
     },
     {
@@ -54531,8 +54531,8 @@
       "tablename": "__chart__hashtag"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_39ee857ab2f23493037c6b6631\" ON public.__chart__instance USING btree (date, \"group\")",
-      "indexname": "IDX_39ee857ab2f23493037c6b6631",
+      "indexdef": "CREATE INDEX \"IDX___chart__instance_group_date\" ON public.__chart__instance USING btree (\"group\", date)",
+      "indexname": "IDX___chart__instance_group_date",
       "tablename": "__chart__instance"
     },
     {
@@ -54576,8 +54576,8 @@
       "tablename": "__chart__notes"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_30bf67687f483ace115c5ca642\" ON public.__chart__per_user_drive USING btree (date, \"group\")",
-      "indexname": "IDX_30bf67687f483ace115c5ca642",
+      "indexdef": "CREATE INDEX \"IDX___chart__per_user_drive_group_date\" ON public.__chart__per_user_drive USING btree (\"group\", date)",
+      "indexname": "IDX___chart__per_user_drive_group_date",
       "tablename": "__chart__per_user_drive"
     },
     {
@@ -54591,8 +54591,8 @@
       "tablename": "__chart__per_user_drive"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_b77d4dd9562c3a899d9a286fcd\" ON public.__chart__per_user_following USING btree (date, \"group\")",
-      "indexname": "IDX_b77d4dd9562c3a899d9a286fcd",
+      "indexdef": "CREATE INDEX \"IDX___chart__per_user_following_group_date\" ON public.__chart__per_user_following USING btree (\"group\", date)",
+      "indexname": "IDX___chart__per_user_following_group_date",
       "tablename": "__chart__per_user_following"
     },
     {
@@ -54606,8 +54606,8 @@
       "tablename": "__chart__per_user_following"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_5048e9daccbbbc6d567bb142d3\" ON public.__chart__per_user_notes USING btree (date, \"group\")",
-      "indexname": "IDX_5048e9daccbbbc6d567bb142d3",
+      "indexdef": "CREATE INDEX \"IDX___chart__per_user_notes_group_date\" ON public.__chart__per_user_notes USING btree (\"group\", date)",
+      "indexname": "IDX___chart__per_user_notes_group_date",
       "tablename": "__chart__per_user_notes"
     },
     {
@@ -54621,8 +54621,8 @@
       "tablename": "__chart__per_user_notes"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_229a41ad465f9205f1f5703291\" ON public.__chart__per_user_reaction USING btree (date, \"group\")",
-      "indexname": "IDX_229a41ad465f9205f1f5703291",
+      "indexdef": "CREATE INDEX \"IDX___chart__per_user_reaction_group_date\" ON public.__chart__per_user_reaction USING btree (\"group\", date)",
+      "indexname": "IDX___chart__per_user_reaction_group_date",
       "tablename": "__chart__per_user_reaction"
     },
     {
@@ -54756,8 +54756,8 @@
       "tablename": "__chart_day__federation"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_8f589cf056ff51f09d6096f645\" ON public.__chart_day__hashtag USING btree (date, \"group\")",
-      "indexname": "IDX_8f589cf056ff51f09d6096f645",
+      "indexdef": "CREATE INDEX \"IDX___chart_day__hashtag_group_date\" ON public.__chart_day__hashtag USING btree (\"group\", date)",
+      "indexname": "IDX___chart_day__hashtag_group_date",
       "tablename": "__chart_day__hashtag"
     },
     {
@@ -54771,8 +54771,8 @@
       "tablename": "__chart_day__hashtag"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_fea7c0278325a1a2492f2d6acb\" ON public.__chart_day__instance USING btree (date, \"group\")",
-      "indexname": "IDX_fea7c0278325a1a2492f2d6acb",
+      "indexdef": "CREATE INDEX \"IDX___chart_day__instance_group_date\" ON public.__chart_day__instance USING btree (\"group\", date)",
+      "indexname": "IDX___chart_day__instance_group_date",
       "tablename": "__chart_day__instance"
     },
     {
@@ -54816,8 +54816,8 @@
       "tablename": "__chart_day__notes"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_62aa5047b5aec92524f24c701d\" ON public.__chart_day__per_user_drive USING btree (date, \"group\")",
-      "indexname": "IDX_62aa5047b5aec92524f24c701d",
+      "indexdef": "CREATE INDEX \"IDX___chart_day__per_user_drive_group_date\" ON public.__chart_day__per_user_drive USING btree (\"group\", date)",
+      "indexname": "IDX___chart_day__per_user_drive_group_date",
       "tablename": "__chart_day__per_user_drive"
     },
     {
@@ -54831,8 +54831,8 @@
       "tablename": "__chart_day__per_user_drive"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_e4849a3231f38281280ea4c0ee\" ON public.__chart_day__per_user_following USING btree (date, \"group\")",
-      "indexname": "IDX_e4849a3231f38281280ea4c0ee",
+      "indexdef": "CREATE INDEX \"IDX___chart_day__per_user_following_group_date\" ON public.__chart_day__per_user_following USING btree (\"group\", date)",
+      "indexname": "IDX___chart_day__per_user_following_group_date",
       "tablename": "__chart_day__per_user_following"
     },
     {
@@ -54846,8 +54846,8 @@
       "tablename": "__chart_day__per_user_following"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_c5545d4b31cdc684034e33b81c\" ON public.__chart_day__per_user_notes USING btree (date, \"group\")",
-      "indexname": "IDX_c5545d4b31cdc684034e33b81c",
+      "indexdef": "CREATE INDEX \"IDX___chart_day__per_user_notes_group_date\" ON public.__chart_day__per_user_notes USING btree (\"group\", date)",
+      "indexname": "IDX___chart_day__per_user_notes_group_date",
       "tablename": "__chart_day__per_user_notes"
     },
     {
@@ -54861,8 +54861,8 @@
       "tablename": "__chart_day__per_user_notes"
     },
     {
-      "indexdef": "CREATE UNIQUE INDEX \"IDX_d54b653660d808b118e36c184c\" ON public.__chart_day__per_user_reaction USING btree (date, \"group\")",
-      "indexname": "IDX_d54b653660d808b118e36c184c",
+      "indexdef": "CREATE INDEX \"IDX___chart_day__per_user_reaction_group_date\" ON public.__chart_day__per_user_reaction USING btree (\"group\", date)",
+      "indexname": "IDX___chart_day__per_user_reaction_group_date",
       "tablename": "__chart_day__per_user_reaction"
     },
     {
@@ -55626,11 +55626,6 @@
       "tablename": "note"
     },
     {
-      "indexdef": "CREATE INDEX \"IDX_5b87d9d19127bd5d92026017a7\" ON public.note USING btree (\"userId\")",
-      "indexname": "IDX_5b87d9d19127bd5d92026017a7",
-      "tablename": "note"
-    },
-    {
       "indexdef": "CREATE INDEX \"IDX_7125a826ab192eb27e11d358a5\" ON public.note USING btree (\"userHost\")",
       "indexname": "IDX_7125a826ab192eb27e11d358a5",
       "tablename": "note"
@@ -55688,6 +55683,11 @@
     {
       "indexdef": "CREATE INDEX \"IDX_note_replyUserId\" ON public.note USING btree (\"replyUserId\") WHERE (\"replyUserId\" IS NOT NULL)",
       "indexname": "IDX_note_replyUserId",
+      "tablename": "note"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_note_userId_id\" ON public.note USING btree (\"userId\", id)",
+      "indexname": "IDX_note_userId_id",
       "tablename": "note"
     },
     {
@@ -55856,11 +55856,6 @@
       "tablename": "notification"
     },
     {
-      "indexdef": "CREATE INDEX \"IDX_3c601b70a1066d2c8b517094cb\" ON public.notification USING btree (\"notifieeId\")",
-      "indexname": "IDX_3c601b70a1066d2c8b517094cb",
-      "tablename": "notification"
-    },
-    {
       "indexdef": "CREATE INDEX \"IDX_b11a5e627c41d4dc3170f1d370\" ON public.notification USING btree (\"createdAt\")",
       "indexname": "IDX_b11a5e627c41d4dc3170f1d370",
       "tablename": "notification"
@@ -55868,6 +55863,11 @@
     {
       "indexdef": "CREATE INDEX \"IDX_e22bf6bda77b6adc1fd9e75c8c\" ON public.notification USING btree (\"appAccessTokenId\")",
       "indexname": "IDX_e22bf6bda77b6adc1fd9e75c8c",
+      "tablename": "notification"
+    },
+    {
+      "indexdef": "CREATE INDEX \"IDX_notification_notifieeId_id\" ON public.notification USING btree (\"notifieeId\", id)",
+      "indexname": "IDX_notification_notifieeId_id",
       "tablename": "notification"
     },
     {

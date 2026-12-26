@@ -196,6 +196,7 @@ export class NoteReadService {
 			await this.antennaNotesRepository.update({
 				antennaId: In(myAntennaIds),
 				noteId: In(readAntennaNotes.map(n => n.id)),
+				read: false,
 			}, {
 				read: true,
 			});
