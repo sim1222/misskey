@@ -1168,6 +1168,18 @@
         "parse": "[{\"type\":\"text\",\"props\":{\"text\":\"[[a](\"}},{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/b\"}},{\"type\":\"text\",\"props\":{\"text\":\".) [\"}},{\"type\":\"bold\",\"children\":[{\"type\":\"text\",\"props\":{\"text\":\"[a](\"}},{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/b\"}}]}]"
       },
       {
+        "text": "[a](https://.) ?[**b**](http://.,) [c](https://...",
+        "parse": "[{\"type\":\"text\",\"props\":{\"text\":\"[a](https://.) ?[\"}},{\"type\":\"bold\",\"children\":[{\"type\":\"text\",\"props\":{\"text\":\"b\"}}]},{\"type\":\"text\",\"props\":{\"text\":\"](http://.,) [c](https://...\"}}]"
+      },
+      {
+        "text": "<b>[a](https://...)</b> [b](https://.) [c](https://example.com/)",
+        "parse": "[{\"type\":\"bold\",\"children\":[{\"type\":\"text\",\"props\":{\"text\":\"[a](https://...)\"}}]},{\"type\":\"text\",\"props\":{\"text\":\" [b](https://.) \"}},{\"type\":\"link\",\"props\":{\"silent\":false,\"url\":\"https://example.com/\"},\"children\":[{\"type\":\"text\",\"props\":{\"text\":\"c\"}}]}]"
+      },
+      {
+        "text": "[[a](https://.) b](https://example.com/)",
+        "parse": "[{\"type\":\"text\",\"props\":{\"text\":\"[[a](https://.) b](\"}},{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/\"}},{\"type\":\"text\",\"props\":{\"text\":\")\"}}]"
+      },
+      {
         "text": "<small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><b><i><s></i></s></b></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small>",
         "parse": "[{\"type\":\"text\",\"props\":{\"text\":\"<small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><b><i><s></i></s></b></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small>\"}}]"
       },

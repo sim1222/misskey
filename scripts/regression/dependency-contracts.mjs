@@ -192,7 +192,7 @@ async function twemojiContract(require) {
 	return result;
 }
 
-// Syntax that crosses another one, is not closed, or is closed somewhere else at the nesting limit.
+// Syntax that crosses another one, is not closed, or is closed somewhere else at the nesting limit, and links without a host.
 const mfmCrossingTexts = [
 	'[[a] [b](https://example.com/)', '[@a [@a](https://example.com/) @a', '[**a](https://example.com/)**', '**a ~~b** c~~',
 	'<b>a <i>b\nc', '<b>a <i>b</b> c <i>d</i>', '$[x2 a $[x3 b] c', '<b>a <plain></b></plain> b</b>',
@@ -202,6 +202,7 @@ const mfmCrossingTexts = [
 	'> [a **b\n\n[c](https://example.com/) **d**', '> **a\n> > **a\n\n**a**',
 	'a@b 1#c Z*d* _e_f_', 'あ@b é#c ſ*d* -_e_', '@a-- @-a- @-- @a@b.c.- @a@.- @a-@b', 'https://example.com/c.,., https://., https://example.com/a..b.',
 	'[[[a](https://example.com/b [[c](https://example.com/b) d', '?[a [[b](https://example.com/(c', '[[a](https://example.com/b.) [<b>[a](https://example.com/b</b>',
+	'[a](https://.) ?[**b**](http://.,) [c](https://...', '<b>[a](https://...)</b> [b](https://.) [c](https://example.com/)', '[[a](https://.) b](https://example.com/)',
 	...[17, 18, 19, 20].flatMap(depth => ['<b><i><s></i></s></b>', '[<b><i>a</i></b>](https://example.com/)', '[**a [~~b** c~~](https://example.com/)', '#a(b(c)) https://example.com/(a(b))']
 		.map(text => '<small>'.repeat(depth) + text + '</small>'.repeat(depth))),
 ];

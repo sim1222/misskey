@@ -11,11 +11,13 @@ The package version must change whenever the runtime changes, so that Yarn canno
 
 ## Changes
 
-`changes.patch` is the difference in the TypeScript sources. The tree that is read from a text does not change.
+`changes.patch` is the difference in the TypeScript sources. The tree that is read from a text does not change, except
+in `0.23.0-misskey-maintain.4`.
 
 - `0.23.0-misskey-maintain.2`: the end of a range is kept for each position passed, and the nodes are made only for the
   ranges that are used.
 - `0.23.0-misskey-maintain.3`: only the syntax that can start at the current character is tried.
+- `0.23.0-misskey-maintain.4`: a link without a host, as in `[a](https://...)`, is read as text, like in `mfm-js@0.25.0`.
 
 ## Building
 

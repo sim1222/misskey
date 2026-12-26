@@ -602,13 +602,17 @@ exports.language = P.createLanguage({
             return result;
         });
         const closeLabel = P.str(']');
+        const url = new P.Parser((input, index, state) => {
+            const result = r.url.handler(input, index, state);
+            return (result.success && typeof result.value !== 'string') ? result : P.failure();
+        });
         return P.seq([
             notLinkLabel,
             P.alt([P.str('?['), P.str('[')]),
             until(P.alt([closeLabel, newLine]), nest(labelInline)),
             closeLabel,
             P.str('('),
-            P.alt([r.urlAlt, r.url]),
+            P.alt([r.urlAlt, url]),
             P.str(')'),
         ]).map(result => {
             const silent = (result[1] === '?[');

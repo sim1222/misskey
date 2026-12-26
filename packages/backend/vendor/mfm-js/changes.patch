@@ -61,7 +61,7 @@ index 86eb7d8..06e716f 100644
  	}) as P.Success<any>;
  	return mergeText(result.value);
 diff --git a/src/internal/parser.ts b/src/internal/parser.ts
-index 3cca5ea..5d52c5d 100644
+index 3cca5ea..4ff61d8 100644
 --- a/src/internal/parser.ts
 +++ b/src/internal/parser.ts
 @@ -36,6 +36,15 @@ function seqOrText(parsers: P.Parser<any>[]): P.Parser<any[] | string> {
@@ -575,7 +575,15 @@ index 3cca5ea..5d52c5d 100644
  				return P.failure();
  			}
  			const resultIndex = result.index;
-@@ -645,10 +683,7 @@ export const language = P.createLanguage({
+@@ -642,22 +680,24 @@ export const language = P.createLanguage({
+ 			return result;
+ 		});
+ 		const closeLabel = P.str(']');
++		// `r.url` returns a string when only ".," follow the scheme
++		const url = new P.Parser<M.MfmUrl>((input, index, state) => {
++			const result = r.url.handler(input, index, state);
++			return (result.success && typeof result.value !== 'string') ? result : P.failure();
++		});
  		return P.seq([
  			notLinkLabel,
  			P.alt([P.str('?['), P.str('[')]),
@@ -586,8 +594,9 @@ index 3cca5ea..5d52c5d 100644
 +			until(P.alt([closeLabel, newLine]), nest(labelInline)),
  			closeLabel,
  			P.str('('),
- 			P.alt([r.urlAlt, r.url]),
-@@ -656,8 +691,8 @@ export const language = P.createLanguage({
+-			P.alt([r.urlAlt, r.url]),
++			P.alt([r.urlAlt, url]),
+ 			P.str(')'),
  		]).map(result => {
  			const silent = (result[1] === '?[');
  			const label = result[2];
@@ -598,7 +607,7 @@ index 3cca5ea..5d52c5d 100644
  		});
  	},
  
-@@ -678,8 +713,7 @@ export const language = P.createLanguage({
+@@ -678,8 +718,7 @@ export const language = P.createLanguage({
  			innerItem.many(1).text(),
  		]);
  		return new P.Parser<M.MfmUrl | string>((input, index, state) => {
@@ -608,7 +617,7 @@ index 3cca5ea..5d52c5d 100644
  			if (!result.success) {
  				return P.failure();
  			}
-@@ -688,10 +722,10 @@ export const language = P.createLanguage({
+@@ -688,10 +727,10 @@ export const language = P.createLanguage({
  			const schema: string = result.value[1];
  			let content: string = result.value[2];
  			// remove the ".," at the right end
@@ -623,7 +632,7 @@ index 3cca5ea..5d52c5d 100644
  				if (content.length === 0) {
  					return P.success(resultIndex, input.slice(index, resultIndex));
  				}
-@@ -707,7 +741,7 @@ export const language = P.createLanguage({
+@@ -707,7 +746,7 @@ export const language = P.createLanguage({
  			notLinkLabel,
  			open,
  			P.regexp(/https?:\/\//),
