@@ -20973,6 +20973,221 @@
     },
     "runtimeErrors": []
   },
+  "write link-text write a link without a host": {
+    "observation": {
+      "choice": {
+        "seen": {
+          "choices": [
+            "[なa](https://.)",
+            "b"
+          ],
+          "text": "x"
+        },
+        "status": 200
+      },
+      "cw": {
+        "seen": {
+          "cw": "[なa](https://.)",
+          "text": "x"
+        },
+        "status": 200
+      },
+      "description": {
+        "seen": "[なa](https://.)",
+        "status": 200
+      },
+      "message": {
+        "seen": "[なa](https://.)",
+        "status": 200
+      },
+      "messages": {
+        "seen": [
+          "[なa](https://.)"
+        ],
+        "status": 200
+      },
+      "text": {
+        "seen": {
+          "text": "[なa](https://.)"
+        },
+        "status": 200
+      }
+    },
+    "runtimeErrors": []
+  },
+  "write link-text lists with a link without a host in the notes of cats": {
+    "observation": {
+      "global": {
+        "seen": [
+          {
+            "renote": "[にゃa](https://.)",
+            "text": null
+          },
+          {
+            "text": "[にゃa](https://.)"
+          },
+          {
+            "text": "@wmltreader [にゃa](https://.)"
+          },
+          {
+            "choices": [
+              "[なa](https://.)",
+              "b"
+            ],
+            "text": "x"
+          },
+          {
+            "cw": "[なa](https://.)",
+            "text": "x"
+          },
+          {
+            "text": "[なa](https://.)"
+          }
+        ],
+        "status": 200
+      },
+      "home": {
+        "seen": [
+          {
+            "renote": "[にゃa](https://.)",
+            "text": null
+          },
+          {
+            "text": "[にゃa](https://.)"
+          },
+          {
+            "text": "@wmltreader [にゃa](https://.)"
+          },
+          {
+            "choices": [
+              "[なa](https://.)",
+              "b"
+            ],
+            "text": "x"
+          },
+          {
+            "cw": "[なa](https://.)",
+            "text": "x"
+          },
+          {
+            "text": "[なa](https://.)"
+          }
+        ],
+        "status": 200
+      },
+      "local": {
+        "seen": [
+          {
+            "renote": "[にゃa](https://.)",
+            "text": null
+          },
+          {
+            "text": "@wmltreader [にゃa](https://.)"
+          },
+          {
+            "choices": [
+              "[なa](https://.)",
+              "b"
+            ],
+            "text": "x"
+          },
+          {
+            "cw": "[なa](https://.)",
+            "text": "x"
+          },
+          {
+            "text": "[なa](https://.)"
+          }
+        ],
+        "status": 200
+      },
+      "mentions": {
+        "seen": [
+          {
+            "text": "[にゃa](https://.)"
+          },
+          {
+            "text": "@wmltreader [にゃa](https://.)"
+          }
+        ],
+        "status": 200
+      },
+      "notifications": {
+        "seen": [
+          {
+            "text": "[にゃa](https://.)",
+            "type": "mention"
+          },
+          {
+            "text": "@wmltreader [にゃa](https://.)",
+            "type": "mention"
+          }
+        ],
+        "status": 200
+      },
+      "own": {
+        "seen": {
+          "text": "@wmltreader [にゃa](https://.)"
+        },
+        "status": 200
+      },
+      "received": {
+        "text": "[なa](https://.)"
+      },
+      "renote": {
+        "seen": {
+          "renote": "[にゃa](https://.)",
+          "text": null
+        },
+        "status": 200
+      },
+      "runtimeErrors": 0,
+      "show": {
+        "seen": {
+          "text": "[にゃa](https://.)"
+        },
+        "status": 200
+      },
+      "social": {
+        "seen": [
+          {
+            "renote": "[にゃa](https://.)",
+            "text": null
+          },
+          {
+            "text": "[にゃa](https://.)"
+          },
+          {
+            "text": "@wmltreader [にゃa](https://.)"
+          },
+          {
+            "choices": [
+              "[なa](https://.)",
+              "b"
+            ],
+            "text": "x"
+          },
+          {
+            "cw": "[なa](https://.)",
+            "text": "x"
+          },
+          {
+            "text": "[なa](https://.)"
+          }
+        ],
+        "status": 200
+      },
+      "user": {
+        "seen": [
+          {
+            "text": "[にゃa](https://.)"
+          }
+        ],
+        "status": 200
+      }
+    },
+    "runtimeErrors": []
+  },
   "write charts charts accumulate local activity": {
     "observation": {
       "hashtag": {

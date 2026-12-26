@@ -16,6 +16,7 @@ import enforcement from './enforcement.mjs';
 import deliveryOutcomes from './delivery-outcomes.mjs';
 import federationIn from './federation-in.mjs';
 import federationOut from './federation-out.mjs';
+import linkText from './link-text.mjs';
 import charts from './charts.mjs';
 
 // Domains set up and run in this order (within each phase: normal, late, last).
@@ -38,5 +39,6 @@ export default [
 	deliveryOutcomes,
 	federationIn,
 	federationOut,
+	linkText,
 	charts,
 ];
