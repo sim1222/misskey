@@ -99,6 +99,13 @@ describe('notes/mentions', () => {
 		}
 	});
 
+	test('still restricts the page of other readers after one above the limit', async () => {
+		await read('overLimit');
+		expect(await read('few')).toEqual(ids.few.slice(0, 10));
+		expect(candidateReads()).toHaveLength(1);
+		expect(pageReads()[0]).toContain('"note"."id" = ANY(');
+	});
+
 	test.each(['nobody', 'few', 'overLimit'] as Reader[])('still fails on an unknown visibility for %s', async reader => {
 		await expect(read(reader, { visibility: 'unknown' })).rejects.toMatchObject({ driverError: { code: '22P02' } });
 	});
