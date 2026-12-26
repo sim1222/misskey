@@ -822,9 +822,12 @@ async function updateRemoteUser(ctx, kit) {
 	const followingIds = followings.map(([id]) => id);
 	const copies = async () => (await ctx.sql('SELECT "followerSharedInbox" FROM following WHERE id = ANY($1) ORDER BY id', [followingIds])).map(row => row.followerSharedInbox);
 	const update = userId => ctx.call('federation/update-remote-user', { userId }, caller).then(kit.outcome);
+	const currentRowVersion = async () => (await ctx.sql('SELECT xmin::text FROM following WHERE id=$1', ['sofollow03']))[0].xmin;
+	const versionBefore = await currentRowVersion();
 	const responses = { remote: await update(remote.id), localUser: await update(caller.id), unknown: await update(unknownId), unreachableRemote: await update(ctx.seed.users.remote.id) };
 	const shown = await kit.until(async () => (await ctx.call('users/show', { userId: remote.id }, caller)).body, body => body?.name === 'wm updated');
 	const sharedInboxCopies = { updated: await copies() };
+	assert.equal(await currentRowVersion(), versionBefore, 'a copy that is already current is not rewritten');
 	const observation = {
 		responses,
 		sharedInboxCopies,
