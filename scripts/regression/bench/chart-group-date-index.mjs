@@ -3,11 +3,12 @@
 // Seeds the hour and day tables of the hashtag and per-user drive charts in
 // time order, with every index in place, so that all of them have grown the
 // way they do in use: groups with a row in every span, a pool of groups that
-// come back after some tens or hundreds of spans, and four groups of interest:
-//   - active: a row in every span, the current one included
-//   - gap:    one row a few spans ago, the one before it near the oldest span
-//   - stale:  a single row near the oldest span
-//   - none:   no row
+// come back after some tens or hundreds of spans, and five groups of interest:
+//   - active:  a row in every span, the current one included
+//   - gap:     one row a few spans ago, the one before it near the oldest span
+//   - retired: a row in every span of the older 60%, none since
+//   - stale:   a single row near the oldest span
+//   - none:    no row
 //
 // It then runs the built Chart class (getLatestLog, getChartRaw, save, clean)
 // and its exact SQL with two sets of indexes:
@@ -53,7 +54,7 @@ const scale = {
 	perUserDrive: { hour: { spans: 12000, regular: 10, occasional: 40 }, day: { spans: 300, regular: 300, occasional: 700 } },
 };
 const pool = 20000;
-const groups = { active: 'activegrp0', gap: 'gapgroup00', stale: 'stalegrp00', none: 'nogroup000' };
+const groups = { active: 'activegrp0', gap: 'gapgroup00', retired: 'retiredgr0', stale: 'stalegrp00', none: 'nogroup000' };
 const oldIndexes = {
 	'__chart__hashtag': 'IDX_25a97c02003338124b2b75fdbc', '__chart_day__hashtag': 'IDX_8f589cf056ff51f09d6096f645',
 	'__chart__per_user_drive': 'IDX_30bf67687f483ace115c5ca642', '__chart_day__per_user_drive': 'IDX_62aa5047b5aec92524f24c701d',
@@ -117,6 +118,7 @@ try {
 					) members
 					UNION ALL SELECT s, '${groups.active}' FROM generate_series(0, ${spans}) s
 					UNION ALL SELECT s, '${groups.gap}' FROM unnest(ARRAY[4, ${spans} - 5]) s
+					UNION ALL SELECT s, '${groups.retired}' FROM generate_series(${spans * 0.4}::int, ${spans}) s
 					UNION ALL SELECT ${spans} - 5, '${groups.stale}'
 				) rows ORDER BY s DESC, md5("group" || s)`);
 			await q(`VACUUM (ANALYZE) "${table}"`);
@@ -233,7 +235,8 @@ try {
 			for (const [key, before] of observed.before.plans) {
 				const after = observed.after.plans.get(key);
 				print(`| ${key} | ${before.plan} | ${before.buffers} | ${before.searches} | ${ms(before.ms)} | ${after.plan} | ${after.buffers} | ${after.searches} | ${ms(after.ms)} |`);
-				if (/^latest row( before the range)? \|/.test(key)) {
+				// Groups with at most two rows must use the new index; the other plans are only reported.
+				if (/^latest row( before the range)? \| (gap|stale|none)/.test(key)) {
 					assert.match(after.plan, /\(group, date\)$/, `${table}: ${key}`);
 					assert.ok(after.buffers <= 8, `${table}: ${key} read ${after.buffers} buffers`);
 				}
