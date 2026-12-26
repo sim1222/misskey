@@ -201,6 +201,7 @@ const mfmCrossingTexts = [
 	'<https://example.com/a <https://example.com/b>', '<https://example.com/a\n<https://example.com/b>', '[<https://example.com/a <https://example.com/b>](https://example.com/c)',
 	'> [a **b\n\n[c](https://example.com/) **d**', '> **a\n> > **a\n\n**a**',
 	'a@b 1#c Z*d* _e_f_', 'あ@b é#c ſ*d* -_e_', '@a-- @-a- @-- @a@b.c.- @a@.- @a-@b', 'https://example.com/c.,., https://., https://example.com/a..b.',
+	'[[[a](https://example.com/b [[c](https://example.com/b) d', '?[a [[b](https://example.com/(c', '[[a](https://example.com/b.) [<b>[a](https://example.com/b</b>',
 	...[17, 18, 19, 20].flatMap(depth => ['<b><i><s></i></s></b>', '[<b><i>a</i></b>](https://example.com/)', '[**a [~~b** c~~](https://example.com/)', '#a(b(c)) https://example.com/(a(b))']
 		.map(text => '<small>'.repeat(depth) + text + '</small>'.repeat(depth))),
 ];

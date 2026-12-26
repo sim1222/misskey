@@ -1156,6 +1156,18 @@
         "parse": "[{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/c\"}},{\"type\":\"text\",\"props\":{\"text\":\".,., https://., \"}},{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/a..b\"}},{\"type\":\"text\",\"props\":{\"text\":\".\"}}]"
       },
       {
+        "text": "[[[a](https://example.com/b [[c](https://example.com/b) d",
+        "parse": "[{\"type\":\"text\",\"props\":{\"text\":\"[[[a](\"}},{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/b\"}},{\"type\":\"text\",\"props\":{\"text\":\" \"}},{\"type\":\"link\",\"props\":{\"silent\":false,\"url\":\"https://example.com/b\"},\"children\":[{\"type\":\"text\",\"props\":{\"text\":\"[c\"}}]},{\"type\":\"text\",\"props\":{\"text\":\" d\"}}]"
+      },
+      {
+        "text": "?[a [[b](https://example.com/(c",
+        "parse": "[{\"type\":\"text\",\"props\":{\"text\":\"?[a [[b](\"}},{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/\"}},{\"type\":\"text\",\"props\":{\"text\":\"(c\"}}]"
+      },
+      {
+        "text": "[[a](https://example.com/b.) [<b>[a](https://example.com/b</b>",
+        "parse": "[{\"type\":\"text\",\"props\":{\"text\":\"[[a](\"}},{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/b\"}},{\"type\":\"text\",\"props\":{\"text\":\".) [\"}},{\"type\":\"bold\",\"children\":[{\"type\":\"text\",\"props\":{\"text\":\"[a](\"}},{\"type\":\"url\",\"props\":{\"url\":\"https://example.com/b\"}}]}]"
+      },
+      {
         "text": "<small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><b><i><s></i></s></b></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small>",
         "parse": "[{\"type\":\"text\",\"props\":{\"text\":\"<small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><small><b><i><s></i></s></b></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small></small>\"}}]"
       },
