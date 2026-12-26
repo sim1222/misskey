@@ -771,6 +771,14 @@ describe('NoteEntityService', () => {
 		expect(texts).toEqual([[spoken, 'な'], [spoken, 'な'], ['にゃ', 'な'], [spoken, 'な'], [text, 'な'], ['', 'な'], [null, 'な']]);
 	});
 
+	it('packs the notes of a cat whose links have no host', async () => {
+		const { service, userPackMany } = createService();
+		userPackMany.mockImplementation(async (users: (string | User)[]) => users.map(user => makePackedUser(typeof user === 'string' ? user : user.id, { isCat: true })));
+		const texts = ['[な](https://.)', '[な](http://,)', '?[な](https://...)', '**[な](https://...)** [な](https://nana.example)'];
+		const packed = await service.packMany(texts.map((text, index) => makeNote(`n${index}`, { userId: 'cat', text })), { id: 'me' });
+		expect(packed.map(note => note.text)).toEqual(['[にゃ](https://.)', '[にゃ](http://,)', '?[にゃ](https://...)', '**[にゃ](https://...)** [にゃ](https://nana.example)']);
+	});
+
 	it('handles packMany([]) and string-ID resolution including missing-ID fallback', async () => {
 		const n1 = makeNote('n1', { userId: 'u1' });
 		const nLate = makeNote('n_late', { userId: 'u2' });
