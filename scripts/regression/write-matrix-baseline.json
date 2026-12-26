@@ -2024,6 +2024,51 @@
           "status": 500
         }
       },
+      "sharedInboxCopies": {
+        "nullSharedInbox": {
+          "copies": [
+            null,
+            null,
+            null,
+            "<loopback>/social/inbox/other"
+          ],
+          "response": {
+            "body": null,
+            "status": 204
+          }
+        },
+        "updated": [
+          "<loopback>/social/inbox",
+          "<loopback>/social/inbox",
+          "<loopback>/social/inbox",
+          "<loopback>/social/inbox/other"
+        ],
+        "withoutEndpoints": {
+          "copies": [
+            "<loopback>/social/inbox",
+            "<loopback>/social/inbox",
+            "<loopback>/social/inbox",
+            "<loopback>/social/inbox/other"
+          ],
+          "response": {
+            "body": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+                "info": {
+                  "e": {
+                    "code": "UpdateValuesMissingError",
+                    "message": "Cannot perform update query because update values are not defined. Call \"qb.set(...)\" method to specify updated values."
+                  }
+                },
+                "kind": "server",
+                "message": "Internal error occurred. Please contact us if the error persists."
+              }
+            },
+            "status": 500
+          }
+        }
+      },
       "shown": {
         "birthday": "2000-01-02",
         "description": "wm summary #wmtag",
