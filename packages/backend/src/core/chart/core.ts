@@ -568,18 +568,24 @@ export default abstract class Chart<T extends Schema> {
 			return;
 		}
 
+		// The previous run already emptied the older half of the window; rewriting those rows
+		// would only add dead rows and index entries.
+		const hasItems = `(${Object.keys(columns).map(name => `cardinality("${name}") > 0`).join(' OR ')})`;
+
 		await Promise.all([
 			this.repositoryForHour.createQueryBuilder()
 				.update()
 				.set(columns)
 				.where('date > :gt', { gt })
 				.andWhere('date < :lt', { lt })
+				.andWhere(hasItems)
 				.execute(),
 			this.repositoryForDay.createQueryBuilder()
 				.update()
 				.set(columns)
 				.where('date > :gt', { gt })
 				.andWhere('date < :lt', { lt })
+				.andWhere(hasItems)
 				.execute(),
 		]);
 	}
