@@ -184,11 +184,8 @@ export default abstract class Chart<T extends Schema> {
 		hour: EntitySchema,
 		day: EntitySchema,
 	} {
-		const createEntity = (span: 'hour' | 'day'): EntitySchema => new EntitySchema({
-			name:
-				span === 'hour' ? `__chart__${camelToSnake(name)}` :
-				span === 'day' ? `__chart_day__${camelToSnake(name)}` :
-				new Error('not happen') as never,
+		const createEntity = (tableName: string): EntitySchema => new EntitySchema({
+			name: tableName,
 			columns: {
 				id: {
 					type: 'integer',
@@ -206,8 +203,14 @@ export default abstract class Chart<T extends Schema> {
 				} : {}),
 				...Chart.convertSchemaToColumnDefinitions(schema),
 			},
-			indices: [{
-				columns: grouped ? ['date', 'group'] : ['date'],
+			// The unique constraint already serves lookups by date. A grouped chart also reads
+			// the latest row of a group. That index needs an explicit name: TypeORM sorts the
+			// columns when it derives one, so the default would be the same as for (date, group).
+			indices: [grouped ? {
+				name: `IDX_${tableName}_group_date`,
+				columns: ['group', 'date'],
+			} : {
+				columns: ['date'],
 				unique: true,
 			}],
 			uniques: [{
@@ -225,8 +228,8 @@ export default abstract class Chart<T extends Schema> {
 		});
 
 		return {
-			hour: createEntity('hour'),
-			day: createEntity('day'),
+			hour: createEntity(`__chart__${camelToSnake(name)}`),
+			day: createEntity(`__chart_day__${camelToSnake(name)}`),
 		};
 	}
 
