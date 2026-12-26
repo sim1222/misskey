@@ -12,12 +12,17 @@
  * These rows are seeded at read time by the first read of them, a settle read, so every non-settle
  * read has run before: stats and admin/show-users count every user and note. The settle and HTTP
  * reads that follow (pages, messaging, the i domain, ActivityPub collections, feeds) never meet them.
+ *
+ * Mentions: viewer has a handful, lonely has none, and one more user (mxtlmentioned, seeded at read time
+ * like the dated notes) has thousands of which all but a few come from an account they mute.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const password = 'matrix-pass-24';
 const datesUser = 'timelines:dates';
+const mentionedUser = 'timelines:mentioned';
+const mutedMentions = 4000;
 const shared = '2024-06-15T12:00:00.000Z';
 const before2000 = '1999-06-15T12:00:00.000Z';
 // In posting (id) order, which differs from createdAt order and keeps the shared notes apart.
@@ -47,12 +52,14 @@ const dateWindows = [
 	['sinceDate=1', { sinceDate: 1 }, datedNotes.map(([name]) => name)],
 ];
 
-// Filled by seed(): seeds the dated notes once, when the first read of them runs.
+// Filled by seed(): each seeds its notes once, when the first read of them runs.
 const late = {};
 
 async function seed(f, o, base) {
-	let seeded;
-	late.dates = () => seeded ??= seedDates(f, o, base);
+	let dates;
+	let mentions;
+	late.dates = () => dates ??= seedDates(f, o, base);
+	late.mentions = () => mentions ??= seedMentions(f, o, base);
 	return {};
 }
 
@@ -67,6 +74,50 @@ async function seedDates(f, o, { users, tools: { call, post } }) {
 		// post() aliased the posting time as t:<label>.
 		if (!o.aliases.has(createdAt)) o.alias(createdAt, `t:${datesUser}/createdAt:${sharedNotes.includes(name) ? 'shared' : name}`);
 	}
+	// The same 2-second timers as after the domain seeds.
+	await delay(2500);
+	await f.idle();
+}
+
+async function seedMentions(f, o, { users, notes, tools: { call, post } }) {
+	const signup = async (name, username) => {
+		users[name] = await call('signup', { username, password });
+		o.alias(users[name].id, `u:${name}`);
+		return users[name];
+	};
+	const mentioned = await signup(mentionedUser, 'mxtlmentioned');
+	const noisy = await signup('timelines:noisy', 'mxtlnoisy');
+	const blocking = await signup('timelines:blocking', 'mxtlblocking');
+	// Authors of their own: a follow or a reply would notify the shared accounts, whose notifications are read later.
+	const friend = await signup('timelines:friend', 'mxtlfriend');
+	const other = await signup('timelines:other', 'mxtlother');
+	await call('following/create', { userId: friend.id }, mentioned);
+	await call('mute/create', { userId: noisy.id }, mentioned);
+	await call('blocking/create', { userId: mentioned.id }, blocking);
+	// Inserted first and with lower ids than every posted note.
+	const from = Date.UTC(2020, 0, 1);
+	const times = Array.from({ length: mutedMentions }, (_, index) => from + index * 1000);
+	const { rowCount } = await f.db.query(`INSERT INTO note (id, "createdAt", "userId", text, visibility, mentions)
+		SELECT id, "createdAt", $3, 'muted mention', 'public', ARRAY[$4::varchar] FROM unnest($1::varchar[], $2::timestamptz[]) AS t(id, "createdAt")`,
+	[times.map(time => `${(time - Date.UTC(2000, 0, 1)).toString(36).padStart(8, '0')}00`), times.map(time => new Date(time)), noisy.id, mentioned.id]);
+	assert.equal(rowCount, mutedMentions, 'muted mentions inserted');
+	const mention = (name, author, params) => post(`${mentionedUser}/${name}`, author, { text: `@mxtlmentioned ${name}`, ...params });
+	const specified = { visibility: 'specified', visibleUserIds: [mentioned.id] };
+	await mention('friend-public', friend);
+	await mention('other-home', other, { visibility: 'home' });
+	await mention('other-followers', other, { visibility: 'followers' });
+	await mention('noisy-public', noisy);
+	await mention('blocking-public', blocking);
+	// v12 stores the recipients of a specified note as mentions too; this one is only addressed.
+	const addressed = await mention('other-specified', other, { ...specified, text: 'specified without a mention' });
+	await f.db.query(`UPDATE note SET mentions = '{}' WHERE id = $1`, [addressed.id]);
+	const thread = await mention('muted-thread', other);
+	await mention('muted-thread-reply', friend, { replyId: thread.id });
+	await call('notes/thread-muting/create', { noteId: thread.id }, mentioned);
+	await mention('friend-specified', friend, specified);
+	await mention('noisy-specified', noisy, specified);
+	await mention('friend-quote-of-noisy', friend, { renoteId: notes[`${mentionedUser}/noisy-public`].id });
+	await mention('other-public', other);
 	// The same 2-second timers as after the domain seeds.
 	await delay(2500);
 	await f.idle();
@@ -104,6 +155,11 @@ const datedSpecs = ({ users, notes }) => {
 	];
 };
 
+const mentionReads = {
+	dates: false, flags: { following: false }, settle: true, countQueries: false,
+	extra: ['specified', 'followers'].map(visibility => ({ label: `visibility=${visibility}`, params: { visibility } })),
+};
+
 const specs = ({ users, notes, channels, lists, antennas }) => [
 	{ endpoint: 'notes/timeline', viewers: ['viewer', 'viewer2', 'stranger', 'lonely'], flags: timelineFlags },
 	{ endpoint: 'notes/hybrid-timeline', viewers: ['viewer', 'viewer2', 'stranger', 'lonely'], flags: timelineFlags },
@@ -113,13 +169,18 @@ const specs = ({ users, notes, channels, lists, antennas }) => [
 	{ endpoint: 'users/notes', label: 'of followee', params: { userId: users.followee.id }, viewers: ['viewer', 'stranger', null], flags: { includeReplies: true, includeMyRenotes: true, withFiles: false, excludeNsfw: false }, extra: fileTypes },
 	...['stranger', 'muted', 'blocker', 'viewer', 'locked', 'suspended', 'remote'].map(target => ({ endpoint: 'users/notes', label: `of ${target}`, params: { userId: users[target].id }, viewers: ['viewer', 'stranger', null] })),
 	...Object.entries(channels).map(([name, channel]) => ({ endpoint: 'channels/timeline', label: `of ${name} channel`, params: { channelId: channel.id }, viewers: ['viewer', 'stranger', null] })),
+	// Nothing addresses lonely, so the read marks no note as read and its query count is recorded.
+	{ endpoint: 'notes/mentions', viewers: ['lonely'], dates: false, verify: body => body.length === 0 ? [] : ['lonely should have no mentions'] },
+	// Parameter validation takes any string here; a name that is no visibility fails in the database, with and without mentions.
+	{ endpoint: 'notes/mentions', label: 'of an unknown visibility', params: { visibility: 'unknown' }, viewers: ['viewer', 'lonely'], status: 500, shape: true, paging: 'none', verify: body => body.error?.code === 'INTERNAL_ERROR' && body.error.info?.e?.code === 'QueryFailedError' ? [] : [`unexpected error ${JSON.stringify(body.error?.info?.e?.message)}`] },
 	{ endpoint: 'notes/search-by-tag', label: 'of matrix', params: { tag: 'matrix' }, viewers: ['viewer', null], dates: false, flags: { withFiles: false }, extra: tagFilters },
 	// Reads that mark notes as read go last so they cannot affect earlier cases. Their query counts are not
 	// recorded: marking re-checks antennas through AntennaService's 5-minute block cache, which expires by the clock.
 	...Object.entries(antennas).map(([name, antenna]) => ({ endpoint: 'antennas/notes', label: `of ${name} antenna`, params: { antennaId: antenna.id }, viewers: [name === 'viewer2' ? 'viewer2' : 'viewer'], settle: true, countQueries: false })),
-	{ endpoint: 'notes/mentions', viewers: ['viewer'], dates: false, flags: { following: false }, extra: ['specified', 'followers'].map(visibility => ({ label: `visibility=${visibility}`, params: { visibility } })), settle: true, countQueries: false },
+	{ endpoint: 'notes/mentions', viewers: ['viewer'], ...mentionReads },
 	// After the antenna and mention reads.
 	...datedSpecs({ users, notes }),
+	{ endpoint: 'notes/mentions', label: 'among thousands', viewers: [mentionedUser], ...mentionReads, prepare: () => late.mentions() },
 ];
 
 // Lists that are expected to be too short for cursor cases. Anything else
@@ -137,6 +198,8 @@ const expectedShort = [
 	'notes/search-by-tag of matrix as viewer reply=true',
 	...['viewer', 'anonymous'].flatMap(viewer => ['renote=true', 'poll=true'].map(flags => `notes/search-by-tag of matrix as ${viewer} ${flags}`)),
 	'notes/mentions as viewer following=true', 'notes/mentions as viewer visibility=followers',
+	'notes/mentions as lonely flags default',
+	...['following=true', 'visibility=specified', 'visibility=followers'].map(flags => `notes/mentions among thousands as ${mentionedUser} ${flags}`),
 ];
 
 // Flag combinations that change no viewer's list, with the reason. Any other
@@ -148,6 +211,8 @@ const expectedInert = [
 	// v12 applies excludeNsfw only together with fileType.
 	'notes/local-timeline excludeNsfw=true', 'users/notes of followee excludeNsfw=true',
 ];
+
+const mentionAliases = (...names) => names.map(name => `n:${mentionedUser}/${name}`);
 
 // Each seed shape must change what at least one viewer sees; otherwise the
 // baseline would record an inert shape as coverage. Includes and excludes are
@@ -192,6 +257,11 @@ const expectations = [
 	['antennas/notes of viewer2 antenna as viewer2 flags default', { includes: ['n:followee/public', 'n:followee/home', 'n:followee/followers', 'n:mutual/public'], excludes: ['n:stranger/public', 'n:followee/self-reply', 'n:mutual/followers'] }],
 	// Thread mute hides the muted root and replies in muted threads from mentions; deleted notes are gone.
 	['notes/mentions as viewer flags default', { includes: ['n:stranger/specified'], excludes: ['n:mutual/reply-in-muted-thread', 'n:mutual/muted-thread-root', 'n:stranger/deleted'] }],
+	// Muting an author, or being blocked by one, hides their mentions; blocking an author does not.
+	['notes/mentions as viewer flags default', { includes: ['n:blocked/specified'], excludes: ['n:muted/specified', 'n:muted/reply-to-viewer', 'n:blocker/specified'] }],
+	['notes/mentions as viewer following=true', { includes: ['n:followee/specified'], excludes: ['n:stranger/specified'] }],
+	[`notes/mentions among thousands as ${mentionedUser} flags default`, { includes: mentionAliases('friend-public', 'other-home', 'other-followers', 'other-specified', 'friend-specified', 'other-public'), excludes: mentionAliases('noisy-public', 'blocking-public', 'muted-thread', 'muted-thread-reply', 'noisy-specified', 'friend-quote-of-noisy') }],
+	[`notes/mentions among thousands as ${mentionedUser} following=true`, { includes: mentionAliases('friend-public', 'friend-specified'), excludes: mentionAliases('other-public') }],
 	['notes/mentions as viewer visibility=specified', { includes: ['n:stranger/specified'], excludes: ['n:stranger/mention-viewer-followers'] }],
 	// v12 keeps showing notes of accounts suspended after posting.
 	['notes/timeline as viewer flags default', { includes: ['n:suspended/public'] }],
