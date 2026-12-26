@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { jest } from '@jest/globals';
+import { In } from 'typeorm';
 import { AntennaService } from '@/core/AntennaService.js';
 import { NoteReadService } from '@/core/NoteReadService.js';
 import { UtilityService } from '@/core/UtilityService.js';
@@ -303,6 +304,11 @@ describe('NoteReadService.read', () => {
 		expect(harness.noteUnreadsRepository.delete).toHaveBeenCalledTimes(1);
 		expect(harness.notificationService.readNotificationByQuery).toHaveBeenCalledTimes(1);
 		expect(harness.antennaHarness.antennaNotesRepository.update).toHaveBeenCalledTimes(1);
+		// Rows that are already read are left alone.
+		expect(harness.antennaHarness.antennaNotesRepository.update).toHaveBeenCalledWith(
+			{ antennaId: In(['a-list', 'a-group']), noteId: In(['n-mention', 'n-group']), read: false },
+			{ read: true },
+		);
 		expect(harness.globalEventService.publishMainStream).toHaveBeenCalledWith('viewer', 'readAllUnreadMentions');
 		expect(harness.globalEventService.publishMainStream).toHaveBeenCalledWith('viewer', 'readAllUnreadSpecifiedNotes');
 		expect(harness.globalEventService.publishMainStream).toHaveBeenCalledWith('viewer', 'readAllChannels');
