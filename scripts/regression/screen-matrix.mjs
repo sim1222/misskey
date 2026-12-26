@@ -245,6 +245,7 @@ try {
 		const normalize = rows => rows.map(element => ({ ...element, text: maskDates(o.normalize(element.text)), attributes: masked(element.attributes), state: masked(element.state), pseudo: Object.fromEntries(Object.entries(element.pseudo).map(([name, value]) => [name, iconStyleForDigest(masked(value), iconMajor)])), style: iconStyleForDigest(masked(element.style), iconMajor) }));
 		const normalized = normalize(elements);
 		const recorded = overlay ? normalize(overlay) : normalized;
+		let shownVue = null;
 		if (name === 'admin desktop en admin') {
 			const vue = JSON.parse(await readFile(resolve(root, 'packages/client/node_modules/vue/package.json'), 'utf8'));
 			const label = recorded.findIndex(row => row.classes === 'label' && row.text === 'Vue');
@@ -253,6 +254,7 @@ try {
 			assert.equal(version?.text, vue.version, 'Admin overview must show the installed Vue version');
 			// The original row digest includes the release number. Check the live version above before comparing the rest.
 			version.text = '3.5.44';
+			shownVue = vue.version;
 		}
 		if (overlay) assert.ok(recorded.length > 0, `${name}: no overlay opened`);
 		const leaked = rawSeedPaths(recorded.flatMap(element => Object.values(element.attributes)));
@@ -260,7 +262,8 @@ try {
 		const digests = recorded.map(element => [element.path, element.tag, element.classes, digest({ text: element.text, attributes: element.attributes, state: element.state, pseudo: element.pseudo, style: element.style })]);
 		o.record(`screen ${name}`, overlay ? { activeElement, elements: digests } : digests);
 		// Screenshots compare two builds in one job. Times and plain-text dates are replaced by fixed
-		// text so they keep a stable width; identicons (keyed by user ids that differ between runs,
+		// text so they keep a stable width, and so is the Vue version on the admin overview, which is
+		// checked above; identicons (keyed by user ids that differ between runs,
 		// also behind /avatar/ redirects) and the activity charts are hidden from the picture only.
 		// The page header measures its tab underline once at mount, so its width depends on whether
 		// the icon font had loaded by then (v12 behavior); it is hidden too and its box is not compared.
@@ -268,7 +271,7 @@ try {
 		// The post form picks a random placeholder per render.
 		if (overlay) await page.addStyleTag({ content: '[data-cy-post-form-text]::placeholder{color:transparent!important}' });
 		const aliasedIds = [...o.aliases.keys()].filter(key => /^[0-9a-z]{10}$/.test(key));
-		const boxes = await page.evaluate(({ source, ids, version }) => {
+		const boxes = await page.evaluate(({ source, ids, version, vue }) => {
 			const date = new RegExp(source, 'g');
 			const idPattern = ids.length ? new RegExp(`\\b(?:${ids.join('|')})\\b`, 'g') : null;
 			for (const time of document.querySelectorAll('#misskey_app time')) { time.textContent = 'TIME'; time.removeAttribute('title'); }
@@ -276,6 +279,7 @@ try {
 			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 				let replaced = node.textContent.replace(date, 'DATE').replaceAll(version, 'VERSION');
 				if (idPattern) replaced = replaced.replace(idPattern, '0000000000');
+				if (vue && node.textContent === vue && node.parentElement.previousElementSibling?.textContent === 'Vue') replaced = '3.5.44';
 				if (replaced !== node.textContent) node.textContent = replaced;
 			}
 			const rows = {};
@@ -288,7 +292,7 @@ try {
 			const app = document.querySelector('#misskey_app');
 			if (app) walk(app, '0');
 			return rows;
-		}, { source: datePattern.source, ids: aliasedIds, version: appVersion });
+		}, { source: datePattern.source, ids: aliasedIds, version: appVersion, vue: shownVue });
 		// The readable elements behind the digests, with their boxes for same-machine comparisons.
 		await writeFile(resolve(elementsDirectory, `${name.replaceAll(' ', '_')}.json`), JSON.stringify(normalized.map(element => ({ ...element, rect: boxes[element.path] ?? null })), null, 1) + '\n');
 		await page.screenshot({ path: resolve(screenshots, `${name.replaceAll(' ', '_')}.png`), fullPage: true });

@@ -52,7 +52,7 @@
 		"test:frontend:libraries": "node scripts/frontend/test-libraries.mjs"
 	},
 	"dependencies": {
-		"cssnano": "10.1.1",
+		"cssnano": "10.2.0",
 		"execa": "10.2.1",
 		"gulp": "5.0.1",
 		"gulp-postcss": "10.0.0",
@@ -63,12 +63,12 @@
 	},
 	"devDependencies": {
 		"@types/gulp": "4.0.18",
-		"@typescript-eslint/parser": "8.75.0",
+		"@typescript-eslint/parser": "8.76.0",
 		"cross-env": "10.1.0",
-		"cypress": "16.5.1",
-		"playwright-core": "1.66.0",
+		"cypress": "16.6.0",
+		"playwright-core": "1.66.1",
 		"start-server-and-test": "3.0.13",
-		"typescript": "5.9.3"
+		"typescript": "6.0.3"
 	},
 	"packageManager": "yarn@1.22.19+sha1.4ba7fc5c6e704fce2066ecbfb0b0d8976fe62447"
 }
