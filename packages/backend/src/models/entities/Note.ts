@@ -14,6 +14,8 @@ import type { DriveFile } from './DriveFile.js';
 // Serves users/stats repliedCount and renotedCount without full note scans.
 @Index('IDX_note_replyUserId', ['replyUserId'], { where: '"replyUserId" IS NOT NULL' })
 @Index('IDX_note_renoteUserId', ['renoteUserId'], { where: '"renoteUserId" IS NOT NULL' })
+// Serves lists of one author's notes in id order, and every lookup by author alone.
+@Index('IDX_note_userId_id', ['userId', 'id'])
 export class Note {
 	@PrimaryColumn(id())
 	public id: string;
@@ -73,7 +75,6 @@ export class Note {
 	})
 	public cw: string | null;
 
-	@Index()
 	@Column({
 		...id(),
 		comment: 'The ID of author.',
