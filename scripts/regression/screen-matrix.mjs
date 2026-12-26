@@ -277,7 +277,8 @@ try {
 			for (const time of document.querySelectorAll('#misskey_app time')) { time.textContent = 'TIME'; time.removeAttribute('title'); }
 			const walker = document.createTreeWalker(document.querySelector('#misskey_app') ?? document.body, NodeFilter.SHOW_TEXT);
 			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-				let replaced = node.textContent.replace(date, 'DATE').replaceAll(version, 'VERSION');
+				// The version contains a date, so it goes first.
+				let replaced = node.textContent.replaceAll(version, 'VERSION').replace(date, 'DATE');
 				if (idPattern) replaced = replaced.replace(idPattern, '0000000000');
 				if (vue && node.textContent === vue && node.parentElement.previousElementSibling?.textContent === 'Vue') replaced = '3.5.44';
 				if (replaced !== node.textContent) node.textContent = replaced;
