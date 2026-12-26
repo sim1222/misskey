@@ -18,6 +18,7 @@ in `0.23.0-misskey-maintain.4`.
   ranges that are used.
 - `0.23.0-misskey-maintain.3`: only the syntax that can start at the current character is tried.
 - `0.23.0-misskey-maintain.4`: a link without a host, as in `[a](https://...)`, is read as text, like in `mfm-js@0.25.0`.
+- `0.23.0-misskey-maintain.5`: the end of the url of a link is kept too, because several marks can come before one url.
 
 ## Building
 

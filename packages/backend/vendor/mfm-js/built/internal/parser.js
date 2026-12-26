@@ -118,6 +118,17 @@ function until(stop, item) {
     });
     return parser;
 }
+function textOnce(parser) {
+    const once = new P.Parser((input, index, state) => {
+        const ends = getEnds(once, state.depth, state, input.length);
+        if (ends[index] === 0) {
+            const result = parser.handler(input, index, state);
+            ends[index] = result.success ? result.index : -1;
+        }
+        return (ends[index] > 0) ? P.success(ends[index], input.slice(index, ends[index])) : P.failure();
+    });
+    return once;
+}
 exports.language = P.createLanguage({
     fullParser: r => {
         return r.full.many(0);
@@ -612,12 +623,12 @@ exports.language = P.createLanguage({
             until(P.alt([closeLabel, newLine]), nest(labelInline)),
             closeLabel,
             P.str('('),
-            P.alt([r.urlAlt, url]),
+            P.alt([r.urlAlt.map(node => node.props.url), textOnce(url)]),
             P.str(')'),
         ]).map(result => {
             const silent = (result[1] === '?[');
             const label = result[2];
-            const url = result[5].props.url;
+            const url = result[5];
             return () => M.LINK(silent, url, (0, util_1.mergeText)(label()));
         });
     },

@@ -61,7 +61,7 @@ index 86eb7d8..06e716f 100644
  	}) as P.Success<any>;
  	return mergeText(result.value);
 diff --git a/src/internal/parser.ts b/src/internal/parser.ts
-index 3cca5ea..4ff61d8 100644
+index 3cca5ea..549bfac 100644
 --- a/src/internal/parser.ts
 +++ b/src/internal/parser.ts
 @@ -36,6 +36,15 @@ function seqOrText(parsers: P.Parser<any>[]): P.Parser<any[] | string> {
@@ -80,11 +80,11 @@ index 3cca5ea..4ff61d8 100644
  const notLinkLabel = new P.Parser((_input, index, state) => {
  	return (!state.linkLabel)
  		? P.success(index, null)
-@@ -62,6 +71,51 @@ function nest<T>(parser: P.Parser<T>, fallback?: P.Parser<string>): P.Parser<T |
+@@ -62,6 +71,67 @@ function nest<T>(parser: P.Parser<T>, fallback?: P.Parser<string>): P.Parser<T |
  	});
  }
  
-+// the ends that a parser made by `until` has found in the current state, by position (0: not known yet)
++// the ends that `parser` has found in the current state, by position (0: not known yet)
 +function getEnds(parser: P.Parser<any>, key: number, state: any, length: number): Int32Array {
 +	const endsByKey: Int32Array[] = state.ends.get(parser) ?? [];
 +	state.ends.set(parser, endsByKey);
@@ -129,10 +129,26 @@ index 3cca5ea..4ff61d8 100644
 +	return parser;
 +}
 +
++/**
++ * Reads the text of `parser`. Its end is kept for each position as in `until`, because many marks can be followed by
++ * the same text.
++*/
++function textOnce(parser: P.Parser<any>): P.Parser<string> {
++	const once: P.Parser<string> = new P.Parser((input, index, state) => {
++		const ends = getEnds(once, state.depth, state, input.length);
++		if (ends[index] === 0) {
++			const result = parser.handler(input, index, state);
++			ends[index] = result.success ? result.index : -1;
++		}
++		return (ends[index] > 0) ? P.success(ends[index], input.slice(index, ends[index])) : P.failure();
++	});
++	return once;
++}
++
  export const language = P.createLanguage({
  	fullParser: r => {
  		return r.full.many(0);
-@@ -76,53 +130,53 @@ export const language = P.createLanguage({
+@@ -76,53 +146,53 @@ export const language = P.createLanguage({
  			// Regexp
  			r.unicodeEmoji,
  			// "<center>" block
@@ -210,7 +226,7 @@ index 3cca5ea..4ff61d8 100644
  			// block
  			r.search,
  			r.text,
-@@ -132,7 +186,7 @@ export const language = P.createLanguage({
+@@ -132,7 +202,7 @@ export const language = P.createLanguage({
  	simple: r => {
  		return P.alt([
  			r.unicodeEmoji, // Regexp
@@ -219,7 +235,7 @@ index 3cca5ea..4ff61d8 100644
  			r.text,
  		]);
  	},
-@@ -142,45 +196,45 @@ export const language = P.createLanguage({
+@@ -142,45 +212,45 @@ export const language = P.createLanguage({
  			// Regexp
  			r.unicodeEmoji,
  			// "<small>"
@@ -285,7 +301,7 @@ index 3cca5ea..4ff61d8 100644
  			r.text,
  		]);
  	},
-@@ -212,9 +266,9 @@ export const language = P.createLanguage({
+@@ -212,9 +282,9 @@ export const language = P.createLanguage({
  			if (contents.length === 1 && contents[0].length === 0) {
  				return P.failure();
  			}
@@ -297,7 +313,7 @@ index 3cca5ea..4ff61d8 100644
  			if (!result.success) {
  				return result;
  			}
-@@ -230,14 +284,14 @@ export const language = P.createLanguage({
+@@ -230,14 +300,14 @@ export const language = P.createLanguage({
  			mark,
  			P.seq([P.notMatch(newLine), P.char], 1).many(0),
  			newLine,
@@ -314,7 +330,7 @@ index 3cca5ea..4ff61d8 100644
  			return M.CODE_BLOCK(code, (lang.length > 0 ? lang : null));
  		});
  	},
-@@ -250,13 +304,13 @@ export const language = P.createLanguage({
+@@ -250,13 +320,13 @@ export const language = P.createLanguage({
  			P.lineBegin,
  			open,
  			newLine.option(),
@@ -330,7 +346,7 @@ index 3cca5ea..4ff61d8 100644
  			return M.MATH_BLOCK(formula);
  		});
  	},
-@@ -269,13 +323,13 @@ export const language = P.createLanguage({
+@@ -269,13 +339,13 @@ export const language = P.createLanguage({
  			P.lineBegin,
  			open,
  			newLine.option(),
@@ -346,7 +362,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -283,11 +337,11 @@ export const language = P.createLanguage({
+@@ -283,11 +353,11 @@ export const language = P.createLanguage({
  		const mark = P.str('***');
  		return seqOrText([
  			mark,
@@ -360,7 +376,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -295,11 +349,11 @@ export const language = P.createLanguage({
+@@ -295,11 +365,11 @@ export const language = P.createLanguage({
  		const mark = P.str('**');
  		return seqOrText([
  			mark,
@@ -374,7 +390,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -308,11 +362,11 @@ export const language = P.createLanguage({
+@@ -308,11 +378,11 @@ export const language = P.createLanguage({
  		const close = P.str('</b>');
  		return seqOrText([
  			open,
@@ -388,7 +404,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -330,11 +384,11 @@ export const language = P.createLanguage({
+@@ -330,11 +400,11 @@ export const language = P.createLanguage({
  		const close = P.str('</small>');
  		return seqOrText([
  			open,
@@ -402,7 +418,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -343,11 +397,11 @@ export const language = P.createLanguage({
+@@ -343,11 +413,11 @@ export const language = P.createLanguage({
  		const close = P.str('</i>');
  		return seqOrText([
  			open,
@@ -416,7 +432,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -364,8 +418,7 @@ export const language = P.createLanguage({
+@@ -364,8 +434,7 @@ export const language = P.createLanguage({
  				return P.failure();
  			}
  			// check before
@@ -426,7 +442,7 @@ index 3cca5ea..4ff61d8 100644
  				return P.failure();
  			}
  			return P.success(result.index, M.ITALIC(mergeText(result.value[1] as string[])));
-@@ -385,8 +438,7 @@ export const language = P.createLanguage({
+@@ -385,8 +454,7 @@ export const language = P.createLanguage({
  				return P.failure();
  			}
  			// check before
@@ -436,7 +452,7 @@ index 3cca5ea..4ff61d8 100644
  				return P.failure();
  			}
  			return P.success(result.index, M.ITALIC(mergeText(result.value[1] as string[])));
-@@ -398,11 +450,11 @@ export const language = P.createLanguage({
+@@ -398,11 +466,11 @@ export const language = P.createLanguage({
  		const close = P.str('</s>');
  		return seqOrText([
  			open,
@@ -450,7 +466,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -410,11 +462,11 @@ export const language = P.createLanguage({
+@@ -410,11 +478,11 @@ export const language = P.createLanguage({
  		const mark = P.str('~~');
  		return seqOrText([
  			mark,
@@ -464,7 +480,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -429,10 +481,7 @@ export const language = P.createLanguage({
+@@ -429,10 +497,7 @@ export const language = P.createLanguage({
  		return P.seq([
  			open,
  			newLine.option(),
@@ -476,7 +492,7 @@ index 3cca5ea..4ff61d8 100644
  			newLine.option(),
  			close,
  		], 2).map(result => M.PLAIN(result));
-@@ -477,14 +526,14 @@ export const language = P.createLanguage({
+@@ -477,14 +542,14 @@ export const language = P.createLanguage({
  			fnName,
  			args.option(),
  			P.str(' '),
@@ -493,7 +509,7 @@ index 3cca5ea..4ff61d8 100644
  		});
  	},
  
-@@ -492,12 +541,9 @@ export const language = P.createLanguage({
+@@ -492,12 +557,9 @@ export const language = P.createLanguage({
  		const mark = P.str('`');
  		return P.seq([
  			mark,
@@ -508,7 +524,7 @@ index 3cca5ea..4ff61d8 100644
  	},
  
  	mathInline: r => {
-@@ -505,12 +551,9 @@ export const language = P.createLanguage({
+@@ -505,12 +567,9 @@ export const language = P.createLanguage({
  		const close = P.str('\\)');
  		return P.seq([
  			open,
@@ -523,7 +539,7 @@ index 3cca5ea..4ff61d8 100644
  	},
  
  	mention: r => {
-@@ -524,14 +567,12 @@ export const language = P.createLanguage({
+@@ -524,14 +583,12 @@ export const language = P.createLanguage({
  			], 1).option(),
  		]);
  		return new P.Parser<M.MfmMention | string>((input, index, state) => {
@@ -540,7 +556,7 @@ index 3cca5ea..4ff61d8 100644
  				return P.failure();
  			}
  			let invalidMention = false;
-@@ -541,9 +582,8 @@ export const language = P.createLanguage({
+@@ -541,9 +598,8 @@ export const language = P.createLanguage({
  			// remove [.-] of tail of hostname
  			let modifiedHost = hostname;
  			if (hostname != null) {
@@ -552,7 +568,7 @@ index 3cca5ea..4ff61d8 100644
  					if (modifiedHost.length === 0) {
  						// disallow invalid char only hostname
  						invalidMention = true;
-@@ -553,10 +593,9 @@ export const language = P.createLanguage({
+@@ -553,10 +609,9 @@ export const language = P.createLanguage({
  			}
  			// remove "-" of tail of username
  			let modifiedName = username;
@@ -565,7 +581,7 @@ index 3cca5ea..4ff61d8 100644
  				} else {
  					// cannnot to remove tail of username if exist hostname
  					invalidMention = true;
-@@ -611,8 +650,7 @@ export const language = P.createLanguage({
+@@ -611,8 +666,7 @@ export const language = P.createLanguage({
  				return P.failure();
  			}
  			// check before
@@ -575,7 +591,7 @@ index 3cca5ea..4ff61d8 100644
  				return P.failure();
  			}
  			const resultIndex = result.index;
-@@ -642,22 +680,24 @@ export const language = P.createLanguage({
+@@ -642,22 +696,24 @@ export const language = P.createLanguage({
  			return result;
  		});
  		const closeLabel = P.str(']');
@@ -595,19 +611,19 @@ index 3cca5ea..4ff61d8 100644
  			closeLabel,
  			P.str('('),
 -			P.alt([r.urlAlt, r.url]),
-+			P.alt([r.urlAlt, url]),
++			P.alt([r.urlAlt.map(node => node.props.url), textOnce(url)]),
  			P.str(')'),
  		]).map(result => {
  			const silent = (result[1] === '?[');
  			const label = result[2];
 -			const url: M.MfmUrl = result[5];
 -			return M.LINK(silent, url.props.url, mergeText(label));
-+			const url: string = result[5].props.url;
++			const url: string = result[5];
 +			return () => M.LINK(silent, url, mergeText(label()));
  		});
  	},
  
-@@ -678,8 +718,7 @@ export const language = P.createLanguage({
+@@ -678,8 +734,7 @@ export const language = P.createLanguage({
  			innerItem.many(1).text(),
  		]);
  		return new P.Parser<M.MfmUrl | string>((input, index, state) => {
@@ -617,7 +633,7 @@ index 3cca5ea..4ff61d8 100644
  			if (!result.success) {
  				return P.failure();
  			}
-@@ -688,10 +727,10 @@ export const language = P.createLanguage({
+@@ -688,10 +743,10 @@ export const language = P.createLanguage({
  			const schema: string = result.value[1];
  			let content: string = result.value[2];
  			// remove the ".," at the right end
@@ -632,7 +648,7 @@ index 3cca5ea..4ff61d8 100644
  				if (content.length === 0) {
  					return P.success(resultIndex, input.slice(index, resultIndex));
  				}
-@@ -707,7 +746,7 @@ export const language = P.createLanguage({
+@@ -707,7 +762,7 @@ export const language = P.createLanguage({
  			notLinkLabel,
  			open,
  			P.regexp(/https?:\/\//),
