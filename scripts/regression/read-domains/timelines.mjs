@@ -15,6 +15,9 @@
  *
  * Mentions: viewer has a handful, lonely has none, and one more user (mxtlmentioned, seeded at read time
  * like the dated notes) has thousands of which all but a few come from an account they mute.
+ *
+ * Tags: the base seed gives every kind of note one tag. Read-time notes of the accounts above add a tag on
+ * thousands of notes, all but a few of them followers-only, and tags to combine in a query.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -22,7 +25,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 const password = 'matrix-pass-24';
 const datesUser = 'timelines:dates';
 const mentionedUser = 'timelines:mentioned';
+const taggedNotes = 'timelines:tagged';
 const mutedMentions = 4000;
+const hiddenTagged = 4000;
 const shared = '2024-06-15T12:00:00.000Z';
 const before2000 = '1999-06-15T12:00:00.000Z';
 // In posting (id) order, which differs from createdAt order and keeps the shared notes apart.
@@ -58,8 +63,10 @@ const late = {};
 async function seed(f, o, base) {
 	let dates;
 	let mentions;
+	let tagged;
 	late.dates = () => dates ??= seedDates(f, o, base);
 	late.mentions = () => mentions ??= seedMentions(f, o, base);
+	late.tagged = () => tagged ??= late.mentions().then(() => seedTagged(f, o, base));
 	return {};
 }
 
@@ -123,6 +130,38 @@ async function seedMentions(f, o, { users, notes, tools: { call, post } }) {
 	await f.idle();
 }
 
+// Notes by the accounts of seedMentions, whose reader follows friend, mutes noisy and is blocked by blocking.
+async function seedTagged(f, o, { users, notes, tools: { post } }) {
+	const [friend, other, noisy, blocking] = ['friend', 'other', 'noisy', 'blocking'].map(name => users[`timelines:${name}`]);
+	const from = Date.UTC(2021, 0, 1);
+	const times = Array.from({ length: hiddenTagged }, (_, index) => from + index * 1000);
+	const { rowCount } = await f.db.query(`INSERT INTO note (id, "createdAt", "userId", text, visibility, tags)
+		SELECT id, "createdAt", $3, 'hidden and tagged', 'followers', '{mxtlmany}' FROM unnest($1::varchar[], $2::timestamptz[]) AS t(id, "createdAt")`,
+	[times.map(time => `${(time - Date.UTC(2000, 0, 1)).toString(36).padStart(8, '0')}00`), times.map(time => new Date(time)), noisy.id]);
+	assert.equal(rowCount, hiddenTagged, 'hidden tagged notes inserted');
+	const tag = (name, author, tags, params) => post(`${taggedNotes}/${name}`, author, { text: `${name} ${tags.map(value => `#${value}`).join(' ')}`, ...params });
+	const id = name => notes[`${taggedNotes}/${name}`].id;
+	await tag('noisy-public', noisy, ['mxtlmany', 'mxtlpair']);
+	await tag('blocking-public', blocking, ['mxtlmany']);
+	await tag('friend-public', friend, ['mxtlmany', 'mxtlpair']);
+	await tag('other-home', other, ['MxTlMany'], { visibility: 'home' });
+	await tag('other-followers', other, ['mxtlmany', 'mxtlpair'], { visibility: 'followers' });
+	await tag('friend-reply', friend, ['mxtlmany', 'mxtlpair'], { replyId: id('friend-public') });
+	await tag('friend-quote-of-noisy', friend, ['mxtlmany'], { renoteId: id('noisy-public') });
+	await tag('other-quote', other, ['mxtlmany', 'mxtlpair'], { renoteId: id('friend-public') });
+	await tag('other-poll', other, ['mxtlmany', 'mxtlpair'], { poll: { choices: ['left', 'right'] } });
+	await tag('other-pair', other, ['mxtlpair']);
+	await tag('friend-pair', friend, ['MXTLPAIR']);
+	await tag('friend-solo', friend, ['mxtlsolo']);
+	await tag('noisy-solo', noisy, ['mxtlsolo', 'mxtlpair']);
+	// Remote notes can carry tags that the local parser would not extract.
+	const percent = await tag('other-percent', other, ['mxtlpercent']);
+	await f.db.query(`UPDATE note SET tags = '{mxtl%}' WHERE id = $1`, [percent.id]);
+	// The same 2-second timers as after the domain seeds.
+	await delay(2500);
+	await f.idle();
+}
+
 const timelineFlags = { includeMyRenotes: true, includeRenotedMyNotes: true, includeLocalRenotes: true, withFiles: false };
 const fileTypes = [
 	{ label: 'fileType=image/png', params: { fileType: ['image/png'] } },
@@ -160,6 +199,38 @@ const mentionReads = {
 	extra: ['specified', 'followers'].map(visibility => ({ label: `visibility=${visibility}`, params: { visibility } })),
 };
 
+// Reads of the notes of seedTagged: tag conditions by label, and those read by the reader too.
+const tagConditions = {
+	'both of two tags': { query: [['mxtlmany', 'mxtlpair']] },
+	'either of two tags': { query: [['mxtlsolo'], ['mxtlpair']] },
+	'either of two tags, one among thousands': { query: [['mxtlsolo'], ['mxtlmany']] },
+	'two tags or another': { query: [['mxtlmany', 'mxtlpair'], ['mxtlsolo']] },
+	'repeated tags': { query: [['mxtlpair', 'mxtlpair'], ['mxtlpair']] },
+	'uppercase tag': { tag: 'MXTLPAIR' },
+	'uppercase query': { query: [['MXTLPAIR', 'MxtlMany']] },
+	'tag and query': { tag: 'mxtlpair', query: [['mxtlsolo']] },
+};
+const shortTagConditions = {
+	'fullwidth percent': [{ tag: 'mxtl\uFF05' }, ['other-percent']],
+	'fullwidth percent query': [{ query: [['mxtl\uFF05']] }, ['other-percent']],
+	'no note': [{ tag: 'mxtlnothing' }, []],
+	'both of two tags without a common note': [{ query: [['mxtlsolo', 'mxtlmany']] }, []],
+	// One tag with a rejected character empties the whole result.
+	'rejected tag': [{ tag: 'mxtl%' }, []],
+	'rejected query': [{ query: [['mxtlpair'], ['mxtlpair', 'it\'s']] }, []],
+};
+const taggedSpecs = ({ notes }) => {
+	const tagged = { endpoint: 'notes/search-by-tag', dates: false, settle: true, prepare: () => late.tagged() };
+	return [
+		{ ...tagged, label: 'among thousands', params: { tag: 'mxtlmany' }, viewers: [null, mentionedUser], extra: tagFilters },
+		...Object.entries(tagConditions).map(([label, params]) => ({ ...tagged, label: `of ${label}`, params, viewers: [null, mentionedUser] })),
+		...Object.entries(shortTagConditions).map(([label, [params, names]]) => ({
+			...tagged, label: `of ${label}`, params, viewers: [null], paging: 'none',
+			verify: body => JSON.stringify(body.map(row => row.id)) === JSON.stringify(names.map(name => notes[`${taggedNotes}/${name}`].id)) ? [] : [`rows should be ${names.join(', ') || 'none'}`],
+		})),
+	];
+};
+
 const specs = ({ users, notes, channels, lists, antennas }) => [
 	{ endpoint: 'notes/timeline', viewers: ['viewer', 'viewer2', 'stranger', 'lonely'], flags: timelineFlags },
 	{ endpoint: 'notes/hybrid-timeline', viewers: ['viewer', 'viewer2', 'stranger', 'lonely'], flags: timelineFlags },
@@ -181,6 +252,7 @@ const specs = ({ users, notes, channels, lists, antennas }) => [
 	// After the antenna and mention reads.
 	...datedSpecs({ users, notes }),
 	{ endpoint: 'notes/mentions', label: 'among thousands', viewers: [mentionedUser], ...mentionReads, prepare: () => late.mentions() },
+	...taggedSpecs({ notes }),
 ];
 
 // Lists that are expected to be too short for cursor cases. Anything else
@@ -197,6 +269,7 @@ const expectedShort = [
 	// Few tagged notes are replies, renotes or polls; few mentions come from followed users or are followers-only.
 	'notes/search-by-tag of matrix as viewer reply=true',
 	...['viewer', 'anonymous'].flatMap(viewer => ['renote=true', 'poll=true'].map(flags => `notes/search-by-tag of matrix as ${viewer} ${flags}`)),
+	...['anonymous', mentionedUser].flatMap(viewer => ['reply=true', 'renote=true', 'poll=true'].map(flags => `notes/search-by-tag among thousands as ${viewer} ${flags}`)),
 	'notes/mentions as viewer following=true', 'notes/mentions as viewer visibility=followers',
 	'notes/mentions as lonely flags default',
 	...['following=true', 'visibility=specified', 'visibility=followers'].map(flags => `notes/mentions among thousands as ${mentionedUser} ${flags}`),
@@ -213,6 +286,7 @@ const expectedInert = [
 ];
 
 const mentionAliases = (...names) => names.map(name => `n:${mentionedUser}/${name}`);
+const taggedAliases = (...names) => names.map(name => `n:${taggedNotes}/${name}`);
 
 // Each seed shape must change what at least one viewer sees; otherwise the
 // baseline would record an inert shape as coverage. Includes and excludes are
@@ -271,6 +345,15 @@ const expectations = [
 	['notes/search-by-tag of matrix as viewer renote=true', { includes: ['n:mutual/tagged-quote'], excludes: ['n:followee/public'] }],
 	['notes/search-by-tag of matrix as viewer poll=true', { includes: ['n:mutual/poll'] }],
 	['notes/search-by-tag of matrix as viewer reply=false', { includes: ['n:followee/public'], excludes: ['n:stranger/tagged-reply'] }],
+	// Mutes and blocks apply to the author and to the author of the quoted note, for a signed-in reader only.
+	['notes/search-by-tag among thousands as anonymous flags default', { includes: taggedAliases('noisy-public', 'blocking-public', 'friend-quote-of-noisy', 'other-home'), excludes: taggedAliases('other-followers', 'other-pair') }],
+	[`notes/search-by-tag among thousands as ${mentionedUser} flags default`, { includes: taggedAliases('friend-public', 'other-home', 'other-quote'), excludes: taggedAliases('noisy-public', 'blocking-public', 'friend-quote-of-noisy', 'other-followers') }],
+	// Inner tags are combined with AND and the groups with OR.
+	['notes/search-by-tag of both of two tags as anonymous flags default', { includes: taggedAliases('noisy-public', 'friend-public', 'other-quote'), excludes: taggedAliases('blocking-public', 'other-pair', 'friend-solo') }],
+	['notes/search-by-tag of either of two tags as anonymous flags default', { includes: taggedAliases('friend-solo', 'other-pair', 'friend-public'), excludes: taggedAliases('blocking-public') }],
+	['notes/search-by-tag of either of two tags, one among thousands as anonymous flags default', { includes: taggedAliases('friend-solo', 'blocking-public'), excludes: taggedAliases('other-pair') }],
+	['notes/search-by-tag of two tags or another as anonymous flags default', { includes: taggedAliases('friend-solo', 'other-quote'), excludes: taggedAliases('other-pair', 'blocking-public') }],
+	['notes/search-by-tag of tag and query as anonymous flags default', { includes: taggedAliases('other-pair'), excludes: taggedAliases('friend-solo') }],
 ];
 
 export default { name: 'timelines', seed, specs, expectedShort, expectedInert, expectations };
