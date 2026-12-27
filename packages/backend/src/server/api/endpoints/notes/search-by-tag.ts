@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { NotesRepository } from '@/models/index.js';
 import { safeForSql } from '@/misc/safe-for-sql.js';
 import { normalizeForSearch } from '@/misc/normalize-for-search.js';
+import { NoteCandidates, containsSingleton } from '@/misc/note-candidates.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { QueryService } from '@/core/QueryService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
@@ -65,9 +66,31 @@ export const paramDef = {
 	],
 } as const;
 
+/** Up to this many notes with the tags, the page is picked among their ids. */
+export const candidateLimit = 3000;
+
+/** Candidates are only collected for tags up to this length as JSON, which bounds the planning time and the keys to remember. */
+export const maxCandidateKeyLength = 500;
+
+/** Notes that have all tags of at least one group. */
+function hasTags(groups: string[][], hasTag: (array: string) => string): Brackets {
+	return new Brackets(qb => {
+		for (const [i, tags] of groups.entries()) {
+			qb.orWhere(new Brackets(qb => {
+				for (const [j, tag] of tags.entries()) {
+					const parameter = `tag${i}_${j}`;
+					qb.andWhere(hasTag(`:${parameter}`), { [parameter]: [tag] });
+				}
+			}));
+		}
+	});
+}
+
 // eslint-disable-next-line import/no-default-export
 @Injectable()
 export default class extends Endpoint<typeof meta, typeof paramDef> {
+	private candidates: NoteCandidates;
+
 	constructor(
 		@Inject(DI.notesRepository)
 		private notesRepository: NotesRepository,
@@ -76,6 +99,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 		private queryService: QueryService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
+			const requested = ps.tag ? [[ps.tag]] : ps.query!;
+			if (!requested.flat().every(tag => safeForSql(tag))) return [];
+			const groups = requested.map(tags => tags.map(tag => normalizeForSearch(tag)));
+
 			const query = this.queryService.makePaginationQuery(this.notesRepository.createQueryBuilder('note'), ps.sinceId, ps.untilId)
 				.innerJoinAndSelect('note.user', 'user')
 				.leftJoinAndSelect('user.avatar', 'avatar')
@@ -93,27 +120,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 			if (me) this.queryService.generateMutedUserQuery(query, me);
 			if (me) this.queryService.generateBlockedUserQuery(query, me);
 
-			try {
-				if (ps.tag) {
-					if (!safeForSql(ps.tag)) throw 'Injection';
-					query.andWhere(':tag <@ note.tags', { tag: [normalizeForSearch(ps.tag)] });
-				} else {
-					query.andWhere(new Brackets(qb => {
-						let index = 0;
-						for (const tags of ps.query!) {
-							qb.orWhere(new Brackets(qb => {
-								for (const tag of tags) {
-									if (!safeForSql(tag)) throw 'Injection';
-									const parameter = `tag${index++}`;
-									qb.andWhere(`:${parameter} <@ note.tags`, { [parameter]: [normalizeForSearch(tag)] });
-								}
-							}));
-						}
-					}));
-				}
-			} catch (e) {
-				if (e === 'Injection') return [];
-				throw e;
+			// The tags of a note never change, so the ids replace the condition. With both, all candidates would be read again.
+			const key = JSON.stringify(groups);
+			const candidateIds = key.length > maxCandidateKeyLength ? null : await this.candidates.find(key, hasTags(groups, array => containsSingleton('note.tags', array)));
+			if (candidateIds !== null) {
+				query.andWhere('note.id = ANY(:candidateIds)', { candidateIds });
+			} else {
+				query.andWhere(hasTags(groups, array => `${array} <@ note.tags`));
 			}
 
 			if (ps.reply != null) {
@@ -149,5 +162,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 
 			return await this.noteEntityService.packMany(notes, me);
 		});
+
+		this.candidates = new NoteCandidates(notesRepository, { limit: candidateLimit, rememberFor: 1000 * 60 * 60 * 24, maxRemembered: 5000 });
 	}
 }
